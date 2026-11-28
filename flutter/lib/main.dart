@@ -487,6 +487,7 @@ class _DoozAppState extends State<DoozApp> {
   @override
   Widget build(BuildContext context) {
     final lang = _store.lang;
+    final p = DoozPalette.of(_store.dark);
     final envGradient = _store.environment.gradient;
 
     return MaterialApp(
@@ -497,13 +498,41 @@ class _DoozAppState extends State<DoozApp> {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
+        fontFamilyFallback: const ['Vazirmatn', 'Segoe UI', 'Tahoma', 'sans-serif'],
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xff7cc8a7),
+          seedColor: p.accent,
           brightness: _store.dark ? Brightness.dark : Brightness.light,
+          surface: p.surface,
+          primary: p.accent,
+          onPrimary: p.dark ? p.canvas : Colors.white,
+          onSurface: p.ink,
+          outline: p.line,
+          outlineVariant: p.line,
         ),
-        scaffoldBackgroundColor: _store.dark
-            ? envGradient.first
-            : const Color(0xfff4f6ef),
+        scaffoldBackgroundColor: p.canvas,
+        cardTheme: CardThemeData(
+          color: p.surface,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: BorderSide(color: p.line),
+          ),
+        ),
+        textTheme: ThemeData(
+          brightness: _store.dark ? Brightness.dark : Brightness.light,
+        ).textTheme.apply(
+          bodyColor: p.ink,
+          displayColor: p.ink,
+          fontFamilyFallback: const ['Vazirmatn', 'Segoe UI', 'Tahoma', 'sans-serif'],
+        ).copyWith(
+          bodyLarge: const TextStyle(letterSpacing: 0),
+          bodyMedium: const TextStyle(letterSpacing: 0),
+          bodySmall: const TextStyle(letterSpacing: 0),
+          titleMedium: const TextStyle(letterSpacing: 0),
+          titleSmall: const TextStyle(letterSpacing: 0),
+          labelLarge: const TextStyle(letterSpacing: 0),
+          labelMedium: const TextStyle(letterSpacing: 0),
+        ),
       ),
       home: Builder(
         builder: (homeContext) => Directionality(
@@ -524,8 +553,8 @@ class _DoozAppState extends State<DoozApp> {
                     ? const Center(child: CircularProgressIndicator())
                     : ListView(
                         padding: EdgeInsets.symmetric(
-                          vertical: 12,
-                          horizontal: _roomyBoard ? 8 : 20,
+                          vertical: 14,
+                          horizontal: _roomyBoard ? 10 : 18,
                         ),
                         children: [
                           Center(
@@ -536,49 +565,22 @@ class _DoozAppState extends State<DoozApp> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  _header(homeContext),
+                                  _header(homeContext, p),
                                   if (_store.storageError)
-                                    const Padding(
-                                      padding: EdgeInsets.only(top: 6),
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 6),
                                       child: Text(
                                         'ذخیرهٔ پیشرفت در دسترس نیست.',
                                         textAlign: TextAlign.center,
+                                        style: TextStyle(color: p.gold, fontSize: 12),
                                       ),
                                     ),
                                   if (_isPlayingActive)
-                                    _matchView()
+                                    _matchView(p)
                                   else ...[
                                     const SizedBox(height: 12),
-                                    if (_tab != 4)
-                                      SegmentedButton<int>(
-                                        segments: [
-                                          ButtonSegment(
-                                            value: 0,
-                                            icon: const Icon(Icons.play_arrow_outlined),
-                                            label: Text(tr(lang, 'بازی')),
-                                          ),
-                                          ButtonSegment(
-                                            value: 1,
-                                            icon: const Icon(Icons.extension_outlined),
-                                            label: Text(tr(lang, 'معمای روز')),
-                                          ),
-                                          ButtonSegment(
-                                            value: 2,
-                                            icon: const Icon(Icons.palette_outlined),
-                                            label: Text(tr(lang, 'ظاهر')),
-                                          ),
-                                          ButtonSegment(
-                                            value: 3,
-                                            icon: const Icon(Icons.person_outline),
-                                            label: Text(tr(lang, 'پروفایل')),
-                                          ),
-                                        ],
-                                        selected: {_tab},
-                                        showSelectedIcon: false,
-                                        onSelectionChanged: (values) =>
-                                            setState(() => _tab = values.first),
-                                      ),
-                                    const SizedBox(height: 18),
+                                    if (_tab != 4) _navBar(p, lang),
+                                    const SizedBox(height: 16),
                                     switch (_tab) {
                                       1 => DailyChallengeView(
                                         store: _store,
@@ -587,6 +589,7 @@ class _DoozAppState extends State<DoozApp> {
                                       2 => AppearanceView(store: _store),
                                       3 => ProfileView(store: _store),
                                       4 => HistoryOfDoozView(
+                                        store: _store,
                                         onBack: () => setState(() => _tab = 0),
                                         onQuickPlay: (v) {
                                           _store.update(() => _store.variant = v);
@@ -597,7 +600,7 @@ class _DoozAppState extends State<DoozApp> {
                                           _start(nextRound: false);
                                         },
                                       ),
-                                      _ => _setupView(),
+                                      _ => _setupView(p),
                                     },
                                   ],
                                 ],
@@ -614,7 +617,69 @@ class _DoozAppState extends State<DoozApp> {
     );
   }
 
-  Widget _header(BuildContext ctx) {
+  Widget _navBar(DoozPalette p, AppLang lang) {
+    final items = [
+      (0, Icons.play_arrow_outlined, tr(lang, 'بازی')),
+      (1, Icons.extension_outlined, tr(lang, 'معمای روز')),
+      (2, Icons.palette_outlined, tr(lang, 'ظاهر')),
+      (3, Icons.person_outline, tr(lang, 'پروفایل')),
+    ];
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: p.line),
+      ),
+      child: Row(
+        children: [
+          for (final (value, icon, label) in items)
+            Expanded(
+              child: InkWell(
+                onTap: () => setState(() => _tab = value),
+                borderRadius: BorderRadius.circular(14),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+                  decoration: BoxDecoration(
+                    color: _tab == value ? p.soft : Colors.transparent,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: _tab == value ? p.accent.withAlpha(110) : Colors.transparent,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        icon,
+                        size: 16,
+                        color: _tab == value ? p.accent : p.muted,
+                      ),
+                      const SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: _tab == value ? FontWeight.w800 : FontWeight.w600,
+                            color: _tab == value ? p.accent : p.muted,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _header(BuildContext ctx, DoozPalette p) {
     final lang = _store.lang;
     return Row(
       children: [
@@ -622,24 +687,41 @@ class _DoozAppState extends State<DoozApp> {
           IconButton(
             onPressed: _backToMenu,
             tooltip: 'برگشت به منو',
-            icon: const Icon(Icons.arrow_back),
+            icon: Icon(Icons.arrow_back, color: p.ink),
           ),
         Text(
           tr(lang, 'دوز'),
-          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900),
+          style: TextStyle(fontSize: 25, fontWeight: FontWeight.w900, color: p.ink),
         ),
         const Spacer(),
-        const Icon(Icons.monetization_on_outlined, color: Color(0xffd4aa6b), size: 20),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: p.soft,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: p.line),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.monetization_on_outlined, color: p.gold, size: 17),
+              const SizedBox(width: 5),
+              Text(
+                '${localizeDigits(lang, _store.coins)} سکه',
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: p.ink),
+              ),
+            ],
+          ),
+        ),
         const SizedBox(width: 4),
-        Text('${localizeDigits(lang, _store.coins)} سکه'),
         IconButton(
           onPressed: () => setState(() => _tab = _tab == 4 ? 0 : 4),
           tooltip: 'تاریخچهٔ دوز',
-          icon: const Icon(Icons.auto_stories_outlined),
+          icon: Icon(Icons.auto_stories_outlined, color: _tab == 4 ? p.accent : p.muted),
         ),
         PopupMenuButton<AppLang>(
           tooltip: tr(lang, 'زبان'),
-          icon: const Icon(Icons.translate),
+          icon: Icon(Icons.translate, color: p.muted),
           onSelected: (value) => _store.update(() => _store.lang = value),
           itemBuilder: (_) => [
             for (final item in AppLang.values)
@@ -649,213 +731,320 @@ class _DoozAppState extends State<DoozApp> {
         IconButton(
           onPressed: () => showDoozHelpDialog(ctx, lang),
           tooltip: tr(lang, 'راهنمای بازی دوز'),
-          icon: const Icon(Icons.help_outline),
+          icon: Icon(Icons.help_outline, color: p.muted),
         ),
         IconButton(
           onPressed: () => _store.update(() => _store.dark = !_store.dark),
           tooltip: 'تغییر روشنایی',
-          icon: Icon(_store.dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
+          icon: Icon(
+            _store.dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+            color: p.gold,
+          ),
         ),
       ],
     );
   }
 
-  Widget _setupView() {
+  Widget _setupView(DoozPalette p) {
     final lang = _store.lang;
+    final modes = [
+      (GameModeId.ai, Icons.smart_toy_outlined, tr(lang, 'با ربات'), 'تمرین هوشمند', p.accent),
+      (GameModeId.local2p, Icons.people_outline, tr(lang, 'کنار هم'), 'روی یک صفحه', p.gold),
+      (GameModeId.lan, Icons.wifi, tr(lang, 'با وای‌فای'), 'بدون اینترنت', p.accent),
+      (GameModeId.online, Icons.public, tr(lang, 'از راه دور'), 'اتاق آنلاین', p.muted),
+    ];
+    final variants = [
+      (Variant.classic, 'دوز ۳ تایی کلاسیک', 'ساده و سریع'),
+      (Variant.infinite, 'دوز ۳ تایی بی‌نهایت', 'حذف خودکار مهره چهارم'),
+      (Variant.nine, 'دوز ۹ تایی', 'چینش، دوز و حرکت'),
+      (Variant.twelve, 'دوز ۱۲ تایی', 'خطوط مورب و ۹ مهره'),
+    ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _hero(),
+        _hero(p),
         const SizedBox(height: 12),
-        Card(
-          margin: EdgeInsets.zero,
-          child: ListTile(
-            leading: const Icon(Icons.extension_outlined, color: Color(0xff7cc8a7)),
-            title: Text(tr(lang, 'معمای امروز؛ برد در دو حرکت'), style: const TextStyle(fontWeight: FontWeight.bold)),
-            subtitle: Text('${challengeCode(tehranDay())} · ${localizeDigits(lang, _store.dailyStreak)} روز پیاپی'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => setState(() => _tab = 1),
+        InkWell(
+          onTap: () => setState(() => _tab = 1),
+          borderRadius: BorderRadius.circular(18),
+          child: DoozCard(
+            palette: p,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            child: Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: p.soft,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Icon(Icons.extension_outlined, color: p.gold, size: 22),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        tr(lang, 'معمای امروز؛ برد در دو حرکت'),
+                        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: p.ink),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${challengeCode(tehranDay())} · ${localizeDigits(lang, _store.dailyStreak)} روز پیاپی',
+                        style: TextStyle(fontSize: 11.5, color: p.muted),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right, color: p.accent),
+              ],
+            ),
           ),
         ),
-        const SizedBox(height: 18),
-        Text(
-          tr(lang, 'با کی بازی می‌کنی؟'),
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-        ),
+        const SizedBox(height: 16),
+        DoozSectionTitle(palette: p, title: tr(lang, 'با کی بازی می‌کنی؟')),
         const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            ChoiceChip(
-              avatar: const Icon(Icons.smart_toy_outlined, size: 17),
-              label: Text(tr(lang, 'با ربات')),
-              selected: _mode == GameModeId.ai,
-              onSelected: (_) => setState(() => _mode = GameModeId.ai),
-            ),
-            ChoiceChip(
-              avatar: const Icon(Icons.people_outline, size: 17),
-              label: Text(tr(lang, 'کنار هم')),
-              selected: _mode == GameModeId.local2p,
-              onSelected: (_) => setState(() => _mode = GameModeId.local2p),
-            ),
-            ChoiceChip(
-              avatar: const Icon(Icons.wifi, size: 17),
-              label: Text(tr(lang, 'با وای‌فای')),
-              selected: _mode == GameModeId.lan,
-              onSelected: (_) {
-                setState(() => _mode = GameModeId.lan);
-                unawaited(_lan.refreshNetwork());
-              },
-            ),
-            ChoiceChip(
-              avatar: const Icon(Icons.public, size: 17),
-              label: Text(tr(lang, 'از راه دور')),
-              selected: _mode == GameModeId.online,
-              onSelected: (_) => setState(() => _mode = GameModeId.online),
-            ),
-          ],
+        LayoutBuilder(
+          builder: (context, box) {
+            final cols = box.maxWidth >= 460 ? 4 : 2;
+            final tileWidth = (box.maxWidth - (cols - 1) * 8) / cols;
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final (id, icon, label, sub, iconColor) in modes)
+                  SizedBox(
+                    width: tileWidth,
+                    child: InkWell(
+                      onTap: () {
+                        setState(() => _mode = id);
+                        if (id == GameModeId.lan) unawaited(_lan.refreshNetwork());
+                      },
+                      borderRadius: BorderRadius.circular(16),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                        decoration: BoxDecoration(
+                          color: _mode == id ? p.soft : p.surface,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: _mode == id ? p.accent : p.line,
+                            width: _mode == id ? 1.5 : 1,
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            Container(
+                              width: 38,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                color: _mode == id ? p.surface : p.soft,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(icon, size: 20, color: iconColor),
+                            ),
+                            const SizedBox(height: 7),
+                            Text(
+                              label,
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                                color: _mode == id ? p.accent : p.ink,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              sub,
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 10.5, color: p.muted),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
         if (_mode == GameModeId.ai) ...[
           const SizedBox(height: 16),
-          Text(
-            tr(lang, 'حریف رباتی‌ات را انتخاب کن'),
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
+          DoozSectionTitle(palette: p, title: tr(lang, 'حریف رباتی‌ات را انتخاب کن')),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              for (final (index, bot) in bots.indexed)
-                ChoiceChip(
-                  label: Text(
-                    bot.coins <= _store.coins
-                        ? bot.name
-                        : '${bot.name} · ${localizeDigits(lang, bot.coins)} سکه',
-                  ),
-                  avatar: Icon(
-                    bot.coins > _store.coins ? Icons.lock_outline : Icons.smart_toy_outlined,
-                    size: 16,
-                  ),
-                  tooltip: '${bot.style} · سختی ${localizeDigits(lang, index + 1)} از ۶',
-                  selected: index == _store.selectedBot,
-                  onSelected: bot.coins > _store.coins
-                      ? null
-                      : (_) => _store.update(() => _store.selectedBot = index),
-                ),
-            ],
+          LayoutBuilder(
+            builder: (context, box) {
+              final cols = box.maxWidth >= 420 ? 3 : 2;
+              final tileWidth = (box.maxWidth - (cols - 1) * 8) / cols;
+              return Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final (index, bot) in bots.indexed)
+                    _BotTile(
+                      width: tileWidth,
+                      palette: p,
+                      bot: bot,
+                      index: index,
+                      locked: bot.coins > _store.coins,
+                      selected: index == _store.selectedBot,
+                      lang: lang,
+                      onTap: bot.coins > _store.coins
+                          ? null
+                          : () => _store.update(() => _store.selectedBot = index),
+                    ),
+                ],
+              );
+            },
           ),
         ],
-        if (_mode == GameModeId.lan) _lanLobbyCard(),
+        if (_mode == GameModeId.lan) _lanLobbyCard(p),
         if (_mode == GameModeId.online)
-          const Card(
-            margin: EdgeInsets.only(top: 12),
-            child: Padding(
-              padding: EdgeInsets.all(14),
-              child: Text(
-                'بازی آنلاین نیازمند اتصال به سرور WebSocket پروژه است. برای بازی بدون اینترنت بین دو گوشی روی شبکهٔ محلی، از «با وای‌فای» استفاده کنید.',
-              ),
+          DoozCard(
+            palette: p,
+            margin: const EdgeInsets.only(top: 12),
+            child: Text(
+              'بازی آنلاین نیازمند اتصال به سرور WebSocket پروژه است. برای بازی بدون اینترنت بین دو گوشی روی شبکهٔ محلی، از «با وای‌فای» استفاده کنید.',
+              style: TextStyle(fontSize: 12.5, color: p.muted, height: 1.7),
             ),
           ),
-        const SizedBox(height: 18),
-        Text(
-          tr(lang, 'کدوم دوز؟'),
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-        ),
+        const SizedBox(height: 16),
+        DoozSectionTitle(palette: p, title: tr(lang, 'کدوم دوز؟')),
         const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          children: [
-            for (final choice in Variant.values)
-              ChoiceChip(
-                label: Text(variantName(choice)),
-                avatar: choice == Variant.twelve
-                    ? const Icon(Icons.lock_outline, size: 16)
-                    : null,
-                selected: _store.variant == choice,
-                onSelected: (_) => _store.update(() => _store.variant = choice),
-              ),
-          ],
+        LayoutBuilder(
+          builder: (context, box) {
+            final cols = box.maxWidth >= 380 ? 2 : 1;
+            final tileWidth = (box.maxWidth - (cols - 1) * 8) / cols;
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final (choice, title, sub) in variants)
+                  SizedBox(
+                    width: tileWidth,
+                    child: InkWell(
+                      onTap: () => _store.update(() => _store.variant = choice),
+                      borderRadius: BorderRadius.circular(15),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                        decoration: BoxDecoration(
+                          color: _store.variant == choice ? p.soft : p.surface,
+                          borderRadius: BorderRadius.circular(15),
+                          border: Border.all(
+                            color: _store.variant == choice ? p.accent : p.line,
+                            width: _store.variant == choice ? 1.5 : 1,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    title,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w800,
+                                      color: _store.variant == choice ? p.accent : p.ink,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    sub,
+                                    style: TextStyle(fontSize: 11, color: p.muted),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (choice == Variant.twelve)
+                              Icon(Icons.lock_outline, size: 17, color: p.gold)
+                            else if (_store.variant == choice)
+                              Icon(Icons.check_circle, size: 18, color: p.accent),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
         if (_store.variant == Variant.twelve)
-          const Padding(
-            padding: EdgeInsets.only(top: 10),
-            child: Text('در نسخهٔ فعلی Flutter، بازی ۱۲ تایی با اتصال فروشگاه در نسخهٔ Android باز می‌شود.'),
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Text(
+              'در نسخهٔ فعلی Flutter، بازی ۱۲ تایی با اتصال فروشگاه در نسخهٔ Android باز می‌شود.',
+              style: TextStyle(fontSize: 12, color: p.gold),
+            ),
           ),
         const SizedBox(height: 12),
-        ExpansionTile(
-          tilePadding: EdgeInsets.zero,
-          title: Text(
-            tr(lang, 'تنظیمات بیشتر بازی'),
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-          ),
-          children: [
-            if (_store.variant.isMorris)
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(tr(lang, 'پرش آزاد با سه مهره')),
-                value: _store.flying,
-                onChanged: (v) => _store.update(() => _store.flying = v),
+        DoozCard(
+          palette: p,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+          child: Theme(
+            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              childrenPadding: const EdgeInsets.only(bottom: 12),
+              title: Text(
+                tr(lang, 'تنظیمات بیشتر بازی'),
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5, color: p.ink),
               ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(tr(lang, 'زمان هر نوبت')),
-              trailing: SegmentedButton<int>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(value: 0, label: Text(tr(lang, 'آزاد'))),
-                  ButtonSegment(value: 15, label: Text(localizeDigits(lang, 15))),
-                  ButtonSegment(value: 30, label: Text(localizeDigits(lang, 30))),
-                  ButtonSegment(value: 60, label: Text(localizeDigits(lang, 60))),
+              children: [
+                if (_store.variant.isMorris)
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(tr(lang, 'پرش آزاد با سه مهره')),
+                    value: _store.flying,
+                    onChanged: (v) => _store.update(() => _store.flying = v),
+                  ),
+                _SettingSegmentRow<int>(
+                  palette: p,
+                  label: tr(lang, 'زمان هر نوبت'),
+                  value: _store.turnTimeLimit,
+                  options: [
+                    (0, tr(lang, 'آزاد')),
+                    (15, '${localizeDigits(lang, 15)} ث'),
+                    (30, '${localizeDigits(lang, 30)} ث'),
+                    (60, '${localizeDigits(lang, 60)} ث'),
+                  ],
+                  onChanged: (v) => _store.update(() => _store.turnTimeLimit = v),
+                ),
+                if (_mode == GameModeId.ai) ...[
+                  const SizedBox(height: 10),
+                  _SettingSegmentRow<Side>(
+                    palette: p,
+                    label: tr(lang, 'مهره شما'),
+                    value: _store.humanSide,
+                    options: const [
+                      (Side.x, 'X'),
+                      (Side.o, 'O'),
+                    ],
+                    onChanged: (v) => _store.update(() => _store.humanSide = v),
+                  ),
+                  const SizedBox(height: 10),
+                  _SettingSegmentRow<AiStarterMode>(
+                    palette: p,
+                    label: tr(lang, 'شروع‌کنندهٔ بازی'),
+                    value: _store.aiStarterMode,
+                    options: [
+                      (AiStarterMode.human, tr(lang, 'من')),
+                      (AiStarterMode.ai, tr(lang, 'ربات')),
+                      (AiStarterMode.alternate, tr(lang, 'نوبتی')),
+                    ],
+                    onChanged: (v) => _store.update(() => _store.aiStarterMode = v),
+                  ),
                 ],
-                selected: {_store.turnTimeLimit},
-                onSelectionChanged: (v) =>
-                    _store.update(() => _store.turnTimeLimit = v.first),
-              ),
+              ],
             ),
-            if (_mode == GameModeId.ai) ...[
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(tr(lang, 'مهره شما')),
-                trailing: SegmentedButton<Side>(
-                  showSelectedIcon: false,
-                  segments: const [
-                    ButtonSegment(value: Side.x, label: Text('X')),
-                    ButtonSegment(value: Side.o, label: Text('O')),
-                  ],
-                  selected: {_store.humanSide},
-                  onSelectionChanged: (v) =>
-                      _store.update(() => _store.humanSide = v.first),
-                ),
-              ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(tr(lang, 'شروع‌کنندهٔ بازی')),
-                trailing: SegmentedButton<AiStarterMode>(
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment(
-                      value: AiStarterMode.human,
-                      label: Text(tr(lang, 'من')),
-                    ),
-                    ButtonSegment(
-                      value: AiStarterMode.ai,
-                      label: Text(tr(lang, 'ربات')),
-                    ),
-                    ButtonSegment(
-                      value: AiStarterMode.alternate,
-                      label: Text(tr(lang, 'نوبتی')),
-                    ),
-                  ],
-                  selected: {_store.aiStarterMode},
-                  onSelectionChanged: (v) =>
-                      _store.update(() => _store.aiStarterMode = v.first),
-                ),
-              ),
-            ],
-          ],
+          ),
         ),
         const SizedBox(height: 16),
         FilledButton.icon(
@@ -865,34 +1054,53 @@ class _DoozAppState extends State<DoozApp> {
               ? null
               : () => _start(nextRound: false),
           icon: const Icon(Icons.play_arrow),
-          label: Text(switch (_mode) {
-            GameModeId.ai => 'بازی با ${bots[_store.selectedBot].name}',
-            GameModeId.local2p => 'شروع بازی دونفره',
-            GameModeId.lan => 'میزبانی با وای‌فای',
-            GameModeId.online => 'ساخت اتاق آنلاین',
-          }),
-          style: FilledButton.styleFrom(minimumSize: const Size(0, 54)),
+          label: Text(
+            switch (_mode) {
+              GameModeId.ai => 'بازی با ${bots[_store.selectedBot].name}',
+              GameModeId.local2p => 'شروع بازی دونفره',
+              GameModeId.lan => 'میزبانی با وای‌فای',
+              GameModeId.online => 'ساخت اتاق آنلاین',
+            },
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+          ),
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, 54),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          ),
         ),
       ],
     );
   }
 
-  Widget _lanLobbyCard() {
+  Widget _lanLobbyCard(DoozPalette p) {
     final net = _lan.networkState;
-    return Card(
+    return DoozCard(
+      palette: p,
       margin: const EdgeInsets.only(top: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Text('هر دو دستگاه را به یک وای‌فای یا هات‌اسپات وصل کنید (بدون اینترنت).'),
-            const SizedBox(height: 8),
-            if (!_lan.supported)
-              const Text('حالت وای‌فای در نسخهٔ Android و دسکتاپ در دسترس است.')
-            else ...[
-              if (net != null)
-                Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'هر دو دستگاه را به یک وای‌فای یا هات‌اسپات وصل کنید (بدون اینترنت).',
+            style: TextStyle(fontSize: 12.5, color: p.muted),
+          ),
+          const SizedBox(height: 10),
+          if (!_lan.supported)
+            Text(
+              'حالت وای‌فای در نسخهٔ Android و دسکتاپ در دسترس است.',
+              style: TextStyle(fontSize: 12.5, color: p.gold, fontWeight: FontWeight.w700),
+            )
+          else ...[
+            if (net != null)
+              Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(
+                  color: p.soft,
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(color: p.line),
+                ),
+                child: Row(
                   children: [
                     Expanded(
                       child: Text(
@@ -903,10 +1111,8 @@ class _DoozAppState extends State<DoozApp> {
                             : 'وای‌فای یا هات‌اسپات متصل نیست.',
                         style: TextStyle(
                           fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: net.vpnActive || !net.ready
-                              ? Colors.amber
-                              : Colors.tealAccent,
+                          fontWeight: FontWeight.w700,
+                          color: net.vpnActive || !net.ready ? p.gold : p.accent,
                         ),
                       ),
                     ),
@@ -916,64 +1122,74 @@ class _DoozAppState extends State<DoozApp> {
                     ),
                   ],
                 ),
-              TextField(
-                controller: _lanNameCtrl,
-                maxLength: 18,
-                decoration: const InputDecoration(
-                  labelText: 'نام نمایشی شما',
-                  border: OutlineInputBorder(),
-                  counterText: '',
-                ),
               ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _lanInviteCtrl,
-                textDirection: TextDirection.ltr,
-                decoration: const InputDecoration(
-                  labelText: 'دعوت‌نامهٔ میزبان',
-                  hintText: '192.168.43.1:45678/ABCDE',
-                  border: OutlineInputBorder(),
-                ),
+            TextField(
+              controller: _lanNameCtrl,
+              maxLength: 18,
+              decoration: const InputDecoration(
+                labelText: 'نام نمایشی شما',
+                isDense: true,
+                border: OutlineInputBorder(),
+                counterText: '',
               ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                children: [
-                  FilledButton.tonal(
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _lanInviteCtrl,
+              textDirection: TextDirection.ltr,
+              decoration: const InputDecoration(
+                labelText: 'دعوت‌نامهٔ میزبان',
+                hintText: '192.168.43.1:45678/ABCDE',
+                isDense: true,
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.tonal(
                     onPressed: _lan.connecting ? null : () => unawaited(_joinLanRoom()),
                     child: const Text('پیوستن با دعوت‌نامه'),
                   ),
-                  FilledButton.tonal(
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: FilledButton.tonal(
                     onPressed: _lan.connecting ? null : () => unawaited(_pasteAndJoinLan()),
                     child: const Text('جای‌گذاری و پیوستن'),
                   ),
-                ],
-              ),
-            ],
-            if (_lanError != null) ...[
-              const SizedBox(height: 8),
-              Text(_lanError!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            ],
-            const ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              title: Text('راهنمای گام‌به‌گام بازی با وای‌فای', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-              children: [
-                ListTile(dense: true, title: Text('۱. یک گوشی هات‌اسپات بسازد و دومی وصل شود، یا هر دو به یک وای‌فای مشترک وصل شوند.')),
-                ListTile(dense: true, title: Text('۲. روی هر دو گوشی VPN را ببندید و در پیام نبود اینترنت اندروید، ماندن روی شبکه را بزنید.')),
-                ListTile(dense: true, title: Text('۳. میزبان «میزبانی با وای‌فای» را بزند تا دعوت‌نامهٔ IP:PORT/CODE ساخته شود.')),
-                ListTile(dense: true, title: Text('۴. مهمان دعوت‌نامه را وارد کرده و «پیوستن» یا «جای‌گذاری و پیوستن» را بزند.')),
+                ),
               ],
             ),
           ],
-        ),
+          if (_lanError != null) ...[
+            const SizedBox(height: 8),
+            Text(_lanError!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          ],
+          const ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: Text('راهنمای گام‌به‌گام بازی با وای‌فای', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+            children: [
+              ListTile(dense: true, title: Text('۱. یک گوشی هات‌اسپات بسازد و دومی وصل شود، یا هر دو به یک وای‌فای مشترک وصل شوند.')),
+              ListTile(dense: true, title: Text('۲. روی هر دو گوشی VPN را ببندید و در پیام نبود اینترنت اندروید، ماندن روی شبکه را بزنید.')),
+              ListTile(dense: true, title: Text('۳. میزبان «میزبانی با وای‌فای» را بزند تا دعوت‌نامهٔ IP:PORT/CODE ساخته شود.')),
+              ListTile(dense: true, title: Text('۴. مهمان دعوت‌نامه را وارد کرده و «پیوستن» یا «جای‌گذاری و پیوستن» را بزند.')),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  Widget _hero() => ClipRRect(
-    borderRadius: BorderRadius.circular(22),
-    child: SizedBox(
-      height: 170,
+  Widget _hero(DoozPalette p) => Container(
+    height: 186,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: const Color(0xff355647)),
+    ),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(21),
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -986,8 +1202,8 @@ class _DoozAppState extends State<DoozApp> {
               gradient: LinearGradient(
                 begin: Alignment.centerRight,
                 end: Alignment.centerLeft,
-                colors: [Color(0xff102d22), Color(0xe3102d22), Color(0x00102d22)],
-                stops: [0, .30, .83],
+                colors: [Color(0xff0b261e), Color(0xe8102a22), Color(0x28102a22)],
+                stops: [0, .38, .88],
               ),
             ),
           ),
@@ -995,13 +1211,27 @@ class _DoozAppState extends State<DoozApp> {
             alignment: AlignmentDirectional.centerStart,
             child: Padding(
               padding: const EdgeInsets.all(20),
-              child: Text(
-                tr(_store.lang, 'نوبتِ یک\nفکر تازه‌ست.'),
-                style: const TextStyle(
-                  color: Color(0xfffff5df),
-                  fontSize: 26,
-                  height: 1.4,
-                  fontWeight: FontWeight.w900,
+              child: SizedBox(
+                width: 260,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tr(_store.lang, 'نوبتِ یک\nفکر تازه‌ست.'),
+                      style: const TextStyle(
+                        color: Color(0xfffff5df),
+                        fontSize: 25,
+                        height: 1.35,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'دوز سه‌تایی تا دوازده‌تایی؛ با هوش مصنوعی یا دوستان',
+                      style: TextStyle(color: Color(0xffdeebdc), fontSize: 12, height: 1.6),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -1011,7 +1241,7 @@ class _DoozAppState extends State<DoozApp> {
     ),
   );
 
-  Widget _matchView() {
+  Widget _matchView(DoozPalette p) {
     final lang = _store.lang;
     final room = _inLanMatch ? _lan.latestRoom : null;
     final baseGame = _replayActive ? _replayFrames[_replayStep] : _activePosition!;
@@ -1030,80 +1260,91 @@ class _DoozAppState extends State<DoozApp> {
           };
 
     final scores = room != null ? room.scores : _sessionScores;
+    final xColor = _store.customXColor ?? const Color(0xfff07167);
+    final oColor = _store.customOColor ?? const Color(0xff52b788);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          alignment: WrapAlignment.spaceBetween,
-          children: [
-            Text(
-              variantName(baseGame.variant),
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (_remainingSec > 0 && !baseGame.ended)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 6),
-                    child: Chip(
-                      avatar: const Icon(Icons.timer_outlined, size: 16),
-                      label: Text('${localizeDigits(lang, _remainingSec)} ث'),
-                    ),
+        const SizedBox(height: 10),
+        DoozCard(
+          palette: p,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  variantName(baseGame.variant),
+                  style: TextStyle(fontWeight: FontWeight.w800, color: p.ink),
+                ),
+              ),
+              if (_remainingSec > 0 && !baseGame.ended)
+                Container(
+                  margin: const EdgeInsetsDirectional.only(end: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: p.soft,
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                IconButton(
-                  tooltip: _store.view3D ? tr(lang, 'نمای دوبعدی') : tr(lang, 'نمای سه‌بعدی'),
-                  onPressed: () => _store.update(() => _store.view3D = !_store.view3D),
-                  icon: Icon(_store.view3D ? Icons.grid_view : Icons.view_in_ar_outlined),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.timer_outlined, size: 15, color: p.gold),
+                      const SizedBox(width: 4),
+                      Text(
+                        '${localizeDigits(lang, _remainingSec)} ث',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: p.ink),
+                      ),
+                    ],
+                  ),
                 ),
-                IconButton(
-                  tooltip: _store.soundMuted ? 'روشن کردن صدا' : 'بی‌صدا',
-                  onPressed: () => _store.update(() => _store.soundMuted = !_store.soundMuted),
-                  icon: Icon(_store.soundMuted ? Icons.volume_off_outlined : Icons.volume_up_outlined),
-                ),
-                IconButton(
-                  tooltip: _roomyBoard ? tr(lang, 'نمای معمولی') : tr(lang, 'نمای بزرگ'),
-                  onPressed: () => setState(() => _roomyBoard = !_roomyBoard),
-                  icon: Icon(_roomyBoard ? Icons.fullscreen_exit : Icons.fullscreen),
-                ),
-              ],
-            ),
-          ],
+              IconButton(
+                tooltip: _store.view3D ? tr(lang, 'نمای دوبعدی') : tr(lang, 'نمای سه‌بعدی'),
+                onPressed: () => _store.update(() => _store.view3D = !_store.view3D),
+                icon: Icon(_store.view3D ? Icons.grid_view : Icons.view_in_ar_outlined, color: p.accent),
+              ),
+              IconButton(
+                tooltip: _store.soundMuted ? 'روشن کردن صدا' : 'بی‌صدا',
+                onPressed: () => _store.update(() => _store.soundMuted = !_store.soundMuted),
+                icon: Icon(_store.soundMuted ? Icons.volume_off_outlined : Icons.volume_up_outlined, color: p.muted),
+              ),
+              IconButton(
+                tooltip: _roomyBoard ? tr(lang, 'نمای معمولی') : tr(lang, 'نمای بزرگ'),
+                onPressed: () => setState(() => _roomyBoard = !_roomyBoard),
+                icon: Icon(_roomyBoard ? Icons.fullscreen_exit : Icons.fullscreen, color: p.muted),
+              ),
+            ],
+          ),
         ),
         if (_inLanMatch && room != null && room.status == 'WAITING' && _lan.inviteString != null)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Text('دعوت‌نامهٔ وای‌فای آماده است:', style: TextStyle(fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 6),
-                  SelectableText(
-                    _lan.inviteString!,
-                    textDirection: TextDirection.ltr,
-                    style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  FilledButton.tonalIcon(
-                    onPressed: () async {
-                      await Clipboard.setData(ClipboardData(text: _lan.inviteString!));
-                    },
-                    icon: const Icon(Icons.copy),
-                    label: const Text('کپی دعوت‌نامهٔ وای‌فای'),
-                  ),
-                ],
-              ),
+          DoozCard(
+            palette: p,
+            margin: const EdgeInsets.only(top: 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('دعوت‌نامهٔ وای‌فای آماده است:', style: TextStyle(fontWeight: FontWeight.bold, color: p.ink)),
+                const SizedBox(height: 6),
+                SelectableText(
+                  _lan.inviteString!,
+                  textDirection: TextDirection.ltr,
+                  style: TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.bold, color: p.accent),
+                ),
+                const SizedBox(height: 8),
+                FilledButton.tonalIcon(
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: _lan.inviteString!));
+                  },
+                  icon: const Icon(Icons.copy),
+                  label: const Text('کپی دعوت‌نامهٔ وای‌فای'),
+                ),
+              ],
             ),
           ),
         if (_lanError != null && _inLanMatch)
           Card(
             color: Theme.of(context).colorScheme.errorContainer,
+            margin: const EdgeInsets.only(top: 10),
             child: Padding(
               padding: const EdgeInsets.all(12),
               child: Column(
@@ -1120,42 +1361,61 @@ class _DoozAppState extends State<DoozApp> {
           ),
         if (_emoteBanner != null)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Chip(label: Text(_emoteBanner!)),
+            padding: const EdgeInsets.only(top: 8),
+            child: Center(child: Chip(label: Text(_emoteBanner!))),
           ),
-        Card(
-          margin: const EdgeInsets.symmetric(vertical: 8),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                Text('X: ${localizeDigits(lang, scores.x)}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                Text('مساوی: ${localizeDigits(lang, scores.draws)}'),
-                Text('O: ${localizeDigits(lang, scores.o)}', style: const TextStyle(fontWeight: FontWeight.bold)),
-              ],
-            ),
+        const SizedBox(height: 10),
+        DoozCard(
+          palette: p,
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              Text(
+                'X: ${localizeDigits(lang, scores.x)}',
+                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: xColor),
+              ),
+              Text(
+                'مساوی: ${localizeDigits(lang, scores.draws)}',
+                style: TextStyle(fontWeight: FontWeight.w600, color: p.muted),
+              ),
+              Text(
+                'O: ${localizeDigits(lang, scores.o)}',
+                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: oColor),
+              ),
+            ],
           ),
         ),
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            statusText,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+        const SizedBox(height: 10),
+        Center(
+          child: Semantics(
+            liveRegion: true,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+              decoration: BoxDecoration(
+                color: p.soft,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: baseGame.winner != null ? p.gold : p.line),
+              ),
+              child: Text(
+                statusText,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: p.ink),
+              ),
+            ),
           ),
         ),
         if (baseGame.expiringIndex != null)
-          const Padding(
-            padding: EdgeInsets.only(top: 4),
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
             child: Text(
               'مهرهٔ قدیمی‌تر کم‌رنگ‌شده با حرکت بعدی حذف می‌شود.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 11),
+              style: TextStyle(fontSize: 11, color: p.muted),
             ),
           ),
         if (baseGame.variant.isMorris) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           PieceTray(
             xInHand: baseGame.inHand[0],
             oInHand: baseGame.inHand[1],
@@ -1164,30 +1424,35 @@ class _DoozAppState extends State<DoozApp> {
             lang: lang,
           ),
         ],
-        const SizedBox(height: 10),
-        DoozBoard(
-          game: baseGame,
-          selected: _selected,
-          hint: _hint,
-          onCell: _selectCell,
-          enabled: !_replayActive &&
-              !_robotTurn &&
-              !baseGame.ended &&
-              (!_inLanMatch || (room?.status == 'PLAYING' && baseGame.turn == _lan.yourRole)),
-          boardTheme: _store.boardTheme,
-          pieceStyle: _store.pieceStyle,
-          customBoardColor: _store.customBoardColor,
-          customXColor: _store.customXColor,
-          customOColor: _store.customOColor,
-          view3D: _store.view3D,
-          lang: lang,
-        ),
         const SizedBox(height: 12),
+        Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: _roomyBoard ? 560 : 400),
+            child: DoozBoard(
+              game: baseGame,
+              selected: _selected,
+              hint: _hint,
+              onCell: _selectCell,
+              enabled: !_replayActive &&
+                  !_robotTurn &&
+                  !baseGame.ended &&
+                  (!_inLanMatch || (room?.status == 'PLAYING' && baseGame.turn == _lan.yourRole)),
+              boardTheme: _store.boardTheme,
+              pieceStyle: _store.pieceStyle,
+              customBoardColor: _store.customBoardColor,
+              customXColor: _store.customXColor,
+              customOColor: _store.customOColor,
+              view3D: _store.view3D,
+              lang: lang,
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
         if (baseGame.ended && !_inLanMatch) ...[
           if (_earnedCoinsThisRound > 0)
             Center(
               child: Chip(
-                avatar: const Icon(Icons.monetization_on_outlined, color: Color(0xffd4aa6b), size: 18),
+                avatar: Icon(Icons.monetization_on_outlined, color: p.gold, size: 18),
                 label: Text('${localizeDigits(lang, _earnedCoinsThisRound)} سکه گرفتی'),
               ),
             ),
@@ -1195,7 +1460,7 @@ class _DoozAppState extends State<DoozApp> {
             Center(
               child: Text(
                 'نشان تازه: ${allBadges.firstWhere((b) => b.id == id).name}',
-                style: const TextStyle(fontWeight: FontWeight.bold),
+                style: TextStyle(fontWeight: FontWeight.bold, color: p.accent),
               ),
             ),
           const SizedBox(height: 8),
@@ -1203,6 +1468,7 @@ class _DoozAppState extends State<DoozApp> {
             onPressed: () => _start(nextRound: true),
             icon: const Icon(Icons.replay),
             label: const Text('دست بعدی'),
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
           ),
           if (_replayFrames.length > 1) ...[
             const SizedBox(height: 8),
@@ -1216,47 +1482,46 @@ class _DoozAppState extends State<DoozApp> {
                 label: Text(tr(lang, 'بازپخش بازی')),
               )
             else
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      IconButton(
-                        onPressed: () => setState(() => _replayStep = 0),
-                        icon: const Icon(Icons.first_page),
-                      ),
-                      IconButton(
-                        onPressed: _replayStep > 0 ? () => setState(() => _replayStep--) : null,
-                        icon: const Icon(Icons.chevron_left),
-                      ),
-                      IconButton(
-                        onPressed: _toggleReplayAuto,
-                        icon: Icon(_replayTimer == null ? Icons.play_arrow : Icons.pause),
-                      ),
-                      IconButton(
-                        onPressed: _replayStep < _replayFrames.length - 1
-                            ? () => setState(() => _replayStep++)
-                            : null,
-                        icon: const Icon(Icons.chevron_right),
-                      ),
-                      IconButton(
-                        onPressed: () =>
-                            setState(() => _replayStep = _replayFrames.length - 1),
-                        icon: const Icon(Icons.last_page),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          _replayTimer?.cancel();
-                          setState(() {
-                            _replayTimer = null;
-                            _replayActive = false;
-                          });
-                        },
-                        child: const Text('خروج'),
-                      ),
-                    ],
-                  ),
+              DoozCard(
+                palette: p,
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton(
+                      onPressed: () => setState(() => _replayStep = 0),
+                      icon: const Icon(Icons.first_page),
+                    ),
+                    IconButton(
+                      onPressed: _replayStep > 0 ? () => setState(() => _replayStep--) : null,
+                      icon: const Icon(Icons.chevron_left),
+                    ),
+                    IconButton(
+                      onPressed: _toggleReplayAuto,
+                      icon: Icon(_replayTimer == null ? Icons.play_arrow : Icons.pause),
+                    ),
+                    IconButton(
+                      onPressed: _replayStep < _replayFrames.length - 1
+                          ? () => setState(() => _replayStep++)
+                          : null,
+                      icon: const Icon(Icons.chevron_right),
+                    ),
+                    IconButton(
+                      onPressed: () =>
+                          setState(() => _replayStep = _replayFrames.length - 1),
+                      icon: const Icon(Icons.last_page),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        _replayTimer?.cancel();
+                        setState(() {
+                          _replayTimer = null;
+                          _replayActive = false;
+                        });
+                      },
+                      child: const Text('خروج'),
+                    ),
+                  ],
                 ),
               ),
           ],
@@ -1280,14 +1545,15 @@ class _DoozAppState extends State<DoozApp> {
           Wrap(
             alignment: WrapAlignment.center,
             spacing: 8,
+            runSpacing: 8,
             children: [
               if (!_inLanMatch) ...[
-                TextButton.icon(
+                OutlinedButton.icon(
                   onPressed: _history.isEmpty ? null : _undo,
-                  icon: const Icon(Icons.undo),
+                  icon: const Icon(Icons.undo, size: 18),
                   label: Text(tr(lang, 'برگشت حرکت')),
                 ),
-                TextButton.icon(
+                OutlinedButton.icon(
                   onPressed: _robotTurn
                       ? null
                       : () {
@@ -1300,12 +1566,12 @@ class _DoozAppState extends State<DoozApp> {
                             });
                           }
                         },
-                  icon: const Icon(Icons.lightbulb_outline),
+                  icon: const Icon(Icons.lightbulb_outline, size: 18),
                   label: Text(tr(lang, 'پیشنهاد حرکت')),
                 ),
-                TextButton.icon(
+                OutlinedButton.icon(
                   onPressed: _restartCurrentRound,
-                  icon: const Icon(Icons.refresh),
+                  icon: const Icon(Icons.refresh, size: 18),
                   label: const Text('شروع مجدد'),
                 ),
               ] else ...[
@@ -1324,22 +1590,179 @@ class _DoozAppState extends State<DoozApp> {
           ),
         if (_recentRounds.isNotEmpty) ...[
           const SizedBox(height: 16),
-          const Text('نتایج دست‌های اخیر', style: TextStyle(fontWeight: FontWeight.bold)),
-          const SizedBox(height: 6),
-          for (final item in _recentRounds.take(5))
-            ListTile(
-              dense: true,
-              title: Text(variantName(item.variant)),
-              subtitle: Text('${localizeDigits(lang, item.moves)} حرکت'),
-              trailing: Text(
-                item.winner == null ? 'مساوی' : 'برد ${item.winner!.symbol}',
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
+          DoozCard(
+            palette: p,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('نتایج دست‌های اخیر', style: TextStyle(fontWeight: FontWeight.w800, color: p.ink)),
+                const SizedBox(height: 8),
+                for (final item in _recentRounds.take(5))
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(variantName(item.variant)),
+                    subtitle: Text('${localizeDigits(lang, item.moves)} حرکت'),
+                    trailing: Text(
+                      item.winner == null ? 'مساوی' : 'برد ${item.winner!.symbol}',
+                      style: TextStyle(fontWeight: FontWeight.bold, color: p.accent),
+                    ),
+                  ),
+              ],
             ),
+          ),
         ],
       ],
     );
   }
+}
+
+class _BotTile extends StatelessWidget {
+  const _BotTile({
+    required this.width,
+    required this.palette,
+    required this.bot,
+    required this.index,
+    required this.locked,
+    required this.selected,
+    required this.lang,
+    required this.onTap,
+  });
+
+  final double width;
+  final DoozPalette palette;
+  final Bot bot;
+  final int index;
+  final bool locked;
+  final bool selected;
+  final AppLang lang;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(15),
+      child: Opacity(
+        opacity: locked ? 0.65 : 1,
+        child: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: selected ? palette.soft : palette.surface,
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(
+              color: selected ? palette.accent : palette.line,
+              width: selected ? 1.5 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 17,
+                backgroundImage: AssetImage('assets/avatars/${bot.avatarAsset}'),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      bot.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
+                        color: selected ? palette.accent : palette.ink,
+                      ),
+                    ),
+                    Text(
+                      locked
+                          ? '${localizeDigits(lang, bot.coins)} سکه'
+                          : bot.style,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        color: locked ? palette.gold : palette.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (locked)
+                Icon(Icons.lock_outline, size: 15, color: palette.gold)
+              else if (selected)
+                Icon(Icons.check_circle, size: 16, color: palette.accent),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _SettingSegmentRow<T> extends StatelessWidget {
+  const _SettingSegmentRow({
+    required this.palette,
+    required this.label,
+    required this.value,
+    required this.options,
+    required this.onChanged,
+  });
+
+  final DoozPalette palette;
+  final String label;
+  final T value;
+  final List<(T, String)> options;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        label,
+        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: palette.muted),
+      ),
+      const SizedBox(height: 6),
+      Row(
+        children: [
+          for (final (i, item) in options.indexed) ...[
+            if (i > 0) const SizedBox(width: 6),
+            Expanded(
+              child: InkWell(
+                onTap: () => onChanged(item.$1),
+                borderRadius: BorderRadius.circular(10),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+                  decoration: BoxDecoration(
+                    color: value == item.$1 ? palette.soft : Colors.transparent,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: value == item.$1 ? palette.accent : palette.line,
+                    ),
+                  ),
+                  child: Text(
+                    item.$2,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: value == item.$1 ? palette.accent : palette.ink,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    ],
+  );
 }
 
 extension _FirstOrNullIter<T> on Iterable<T> {
