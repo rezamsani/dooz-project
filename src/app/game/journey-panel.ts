@@ -64,9 +64,9 @@ import { StoreService } from './store.service';
     </fieldset>
   `,
   styles: `
-    :host { display: block; margin-bottom: 22px; }
+    :host { display: block; margin-block: 18px 22px; }
     .roster { min-inline-size: 0; }
-    legend { margin-bottom: 12px; font-size: 14px; font-weight: 800; }
+    legend { margin: 0 4px 12px; font-size: 14px; font-weight: 800; }
     .roster-progress { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 8px 14px; margin-bottom: 10px; padding: 10px 12px; border: 1px solid var(--line);
       border-radius: 14px; background: var(--soft); color: var(--ink); font-size: 11px; }
