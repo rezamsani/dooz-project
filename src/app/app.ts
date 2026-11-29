@@ -1119,16 +1119,27 @@ export class App {
     void this.onlineClient.hostLocal({ ...options, avatar: { ...options.avatar, gravatarHash: null } });
   }
 
+  private lastLanInvite = '';
+
   joinWifiRoom(): void {
     this.soundFx.playClick();
     this.lastOnlineTurnKey = '';
     this.lastOnlineStatus = null;
+    const rawInvite = this.lanInviteControl.value.trim() || this.lastLanInvite;
+    const parsed = parseLanInvite(rawInvite);
+    if (parsed) {
+      this.lastLanInvite = `${parsed.address}:${parsed.port}/${parsed.code}`;
+      this.lanInviteControl.setValue(this.lastLanInvite);
+    }
     const name = this.playerNameControl.value.trim() || this.profile.name() || this.i18n.text('بازیکن ۲');
-    void this.onlineClient.joinLocal(this.lanInviteControl.value, name,
+    void this.onlineClient.joinLocal(rawInvite, name,
       { ...this.profile.avatar(), gravatarHash: null }, this.twelveBilling.canPlay());
   }
 
   reconnectWifiRoom(): void {
+    if (this.lastLanInvite && !this.lanInviteControl.value.trim()) {
+      this.lanInviteControl.setValue(this.lastLanInvite);
+    }
     this.gameState.set('TITLE_MENU');
     this.homeTab.set('play');
     this.joinWifiRoom();

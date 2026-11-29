@@ -397,12 +397,12 @@ import { TwelveBilling } from './twelve-billing';
     }
     .daily-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .daily-ico {
-      width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 12px;
+      width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 12px;
       background: linear-gradient(135deg, #f7b733, #f07a1f); color: #fff;
     }
     .daily-ico app-dooz-icon { width: 18px; height: 18px; }
-    .daily-bar strong { display: block; font-size: 12.5px; font-weight: 800; color: #fff; }
-    .daily-bar span { display: block; font-size: 10.5px; color: rgba(226, 232, 240, .86); margin-top: 1px; }
+    .daily-info > div > strong { display: block; font-size: 12.5px; font-weight: 800; color: #fff; }
+    .daily-info > div > span { display: block; font-size: 10.5px; color: rgba(226, 232, 240, .86); margin-top: 1px; }
     .daily-btn {
       min-height: 38px; padding: 0 14px; border-radius: 999px;
       background: #fff; color: #0f3c6e; font-size: 11.5px; font-weight: 850; white-space: nowrap;
@@ -599,7 +599,10 @@ export class StorePanel {
 
   readonly tab = signal<ItemCategory>('piece');
   readonly feedback = signal<string | null>(null);
-  readonly storeAdClaimed = signal<boolean>(false);
+  readonly storeAdKey = computed(() => `store-ad-${this.coins.today()}`);
+  readonly storeAdClaimed = computed(() =>
+    this.coins.wallet().claimedRewardedAdRounds.includes(this.storeAdKey()),
+  );
   readonly qaCodeControl = new FormControl<string>('', { nonNullable: true });
   readonly qaError = signal<string | null>(null);
   private secretTapCount = 0;
@@ -639,9 +642,7 @@ export class StorePanel {
 
   claimStoreAdBonus(): void {
     if (this.storeAdClaimed()) return;
-    const todayKey = `store-ad-${new Date().toISOString().slice(0, 10)}`;
-    const bonus = this.coins.claimRewardedAdBonus(todayKey, 25);
-    this.storeAdClaimed.set(true);
+    const bonus = this.coins.claimRewardedAdBonus(this.storeAdKey(), 25);
     if (bonus > 0) {
       this.sound.playCoinReward();
       this.feedback.set(`+${this.n(bonus)} سکه هدیهٔ تبلیغ به کیف‌پول اضافه شد!`);
@@ -769,6 +770,9 @@ export class StorePanel {
   claimDaily(): void {
     const earned = this.coins.claimDailyReward();
     if (earned > 0) {
+      const streakDay = this.coins.wallet().dailyStreakDay;
+      if (streakDay >= 3) this.store.grantAchievement('daily_3');
+      if (streakDay >= 7) this.store.grantAchievement('daily_7');
       this.sound.playCoinReward();
       this.feedback.set(`+${this.n(earned)} سکهٔ پاداش روزانه دریافت شد!`);
     }

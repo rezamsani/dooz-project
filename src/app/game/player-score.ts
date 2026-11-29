@@ -9,6 +9,7 @@ export interface MatchResult {
 }
 export interface PlayerRecord {
   wins: number; losses: number; draws: number;
+  /** @deprecated Kept for legacy storage migration; live wallet balance is managed by CoinService. */
   coins: number;
   currentStreak: number; bestStreak: number;
   processedMatchIds: string[];

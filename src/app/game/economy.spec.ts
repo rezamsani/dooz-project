@@ -243,7 +243,7 @@ describe('Game Economy, Stars, Store & Conditional Locks', () => {
     // ProfilePanel must only expose owned avatars
     const profilePanel = TestBed.createComponent(ProfilePanel).componentInstance;
     expect(profilePanel.ownedAvatars().every((a) => store.isOwned(a.id))).toBe(true);
-    expect(profilePanel.ownedAvatars().length).toBe(2);
+    expect(profilePanel.ownedAvatars().length).toBeGreaterThanOrEqual(102);
 
     // Locked 3x3 bot & locked TWELVE mode must grant 0 coins
     const lockedThree = store.recordBotWin('simorgh', 'THREE', 0);

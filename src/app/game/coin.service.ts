@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
-import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { DeviceStorage } from './device-storage';
 import { ECONOMY_CONFIG } from './economy.config';
 import { tehranDay } from './learning-engine';
@@ -97,10 +97,14 @@ export class CoinService {
   readonly tamperDetected = signal<boolean>(false);
   readonly balance = computed(() => this.wallet().balance);
 
-  readonly canClaimDaily = computed(() => this.wallet().lastDailyDate !== tehranDay());
+  readonly today = signal<string>(tehranDay());
+  readonly canClaimDaily = computed(() => {
+    const last = this.wallet().lastDailyDate;
+    return !last || daysBetweenIso(last, this.today()) > 0;
+  });
   readonly nextDailyDay = computed(() => {
     const w = this.wallet();
-    const today = tehranDay();
+    const today = this.today();
     if (!w.lastDailyDate) return 1;
     const diff = daysBetweenIso(w.lastDailyDate, today);
     if (diff === 0) return Math.max(1, w.dailyStreakDay);
@@ -114,6 +118,13 @@ export class CoinService {
 
   constructor() {
     this.load();
+    if (isPlatformBrowser(this.platformId)) {
+      const timer = setInterval(() => {
+        const day = tehranDay();
+        if (day !== this.today()) this.today.set(day);
+      }, 60_000);
+      inject(DestroyRef).onDestroy(() => clearInterval(timer));
+    }
   }
 
   private load(): void {
@@ -182,8 +193,8 @@ export class CoinService {
 
   claimDailyReward(today = tehranDay()): number {
     const prev = this.wallet();
-    if (prev.lastDailyDate === today) return 0;
     const diff = prev.lastDailyDate ? daysBetweenIso(prev.lastDailyDate, today) : 999;
+    if (prev.lastDailyDate && diff <= 0) return 0;
     const nextDay = diff === 1
       ? (prev.dailyStreakDay % ECONOMY_CONFIG.dailyLoginRewards.length) + 1
       : 1;

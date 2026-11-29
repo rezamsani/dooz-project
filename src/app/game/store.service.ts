@@ -178,10 +178,10 @@ export class StoreService {
       const raw = JSON.parse(rawText) as Partial<StoreProgressState>;
       if (!raw || typeof raw !== 'object') return;
       const validIds = new Set(this.catalog.items.map((item) => item.id));
-      const owned = new Set(this.starterIds);
+      const storedOwned = new Set<string>();
       if (Array.isArray(raw.ownedIds)) {
         for (const id of raw.ownedIds) {
-          if (typeof id === 'string' && validIds.has(id)) owned.add(id);
+          if (typeof id === 'string' && validIds.has(id)) storedOwned.add(id);
         }
       }
       const sanitizeRecords = (src: unknown): Record<string, BotVariantRecord> => {
@@ -202,7 +202,7 @@ export class StoreService {
         return out;
       };
       const candidate: Omit<StoreProgressState, 'signature'> = {
-        ownedIds: [...owned],
+        ownedIds: [...storedOwned],
         unlockedAchievements: Array.isArray(raw.unlockedAchievements)
           ? raw.unlockedAchievements.filter((x): x is string => typeof x === 'string')
           : [],
@@ -222,7 +222,13 @@ export class StoreService {
         this.persist(fresh);
         return;
       }
-      this.state.set({ ...candidate, signature: expected });
+      // Merge any newly added starter items after verifying the saved signature
+      const mergedOwned = new Set([...storedOwned, ...this.starterIds]);
+      const upgraded = mergedOwned.size !== storedOwned.size;
+      const finalBase: Omit<StoreProgressState, 'signature'> = { ...candidate, ownedIds: [...mergedOwned] };
+      const finalSigned: StoreProgressState = { ...finalBase, signature: signStoreState(finalBase) };
+      this.state.set(finalSigned);
+      if (upgraded) this.persist(finalSigned);
     } catch {
       this.state.set(initialStoreState(this.starterIds));
     }

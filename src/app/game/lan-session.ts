@@ -51,7 +51,8 @@ export async function openLanSettings(target: LanSettingsTarget, native: LanPlug
 }
 
 export function parseLanInvite(value: string): LocalInvite | null {
-  const digits = value.trim().replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) & 15));
+  const cleaned = value.replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\s]+/g, '');
+  const digits = cleaned.replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) & 15));
   const match = /^((?:[0-9]{1,3}\.){3}[0-9]{1,3}):([0-9]{1,5})\/([A-HJ-NP-Z2-9]{5})$/i.exec(digits);
   if (!match) return null;
   const parts = match[1].split('.').map(Number);
@@ -74,6 +75,7 @@ export class LanSession {
   private guestId: number | null = null;
   private lastGuestIdentity: { invite: string; token: string } | null = null;
   private activeInvite = '';
+  private sendQueue: Promise<void> = Promise.resolve();
 
   constructor(
     private readonly receive: (msg: ServerWsMessage) => void,
@@ -121,7 +123,13 @@ export class LanSession {
     if (this.coordinator && this.hostPeer) {
       this.coordinator.receive(this.hostPeer, text);
     } else if (this.guestId !== null) {
-      void this.native.send({ id: this.guestId, message: text }).catch(() => {});
+      const targetId = this.guestId;
+      const rev = this.revision;
+      this.sendQueue = this.sendQueue
+        .then(() => (rev === this.revision && this.guestId === targetId
+          ? this.native.send({ id: targetId, message: text })
+          : undefined))
+        .catch(() => {});
     }
   }
 

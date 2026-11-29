@@ -106,6 +106,9 @@ export class OnlineClient {
   async hostLocal(options: CreateOptions): Promise<void> {
     if (!this.localSupported || this.connectionStatus() === 'CONNECTING') return;
     const attempt = this.beginLocal();
+    this.joinTimeout = setTimeout(() => {
+      if (attempt === this.localAttempt) this.failLocal('میزبانی وای‌فای زمان‌بر شد. وای‌فای یا هات‌اسپات را بررسی کن.');
+    }, 8500);
     try {
       await this.lan.host({ type: 'room:create', ...options }, endpoint => {
         this.localEndpoint.set(`${endpoint.address}:${endpoint.port}`);

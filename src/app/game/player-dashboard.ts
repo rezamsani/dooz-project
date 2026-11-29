@@ -167,14 +167,15 @@ import { PlayerAvatarComponent } from './player-avatar';
       padding: 11px 12px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow);
     }
     .kpi-ico {
-      width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 13px;
+      width: 40px; height: 40px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 13px;
     }
     .kpi-ico app-dooz-icon { width: 20px; height: 20px; }
     .kpi-blue { color: #1b8fd6; background: rgba(27, 143, 214, .14); }
     .kpi-green { color: #1fa971; background: rgba(31, 169, 113, .15); }
-    .kpi-card span { display: block; font-size: 11px; color: var(--muted); font-weight: 650; }
-    .kpi-card strong { display: block; font-size: 24px; line-height: 1.15; font-weight: 900; color: var(--ink); margin-top: 2px; }
-    .kpi-card small { font-size: 14px; font-weight: 800; }
+    .kpi-card > div { min-width: 0; }
+    .kpi-card > div > span { display: block; font-size: 11px; color: var(--muted); font-weight: 650; }
+    .kpi-card > div > strong { display: block; font-size: 24px; line-height: 1.15; font-weight: 900; color: var(--ink); margin-top: 2px; }
+    .kpi-card > div > strong small { font-size: 14px; font-weight: 800; }
 
     .surface-card {
       padding: 15px 16px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow);
@@ -199,7 +200,7 @@ import { PlayerAvatarComponent } from './player-avatar';
       border-radius: 20px; padding: 14px; background: var(--surface); box-shadow: var(--shadow);
     }
     .streak-ico {
-      width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 13px;
+      width: 40px; height: 40px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 13px;
     }
     .streak-ico app-dooz-icon { width: 20px; height: 20px; }
     .s-flame { color: #f07a1f; background: rgba(240, 122, 31, .16); }

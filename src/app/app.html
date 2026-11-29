@@ -200,7 +200,7 @@
                   </div>
                   <label>{{ 'نام نمایشی شما' | t }}<input [formControl]="playerNameControl" maxlength="18" autocomplete="nickname" /></label>
                   <form (submit)="$event.preventDefault(); joinWifiRoom()">
-                    <label>{{ 'دعوت‌نامهٔ میزبان' | t }}<input dir="ltr" [formControl]="lanInviteControl" placeholder="192.168.1.10:45678/ABCDE" maxlength="28" autocapitalize="characters" autocomplete="off" spellcheck="false" /></label>
+                    <label>{{ 'دعوت‌نامهٔ میزبان' | t }}<input dir="ltr" [formControl]="lanInviteControl" placeholder="192.168.1.10:45678/ABCDE" maxlength="48" autocapitalize="characters" autocomplete="off" spellcheck="false" /></label>
                     <div class="wifi-shortcuts">
                       <button type="submit" class="wifi-join" [disabled]="onlineClient.connectionStatus() === 'CONNECTING'">{{ 'پیوستن با دعوت‌نامه' | t }}</button>
                       <button type="button" class="wifi-join" [disabled]="onlineClient.connectionStatus() === 'CONNECTING'" (click)="pasteAndJoinWifiRoom()">{{ 'جای‌گذاری و پیوستن' | t }}</button>
