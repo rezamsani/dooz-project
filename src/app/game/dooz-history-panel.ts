@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, output } from '@angular/core';
 import { TranslatePipe } from '../i18n';
+import { AdSlotComponent } from '../ui/ad-slot';
 import { DoozIcon, DoozIconName } from '../ui/dooz-icon';
 import { GameVariant } from './dooz.types';
 
@@ -8,6 +9,7 @@ interface HistoryEra {
   readonly title: string;
   readonly summary: string;
   readonly icon: DoozIconName;
+  readonly tone: 'amber' | 'blue' | 'violet' | 'emerald';
 }
 
 interface VariantEvolution {
@@ -24,6 +26,7 @@ const HISTORY_ERAS: readonly HistoryEra[] = [
     summary:
       'کهن‌ترین نقشه‌های سه‌خطی دوز روی سنگ‌های معبد قُرنه در مصر باستان و تخته‌سنگ‌های تاریخی در فلات ایران و بین‌النهرین کشف شده‌اند.',
     icon: 'arch',
+    tone: 'amber',
   },
   {
     era: 'دوران روم و جاده ابریشم',
@@ -31,6 +34,7 @@ const HISTORY_ERAS: readonly HistoryEra[] = [
     summary:
       'رومیان آن را «مِرِلوس» می‌نامیدند؛ بازرگانان و کاروان‌ها در امتداد جاده ابریشم شکل ۹ تایی و ۱۲ تایی آن را در ایران، خاورمیانه و اروپا گسترش دادند.',
     icon: 'online',
+    tone: 'blue',
   },
   {
     era: 'فرهنگ و زبان فارسی',
@@ -38,6 +42,7 @@ const HISTORY_ERAS: readonly HistoryEra[] = [
     summary:
       'واژه «دوز» در فارسی به معنی ردیف و جفت‌وجور کردن است؛ هرگاه سه مهره هم‌ردیف شوند «دوز» شکل می‌گیرد. سده‌ها این بازی با سنگ‌ریزه یا چوب در حیاط‌ها و قهوه‌خانه‌ها بازی می‌شد.',
     icon: 'carpet',
+    tone: 'violet',
   },
   {
     era: '۱۹۹۳ میلادی',
@@ -45,6 +50,7 @@ const HISTORY_ERAS: readonly HistoryEra[] = [
     summary:
       'رالف گَسر با محاسبات رایانه‌ای حدود ۱۰ میلیارد وضعیت قانونی دوز ۹ تایی را بررسی کرد و ثابت نمود در بازی بی‌نقصِ دو طرف، نتیجه همیشه مساوی می‌شود.',
     icon: 'strategy',
+    tone: 'emerald',
   },
 ];
 
@@ -72,15 +78,15 @@ const VARIANT_EVOLUTION: readonly VariantEvolution[] = [
 @Component({
   selector: 'app-dooz-history-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, DoozIcon],
+  imports: [TranslatePipe, DoozIcon, AdSlotComponent],
   template: `
     <section class="history-panel animate-panel-in" [attr.aria-label]="'تاریخچهٔ بازی دوز' | t">
-      <button class="back flex items-center gap-2" type="button" (click)="back.emit()">
+      <button class="back" type="button" (click)="back.emit()">
         <app-dooz-icon name="arrow" class="rtl:rotate-180" />
-        {{ 'برگشت به بازی' | t }}
+        <span>{{ 'برگشت به بازی' | t }}</span>
       </button>
 
-      <div class="heading">
+      <div class="heading-card">
         <span class="eyebrow">{{ 'از سنگ‌نگاره‌های باستانی تا امروز' | t }}</span>
         <h1>{{ 'تاریخچهٔ دوز' | t }}</h1>
         <p>
@@ -91,7 +97,7 @@ const VARIANT_EVOLUTION: readonly VariantEvolution[] = [
       <ol class="timeline">
         @for (item of eras; track item.title) {
           <li class="era-card">
-            <div class="era-icon" aria-hidden="true">
+            <div class="era-icon" [class]="'tone-' + item.tone" aria-hidden="true">
               <app-dooz-icon [name]="item.icon" />
             </div>
             <div class="era-body">
@@ -116,150 +122,103 @@ const VARIANT_EVOLUTION: readonly VariantEvolution[] = [
                 <strong>{{ item.name | t }}</strong>
                 <small>{{ item.detail | t }}</small>
               </span>
-              <app-dooz-icon name="play" class="play-arrow" />
+              <span class="play-pill"><app-dooz-icon name="play" /></span>
             </button>
           }
         </div>
       </div>
+
+      <app-ad-slot
+        slotId="history-bottom-banner"
+        variant="banner"
+        badgeText="تبلیغات"
+        networkHint="Banner 320×50"
+        title="فضای تبلیغاتی بخش تاریخچه"
+        subtitle="بنر سبک و غیرمزاحم در انتهای مطالعهٔ تاریخچهٔ بازی"
+        ctaLabel="مشاهده"
+      />
     </section>
   `,
   styles: `
-    :host {
-      display: block;
-    }
+    :host { display: block; }
+    .history-panel { display: flex; flex-direction: column; gap: 14px; }
+
     .back {
-      display: flex;
-      min-height: 44px;
-      color: var(--muted);
-      font-size: 12px;
-      margin-bottom: 12px;
+      align-self: flex-start;
+      display: inline-flex; align-items: center; gap: 7px;
+      min-height: 40px; padding: 0 14px; border-radius: 999px;
+      background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 750;
+      box-shadow: var(--shadow); transition: transform .14s;
+    }
+    .back:active { transform: scale(.96); }
+
+    .heading-card {
+      position: relative; overflow: hidden;
+      padding: 20px; border-radius: 24px;
+      background: linear-gradient(135deg, #1b2845 0%, #3b4b8c 65%, #7c5cfc 130%);
+      color: #f8fafc; box-shadow: 0 12px 28px rgba(91, 108, 240, .25);
     }
     .eyebrow {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--accent);
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: rgba(255, 255, 255, .16); color: #ffe08a;
+      font-size: 10.5px; font-weight: 800;
     }
-    .heading h1 {
-      font-size: 30px;
-      font-weight: 900;
-      margin-block: 8px 10px;
-    }
-    .heading p {
-      font-size: 13px;
-      line-height: 1.95;
-      color: var(--muted);
-    }
+    .heading-card h1 { font-size: 28px; font-weight: 900; margin: 10px 0 8px; letter-spacing: -.02em; }
+    .heading-card p { font-size: 12.5px; line-height: 1.9; color: rgba(241, 245, 249, .88); margin: 0; }
+
     .timeline {
-      display: grid;
-      gap: 12px;
-      margin-block: 22px;
-      padding: 0;
-      list-style: none;
+      display: grid; gap: 10px; margin: 0; padding: 0; list-style: none;
     }
     .era-card {
-      display: grid;
-      grid-template-columns: 42px minmax(0, 1fr);
-      gap: 12px;
-      align-items: start;
-      padding: 15px;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: var(--surface);
+      display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 13px; align-items: start;
+      padding: 15px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow);
     }
     .era-icon {
-      display: grid;
-      place-items: center;
-      width: 42px;
-      height: 42px;
-      border-radius: 13px;
-      background: var(--soft);
-      color: var(--gold, var(--accent));
+      display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; color: #fff;
     }
+    .era-icon app-dooz-icon { width: 21px; height: 21px; }
+    .tone-amber { background: linear-gradient(135deg, #f7b733, #f07a1f); }
+    .tone-blue { background: linear-gradient(135deg, #2aabee, #1a86d8); }
+    .tone-violet { background: linear-gradient(135deg, #8e6cf6, #5b6cf0); }
+    .tone-emerald { background: linear-gradient(135deg, #2fc27a, #169c64); }
+
     .era-date {
-      display: block;
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 4px;
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      background: var(--soft); color: var(--accent);
+      font-size: 10px; font-weight: 800; margin-bottom: 6px;
     }
-    .era-body h2 {
-      font-size: 14px;
-      font-weight: 800;
-      margin: 0 0 6px;
-    }
-    .era-body p {
-      font-size: 12px;
-      line-height: 1.85;
-      color: var(--muted);
-      margin: 0;
-    }
+    .era-body h2 { font-size: 14px; font-weight: 850; margin: 0 0 5px; color: var(--ink); }
+    .era-body p { font-size: 12px; line-height: 1.85; color: var(--muted); margin: 0; }
+
     .variants-box {
-      padding: 16px;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: var(--surface);
+      padding: 16px; border-radius: 22px; background: var(--surface); box-shadow: var(--shadow);
     }
     .variants-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
+      display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px;
     }
-    .variants-head h2 {
-      font-size: 14px;
-      font-weight: 800;
-      margin: 0;
-    }
-    .variants-head span {
-      font-size: 11px;
-      color: var(--muted);
-    }
-    .variants-list {
-      display: grid;
-      gap: 9px;
-    }
+    .variants-head h2 { font-size: 14.5px; font-weight: 850; margin: 0; color: var(--ink); }
+    .variants-head span { font-size: 11px; color: var(--muted); font-weight: 650; }
+    .variants-list { display: grid; gap: 9px; }
     .variant-card {
-      display: grid;
-      grid-template-columns: 40px minmax(0, 1fr) 20px;
-      align-items: center;
-      gap: 11px;
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: var(--canvas);
-      text-align: start;
-      transition: border-color 0.15s, background 0.15s;
+      display: grid; grid-template-columns: 44px minmax(0, 1fr) 34px; align-items: center; gap: 12px;
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 16px;
+      background: var(--canvas); text-align: start;
+      transition: transform .14s, border-color .15s, background .15s;
     }
-    .variant-card:hover {
-      border-color: var(--accent);
-      background: var(--soft);
-    }
+    .variant-card:hover { border-color: var(--accent); background: var(--soft); }
+    .variant-card:active { transform: scale(.985); }
     .variant-card b {
-      display: grid;
-      place-items: center;
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
-      background: var(--soft);
-      color: var(--accent);
-      font-size: 18px;
+      display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px;
+      background: var(--grad); color: #fff; font-size: 19px; font-weight: 900;
+      box-shadow: 0 4px 10px rgba(42, 171, 238, .25);
     }
-    .variant-card strong {
-      display: block;
-      font-size: 13px;
-      font-weight: 800;
+    .variant-card strong { display: block; font-size: 13.5px; font-weight: 850; color: var(--ink); }
+    .variant-card small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+    .play-pill {
+      width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--surface); color: var(--accent); box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
     }
-    .variant-card small {
-      display: block;
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .play-arrow {
-      color: var(--accent);
-    }
+    .play-pill app-dooz-icon { width: 16px; height: 16px; }
   `,
 })
 export class DoozHistoryPanel {

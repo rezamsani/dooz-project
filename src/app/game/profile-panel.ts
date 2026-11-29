@@ -15,69 +15,149 @@ import { DoozIcon } from '../ui/dooz-icon';
   template: `
     <section class="profile-card" [attr.aria-label]="'پروفایل من' | t">
       <div class="profile-heading">
-        <app-player-avatar [avatar]="profile.avatar()" [label]="'عکس پروفایل شما' | t"
-          (imageLoaded)="feedback.set('عکس Gravatar دریافت شد.')"
-          (imageUnavailable)="feedback.set('عکس در دسترس نیست؛ فعلاً آواتار کارتونی نمایش داده می‌شود.')" />
-        <div><h2>{{ profile.name() || ('بازیکن دوز' | t) }}</h2><p>{{ 'یک چهره برای میز بازی‌ات انتخاب کن.' | t }}</p></div>
+        <div class="avatar-ring">
+          <app-player-avatar [avatar]="profile.avatar()" [label]="'عکس پروفایل شما' | t"
+            (imageLoaded)="feedback.set('عکس Gravatar دریافت شد.')"
+            (imageUnavailable)="feedback.set('عکس در دسترس نیست؛ فعلاً آواتار کارتونی نمایش داده می‌شود.')" />
+        </div>
+        <div>
+          <h2>{{ profile.name() || ('بازیکن دوز' | t) }}</h2>
+          <p>{{ 'یک چهره برای میز بازی‌ات انتخاب کن.' | t }}</p>
+        </div>
       </div>
-      <form (submit)="$event.preventDefault(); saveName()">
+
+      <form class="name-form" (submit)="$event.preventDefault(); saveName()">
         <label for="profile-name">{{ 'نام بازیکن' | t }}</label>
-        <div class="input-row"><input id="profile-name" autocomplete="nickname" maxlength="18" [placeholder]="'دوست داری چی صدات کنیم؟' | t" [formControl]="nameControl" /><button type="submit">{{ 'ذخیره' | t }}</button></div>
+        <div class="input-row">
+          <input id="profile-name" autocomplete="nickname" maxlength="18" [placeholder]="'دوست داری چی صدات کنیم؟' | t" [formControl]="nameControl" />
+          <button type="submit" class="primary-btn">{{ 'ذخیره' | t }}</button>
+        </div>
       </form>
-      <fieldset><legend>{{ 'آواتارهای بازشده' | t }}</legend>
+
+      <fieldset>
+        <legend>{{ 'آواتارهای بازشده' | t }}</legend>
         <div class="avatar-options">
-          @for (item of ownedAvatars(); track item.id; let i = $index) {
-            <button type="button" [class.selected]="profile.avatar().cartoon === item.assetId && !profile.avatar().gravatarHash"
-              [attr.aria-pressed]="profile.avatar().cartoon === item.assetId && !profile.avatar().gravatarHash"
+          @for (item of ownedAvatars(); track item.id) {
+            @let isSelected = profile.avatar().cartoon === item.assetId && !profile.avatar().gravatarHash;
+            <button type="button" [class.selected]="isSelected"
+              [attr.aria-pressed]="isSelected"
               [attr.aria-label]="item.name | t"
               (click)="selectOwnedAvatar(item.id)">
               <img [src]="cartoonUrl($any(item.assetId))" [alt]="item.name | t" width="192" height="192" />
+              @if (isSelected) {
+                <span class="check-dot" aria-hidden="true"><app-dooz-icon name="check" /></span>
+              }
             </button>
           }
         </div>
       </fieldset>
-      <details [open]="!!profile.avatar().gravatarHash">
-        <summary>{{ 'عکس خودت از Gravatar' | t }} <app-dooz-icon name="chevron" /></summary>
-        <p>{{ 'اگر در' | t }} <a href="https://gravatar.com" target="_blank" rel="noopener noreferrer">Gravatar</a> {{ 'عکس داری، ایمیل همون حساب رو وارد کن.' | t }}</p>
-        <form (submit)="$event.preventDefault(); connectGravatar()">
-          <label for="gravatar-email">{{ 'ایمیل Gravatar' | t }}</label>
-          <input id="gravatar-email" type="email" dir="ltr" autocomplete="email" maxlength="254" placeholder="you@example.com" [formControl]="emailControl" [attr.aria-invalid]="emailControl.touched && emailControl.invalid" />
-          @if (emailControl.touched && emailControl.invalid) { <p class="error" role="alert">{{ 'یک آدرس ایمیل معتبر وارد کن.' | t }}</p> }
-          <button class="connect-button" type="submit">{{ 'دریافت عکس پروفایل' | t }}</button>
-        </form>
-        <p>{{ 'ایمیل ذخیره نمی‌شود. اگر عکسی پیدا نشه، آواتار کارتونی‌ات نمایش داده می‌شه.' | t }}</p>
-        @if (profile.avatar().gravatarHash) { <button class="remove-button" type="button" (click)="profile.useCartoon(profile.avatar().cartoon); emailControl.reset(); feedback.set('عکس Gravatar حذف شد.')">{{ 'استفاده از آواتار کارتونی' | t }}</button> }
+
+      <details class="gravatar-box" [open]="!!profile.avatar().gravatarHash">
+        <summary>
+          <span class="sum-left"><app-dooz-icon name="online" />{{ 'عکس خودت از Gravatar' | t }}</span>
+          <app-dooz-icon name="chevron" class="chev" />
+        </summary>
+        <div class="gravatar-body">
+          <p>{{ 'اگر در' | t }} <a href="https://gravatar.com" target="_blank" rel="noopener noreferrer">Gravatar</a> {{ 'عکس داری، ایمیل همون حساب رو وارد کن.' | t }}</p>
+          <form (submit)="$event.preventDefault(); connectGravatar()">
+            <label for="gravatar-email">{{ 'ایمیل Gravatar' | t }}</label>
+            <input id="gravatar-email" type="email" dir="ltr" autocomplete="email" maxlength="254" placeholder="you@example.com" [formControl]="emailControl" [attr.aria-invalid]="emailControl.touched && emailControl.invalid" />
+            @if (emailControl.touched && emailControl.invalid) {
+              <p class="error" role="alert">{{ 'یک آدرس ایمیل معتبر وارد کن.' | t }}</p>
+            }
+            <button class="connect-button" type="submit">{{ 'دریافت عکس پروفایل' | t }}</button>
+          </form>
+          <p class="hint-note">{{ 'ایمیل ذخیره نمی‌شود. اگر عکسی پیدا نشه، آواتار کارتونی‌ات نمایش داده می‌شه.' | t }}</p>
+          @if (profile.avatar().gravatarHash) {
+            <button class="remove-button" type="button" (click)="profile.useCartoon(profile.avatar().cartoon); emailControl.reset(); feedback.set('عکس Gravatar حذف شد.')">{{ 'استفاده از آواتار کارتونی' | t }}</button>
+          }
+        </div>
       </details>
-      @if (feedback()) { <p class="feedback" role="status">{{ (feedback() | t) }}</p> }
+
+      @if (feedback()) {
+        <p class="feedback" role="status">{{ (feedback() | t) }}</p>
+      }
     </section>
   `,
   styles: `
-    :host { display:block; margin-bottom:24px; }
-    .profile-card { padding:20px; border:1px solid var(--line); border-radius:22px; background:var(--surface); }
-    .profile-heading { display:flex; align-items:center; gap:14px; margin-bottom:22px; }
-    .profile-heading app-player-avatar { width:68px; height:68px; }
-    h2 { font-size:17px; font-weight:800; overflow-wrap:anywhere; }
-    p { font-size:12px; line-height:1.9; color:var(--muted); margin-top:8px; }
-    label,legend { display:block; font-size:12px; font-weight:700; margin-bottom:10px; }
-    input { min-width:0; width:100%; min-height:46px; border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:var(--canvas); color:var(--ink); font:inherit; font-size:13px; }
-    .input-row { display:flex; gap:8px; }
-    button { min-height:44px; padding:8px 14px; border-radius:12px; font-size:12px; font-weight:700; background:var(--soft); color:var(--accent); }
-    fieldset { margin-block:22px; }
-    .avatar-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
-    .avatar-options button { padding:6px; border:2px solid transparent; background:var(--canvas); }
-    .avatar-options .selected { border-color:var(--accent); background:var(--soft); }
-    .avatar-options img { display:block; width:64px; height:64px; max-width:100%; border-radius:50%; margin:auto; }
-    details { border-top:1px solid var(--line); padding-top:8px; }
-    summary { min-height:44px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; font-size:13px; font-weight:700; list-style:none; }
-    summary::-webkit-details-marker { display:none; }
-    summary app-dooz-icon { color:var(--accent); }
-    details[open] > summary app-dooz-icon { transform:rotate(180deg); }
-    details form { margin-top:16px; }
-    a { color:var(--accent); text-decoration:underline; }
-    .connect-button { width:100%; margin-top:10px; }
-    .remove-button { background:transparent; text-decoration:underline; margin-top:8px; }
-    .feedback { padding-top:8px; }.error { color:#e56868; }
-    button:focus-visible,input:focus-visible,summary:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+    :host { display: block; padding-bottom: 16px; }
+    .profile-card { padding: 6px 2px 4px; display: flex; flex-direction: column; gap: 18px; }
+    .profile-heading { display: flex; align-items: center; gap: 14px; }
+    .avatar-ring {
+      padding: 3px; border-radius: 50%; flex: none;
+      background: conic-gradient(from 210deg, #f9ce34, #ee2a7b, #6228d7, #2aabee, #f9ce34);
+    }
+    .profile-heading app-player-avatar {
+      display: block; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; border: 3px solid var(--surface);
+    }
+    h2 { font-size: 17px; font-weight: 850; margin: 0; overflow-wrap: anywhere; color: var(--ink); }
+    p { font-size: 12px; line-height: 1.85; color: var(--muted); margin: 4px 0 0; }
+    label, legend { display: block; font-size: 12px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+    input {
+      min-width: 0; width: 100%; min-height: 46px;
+      border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 14px;
+      background: var(--canvas); color: var(--ink); font: inherit; font-size: 13px;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+    .input-row { display: flex; gap: 8px; }
+    .primary-btn {
+      min-height: 46px; padding: 0 18px; border-radius: 14px; font-size: 12.5px; font-weight: 800;
+      background: var(--grad); color: #fff; white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(42, 171, 238, .28); transition: transform .14s;
+    }
+    .primary-btn:active { transform: scale(.96); }
+    fieldset { margin: 0; padding: 0; border: 0; }
+    .avatar-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .avatar-options button {
+      position: relative; padding: 10px 6px; border-radius: 18px;
+      border: 2px solid transparent; background: var(--canvas);
+      transition: transform .15s, border-color .15s, background .15s;
+    }
+    .avatar-options button:active { transform: scale(.95); }
+    .avatar-options .selected {
+      border-color: var(--accent); background: var(--soft);
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+    .avatar-options img { display: block; width: 60px; height: 60px; max-width: 100%; border-radius: 50%; margin: auto; object-fit: cover; }
+    .check-dot {
+      position: absolute; inset-block-start: 6px; inset-inline-end: 6px;
+      width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--accent); color: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .2);
+    }
+    .check-dot app-dooz-icon { width: 13px; height: 13px; }
+
+    .gravatar-box {
+      border-top: 1px solid var(--line); padding-top: 8px;
+    }
+    summary {
+      min-height: 46px; display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; font-size: 13px; font-weight: 750; color: var(--ink); list-style: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    .sum-left { display: inline-flex; align-items: center; gap: 8px; }
+    .sum-left app-dooz-icon { color: var(--accent); width: 18px; height: 18px; }
+    .chev { color: var(--muted); transition: transform .2s; }
+    details[open] > summary .chev { transform: rotate(180deg); }
+    .gravatar-body { padding-top: 6px; display: flex; flex-direction: column; gap: 10px; }
+    a { color: var(--accent); font-weight: 750; text-decoration: underline; }
+    .connect-button {
+      width: 100%; min-height: 44px; margin-top: 10px; border-radius: 14px;
+      background: var(--soft); color: var(--accent); font-size: 12.5px; font-weight: 800;
+    }
+    .remove-button {
+      align-self: flex-start; min-height: 36px; padding: 0 10px; border-radius: 10px;
+      color: var(--danger); font-size: 11.5px; font-weight: 750;
+      background: color-mix(in srgb, var(--danger) 10%, transparent);
+    }
+    .hint-note { font-size: 11px; }
+    .feedback {
+      padding: 10px 12px; border-radius: 12px;
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      color: var(--accent); font-size: 12px; font-weight: 750; text-align: center;
+    }
+    .error { color: var(--danger); font-weight: 700; margin-top: 6px; }
+    button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   `,
 })
 export class ProfilePanel {
@@ -88,8 +168,8 @@ export class ProfilePanel {
     this.catalog.byCategory('avatar').filter((item) => this.store.isOwned(item.id)),
   );
   protected readonly cartoonUrl = cartoonAvatarUrl;
-  readonly nameControl = new FormControl(this.profile.name(), {nonNullable:true});
-  readonly emailControl = new FormControl('', {nonNullable:true, validators:[Validators.required,Validators.email,Validators.maxLength(254)]});
+  readonly nameControl = new FormControl(this.profile.name(), { nonNullable: true });
+  readonly emailControl = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email, Validators.maxLength(254)] });
   readonly feedback = signal<string | null>(null);
   selectOwnedAvatar(itemId: string): void {
     if (this.store.equipItem(itemId)) {

@@ -1,6 +1,7 @@
 import { I18n, TranslatePipe } from './i18n';
 import { ChoiceOption, ChoiceSheet } from './ui/choice-sheet';
 import { DoozIcon, DoozIconName } from './ui/dooz-icon';
+import { AdSlotComponent } from './ui/ad-slot';
 import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -122,7 +123,7 @@ function createPreviewMorrisState(variant: MorrisVariant): MorrisState {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-root',
   imports: [
-    ChoiceSheet, DoozIcon,
+    ChoiceSheet, DoozIcon, AdSlotComponent,
     TranslatePipe,
     ReactiveFormsModule,
     DoozBoard,

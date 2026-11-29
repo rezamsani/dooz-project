@@ -68,6 +68,9 @@ const ICON_PATHS = {
   smile: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z M8.5 9h.1m6.8 0h.1M8 14c1.8 3 6.2 3 8 0',
   thumbsUp: 'M9 10l3-6c1.4-2 3.5.3 2.8 2.2L14 9h5a2 2 0 0 1 2 2.4L19.6 18a2 2 0 0 1-2 1.7H9V10Z M3 10h6v10H3z',
   gamepad: 'M7 6h10c3 0 4.5 6 4.5 9.5 0 2.5-2 3.5-3.7 2l-3.3-3h-5l-3.3 3C4.5 19 2.5 18 2.5 15.5 2.5 12 4 6 7 6Z M7 8v5m-2.5-2.5h5m6.5-1h.1m2 2h.1',
+  megaphone: 'M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z M15 8.5a4.5 4.5 0 0 1 0 7 M18 6a8 8 0 0 1 0 12',
+  gift: 'M20 12v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8 M2 7h20v5H2V7Z M12 21V7 M12 7H8.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7Z M12 7h3.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7Z',
+  video: 'M3 7a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z M16 10l5-3v10l-5-3v-4Z',
 } as const;
 
 export type DoozIconName = keyof typeof ICON_PATHS;

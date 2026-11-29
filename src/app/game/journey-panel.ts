@@ -17,9 +17,13 @@ import { StoreService } from './store.service';
     <fieldset class="roster">
       <legend>{{ 'حریف رباتی‌ات را انتخاب کن' | t }}</legend>
       <div class="roster-progress">
-        <span class="wallet"><app-dooz-icon name="coin" />{{ 'موجودی سکه' | t }} <b>{{ n(coinBalance()) }}</b></span>
-        <span>{{ '{0} از {1} ربات در این حالت شکست‌داده شده' | t: [n(beatenCount()), n(bots.length)] }}</span>
-        <progress [value]="beatenCount()" [max]="bots.length" [attr.aria-label]="'پیشرفت شکست دادن ربات‌ها' | t"></progress>
+        <div class="progress-head">
+          <span class="wallet"><app-dooz-icon name="coin" />{{ 'موجودی سکه' | t }} <b class="tabular-nums">{{ n(coinBalance()) }}</b></span>
+          <span class="beaten-pill tabular-nums">{{ '{0} از {1} ربات در این حالت شکست‌داده شده' | t: [n(beatenCount()), n(bots.length)] }}</span>
+        </div>
+        <div class="bar-track" aria-hidden="true">
+          <div class="bar-fill" [style.width.%]="bots.length ? (beatenCount() / bots.length) * 100 : 0"></div>
+        </div>
       </div>
       <div class="bots">
         @for (bot of bots; track bot.id) {
@@ -52,9 +56,9 @@ import { StoreService } from './store.service';
               }
             </div>
             @if (selected) {
-              <span class="bot-state"><app-dooz-icon name="check" />{{ 'انتخاب فعلی' | t }}</span>
+              <span class="bot-state active-state"><app-dooz-icon name="check" />{{ 'انتخاب فعلی' | t }}</span>
             } @else if (!unlocked) {
-              <span class="bot-state"><app-dooz-icon name="lock" />{{ 'ربات قبلی را در ۳×۳ ببر' | t }}</span>
+              <span class="bot-state locked-state"><app-dooz-icon name="lock" />{{ 'ربات قبلی را در ۳×۳ ببر' | t }}</span>
             } @else {
               <span class="bot-state">{{ 'انتخاب حریف' | t }}</span>
             }
@@ -64,36 +68,68 @@ import { StoreService } from './store.service';
     </fieldset>
   `,
   styles: `
-    :host { display: block; margin-block: 18px 22px; }
-    .roster { min-inline-size: 0; }
-    legend { margin: 0 4px 12px; font-size: 14px; font-weight: 800; }
-    .roster-progress { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 8px 14px; margin-bottom: 10px; padding: 10px 12px; border: 1px solid var(--line);
-      border-radius: 14px; background: var(--soft); color: var(--ink); font-size: 11px; }
-    .roster-progress span { display: inline-flex; align-items: center; gap: 5px; }
-    .wallet app-dooz-icon { color: var(--gold, #d97706); }
-    progress { display: block; width: 100%; height: 5px; accent-color: var(--accent); }
-    .bots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .bot-card { display: flex; flex-direction: column; align-items: stretch; gap: 5px;
-      min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 14px;
-      text-align: start; background: var(--surface); color: var(--ink); }
-    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
-    .card-top app-player-avatar { width: 30px; height: 30px; }
-    .strength { font-size: 10px; color: var(--muted); }
-    .bot-card strong { font-size: 13px; }
-    .bot-style { color: var(--muted); font-size: 11px; line-height: 1.45; }
-    .reward-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 10px; margin-top: 2px; }
-    .first-win-coin { display: inline-flex; align-items: center; gap: 3px; color: var(--gold, #d97706); font-weight: 700; }
+    :host { display: block; margin-block: 14px 16px; }
+    .roster { min-inline-size: 0; border: 0; padding: 0; margin: 0; }
+    legend { margin: 0 4px 10px; font-size: 13px; font-weight: 800; color: var(--muted); }
+    .roster-progress {
+      display: flex; flex-direction: column; gap: 9px;
+      margin-bottom: 12px; padding: 12px 14px;
+      border-radius: 18px; background: var(--surface); box-shadow: var(--shadow);
+      color: var(--ink); font-size: 11px;
+    }
+    .progress-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+    .wallet {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px;
+      background: color-mix(in srgb, var(--gold) 15%, transparent); color: var(--gold); font-weight: 800;
+    }
+    .wallet app-dooz-icon { width: 15px; height: 15px; }
+    .beaten-pill { color: var(--muted); font-weight: 700; }
+    .bar-track { width: 100%; height: 6px; border-radius: 999px; background: var(--track); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--grad); transition: width .3s ease; }
+
+    .bots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .bot-card {
+      display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+      min-width: 0; padding: 12px; border: 2px solid transparent; border-radius: 20px;
+      text-align: start; background: var(--surface); color: var(--ink); box-shadow: var(--shadow);
+      transition: transform .15s, border-color .15s, background .15s;
+    }
+    .bot-card:active:not(:disabled) { transform: scale(.97); }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .card-top app-player-avatar { width: 36px; height: 36px; }
+    .strength {
+      padding: 3px 8px; border-radius: 999px;
+      background: var(--canvas); color: var(--muted); font-size: 10px; font-weight: 750;
+    }
+    .bot-card strong { font-size: 13.5px; font-weight: 850; }
+    .bot-style { color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .reward-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 10.5px; margin-top: 2px; }
+    .first-win-coin {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px;
+      background: color-mix(in srgb, var(--gold) 14%, transparent); color: var(--gold); font-weight: 800;
+    }
     .first-win-coin app-dooz-icon { width: 13px; height: 13px; }
-    .stars { letter-spacing: 1px; color: var(--line); font-size: 12px; }
-    .stars .lit { color: #f59e0b; }
-    .delta-hint { color: var(--accent); font-weight: 600; }
-    .done-badge { color: #10b981; font-weight: 700; }
-    .bot-state { display: flex; align-items: center; gap: 4px; margin-top: auto;
-      padding-top: 3px; color: var(--accent); font-size: 10px; font-weight: 700; }
-    .bot-card.selected { border-color: var(--accent); background: var(--soft); box-shadow: inset 0 0 0 1px var(--accent); }
-    .bot-card:disabled { border-style: dashed; cursor: default; opacity: 0.72; }
-    .bot-card:disabled .bot-state { color: var(--muted); }
+    .stars { letter-spacing: 1px; color: var(--line); font-size: 13px; }
+    .stars .lit { color: #f5b94c; }
+    .delta-hint { color: var(--accent); font-weight: 750; }
+    .done-badge {
+      padding: 2px 7px; border-radius: 999px;
+      background: rgba(31, 169, 113, .16); color: #1fa971; font-weight: 800; font-size: 10px;
+    }
+    .bot-state {
+      display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: auto;
+      padding: 6px 8px; border-radius: 11px;
+      background: var(--soft); color: var(--accent); font-size: 10.5px; font-weight: 800;
+    }
+    .bot-state.active-state { background: var(--grad); color: #fff; }
+    .bot-state.locked-state { background: var(--canvas); color: var(--muted); font-weight: 700; }
+    .bot-card.selected {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+    }
+    .bot-card:disabled { border-color: var(--line); border-style: dashed; box-shadow: none; cursor: default; opacity: .72; }
     .bot-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   `,
 })
@@ -128,24 +164,65 @@ export class BotRoster {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="journey">
-      <h2>{{ 'نشان‌های سفر تو' | t }}</h2>
+      <div class="journey-head">
+        <h2>{{ 'نشان‌های سفر تو' | t }}</h2>
+        <span class="earned-count tabular-nums">{{ earnedCount() }} / {{ badges.length }}</span>
+      </div>
       <div class="badges">
         @for (badge of badges; track badge.id) {
-          <div class="badge" [class.earned]="!!journey.state().badges[badge.id]">
-            <app-dooz-icon [name]="badge.icon" />
-            <div><strong>{{ badge.name | t }}</strong><span>{{ badge.detail | t }}</span></div>
+          @let isEarned = !!journey.state().badges[badge.id];
+          <div class="badge" [class.earned]="isEarned">
+            <span class="badge-ico"><app-dooz-icon [name]="badge.icon" /></span>
+            <div class="badge-copy">
+              <strong>{{ badge.name | t }}</strong>
+              <span>{{ badge.detail | t }}</span>
+            </div>
+            @if (isEarned) {
+              <span class="badge-check" aria-hidden="true"><app-dooz-icon name="check" /></span>
+            }
           </div>
         }
       </div>
     </section>
   `,
   styles: `
-    :host{display:block;margin-bottom:24px}h2{font-size:13px;font-weight:800;margin-bottom:14px}
-    .badges{display:grid;gap:10px}.badge{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:12px 14px;opacity:.55}.badge.earned{opacity:1;border-color:var(--accent);background:var(--soft)}
-    .badge app-dooz-icon{width:34px;height:34px;padding:7px;border-radius:10px;background:var(--surface);color:var(--accent)}strong{display:block;font-size:12px}span{font-size:11px;color:var(--muted);line-height:1.8}
+    :host { display: block; margin-bottom: 18px; }
+    .journey-head { display: flex; align-items: center; justify-content: space-between; margin: 0 4px 10px; }
+    h2 { font-size: 13.5px; font-weight: 850; color: var(--muted); margin: 0; }
+    .earned-count {
+      padding: 3px 9px; border-radius: 999px;
+      background: var(--soft); color: var(--accent); font-size: 11px; font-weight: 800;
+    }
+    .badges { display: grid; gap: 10px; }
+    .badge {
+      display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center;
+      border: 1.5px solid transparent; border-radius: 20px; padding: 12px 14px;
+      background: var(--surface); box-shadow: var(--shadow); opacity: .6;
+      transition: opacity .15s, border-color .15s;
+    }
+    .badge.earned {
+      opacity: 1; border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+      background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+    }
+    .badge-ico {
+      width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px;
+      background: var(--canvas); color: var(--muted);
+    }
+    .badge.earned .badge-ico {
+      background: var(--grad); color: #fff; box-shadow: 0 5px 12px rgba(42, 171, 238, .28);
+    }
+    .badge-ico app-dooz-icon { width: 21px; height: 21px; }
+    .badge-copy strong { display: block; font-size: 13px; font-weight: 850; color: var(--ink); }
+    .badge-copy span { display: block; font-size: 11px; color: var(--muted); line-height: 1.65; margin-top: 2px; }
+    .badge-check {
+      width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+      background: rgba(31, 169, 113, .16); color: #1fa971;
+    }
+    .badge-check app-dooz-icon { width: 15px; height: 15px; }
   `,
 })
 export class JourneyPanel {
   readonly journey = inject(PlayerJourney);
   readonly badges = BADGES;
+  readonly earnedCount = computed(() => this.badges.filter((b) => !!this.journey.state().badges[b.id]).length);
 }

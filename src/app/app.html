@@ -526,6 +526,18 @@
               </div>
             </details>
 
+            <div class="ad-block">
+              <app-ad-slot
+                slotId="home-play-native"
+                variant="native"
+                badgeText="تبلیغات"
+                networkHint="Native Ad"
+                title="جایگاه تبلیغاتی صفحهٔ اصلی"
+                subtitle="کارت همسان و غیرمزاحم، آمادهٔ اتصال به تپسل، ادیوری یا AdSense"
+                ctaLabel="مشاهده"
+              />
+            </div>
+
             <div class="launch-area">
               <button class="launch-button disabled:opacity-60" type="button" (click)="startGame()" [disabled]="(gameVariant() === 'TWELVE' && !twelveBilling.canPlay()) || (isLanMode() && (!onlineClient.localSupported || onlineClient.connectionStatus() === 'CONNECTING'))"><span>{{ isLanMode() ? ('میزبانی با وای‌فای' | t) : isOnlineMode() ? ('ساخت اتاق و دعوت دوست' | t) : gameMode() === 'AI' ? botMatchLabel() : ('بزن بریم' | t) }}</span><app-dooz-icon name="arrow" /></button>
               @if (!isLanMode()) { <p>{{ isOnlineMode() ? ('برای بازی آنلاین به اینترنت نیاز داری' | t) : ('بدون اینترنت هم می‌تونی بازی کنی' | t) }}</p> }
@@ -714,11 +726,33 @@
           </div>
         </details>
 
+            <div class="ad-block">
+              <app-ad-slot
+                slotId="appearance-inline"
+                variant="compact"
+                badgeText="تبلیغات"
+                networkHint="Inline Strip"
+                title="فضای تبلیغاتی بخش شخصی‌سازی"
+                subtitle="نوار تبلیغاتی سبک با کمترین اشغال فضا"
+                ctaLabel="باز کردن"
+              />
+            </div>
           </section>
         } @else {
           <section class="home-stats animate-panel-in" [attr.aria-label]="'پروفایل و آمار بازیکن' | t"><div class="page-heading"><span class="eyebrow">{{ 'هر دست، یک تجربه' | t }}</span><h1>{{ 'پروفایل تو' | t }}</h1><p>{{ 'هر مسابقه، یک قدم در مسیر بهتر شدن.' | t }}</p></div>
             <app-player-dashboard />
             <app-journey-panel />
+            <div class="ad-block mb-4">
+              <app-ad-slot
+                slotId="profile-banner"
+                variant="banner"
+                badgeText="تبلیغات"
+                networkHint="Banner 320×50"
+                title="جایگاه بنر استاندارد صفحهٔ پروفایل"
+                subtitle="هماهنگ با تم روشن و تاریک، بدون مزاحمت برای آمار بازیکن"
+                ctaLabel="مشاهده"
+              />
+            </div>
             <details class="advanced-settings mb-6"><summary>{{ 'ویرایش نام و عکس پروفایل' | t }}<app-dooz-icon name="chevron" aria-hidden="true" /></summary><app-profile-panel /></details>
             <button type="button" class="launch-button" (click)="homeTab.set('play')">{{ 'برگشت به بازی' | t }}<app-dooz-icon name="arrow" /></button>
           </section>
@@ -1267,7 +1301,7 @@
                     <button
                       type="button"
                       (click)="doubleRoundCoinsViaAd()"
-                      class="rounded-lg bg-amber-500 px-2.5 py-1 text-[11px] font-extrabold text-slate-950 transition-transform hover:scale-105"
+                      class="rewarded-ad-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-extrabold transition-transform hover:scale-105"
                     >
                       {{ '۲ برابر کن (تبلیغ)' | t }}
                     </button>
@@ -1324,6 +1358,19 @@
             </div>
           }
           @if(isOnlineMode() && onlineRoom()?.players?.O){<app-rivalry-panel [room]="onlineRoom()" />}
+          @if (!isFullscreenPlay()) {
+            <div class="play-ad-wrap">
+              <app-ad-slot
+                slotId="match-bottom-banner"
+                variant="banner"
+                badgeText="تبلیغات"
+                networkHint="Banner 320×50"
+                title="فضای بنر استاندارد صفحهٔ بازی"
+                subtitle="جایگاه ایمن زیر ابزار بازی، بدون تداخل با صفحهٔ دوز"
+                ctaLabel="مشاهده"
+              />
+            </div>
+          }
         </div>
 
         <!-- Scoreboard & Tabletop Controls Sidebar (hidden in Fullscreen Cinema Play) -->
@@ -1694,7 +1741,7 @@
         class="absolute inset-0 bg-black/65 backdrop-blur-xs"
       ></button>
       <div
-        class="animate-panel-in relative z-10 max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-900/15 bg-white p-6 text-slate-800 shadow-xl dark:border-white/15 dark:bg-[#171717] dark:text-slate-200"
+        class="help-dialog-card animate-panel-in relative z-10 max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-3xl p-6"
       >
         <div class="mb-4 flex items-center justify-between gap-4">
           <h2 id="help-dialog-title" class="text-xl font-extrabold text-slate-950 dark:text-white">
