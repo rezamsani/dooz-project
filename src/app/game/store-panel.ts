@@ -197,6 +197,23 @@ import { TwelveBilling } from './twelve-billing';
         </button>
       </div>
 
+      @if (tab() === 'avatar') {
+        <div class="avatar-subfilters" role="tablist" [attr.aria-label]="'دسته‌بندی آواتارها' | t">
+          @for (f of avatarFilters; track f.id) {
+            <button
+              type="button"
+              role="tab"
+              class="subfilter-chip"
+              [class.active]="avatarFilter() === f.id"
+              [attr.aria-selected]="avatarFilter() === f.id"
+              (click)="avatarFilter.set(f.id)"
+            >
+              {{ f.label | t }}
+            </button>
+          }
+        </div>
+      }
+
       @if (feedback()) {
         <p class="store-feedback" role="status">{{ feedback() }}</p>
       }
@@ -315,14 +332,14 @@ import { TwelveBilling } from './twelve-billing';
   `,
   styles: `
     :host { display: block; }
-    .store-shell { display: flex; flex-direction: column; gap: 14px; }
+    .store-shell { display: flex; flex-direction: column; gap: 10px; }
 
     /* Premium Gradient Wallet Hero */
     .store-hero {
       position: relative;
       overflow: hidden;
-      padding: 18px;
-      border-radius: 24px;
+      padding: 14px;
+      border-radius: 20px;
       background: linear-gradient(135deg, #102a43 0%, #1a569c 55%, #2aabee 125%);
       color: #f8fafc;
       box-shadow: 0 12px 28px rgba(26, 134, 216, .26);
@@ -419,7 +436,7 @@ import { TwelveBilling } from './twelve-billing';
       display: flex; align-items: center; gap: 16px; justify-content: space-between;
       padding: 12px; border-radius: 18px; background: var(--canvas); border: 1px solid var(--line);
     }
-    .preview-board-wrap { width: 176px; flex-shrink: 0; }
+    .preview-board-wrap { width: 136px; flex-shrink: 0; }
     .preview-avatar-box { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 1; font-size: 11px; font-weight: 700; color: var(--muted); }
     .avatar-ring {
       padding: 3px; border-radius: 50%;
@@ -453,6 +470,20 @@ import { TwelveBilling } from './twelve-billing';
       background: var(--soft); color: var(--accent);
     }
 
+    .avatar-subfilters {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none;
+    }
+    .avatar-subfilters::-webkit-scrollbar { display: none; }
+    .subfilter-chip {
+      flex: none; min-height: 32px; padding: 4px 12px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--line);
+      color: var(--muted); font-size: 11px; font-weight: 750; transition: all .15s;
+    }
+    .subfilter-chip.active {
+      background: var(--grad); color: #fff; border-color: transparent;
+      box-shadow: 0 3px 10px rgba(42, 171, 238, .25);
+    }
+
     .store-feedback {
       padding: 10px 14px; border-radius: 14px;
       background: color-mix(in srgb, var(--accent) 12%, var(--surface));
@@ -484,7 +515,7 @@ import { TwelveBilling } from './twelve-billing';
     .theme-chip { font-size: 9.5px; font-weight: 650; color: var(--muted); }
 
     .item-thumb {
-      display: grid; place-items: center; height: 96px; border-radius: 15px;
+      display: grid; place-items: center; height: 76px; border-radius: 13px;
       background: var(--canvas); border: 1px solid var(--line);
       box-shadow: inset 0 1px 8px rgba(0, 0, 0, .08); overflow: hidden;
     }
@@ -575,7 +606,24 @@ export class StorePanel {
   private secretLastTapMs = 0;
   readonly previewBoard = signal<CellValue[]>(['X', 'O', null, null, 'X', null, 'O', null, null]);
 
-  readonly visibleItems = computed(() => this.catalog.byCategory(this.tab()));
+  readonly avatarFilters = [
+    { id: 'all', label: 'همه' },
+    { id: 'فوتبالیست‌ها', label: 'فوتبالیست‌ها' },
+    { id: 'بازیگران و چهره‌ها', label: 'بازیگران' },
+    { id: 'شخصیت‌های کارتونی', label: 'کارتونی' },
+    { id: 'حیوانات کارتونی', label: 'حیوانات' },
+    { id: 'premium', label: 'ویژه و قفل‌دار' },
+  ] as const;
+  readonly avatarFilter = signal<string>('all');
+
+  readonly visibleItems = computed(() => {
+    const items = this.catalog.byCategory(this.tab());
+    if (this.tab() !== 'avatar') return items;
+    const f = this.avatarFilter();
+    if (f === 'all') return items;
+    if (f === 'premium') return items.filter((item) => item.tier !== 'starter');
+    return items.filter((item) => item.themeName === f);
+  });
   readonly activePreviewAvatar = computed<CartoonAvatar>(() => {
     const pv = this.store.previewItem();
     return pv?.category === 'avatar' ? (pv.assetId as CartoonAvatar) : this.store.activeAvatar();

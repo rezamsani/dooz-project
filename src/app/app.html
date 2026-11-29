@@ -115,8 +115,21 @@
               <img class="welcome-art" src="/assets/dooz-table-navy.jpg" width="1200" height="800" alt="" fetchpriority="high" />
               <div class="welcome-copy"><h1>{{ 'نوبتِ یک' | t }}<br>{{ 'فکر تازه‌ست.' | t }}</h1><p>{{ 'یک هم‌بازی انتخاب کن؛' | t }}<br>{{ 'بقیه‌اش روی صفحه معلوم می‌شه.' | t }}</p></div>
             </div>
-            <button type="button" class="daily-entry history-compact" (click)="homeTab.set('daily')"><app-dooz-icon name="puzzle" /><span><strong>{{ 'معمای امروز؛ برد در دو حرکت' | t }}</strong><small>{{ 'یک فکر کوتاه، یک نتیجه برای اشتراک‌گذاری' | t }}</small></span><app-dooz-icon class="leading-arrow" name="arrow" /></button>
-            <button type="button" class="daily-entry history-entry" (click)="homeTab.set('history')"><app-dooz-icon name="arch" /><span><strong>{{ 'تاریخچهٔ دوز؛ از سنگ‌نگاره‌های کهن تا امروز' | t }}</strong><small>{{ 'ریشه‌های سه‌هزارساله در ایران، مصر و جاده ابریشم' | t }}</small></span><app-dooz-icon class="leading-arrow" name="arrow" /></button>
+            <div class="quick-bento-row">
+              <button type="button" class="daily-entry history-compact" (click)="homeTab.set('daily')"><app-dooz-icon name="puzzle" /><span><strong>{{ 'معمای امروز' | t }}</strong><small>{{ 'برد در دو حرکت' | t }}</small></span></button>
+              <button type="button" class="daily-entry history-entry" (click)="homeTab.set('history')"><app-dooz-icon name="arch" /><span><strong>{{ 'تاریخچهٔ دوز' | t }}</strong><small>{{ 'ریشهٔ سه‌هزارساله' | t }}</small></span></button>
+            </div>
+            <div class="ad-block-top">
+              <app-ad-slot
+                slotId="home-top-strip"
+                variant="compact"
+                badgeText="تبلیغات"
+                networkHint="Top Strip"
+                title="پیشنهاد ویژهٔ صفحهٔ اول"
+                subtitle="جایگاه تبلیغاتی باریک و غیرمزاحم در بالای صفحه"
+                ctaLabel="مشاهده"
+              />
+            </div>
             <div class="setup-section">
               <div class="section-label"><h2>{{ 'با کی بازی می‌کنی؟' | t }}</h2></div>
               <div class="mode-options" role="group" [attr.aria-label]="'هم‌بازی' | t">
@@ -574,7 +587,7 @@
           <div class="appearance-content space-y-5">
             <div class="choice-field"><span>{{ 'صدای مهره‌ها' | t }}</span><app-choice-sheet [label]="'صدای مهره‌ها' | t" [options]="soundOptions()" [value]="soundFx.style()" (changed)="updateSoundStyle($event)" /></div>
           <!-- Interactive Live Board Preview -->
-          <div class="mx-auto max-w-[340px]">
+          <div class="mx-auto max-w-[230px]">
             @if (gameVariant() === 'THREE') {
               <app-dooz-board
                 [board]="previewBoard"

@@ -154,7 +154,7 @@ const VARIANT_EVOLUTION: readonly VariantEvolution[] = [
 
     .heading-card {
       position: relative; overflow: hidden;
-      padding: 20px; border-radius: 24px;
+      padding: 15px 16px; border-radius: 20px;
       background: linear-gradient(135deg, #1b2845 0%, #3b4b8c 65%, #7c5cfc 130%);
       color: #f8fafc; box-shadow: 0 12px 28px rgba(91, 108, 240, .25);
     }
@@ -167,8 +167,9 @@ const VARIANT_EVOLUTION: readonly VariantEvolution[] = [
     .heading-card p { font-size: 12.5px; line-height: 1.9; color: rgba(241, 245, 249, .88); margin: 0; }
 
     .timeline {
-      display: grid; gap: 10px; margin: 0; padding: 0; list-style: none;
+      display: grid; gap: 9px; margin: 0; padding: 0; list-style: none;
     }
+    @media (min-width: 460px) { .timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .era-card {
       display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 13px; align-items: start;
       padding: 15px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow);

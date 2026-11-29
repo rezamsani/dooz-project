@@ -88,10 +88,15 @@ import { StoreService } from './store.service';
     .bar-track { width: 100%; height: 6px; border-radius: 999px; background: var(--track); overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; background: var(--grad); transition: width .3s ease; }
 
-    .bots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .bots {
+      display: flex; gap: 9px; overflow-x: auto; padding: 2px 2px 6px;
+      scroll-snap-type: x mandatory; scrollbar-width: none;
+    }
+    .bots::-webkit-scrollbar { display: none; }
     .bot-card {
-      display: flex; flex-direction: column; align-items: stretch; gap: 6px;
-      min-width: 0; padding: 12px; border: 2px solid transparent; border-radius: 20px;
+      flex: 0 0 156px; scroll-snap-align: start;
+      display: flex; flex-direction: column; align-items: stretch; gap: 5px;
+      min-width: 0; padding: 10px; border: 2px solid transparent; border-radius: 18px;
       text-align: start; background: var(--surface); color: var(--ink); box-shadow: var(--shadow);
       transition: transform .15s, border-color .15s, background .15s;
     }
@@ -196,10 +201,10 @@ export class BotRoster {
       padding: 3px 9px; border-radius: 999px;
       background: var(--soft); color: var(--accent); font-size: 11px; font-weight: 800;
     }
-    .badges { display: grid; gap: 10px; }
+    .badges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .badge {
-      display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center;
-      border: 1.5px solid transparent; border-radius: 20px; padding: 12px 14px;
+      display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 9px; align-items: center;
+      border: 1.5px solid transparent; border-radius: 16px; padding: 10px;
       background: var(--surface); box-shadow: var(--shadow); opacity: .6;
       transition: opacity .15s, border-color .15s;
     }
@@ -208,7 +213,7 @@ export class BotRoster {
       background: color-mix(in srgb, var(--accent) 5%, var(--surface));
     }
     .badge-ico {
-      width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px;
+      width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
       background: var(--canvas); color: var(--muted);
     }
     .badge.earned .badge-ico {
@@ -217,7 +222,7 @@ export class BotRoster {
     .badge-ico app-dooz-icon { width: 21px; height: 21px; }
     .badge-copy strong { display: block; font-size: 13px; font-weight: 850; color: var(--ink); }
     .badge-copy span { display: block; font-size: 11px; color: var(--muted); line-height: 1.65; margin-top: 2px; }
-    .badge-check {
+    .badge-check { display: none !important;
       width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
       background: rgba(31, 169, 113, .16); color: #1fa971;
     }

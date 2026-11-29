@@ -1,3 +1,5 @@
+import { PACK_AVATAR_IDS, renderAvatarPackDataUri } from './avatar-pack-100';
+
 export const LEGACY_CARTOON_AVATARS = ['mint', 'peach', 'lilac', 'sunny', 'sky', 'rose'] as const;
 export const NEW_SVG_AVATARS = [
   'svg_rookie',
@@ -10,21 +12,30 @@ export const NEW_SVG_AVATARS = [
   'svg_falcon',
 ] as const;
 
-export const CARTOON_AVATARS = [
+export const PACK_CARTOON_AVATARS = PACK_AVATAR_IDS;
+
+export const CARTOON_AVATARS: readonly string[] = [
   ...LEGACY_CARTOON_AVATARS,
   ...NEW_SVG_AVATARS,
-] as const;
-export type CartoonAvatar = typeof CARTOON_AVATARS[number];
+  ...PACK_CARTOON_AVATARS,
+];
+export type CartoonAvatar =
+  | typeof LEGACY_CARTOON_AVATARS[number]
+  | typeof NEW_SVG_AVATARS[number]
+  | (string & {});
 
 export const AVATAR_ART_DIR = '/avatars/ceramic';
 export const AVATAR_SVG_DIR = '/avatars/svg';
 
 export function isSvgAvatar(id: CartoonAvatar): boolean {
-  return id.startsWith('svg_');
+  return id.startsWith('svg_') || id.startsWith('pack_');
 }
 
 export function cartoonAvatarUrl(id: CartoonAvatar): string {
-  return isSvgAvatar(id) ? `${AVATAR_SVG_DIR}/${id}.svg` : `${AVATAR_ART_DIR}/${id}.jpg`;
+  if (id.startsWith('pack_')) {
+    return renderAvatarPackDataUri(id);
+  }
+  return id.startsWith('svg_') ? `${AVATAR_SVG_DIR}/${id}.svg` : `${AVATAR_ART_DIR}/${id}.jpg`;
 }
 export interface PlayerAvatar {
   cartoon: CartoonAvatar;

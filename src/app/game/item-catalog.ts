@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BotId } from './bot-personalities';
 import { CartoonAvatar } from './avatar';
+import { AVATAR_PACK_100, AvatarPackCategory } from './avatar-pack-100';
 import { BoardTheme, PieceStyle } from './dooz.types';
 import { ECONOMY_CONFIG, ItemCategory, ItemTier } from './economy.config';
 
@@ -35,7 +36,40 @@ export interface StoreItem {
   readonly aiPrompt: string;
 }
 
+
+const PACK_THEME_LABELS: Record<AvatarPackCategory, string> = {
+  football: 'فوتبالیست‌ها',
+  celebrity: 'بازیگران و چهره‌ها',
+  cartoon: 'شخصیت‌های کارتونی',
+  animal: 'حیوانات کارتونی',
+};
+
+const PACK_STARTER_AVATARS: readonly StoreItem[] = AVATAR_PACK_100.map((entry) => ({
+  id: `avatar:${entry.id}`,
+  assetId: entry.id as CartoonAvatar,
+  category: 'avatar' as const,
+  name: entry.name,
+  subtitle: entry.sub,
+  themeName: PACK_THEME_LABELS[entry.cat],
+  tier: 'starter' as const,
+  price: 0,
+  isLegacyStarter: false,
+  unlockCondition: { type: 'free' as const },
+  palette: {
+    xHex: entry.bg[0],
+    oHex: entry.bg[1],
+    boardBg: '#17212b',
+    boardAccent: entry.bg[0],
+    winLineHex: '#facc15',
+  },
+  animationSpec: 'Scale Pop 180ms',
+  winAnimationSpec: 'درخشش حلقه‌ای',
+  sfxHint: 'soft' as const,
+  aiPrompt: entry.sub,
+}));
+
 export const STORE_ITEMS: readonly StoreItem[] = [
+  ...PACK_STARTER_AVATARS,
   // ==================== STARTERS (6 items, 0 coins) ====================
   {
     id: 'avatar:mint',

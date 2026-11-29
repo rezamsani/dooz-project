@@ -123,7 +123,7 @@ import { PlayerAvatarComponent } from './player-avatar';
 
     .coin-card {
       position: relative; overflow: hidden;
-      padding: 20px; border-radius: 24px;
+      padding: 15px 16px; border-radius: 20px;
       background: linear-gradient(135deg, #0f2540 0%, #1d5ba8 55%, #5b6cf0 125%);
       color: #f8fafc;
       box-shadow: 0 14px 30px rgba(26, 134, 216, .28);
@@ -158,13 +158,13 @@ import { PlayerAvatarComponent } from './player-avatar';
     }
     .coin-label { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; color: #ffe08a; }
     .coin-label app-dooz-icon { width: 18px; height: 18px; }
-    .coin-amount { display: block; margin-top: 4px; font-size: 42px; line-height: 1; font-weight: 900; letter-spacing: -1.5px; color: #fff; }
+    .coin-amount { display: block; margin-top: 4px; font-size: 34px; line-height: 1; font-weight: 900; letter-spacing: -1.5px; color: #fff; }
     .coin-rule { font-size: 10.5px; color: rgba(241, 245, 249, .82); max-width: 180px; line-height: 1.6; }
 
     .overview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .kpi-card {
       display: flex; align-items: center; gap: 11px;
-      padding: 14px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow);
+      padding: 11px 12px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow);
     }
     .kpi-ico {
       width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 13px;

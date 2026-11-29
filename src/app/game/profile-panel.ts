@@ -8,6 +8,8 @@ import { PlayerAvatarComponent } from './player-avatar';
 import { StoreService } from './store.service';
 import { DoozIcon } from '../ui/dooz-icon';
 
+type AvatarFilter = 'all' | 'فوتبالیست‌ها' | 'بازیگران و چهره‌ها' | 'شخصیت‌های کارتونی' | 'حیوانات کارتونی';
+
 @Component({
   selector: 'app-profile-panel',
   imports: [TranslatePipe, ReactiveFormsModule, PlayerAvatarComponent, DoozIcon],
@@ -35,15 +37,35 @@ import { DoozIcon } from '../ui/dooz-icon';
       </form>
 
       <fieldset>
-        <legend>{{ 'آواتارهای بازشده' | t }}</legend>
+        <div class="avatar-legend-row">
+          <legend>{{ 'آواتارهای بازشده' | t }}</legend>
+          <span class="avatar-count tabular-nums">{{ filteredAvatars().length }} / {{ ownedAvatars().length }}</span>
+        </div>
+
+        <div class="avatar-filters" role="tablist" [attr.aria-label]="'دسته‌بندی آواتارها' | t">
+          @for (f of filters; track f.id) {
+            <button
+              type="button"
+              role="tab"
+              class="filter-chip"
+              [class.active]="activeFilter() === f.id"
+              [attr.aria-selected]="activeFilter() === f.id"
+              (click)="activeFilter.set(f.id)"
+            >
+              {{ f.label | t }}
+            </button>
+          }
+        </div>
+
         <div class="avatar-options">
-          @for (item of ownedAvatars(); track item.id) {
+          @for (item of filteredAvatars(); track item.id) {
             @let isSelected = profile.avatar().cartoon === item.assetId && !profile.avatar().gravatarHash;
             <button type="button" [class.selected]="isSelected"
               [attr.aria-pressed]="isSelected"
               [attr.aria-label]="item.name | t"
               (click)="selectOwnedAvatar(item.id)">
-              <img [src]="cartoonUrl($any(item.assetId))" [alt]="item.name | t" width="192" height="192" />
+              <img [src]="cartoonUrl($any(item.assetId))" [alt]="item.name | t" width="120" height="120" loading="lazy" />
+              <span class="avatar-name">{{ item.name | t }}</span>
               @if (isSelected) {
                 <span class="check-dot" aria-hidden="true"><app-dooz-icon name="check" /></span>
               }
@@ -108,10 +130,39 @@ import { DoozIcon } from '../ui/dooz-icon';
     }
     .primary-btn:active { transform: scale(.96); }
     fieldset { margin: 0; padding: 0; border: 0; }
-    .avatar-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .avatar-legend-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .avatar-legend-row legend { margin: 0; }
+    .avatar-count {
+      padding: 2px 9px; border-radius: 999px;
+      background: var(--soft); color: var(--accent); font-size: 10.5px; font-weight: 800;
+    }
+    .avatar-filters {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .avatar-filters::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      flex: none; min-height: 32px; padding: 4px 11px; border-radius: 999px;
+      background: var(--canvas); border: 1px solid var(--line);
+      color: var(--muted); font-size: 11px; font-weight: 750;
+      transition: all .15s;
+    }
+    .filter-chip.active {
+      background: var(--grad); color: #fff; border-color: transparent;
+      box-shadow: 0 3px 10px rgba(42, 171, 238, .25);
+    }
+    .avatar-options {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+      max-height: 360px; overflow-y: auto; padding: 2px;
+      scrollbar-width: thin;
+    }
+    @media (max-width: 390px) {
+      .avatar-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
     .avatar-options button {
-      position: relative; padding: 10px 6px; border-radius: 18px;
+      position: relative; padding: 8px 4px 6px; border-radius: 16px;
       border: 2px solid transparent; background: var(--canvas);
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
       transition: transform .15s, border-color .15s, background .15s;
     }
     .avatar-options button:active { transform: scale(.95); }
@@ -119,17 +170,19 @@ import { DoozIcon } from '../ui/dooz-icon';
       border-color: var(--accent); background: var(--soft);
       box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 18%, transparent);
     }
-    .avatar-options img { display: block; width: 60px; height: 60px; max-width: 100%; border-radius: 50%; margin: auto; object-fit: cover; }
+    .avatar-options img { display: block; width: 56px; height: 56px; max-width: 100%; border-radius: 50%; object-fit: cover; }
+    .avatar-name {
+      display: block; max-width: 100%; font-size: 9.5px; font-weight: 750; color: var(--ink);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-inline: 2px;
+    }
     .check-dot {
-      position: absolute; inset-block-start: 6px; inset-inline-end: 6px;
-      width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+      position: absolute; inset-block-start: 4px; inset-inline-end: 4px;
+      width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
       background: var(--accent); color: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .2);
     }
-    .check-dot app-dooz-icon { width: 13px; height: 13px; }
+    .check-dot app-dooz-icon { width: 12px; height: 12px; }
 
-    .gravatar-box {
-      border-top: 1px solid var(--line); padding-top: 8px;
-    }
+    .gravatar-box { border-top: 1px solid var(--line); padding-top: 8px; }
     summary {
       min-height: 46px; display: flex; align-items: center; justify-content: space-between;
       cursor: pointer; font-size: 13px; font-weight: 750; color: var(--ink); list-style: none;
@@ -164,9 +217,22 @@ export class ProfilePanel {
   readonly profile = inject(PlayerProfile);
   private readonly store = inject(StoreService);
   private readonly catalog = inject(ItemCatalog);
+  readonly filters: readonly { id: AvatarFilter; label: string }[] = [
+    { id: 'all', label: 'همه' },
+    { id: 'فوتبالیست‌ها', label: 'فوتبالیست‌ها' },
+    { id: 'بازیگران و چهره‌ها', label: 'بازیگران' },
+    { id: 'شخصیت‌های کارتونی', label: 'کارتونی' },
+    { id: 'حیوانات کارتونی', label: 'حیوانات' },
+  ];
+  readonly activeFilter = signal<AvatarFilter>('all');
   readonly ownedAvatars = computed(() =>
     this.catalog.byCategory('avatar').filter((item) => this.store.isOwned(item.id)),
   );
+  readonly filteredAvatars = computed(() => {
+    const f = this.activeFilter();
+    const list = this.ownedAvatars();
+    return f === 'all' ? list : list.filter((item) => item.themeName === f);
+  });
   protected readonly cartoonUrl = cartoonAvatarUrl;
   readonly nameControl = new FormControl(this.profile.name(), { nonNullable: true });
   readonly emailControl = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email, Validators.maxLength(254)] });
