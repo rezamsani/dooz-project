@@ -967,3 +967,149 @@ summary {
   min-height: 52px;
   font-size: 15px;
 }
+
+/* ==========================================================================
+   Zero-Scroll UX Patterns: Active Bot Pill, Bottom Sheets & Segmented Sub-Tabs
+   ========================================================================== */
+
+/* ---------- Compact Active Bot Card on Home ---------- */
+.active-bot-card {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+  box-shadow: var(--shadow);
+  text-align: start;
+  transition: transform .14s, border-color .15s;
+}
+.active-bot-card:active { transform: scale(.985); }
+.active-bot-card:hover { border-color: var(--accent); }
+.active-bot-card app-player-avatar { width: 42px; height: 42px; display: block; }
+.active-bot-info { min-width: 0; }
+.active-bot-info strong { display: block; font-size: 13px; font-weight: 850; color: var(--ink); }
+.active-bot-info small {
+  display: block; font-size: 10.5px; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px;
+}
+.active-bot-change {
+  padding: 6px 12px; border-radius: 999px;
+  background: var(--soft); color: var(--accent);
+  font-size: 11px; font-weight: 800; white-space: nowrap;
+}
+
+/* ---------- Reusable Frosted Bottom Sheet (Bots & Match Extras) ---------- */
+.ux-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(5, 10, 16, .54);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: scrimIn .18s ease both;
+}
+.ux-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 60;
+  width: min(100%, 540px);
+  max-height: 84dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  border-radius: 26px 26px 0 0;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  color: var(--ink);
+  box-shadow: 0 -14px 48px rgba(5, 10, 16, .35);
+  animation: sheetUp .22s cubic-bezier(.2, .9, .3, 1) both;
+}
+@keyframes sheetUp {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.ux-sheet-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+  margin: 10px auto 4px;
+  flex: none;
+}
+.ux-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 16px 10px;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.ux-sheet-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--ink);
+}
+.ux-sheet-body {
+  overflow-y: auto;
+  padding: 12px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+  scrollbar-width: thin;
+}
+.match-extras-sheet .ux-sheet-body > div.rounded-2xl {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--shadow) !important;
+}
+@media (min-width: 640px) {
+  .ux-sheet {
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 24px;
+    max-height: 82dvh;
+    animation: popIn .18s ease both;
+  }
+  .ux-sheet-handle { display: none; }
+}
+
+/* ---------- Segmented Sub-Tabs (Appearance & Profile) ---------- */
+.ux-subtabs {
+  display: grid;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--track);
+}
+.ux-subtabs-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ux-subtabs-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ux-subtabs button {
+  min-height: 38px;
+  padding: 4px 6px;
+  border-radius: 12px;
+  font-size: 11.5px;
+  font-weight: 750;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: background .15s, color .15s, box-shadow .15s;
+}
+.ux-subtabs button.active {
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 850;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .1);
+}
+
+/* ---------- Profile Edit Container Card ---------- */
+.profile-sheet-card {
+  padding: 14px;
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}

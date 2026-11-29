@@ -139,7 +139,7 @@ function createPreviewMorrisState(variant: MorrisVariant): MorrisState {
   styleUrls: ['./app.css', './visual-refresh.css'],
   host: {
     '(window:keydown)': 'onWindowKeyDown($event)',
-    '(document:keydown.escape)': 'drawerOpen.set(false)',
+    '(document:keydown.escape)': 'closeAllSheets()',
     '(document:fullscreenchange)': 'onFullscreenChange()',
   },
 })
@@ -179,6 +179,16 @@ export class App {
   readonly morrisLesson = signal<MorrisLesson|null>(null);
   readonly targetWins = signal<0|3>(0);
   readonly lastBotReward = signal<BotWinRewardResult | null>(null);
+  readonly botSheetOpen = signal<boolean>(false);
+  readonly matchExtrasOpen = signal<boolean>(false);
+  readonly appearanceSubTab = signal<'env' | 'piece' | 'board' | 'color'>('env');
+  readonly profileSubTab = signal<'stats' | 'badges' | 'edit'>('stats');
+
+  closeAllSheets(): void {
+    this.drawerOpen.set(false);
+    this.botSheetOpen.set(false);
+    this.matchExtrasOpen.set(false);
+  }
   readonly adDoubledUsed = signal<boolean>(false);
   private assistedRound = false;
   private assistsCount = 0;
@@ -831,12 +841,25 @@ export class App {
   }
 
   openBotRoster(): void {
+    const alreadyAi = this.gameMode() === 'AI';
     this.setGameMode('AI');
+    if (alreadyAi) {
+      this.botSheetOpen.set(true);
+      afterNextRender(() => this.botRoster()?.focusSelection(), { injector: this.injector });
+    }
+  }
+
+  openBotPickerSheet(): void {
+    this.soundFx.playClick();
+    this.botSheetOpen.set(true);
     afterNextRender(() => this.botRoster()?.focusSelection(), { injector: this.injector });
   }
 
   selectBot(id: BotId): void {
-    if (this.gameState() === 'TITLE_MENU' && this.journey.selectBot(id, this.gameVariant())) this.soundFx.playClick();
+    if (this.gameState() === 'TITLE_MENU' && this.journey.selectBot(id, this.gameVariant())) {
+      this.soundFx.playClick();
+      this.botSheetOpen.set(false);
+    }
   }
 
   setBoardRule(rule: BoardRule): void {

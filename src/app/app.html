@@ -139,7 +139,16 @@
                 <button type="button" (click)="setGameMode('LAN')" [class.chosen]="isLanMode()" [attr.aria-pressed]="isLanMode()"><app-dooz-icon name="wifi" /><strong>{{ 'با وای‌فای' | t }}</strong><small>{{ 'بدون اینترنت' | t }}</small></button>
               </div>
             </div>
-            @if (gameMode() === 'AI') { <app-bot-roster [variant]="gameVariant()" (choose)="selectBot($event)" /> }
+            @if (gameMode() === 'AI') {
+              <button type="button" class="active-bot-card" (click)="openBotPickerSheet()">
+                <app-player-avatar [robot]="journey.bot().difficulty" aria-hidden="true" />
+                <span class="active-bot-info">
+                  <strong>{{ journey.bot().name | t }}</strong>
+                  <small>{{ journey.bot().style | t }}</small>
+                </span>
+                <span class="active-bot-change">{{ 'تغییر حریف' | t }}</span>
+              </button>
+            }
             <div class="setup-section">
               <div class="section-label"><h2>{{ 'کدوم دوز؟' | t }}</h2></div>
               <div class="variant-options" role="group" [attr.aria-label]="'نوع بازی' | t">
@@ -627,12 +636,20 @@
             }
           </div>
 
-          <!-- Visual Theme Studio: Environments + Piece Styles + Board Material -->
-          <div class="space-y-4 rounded-2xl border border-slate-900/10 bg-white/90 p-5 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#171717]/88">
+          <!-- Visual Theme Studio with 4 Zero-Scroll Sub-Tabs -->
+          <div class="ux-subtabs ux-subtabs-4" role="tablist" [attr.aria-label]="'بخش‌های شخصی‌سازی' | t">
+            <button type="button" role="tab" [class.active]="appearanceSubTab() === 'env'" [attr.aria-selected]="appearanceSubTab() === 'env'" (click)="appearanceSubTab.set('env')">{{ 'محیط' | t }}</button>
+            <button type="button" role="tab" [class.active]="appearanceSubTab() === 'piece'" [attr.aria-selected]="appearanceSubTab() === 'piece'" (click)="appearanceSubTab.set('piece')">{{ 'مهره' | t }}</button>
+            <button type="button" role="tab" [class.active]="appearanceSubTab() === 'board'" [attr.aria-selected]="appearanceSubTab() === 'board'" (click)="appearanceSubTab.set('board')">{{ 'صفحه' | t }}</button>
+            <button type="button" role="tab" [class.active]="appearanceSubTab() === 'color'" [attr.aria-selected]="appearanceSubTab() === 'color'" (click)="appearanceSubTab.set('color')">{{ 'رنگ آزاد' | t }}</button>
+          </div>
+
+          <div class="space-y-4 rounded-2xl border border-slate-900/10 bg-white/90 p-4 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#171717]/88">
+            @if (appearanceSubTab() === 'env') {
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <app-dooz-icon name="style" class="!h-[20px] !w-[20px] !text-[20px] text-teal-600 dark:text-teal-300" />
-                <h2 class="text-sm font-bold text-slate-950 dark:text-white">{{ 'محیط بازی و طرح مهره‌ها' | t }}</h2>
+                <h2 class="text-sm font-bold text-slate-950 dark:text-white">{{ 'محیط بازی' | t }}</h2>
               </div>
               <span class="text-xs font-medium text-slate-500 dark:text-slate-400">
                 {{ playerStats.activeEnvironmentOption().label | t }}
@@ -684,6 +701,7 @@
               }
             </div>
 
+            } @else if (appearanceSubTab() === 'piece') {
             <!-- Owned Piece Styles -->
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2">
@@ -718,6 +736,7 @@
               </div>
             </div>
 
+            } @else if (appearanceSubTab() === 'board') {
             <!-- Owned Board Themes -->
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2">
@@ -744,8 +763,10 @@
               </div>
             </div>
 
+            } @else {
             <!-- Full CSS Color Palette Picker -->
             <app-color-palette-picker />
+            }
           </div>
           </div>
         </details>
@@ -763,22 +784,36 @@
             </div>
           </section>
         } @else {
-          <section class="home-stats animate-panel-in" [attr.aria-label]="'پروفایل و آمار بازیکن' | t"><div class="page-heading"><span class="eyebrow">{{ 'هر دست، یک تجربه' | t }}</span><h1>{{ 'پروفایل تو' | t }}</h1><p>{{ 'هر مسابقه، یک قدم در مسیر بهتر شدن.' | t }}</p></div>
-            <app-player-dashboard />
-            <app-journey-panel />
-            <div class="ad-block mb-4">
-              <app-ad-slot
-                slotId="profile-banner"
-                variant="banner"
-                badgeText="تبلیغات"
-                networkHint="Banner 320×50"
-                title="جایگاه بنر استاندارد صفحهٔ پروفایل"
-                subtitle="هماهنگ با تم روشن و تاریک، بدون مزاحمت برای آمار بازیکن"
-                ctaLabel="مشاهده"
-              />
+          <section class="home-stats animate-panel-in" [attr.aria-label]="'پروفایل و آمار بازیکن' | t">
+            <div class="page-heading">
+              <span class="eyebrow">{{ 'هر دست، یک تجربه' | t }}</span>
+              <h1>{{ 'پروفایل تو' | t }}</h1>
             </div>
-            <details class="advanced-settings mb-6"><summary>{{ 'ویرایش نام و عکس پروفایل' | t }}<app-dooz-icon name="chevron" aria-hidden="true" /></summary><app-profile-panel /></details>
-            <button type="button" class="launch-button" (click)="homeTab.set('play')">{{ 'برگشت به بازی' | t }}<app-dooz-icon name="arrow" /></button>
+            <div class="ux-subtabs ux-subtabs-3 mb-3" role="tablist" [attr.aria-label]="'بخش‌های پروفایل' | t">
+              <button type="button" role="tab" [class.active]="profileSubTab() === 'stats'" [attr.aria-selected]="profileSubTab() === 'stats'" (click)="profileSubTab.set('stats')">{{ 'کارنامه' | t }}</button>
+              <button type="button" role="tab" [class.active]="profileSubTab() === 'badges'" [attr.aria-selected]="profileSubTab() === 'badges'" (click)="profileSubTab.set('badges')">{{ 'نشان‌ها' | t }}</button>
+              <button type="button" role="tab" [class.active]="profileSubTab() === 'edit'" [attr.aria-selected]="profileSubTab() === 'edit'" (click)="profileSubTab.set('edit')">{{ 'ویرایش و آواتار' | t }}</button>
+            </div>
+            @if (profileSubTab() === 'stats') {
+              <app-player-dashboard />
+              <div class="ad-block mb-4">
+                <app-ad-slot
+                  slotId="profile-banner"
+                  variant="banner"
+                  badgeText="تبلیغات"
+                  networkHint="Banner 320×50"
+                  title="جایگاه بنر استاندارد صفحهٔ پروفایل"
+                  subtitle="هماهنگ با تم روشن و تاریک، بدون مزاحمت برای آمار بازیکن"
+                  ctaLabel="مشاهده"
+                />
+              </div>
+            } @else if (profileSubTab() === 'badges') {
+              <app-journey-panel />
+            } @else {
+              <div class="profile-sheet-card mb-4">
+                <app-profile-panel />
+              </div>
+            }
           </section>
         }
       </div>
@@ -1276,6 +1311,7 @@
                 <button type="button" (click)="requestSmartHint()" [disabled]="!canRequestHint()"><app-dooz-icon name="hint" /><span>{{ 'راهنمایی' | t }}</span></button>
               }
               <button type="button" (click)="soundFx.toggleMute()" [attr.aria-pressed]="soundFx.muted()"><app-dooz-icon [name]="soundFx.muted() ? 'mute' : 'sound'" /><span>{{ soundFx.muted() ? ('صدا خاموش' | t) : ('صدا روشن' | t) }}</span></button>
+              <button type="button" (click)="matchExtrasOpen.set(true)"><app-dooz-icon name="settings" /><span>{{ 'جزئیات' | t }}</span></button>
               <button type="button" (click)="openHelp()"><app-dooz-icon name="help" /><span>{{ 'قوانین' | t }}</span></button>
             </div>
           }
@@ -1461,14 +1497,16 @@
           }
         </div>
 
-        <!-- Scoreboard & Tabletop Controls Sidebar (hidden in Fullscreen Cinema Play) -->
-        @if (!isFullscreenPlay()) {
-          <aside
-            class="space-y-5"
-            [class.lg:col-span-4]="is3DView()"
-            [class.lg:col-span-5]="!is3DView()"
-          >
-          <details class="match-extras"><summary>{{ 'تنظیمات و جزئیات مسابقه' | t }}<app-dooz-icon name="chevron" aria-hidden="true" /></summary><div class="space-y-5 pt-4">
+        <!-- Scoreboard & Tabletop Controls Bottom Sheet (Zero-Scroll Play Screen) -->
+        @if (!isFullscreenPlay() && matchExtrasOpen()) {
+          <div class="ux-sheet-backdrop" (click)="matchExtrasOpen.set(false)" aria-hidden="true"></div>
+          <aside class="ux-sheet match-extras-sheet" role="dialog" aria-modal="true" [attr.aria-label]="'تنظیمات و جزئیات مسابقه' | t">
+            <div class="ux-sheet-handle" aria-hidden="true"></div>
+            <div class="ux-sheet-head">
+              <h2>{{ 'تنظیمات و جزئیات مسابقه' | t }}</h2>
+              <button type="button" class="icon-button" (click)="matchExtrasOpen.set(false)" [attr.aria-label]="'بستن' | t"><app-dooz-icon name="close" /></button>
+            </div>
+            <div class="ux-sheet-body space-y-4">
           <!-- Scoreboard -->
           <div class="rounded-2xl border border-slate-900/10 bg-white/90 p-5 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#171717]/88">
             <div class="mb-4 flex items-baseline justify-between gap-4">
@@ -1805,14 +1843,29 @@
               }
             </div>
           }
-          </div></details>
-        </aside>
+            </div>
+          </aside>
         }
       </section>
     }
   </main>
 
 
+
+  <!-- Bot Roster Bottom Sheet (Zero-Scroll Home) -->
+  @if (botSheetOpen() && gameState() === 'TITLE_MENU') {
+    <div class="ux-sheet-backdrop" (click)="botSheetOpen.set(false)" aria-hidden="true"></div>
+    <section class="ux-sheet" role="dialog" aria-modal="true" [attr.aria-label]="'حریف رباتی‌ات را انتخاب کن' | t">
+      <div class="ux-sheet-handle" aria-hidden="true"></div>
+      <div class="ux-sheet-head">
+        <h2>{{ 'انتخاب حریف رباتی' | t }}</h2>
+        <button type="button" class="icon-button" (click)="botSheetOpen.set(false)" [attr.aria-label]="'بستن' | t"><app-dooz-icon name="close" /></button>
+      </div>
+      <div class="ux-sheet-body">
+        <app-bot-roster [variant]="gameVariant()" (choose)="selectBot($event)" />
+      </div>
+    </section>
+  }
 
   <!-- Help & Rules Dialog -->
   @if (showHelp()) {

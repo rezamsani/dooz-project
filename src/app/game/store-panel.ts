@@ -122,14 +122,15 @@ import { TwelveBilling } from './twelve-billing';
         </section>
       }
 
-      <!-- Live Preview Stage -->
-      <div class="preview-card">
-        <div class="preview-meta">
-          <div>
-            <span class="preview-tag">{{ store.previewItem() ? ('پیش‌نمایش زنده' | t) : ('چیدمان فعال فعلی' | t) }}</span>
-            <h3>{{ store.previewItem()?.name || ('نمای زندهٔ میز بازی' | t) }}</h3>
-          </div>
-          @if (store.previewItem(); as pv) {
+      <!-- On-Demand Live Preview Modal (Zero-Scroll Store: only opens when user taps Preview) -->
+      @if (store.previewItem(); as pv) {
+        <div class="preview-modal-backdrop" (click)="store.stopPreview()" aria-hidden="true"></div>
+        <div class="preview-modal" role="dialog" aria-modal="true" [attr.aria-label]="'پیش‌نمایش زنده' | t">
+          <div class="preview-meta">
+            <div>
+              <span class="preview-tag">{{ 'پیش‌نمایش زنده' | t }}</span>
+              <h3>{{ pv.name | t }}</h3>
+            </div>
             <div class="preview-actions">
               <button type="button" class="trial-btn" (click)="launchTrial.emit(pv)">
                 <app-dooz-icon name="play" />
@@ -139,29 +140,29 @@ import { TwelveBilling } from './twelve-billing';
                 {{ 'بستن' | t }}
               </button>
             </div>
-          }
-        </div>
-        <div class="preview-stage">
-          <div class="preview-board-wrap">
-            <app-dooz-board
-              [board]="previewBoard()"
-              currentTurn="X"
-              [theme]="activePreviewBoard()"
-              [pieceStyle]="activePreviewPiece()"
-              [colorMode]="stats.colorMode()"
-              [showCellNumbers]="false"
-              [disabled]="false"
-              (cellSelected)="onPreviewCellClick($event)"
-            />
           </div>
-          <div class="preview-avatar-box">
-            <div class="avatar-ring">
-              <img [src]="avatarSrc(activePreviewAvatar())" alt="" width="72" height="72" />
+          <div class="preview-stage">
+            <div class="preview-board-wrap">
+              <app-dooz-board
+                [board]="previewBoard()"
+                currentTurn="X"
+                [theme]="activePreviewBoard()"
+                [pieceStyle]="activePreviewPiece()"
+                [colorMode]="stats.colorMode()"
+                [showCellNumbers]="false"
+                [disabled]="false"
+                (cellSelected)="onPreviewCellClick($event)"
+              />
             </div>
-            <span>{{ 'آواتار نمایشی' | t }}</span>
+            <div class="preview-avatar-box">
+              <div class="avatar-ring">
+                <img [src]="avatarSrc(activePreviewAvatar())" alt="" width="72" height="72" />
+              </div>
+              <span>{{ 'آواتار نمایشی' | t }}</span>
+            </div>
           </div>
         </div>
-      </div>
+      }
 
       <!-- Category Tabs: Avatar | Piece | Board -->
       <div class="store-tabs" role="tablist">
@@ -411,10 +412,19 @@ import { TwelveBilling } from './twelve-billing';
     .daily-btn:active:not(:disabled) { transform: scale(.96); }
     .daily-btn:disabled { opacity: .55; background: rgba(255, 255, 255, .25); color: #fff; box-shadow: none; }
 
-    /* Live Preview Card */
-    .preview-card {
-      padding: 16px; border-radius: 22px; border: 1px solid var(--line);
-      background: var(--surface); box-shadow: var(--shadow);
+    /* On-Demand Live Preview Modal */
+    .preview-modal-backdrop {
+      position: fixed; inset: 0; z-index: 55;
+      background: rgba(5, 10, 16, .56); backdrop-filter: blur(4px);
+    }
+    .preview-modal {
+      position: fixed; inset: auto 12px 16px; z-index: 60;
+      width: min(calc(100% - 24px), 460px); margin: 0 auto;
+      padding: 16px; border-radius: 24px; border: 1px solid var(--line);
+      background: var(--surface); box-shadow: 0 20px 55px rgba(5, 10, 16, .42);
+    }
+    @media (min-width: 600px) {
+      .preview-modal { inset: 50% auto auto 50%; transform: translate(-50%, -50%); margin: 0; }
     }
     .preview-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .preview-tag {
