@@ -333,6 +333,10 @@ export class StoreService {
 
     if (assistsUsed === 0) this.coins.claimAchievement('clean_win');
     if (variant === 'TWELVE') this.coins.claimAchievement('twelve_explorer');
+    this.storage.appendLog?.('bot_win', `${variant}:${bot.id}`, {
+      stars: result.stars,
+      earnedCoins: result.earnedCoins,
+    });
 
     return result;
   }
@@ -426,6 +430,7 @@ export class StoreService {
     this.state.set(signed);
     this.persist(signed);
     this.equipItem(item.id);
+    this.storage.appendLog?.('store_buy', item.id, { price: item.price });
     return { ok: true, message: `${item.name} خریداری و انتخاب شد!` };
   }
 

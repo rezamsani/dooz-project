@@ -1,18 +1,14 @@
 import {TestBed} from '@angular/core/testing';
 import { signal } from '@angular/core';
 import {App} from './app';
+import { DeviceStorage } from './game/device-storage';
 import { OnlineClient } from './game/online-client';
 import { RoomSnapshotDto } from './game/online.types';
 import { TwelveBilling, TwelveStoreStatus } from './game/twelve-billing';
 
 describe('App', () => {
   beforeEach(async () => {
-    localStorage.removeItem('dooz_language_v1');
-    localStorage.removeItem('dooz_player_stats_v1');
-    localStorage.removeItem('dooz_journey_v1');
-    localStorage.removeItem('dooz_ai_starter_v1');
-    localStorage.removeItem('dooz_coin_wallet_v2');
-    localStorage.removeItem('dooz_store_progress_v2');
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [App],
     }).compileComponents();
@@ -104,7 +100,8 @@ describe('App', () => {
     expect(document.documentElement.dir).toBe('rtl');
     expect(firstCell.getAttribute('aria-label')).toContain('الخانة ١');
     expect(app.board()[0]).toBe('X');
-    expect(localStorage.getItem('dooz_language_v1')).toBe('ar');
+    expect(TestBed.inject(DeviceStorage).getItem('dooz_language_v1')).toBe('ar');
+    expect(localStorage.length).toBe(0);
 
     await app.i18n.setLanguage('fa');
     fixture.detectChanges();
@@ -247,7 +244,8 @@ describe('App', () => {
       expect(app.moveCount()).toBe(1);
       app.nextRound();
       expect(app.startingPlayer()).toBe('X');
-      expect(localStorage.getItem('dooz_ai_starter_v1')).toBe('ALTERNATE');
+      expect(TestBed.inject(DeviceStorage).getItem('dooz_ai_starter_v1')).toBe('ALTERNATE');
+      expect(localStorage.length).toBe(0);
     } finally {
       vi.useRealTimers();
     }

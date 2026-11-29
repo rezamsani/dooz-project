@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { gravatarUrl, hashGravatarEmail, normalizeAvatar } from './avatar';
+import { DeviceStorage } from './device-storage';
 import { PlayerAvatarComponent } from './player-avatar';
 import { PlayerProfile } from './player-profile';
 
 describe('player avatars', () => {
-  afterEach(() => localStorage.removeItem('dooz_profile_v1'));
+  afterEach(() => TestBed.resetTestingModule());
 
   it('normalizes email and matches the published Gravatar SHA-256 example', () => {
     expect(hashGravatarEmail(' MyEmailAddress@example.com ')).toBe('84059b07d4be67b806386c0aad8070a23f18836bbaae342275dc0a83414c32ee');
@@ -32,11 +33,11 @@ describe('player avatars', () => {
   });
 
   it('persists the avatar identifier without storing the email and allows removing Gravatar', () => {
-    localStorage.removeItem('dooz_profile_v1');
+    const storage = TestBed.inject(DeviceStorage);
     const profile = TestBed.inject(PlayerProfile);
     profile.setName('  بازیکن  ');
     profile.useGravatar('myemailaddress@example.com');
-    const saved = localStorage.getItem('dooz_profile_v1')!;
+    const saved = storage.getItem('dooz_profile_v1')!;
     expect(saved).not.toContain('@');
     expect(JSON.parse(saved).avatar.gravatarHash).toBe(hashGravatarEmail('myemailaddress@example.com'));
     profile.useCartoon('lilac');

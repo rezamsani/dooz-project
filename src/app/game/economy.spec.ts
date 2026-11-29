@@ -1,7 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { BOTS } from './bot-personalities';
 import { CoinService } from './coin.service';
-import { DeviceStorage } from './device-storage';
+import {
+  DeviceStorage,
+  FILE_PATH_BY_GROUP,
+  FILE_STORAGE,
+  FileStoragePlugin,
+  USE_FILE_BACKEND,
+} from './device-storage';
 import { ECONOMY_CONFIG } from './economy.config';
 import { ItemCatalog } from './item-catalog';
 import { PlayerProfile } from './player-profile';
@@ -163,13 +169,51 @@ describe('Game Economy, Stars, Store & Conditional Locks', () => {
     expect(reloaded.balance()).toBe(0);
   });
 
-  it('blocks bypass paths across environment presets, localStorage tampering, preview leakage, and locked bots', () => {
-    localStorage.setItem('dooz_piece_style_v1', 'imperial_gold');
-    localStorage.setItem('dooz_board_theme_v1', 'imperial_palace');
-    localStorage.setItem('dooz_profile_v1', JSON.stringify({ name: 'test', avatar: { cartoon: 'svg_falcon', gravatarHash: null } }));
+  it('blocks bypass paths across environment presets, file tampering, preview leakage, and locked bots', async () => {
+    const tamperedFiles = new Map<string, string>([
+      [
+        FILE_PATH_BY_GROUP.settings,
+        JSON.stringify({
+          version: 1,
+          entries: {
+            dooz_piece_style_v1: 'imperial_gold',
+            dooz_board_theme_v1: 'imperial_palace',
+          },
+        }),
+      ],
+      [
+        FILE_PATH_BY_GROUP.profile,
+        JSON.stringify({
+          version: 1,
+          entries: {
+            dooz_profile_v1: JSON.stringify({
+              name: 'test',
+              avatar: { cartoon: 'svg_falcon', gravatarHash: null },
+            }),
+          },
+        }),
+      ],
+    ]);
+    const mockFs: FileStoragePlugin = {
+      readFile: async ({ path }) => {
+        const value = tamperedFiles.get(path);
+        if (value === undefined) throw Error('File does not exist.');
+        return { data: value };
+      },
+      writeFile: async ({ path, data }) => {
+        tamperedFiles.set(path, typeof data === 'string' ? data : await data.text());
+        return { uri: `file:///data/${path}` };
+      },
+    };
 
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: USE_FILE_BACKEND, useValue: true },
+        { provide: FILE_STORAGE, useValue: mockFs },
+      ],
+    });
+    await TestBed.inject(DeviceStorage).load();
     const store = TestBed.inject(StoreService);
     const stats = TestBed.inject(PlayerStats);
     const profile = TestBed.inject(PlayerProfile);

@@ -743,6 +743,22 @@ export class App {
       this.syncFromOnlineRoom(room, role);
     });
 
+    const savedRounds = this.playerStats.storage.getItem('dooz_recent_rounds_v1');
+    if (savedRounds) {
+      try {
+        const parsed = JSON.parse(savedRounds);
+        if (Array.isArray(parsed)) {
+          const valid = parsed.filter(
+            (r): r is RoundRecord => Boolean(r && typeof r.id === 'number' && typeof r.variant === 'string'),
+          );
+          this.recentRounds.set(valid.slice(0, 50));
+          this.roundCounter = valid.reduce((max, r) => Math.max(max, r.id), 0);
+        }
+      } catch {
+        // Ignore damaged round log
+      }
+    }
+
     if (isPlatformBrowser(this.platformId)) {
       const params = new URLSearchParams(window.location.search);
       if (params.has('puzzle')) this.homeTab.set('daily');
@@ -1320,6 +1336,7 @@ export class App {
     this.scores.set({ X: 0, O: 0, draws: 0 });
     this.recentRounds.set([]);
     this.roundCounter = 0;
+    this.playerStats.storage.removeItem('dooz_recent_rounds_v1');
   }
 
   // ---------- SMART HINT ----------
@@ -1995,7 +2012,17 @@ export class App {
       rule: this.boardRule(),
       moves,
     };
-    this.recentRounds.update((list) => [record, ...list].slice(0, 6));
+    this.recentRounds.update((list) => {
+      const next = [record, ...list].slice(0, 50);
+      this.playerStats.storage.setItem('dooz_recent_rounds_v1', JSON.stringify(next));
+      return next;
+    });
+    this.playerStats.storage.appendLog?.('match', `${record.variant}:${record.mode}:${record.winner}`, {
+      moves: record.moves,
+      difficulty: record.difficulty,
+      rule: record.rule,
+      earnedCoins: this.roundCoins(),
+    });
   }
 
   private resetTurnTimer(): void {
