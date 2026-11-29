@@ -1,4 +1,4 @@
-import { TranslatePipe } from '../i18n';
+import { I18n, TranslatePipe } from '../i18n';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { cartoonAvatarUrl } from './avatar';
@@ -39,7 +39,7 @@ type AvatarFilter = 'all' | 'فوتبالیست‌ها' | 'بازیگران و �
       <fieldset>
         <div class="avatar-legend-row">
           <legend>{{ 'آواتارهای بازشده' | t }}</legend>
-          <span class="avatar-count tabular-nums">{{ filteredAvatars().length }} / {{ ownedAvatars().length }}</span>
+          <span class="avatar-count tabular-nums">{{ n(filteredAvatars().length) }} {{ 'از' | t }} {{ n(ownedAvatars().length) }}</span>
         </div>
 
         <div class="avatar-filters" role="tablist" [attr.aria-label]="'دسته‌بندی آواتارها' | t">
@@ -103,7 +103,7 @@ type AvatarFilter = 'all' | 'فوتبالیست‌ها' | 'بازیگران و �
   `,
   styles: `
     :host { display: block; padding-bottom: 16px; }
-    .profile-card { padding: 6px 2px 4px; display: flex; flex-direction: column; gap: 18px; }
+    .profile-card { padding: 6px 0 4px; width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
     .profile-heading { display: flex; align-items: center; gap: 14px; }
     .avatar-ring {
       padding: 3px; border-radius: 50%; flex: none;
@@ -129,7 +129,7 @@ type AvatarFilter = 'all' | 'فوتبالیست‌ها' | 'بازیگران و �
       box-shadow: 0 4px 12px rgba(42, 171, 238, .28); transition: transform .14s;
     }
     .primary-btn:active { transform: scale(.96); }
-    fieldset { margin: 0; padding: 0; border: 0; }
+    fieldset { margin: 0; padding: 0; border: 0; min-inline-size: 0; width: 100%; max-width: 100%; }
     .avatar-legend-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
     .avatar-legend-row legend { margin: 0; }
     .avatar-count {
@@ -137,14 +137,12 @@ type AvatarFilter = 'all' | 'فوتبالیست‌ها' | 'بازیگران و �
       background: var(--soft); color: var(--accent); font-size: 10.5px; font-weight: 800;
     }
     .avatar-filters {
-      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 6px;
-      scrollbar-width: none;
+      display: flex; flex-wrap: wrap; gap: 6px; width: 100%; margin-bottom: 10px;
     }
-    .avatar-filters::-webkit-scrollbar { display: none; }
     .filter-chip {
-      flex: none; min-height: 32px; padding: 4px 11px; border-radius: 999px;
+      flex: 0 0 auto; min-height: 30px; padding: 4px 10px; border-radius: 999px;
       background: var(--canvas); border: 1px solid var(--line);
-      color: var(--muted); font-size: 11px; font-weight: 750;
+      color: var(--muted); font-size: 11px; font-weight: 750; white-space: nowrap;
       transition: all .15s;
     }
     .filter-chip.active {
@@ -214,6 +212,7 @@ type AvatarFilter = 'all' | 'فوتبالیست‌ها' | 'بازیگران و �
   `,
 })
 export class ProfilePanel {
+  readonly n = inject(I18n).digits;
   readonly profile = inject(PlayerProfile);
   private readonly store = inject(StoreService);
   private readonly catalog = inject(ItemCatalog);

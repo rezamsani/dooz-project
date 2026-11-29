@@ -471,7 +471,7 @@ import { TwelveBilling } from './twelve-billing';
     }
 
     .avatar-subfilters {
-      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none;
+      display: flex; flex-wrap: wrap; gap: 6px; width: 100%;
     }
     .avatar-subfilters::-webkit-scrollbar { display: none; }
     .subfilter-chip {
