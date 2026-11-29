@@ -64,29 +64,77 @@ let nextMorrisBoardUid = 1;
             <stop offset="100%" stop-color="rgba(0,0,0,0.62)" />
           </radialGradient>
 
-          <!-- Subtle wood grain / tile texture overlay -->
+          <!-- Rich texture overlay tailored to every unlockable board theme -->
           <pattern [attr.id]="uid('grain')" width="80" height="80" patternUnits="userSpaceOnUse">
-            @if (theme() === 'walnut') {
-              <path
-                d="M0 10 Q 20 6 40 10 T 80 10 M0 28 Q 25 32 50 28 T 80 28 M0 48 Q 18 44 42 48 T 80 48 M0 66 Q 22 70 46 66 T 80 66"
-                fill="none"
-                stroke="rgba(255,220,170,0.06)"
-                stroke-width="1.2"
-              />
-              <path
-                d="M0 19 Q 22 23 44 19 T 80 19 M0 57 Q 20 53 45 57 T 80 57"
-                fill="none"
-                stroke="rgba(0,0,0,0.14)"
-                stroke-width="1"
-              />
-            } @else if (theme() === 'tile') {
-              <rect x="2" y="2" width="76" height="76" rx="4" fill="none" stroke="rgba(126,210,223,0.09)" stroke-width="1" />
-              <path d="M40 8 L72 40 L40 72 L8 40 Z" fill="none" stroke="rgba(253,230,138,0.07)" stroke-width="1" />
-            } @else if (theme() === 'felt') {
-              <circle cx="16" cy="18" r="0.8" fill="rgba(255,255,255,0.06)" />
-              <circle cx="52" cy="34" r="0.8" fill="rgba(0,0,0,0.16)" />
-              <circle cx="32" cy="64" r="0.8" fill="rgba(255,255,255,0.05)" />
-              <circle cx="68" cy="70" r="0.8" fill="rgba(0,0,0,0.14)" />
+            @switch (theme()) {
+              @case ('walnut') {
+                <path d="M0 10 Q 20 6 40 10 T 80 10 M0 28 Q 25 32 50 28 T 80 28 M0 48 Q 18 44 42 48 T 80 48 M0 66 Q 22 70 46 66 T 80 66" fill="none" stroke="rgba(255,220,170,0.06)" stroke-width="1.2" />
+                <path d="M0 19 Q 22 23 44 19 T 80 19 M0 57 Q 20 53 45 57 T 80 57" fill="none" stroke="rgba(0,0,0,0.14)" stroke-width="1" />
+              }
+              @case ('wood_stone') {
+                <path d="M0 12 Q 20 7 40 12 T 80 12 M0 46 Q 22 52 44 46 T 80 46" fill="none" stroke="rgba(217,119,6,0.11)" stroke-width="1.2" />
+                <circle cx="24" cy="28" r="1.2" fill="rgba(255,255,255,0.08)" /><circle cx="62" cy="64" r="1.1" fill="rgba(0,0,0,0.18)" />
+              }
+              @case ('tile') {
+                <rect x="2" y="2" width="76" height="76" rx="4" fill="none" stroke="rgba(126,210,223,0.1)" stroke-width="1" />
+                <path d="M40 8 L72 40 L40 72 L8 40 Z" fill="none" stroke="rgba(253,230,138,0.08)" stroke-width="1" />
+              }
+              @case ('turquoise_tile') {
+                <rect x="2" y="2" width="76" height="76" rx="4" fill="none" stroke="rgba(126,210,223,0.15)" stroke-width="1.1" />
+                <path d="M40 8 L72 40 L40 72 L8 40 Z" fill="none" stroke="rgba(253,230,138,0.14)" stroke-width="1.1" />
+                <circle cx="40" cy="40" r="2.8" fill="rgba(253,230,138,0.16)" />
+              }
+              @case ('felt') {
+                <circle cx="16" cy="18" r="0.8" fill="rgba(255,255,255,0.06)" />
+                <circle cx="52" cy="34" r="0.8" fill="rgba(0,0,0,0.16)" />
+                <circle cx="32" cy="64" r="0.8" fill="rgba(255,255,255,0.05)" />
+                <circle cx="68" cy="70" r="0.8" fill="rgba(0,0,0,0.14)" />
+              }
+              @case ('paper_grid') {
+                <path d="M0 20 H80 M0 40 H80 M0 60 H80 M0 80 H80 M20 0 V80 M40 0 V80 M60 0 V80 M80 0 V80" stroke="rgba(59,130,246,0.13)" stroke-width="0.9" />
+              }
+              @case ('pixel_arcade') {
+                <rect x="6" y="6" width="4" height="4" fill="rgba(34,211,238,0.12)" />
+                <rect x="46" y="46" width="4" height="4" fill="rgba(244,63,94,0.12)" />
+              }
+              @case ('bamboo_garden') {
+                <path d="M20 0 V80 M60 0 V80" stroke="rgba(190,242,100,0.11)" stroke-width="2" />
+                <path d="M10 26 H30 M50 56 H70" stroke="rgba(255,255,255,0.12)" stroke-width="1.3" />
+              }
+              @case ('neon_grid') {
+                <path d="M0 40 H80 M40 0 V80" stroke="rgba(34,211,238,0.15)" stroke-width="0.9" />
+                <circle cx="40" cy="40" r="1.6" fill="rgba(236,72,153,0.3)" />
+              }
+              @case ('japanese_shoji') {
+                <path d="M0 40 H80 M40 0 V80" stroke="rgba(120,53,15,0.12)" stroke-width="1.4" />
+                <rect x="6" y="6" width="68" height="68" fill="none" stroke="rgba(120,53,15,0.07)" stroke-width="0.9" />
+              }
+              @case ('ice_flame_arena') {
+                <path d="M0 80 L40 40 L80 0" stroke="rgba(56,189,248,0.12)" stroke-width="1" />
+                <path d="M0 0 L40 40 L80 80" stroke="rgba(249,115,22,0.1)" stroke-width="1" />
+              }
+              @case ('cosmos_nebula') {
+                <circle cx="16" cy="22" r="1.3" fill="rgba(254,240,138,0.42)" />
+                <circle cx="60" cy="14" r="1" fill="rgba(165,243,252,0.4)" />
+                <circle cx="44" cy="62" r="1.3" fill="rgba(249,168,212,0.34)" />
+              }
+              @case ('imperial_palace') {
+                <path d="M40 6 L74 40 L40 74 L6 40 Z" fill="none" stroke="rgba(251,191,36,0.14)" stroke-width="1.1" />
+                <circle cx="40" cy="40" r="10" fill="none" stroke="rgba(253,230,138,0.1)" stroke-width="1" />
+              }
+              @case ('obsidian_sanctum') {
+                <polygon points="40,8 68,24 68,56 40,72 12,56 12,24" fill="none" stroke="rgba(251,113,133,0.11)" stroke-width="1" />
+              }
+              @case ('simorgh_throne') {
+                <polygon points="40,10 47,30 68,24 60,44 74,40 60,52 68,70 47,60 40,76 33,60 12,70 20,52 6,40 20,44 12,24 33,30" fill="none" stroke="rgba(251,191,36,0.14)" stroke-width="1" />
+              }
+              @case ('ocean_reef') {
+                <path d="M0 30 Q20 20 40 30 T80 30 M0 64 Q20 54 40 64 T80 64" fill="none" stroke="rgba(125,211,252,0.14)" stroke-width="1.3" />
+              }
+              @case ('aurora_glass') {
+                <path d="M-10 56 Q34 18 90 32" fill="none" stroke="rgba(94,234,212,0.16)" stroke-width="7" />
+                <circle cx="28" cy="22" r="1.1" fill="rgba(255,255,255,0.4)" />
+              }
             }
           </pattern>
         </defs>

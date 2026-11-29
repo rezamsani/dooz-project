@@ -280,9 +280,9 @@
     "semantic_hash": "be12a8cff269be138588812202dce389"
   },
   "src/app/game/dooz-board.ts": {
-    "mtime": 1795942333.3612604,
-    "seen": 1795942952.1917324,
-    "ast_hash": "a3b4970cb997e3f84f59ae73229d4b1e",
+    "mtime": 1795949256.7740996,
+    "seen": 1795949392.0137086,
+    "ast_hash": "83cbd0021c19a0097ebd330286484883",
     "semantic_hash": ""
   },
   "src/app/game/dooz-engine.ts": {
@@ -298,9 +298,9 @@
     "semantic_hash": "0230201b52cbcff827d636910003cddb"
   },
   "src/app/game/dooz-piece-svg.ts": {
-    "mtime": 1795942295.7153878,
-    "seen": 1795942952.1917324,
-    "ast_hash": "503bccdbea0802dc15e25a061b2cbc01",
+    "mtime": 1795949258.5859985,
+    "seen": 1795949392.0137086,
+    "ast_hash": "d2ced7e04a12c3b1e8c9218e57c24fb0",
     "semantic_hash": ""
   },
   "src/app/game/dooz.types.ts": {
@@ -340,10 +340,10 @@
     "semantic_hash": "58b3b68c52a02d420019b3a349c8b395"
   },
   "src/app/game/morris-board.ts": {
-    "mtime": 1795936721.1623325,
-    "seen": 1795937724.8660674,
-    "ast_hash": "5f407eba882454ae5b3410b16112cdd2",
-    "semantic_hash": "5f407eba882454ae5b3410b16112cdd2"
+    "mtime": 1795949258.5666058,
+    "seen": 1795949392.0137086,
+    "ast_hash": "9df152d96d4c58ebc6d55a85e338ab10",
+    "semantic_hash": ""
   },
   "src/app/game/morris-engine.ts": {
     "mtime": 1795936721.1623325,
@@ -634,9 +634,9 @@
     "semantic_hash": ""
   },
   "src/app/game/store-panel.ts": {
-    "mtime": 1795947383.6335373,
-    "seen": 1795947471.282768,
-    "ast_hash": "3a27e0c544af2473d95a7cf2f488e52e",
+    "mtime": 1795949312.3222415,
+    "seen": 1795949392.0137086,
+    "ast_hash": "0b2073c1393c1dfa65360bf86ea2aa82",
     "semantic_hash": ""
   },
   "src/app/game/store.service.ts": {
@@ -976,51 +976,51 @@
     "semantic_hash": ""
   },
   "public/avatars/svg/svg_cosmos.svg": {
-    "mtime": 1795941788.6617386,
-    "seen": 1795942952.1917324,
-    "ast_hash": "54d03591c0eb852071cdda2845e2b7f8",
+    "mtime": 1795949143.1622388,
+    "seen": 1795949392.014714,
+    "ast_hash": "fe8763bf6a18b77ab9b796069093b139",
     "semantic_hash": ""
   },
   "public/avatars/svg/svg_falcon.svg": {
-    "mtime": 1795941790.8762362,
-    "seen": 1795942952.1917324,
-    "ast_hash": "ee3a7fc61772d7ac1c25dd020d3d1825",
+    "mtime": 1795949145.0346982,
+    "seen": 1795949392.014714,
+    "ast_hash": "800458f6b8cbb6006ea0b55bbca14c15",
     "semantic_hash": ""
   },
   "public/avatars/svg/svg_frostflame.svg": {
-    "mtime": 1795941787.4753592,
-    "seen": 1795942952.1917324,
-    "ast_hash": "e938352211a9224a89ad7a7143a89d8c",
+    "mtime": 1795949141.52248,
+    "seen": 1795949392.014714,
+    "ast_hash": "cb2c9b344cbc18fea9759f6ccd366c16",
     "semantic_hash": ""
   },
   "public/avatars/svg/svg_neon.svg": {
-    "mtime": 1795941749.7568526,
-    "seen": 1795942952.1917324,
-    "ast_hash": "ba010fbf6af4206059c17d77fa7e516d",
+    "mtime": 1795949103.520357,
+    "seen": 1795949392.014714,
+    "ast_hash": "e280f54926e4e7ca7e71e42a83d647fc",
     "semantic_hash": ""
   },
   "public/avatars/svg/svg_pixel.svg": {
-    "mtime": 1795941748.7259698,
-    "seen": 1795942952.1917324,
-    "ast_hash": "b1d66052f9c9b8af682e19994940de61",
+    "mtime": 1795949101.7114744,
+    "seen": 1795949392.014714,
+    "ast_hash": "5857036866312ad8d5848344044c226e",
     "semantic_hash": ""
   },
   "public/avatars/svg/svg_rookie.svg": {
-    "mtime": 1795941746.4844224,
-    "seen": 1795942952.1917324,
-    "ast_hash": "ac2ce4bc851fe0bb14733bf8910179e3",
+    "mtime": 1795949098.5707395,
+    "seen": 1795949392.014714,
+    "ast_hash": "cbda78f92c62003e2ff8608cb6e6ffb2",
     "semantic_hash": ""
   },
   "public/avatars/svg/svg_samurai.svg": {
-    "mtime": 1795941786.195409,
-    "seen": 1795942952.1917324,
-    "ast_hash": "2f51180558636f9b02dc3967033f7537",
+    "mtime": 1795949140.0921988,
+    "seen": 1795949392.014714,
+    "ast_hash": "da02a3fe6a30634fee29ff114ccd9833",
     "semantic_hash": ""
   },
   "public/avatars/svg/svg_sketch.svg": {
-    "mtime": 1795941747.840086,
-    "seen": 1795942952.1917324,
-    "ast_hash": "63d131b55f6a8f82d0687ed010d809fa",
+    "mtime": 1795949100.18846,
+    "seen": 1795949392.014714,
+    "ast_hash": "6fb186aa064f5eeb18e4b45867776173",
     "semantic_hash": ""
   },
   "public/environments/carpet.svg": {

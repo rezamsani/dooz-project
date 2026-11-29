@@ -1,11 +1,68 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <rect width="128" height="128" rx="64" fill="#FAF3E0"/>
-  <path d="M18 44 H110 M18 64 H110 M18 84 H110 M44 18 V110 M84 18 V110" stroke="#93C5FD" stroke-width="1.2"/>
-  <circle cx="64" cy="66" r="30" fill="#FFFBEB" stroke="#1E293B" stroke-width="3"/>
-  <path d="M38 46 L46 28 L60 40 M90 46 L82 28 L68 40" fill="#FDE68A" stroke="#1E293B" stroke-width="3" stroke-linejoin="round"/>
-  <circle cx="52" cy="64" r="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
-  <circle cx="76" cy="64" r="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
-  <circle cx="53" cy="64" r="3" fill="#1E293B"/>
-  <circle cx="75" cy="64" r="3" fill="#1E293B"/>
-  <path d="M60 72 L64 78 L68 72 Z" fill="#D97706" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="skParchment" cx="40%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#FFFDF7"/>
+      <stop offset="68%" stop-color="#F6ECD5"/>
+      <stop offset="100%" stop-color="#DECBA8"/>
+    </radialGradient>
+    <linearGradient id="skPlume" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#FEF3C7"/>
+      <stop offset="55%" stop-color="#FDE68A"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="skChest" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="100%" stop-color="#E7D8B6"/>
+    </linearGradient>
+    <linearGradient id="skBrass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="50%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#78350F"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="128" fill="url(#skParchment)"/>
+  <!-- Blueprint ink grid -->
+  <g stroke="#60A5FA" stroke-width="1.2" opacity="0.4">
+    <path d="M22 68 H234 M22 108 H234 M22 148 H234 M22 188 H234"/>
+    <path d="M68 22 V234 M108 22 V234 M148 22 V234 M188 22 V234"/>
+  </g>
+  <circle cx="128" cy="128" r="114" fill="none" stroke="#1E293B" stroke-width="3.5" opacity="0.82"/>
+  <circle cx="128" cy="128" r="106" fill="none" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5 5"/>
+
+  <!-- Owl torso & wings -->
+  <path d="M62 216 C64 156, 86 132, 128 132 C170 132, 192 156, 194 216 Z" fill="#B45309" stroke="#1E293B" stroke-width="3.5"/>
+  <path d="M84 214 C86 168, 102 152, 128 152 C154 152, 170 168, 172 214 Z" fill="url(#skChest)" stroke="#1E293B" stroke-width="2.5"/>
+  <!-- Sketch hatch strokes on belly -->
+  <g stroke="#92400E" stroke-width="2" stroke-linecap="round" opacity="0.45">
+    <path d="M108 176 Q114 182 120 176 M136 176 Q142 182 148 176"/>
+    <path d="M118 192 Q128 199 138 192"/>
+  </g>
+
+  <!-- Owl head & tufted ears -->
+  <path d="M74 96 L82 48 L112 72 C122 68, 134 68, 144 72 L174 48 L182 96 C190 120, 176 156, 128 156 C80 156, 66 120, 74 96 Z" fill="url(#skPlume)" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Facial disc -->
+  <ellipse cx="104" cy="112" rx="23" ry="22" fill="#FFFDF7" stroke="#1E293B" stroke-width="2.5"/>
+  <ellipse cx="152" cy="112" rx="23" ry="22" fill="#FFFDF7" stroke="#1E293B" stroke-width="2.5"/>
+
+  <!-- Brass round spectacles -->
+  <circle cx="104" cy="112" r="19" fill="rgba(186,230,253,0.22)" stroke="url(#skBrass)" stroke-width="4.2"/>
+  <circle cx="152" cy="112" r="19" fill="rgba(186,230,253,0.22)" stroke="url(#skBrass)" stroke-width="4.2"/>
+  <path d="M123 111 H133" stroke="url(#skBrass)" stroke-width="4"/>
+
+  <!-- Eyes + crisp glints -->
+  <circle cx="106" cy="112" r="8.5" fill="#0F172A"/>
+  <circle cx="150" cy="112" r="8.5" fill="#0F172A"/>
+  <circle cx="103" cy="108.5" r="3" fill="#FFFFFF"/>
+  <circle cx="147" cy="108.5" r="3" fill="#FFFFFF"/>
+  <path d="M92 98 Q102 93 112 97" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M142 98 Q152 93 162 97" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Sculpted beak -->
+  <polygon points="118,124 128,142 138,124 128,119" fill="#F59E0B" stroke="#1E293B" stroke-width="2.8" stroke-linejoin="round"/>
+
+  <!-- Ink quill badge -->
+  <g transform="translate(182, 168) rotate(22)">
+    <path d="M0 0 C10 -18, 22 -28, 28 -32 C26 -14, 18 0, 4 12 Z" fill="#2563EB" stroke="#1E293B" stroke-width="2"/>
+    <path d="M0 0 L-6 18 L4 12" fill="#E2E8F0" stroke="#1E293B" stroke-width="1.8"/>
+  </g>
 </svg>

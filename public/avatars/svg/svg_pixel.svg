@@ -1,14 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" shape-rendering="crispEdges">
-  <rect width="128" height="128" fill="#1E1B4B"/>
-  <rect x="16" y="16" width="96" height="96" fill="#312E81"/>
-  <rect x="40" y="24" width="48" height="8" fill="#F59E0B"/>
-  <rect x="32" y="32" width="64" height="16" fill="#CBD5E1"/>
-  <rect x="40" y="48" width="48" height="24" fill="#94A3B8"/>
-  <rect x="44" y="54" width="12" height="10" fill="#22D3EE"/>
-  <rect x="72" y="54" width="12" height="10" fill="#F43F5E"/>
-  <rect x="32" y="72" width="64" height="24" fill="#475569"/>
-  <rect x="52" y="72" width="24" height="16" fill="#1E293B"/>
-  <rect x="44" y="20" width="8" height="8" fill="#FDE047"/>
-  <rect x="60" y="16" width="8" height="12" fill="#FDE047"/>
-  <rect x="76" y="20" width="8" height="8" fill="#FDE047"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" shape-rendering="crispEdges">
+  <!-- Deep retro arcade backdrop -->
+  <rect width="256" height="256" fill="#0F0D2E"/>
+  <rect x="16" y="16" width="224" height="224" fill="#1E1B4B"/>
+  <rect x="24" y="24" width="208" height="208" fill="#272262"/>
+  <!-- Pixel border frame & corner LEDs -->
+  <rect x="16" y="16" width="224" height="8" fill="#4F46E5"/>
+  <rect x="16" y="232" width="224" height="8" fill="#312E81"/>
+  <rect x="16" y="16" width="8" height="224" fill="#4F46E5"/>
+  <rect x="232" y="16" width="8" height="224" fill="#312E81"/>
+  <rect x="28" y="28" width="12" height="12" fill="#22D3EE"/>
+  <rect x="216" y="28" width="12" height="12" fill="#F43F5E"/>
+  <rect x="28" y="216" width="12" height="12" fill="#FDE047"/>
+  <rect x="216" y="216" width="12" height="12" fill="#22D3EE"/>
+
+  <!-- Crimson cape -->
+  <rect x="52" y="156" width="152" height="68" fill="#9F1239"/>
+  <rect x="64" y="164" width="128" height="60" fill="#E11D48"/>
+
+  <!-- Jeweled golden pixel crown -->
+  <rect x="76" y="48" width="104" height="16" fill="#D97706"/>
+  <rect x="76" y="32" width="16" height="24" fill="#FDE047"/>
+  <rect x="120" y="24" width="16" height="32" fill="#FEF08A"/>
+  <rect x="164" y="32" width="16" height="24" fill="#FDE047"/>
+  <rect x="124" y="48" width="8" height="8" fill="#22D3EE"/>
+  <rect x="84" y="50" width="8" height="8" fill="#F43F5E"/>
+  <rect x="164" y="50" width="8" height="8" fill="#F43F5E"/>
+
+  <!-- Multi-shade titanium helmet dome -->
+  <rect x="68" y="64" width="120" height="24" fill="#F1F5F9"/>
+  <rect x="60" y="88" width="136" height="28" fill="#CBD5E1"/>
+  <rect x="68" y="116" width="120" height="44" fill="#94A3B8"/>
+  <rect x="60" y="88" width="16" height="56" fill="#E2E8F0"/>
+  <rect x="180" y="88" width="16" height="56" fill="#64748B"/>
+  <!-- Visor slit -->
+  <rect x="76" y="102" width="104" height="30" fill="#090D16"/>
+  <rect x="88" y="110" width="24" height="14" fill="#22D3EE"/>
+  <rect x="92" y="112" width="8" height="6" fill="#ECFEFF"/>
+  <rect x="144" y="110" width="24" height="14" fill="#F43F5E"/>
+  <rect x="148" y="112" width="8" height="6" fill="#FFF1F2"/>
+  <!-- Breathing grille -->
+  <rect x="100" y="138" width="56" height="16" fill="#475569"/>
+  <rect x="108" y="142" width="8" height="8" fill="#1E293B"/>
+  <rect x="124" y="142" width="8" height="8" fill="#1E293B"/>
+  <rect x="140" y="142" width="8" height="8" fill="#1E293B"/>
+
+  <!-- Shoulder pauldrons & breastplate -->
+  <rect x="44" y="160" width="44" height="40" fill="#CBD5E1"/>
+  <rect x="168" y="160" width="44" height="40" fill="#94A3B8"/>
+  <rect x="80" y="160" width="96" height="64" fill="#64748B"/>
+  <rect x="96" y="172" width="64" height="40" fill="#334155"/>
+  <rect x="120" y="176" width="16" height="24" fill="#F59E0B"/>
 </svg>

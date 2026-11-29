@@ -1,15 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
   <defs>
-    <radialGradient id="cos" cx="35%" cy="30%" r="75%">
-      <stop offset="0%" stop-color="#312E81"/>
-      <stop offset="100%" stop-color="#050814"/>
+    <radialGradient id="cosBg" cx="38%" cy="30%" r="76%">
+      <stop offset="0%" stop-color="#3730A3"/>
+      <stop offset="52%" stop-color="#1E1B4B"/>
+      <stop offset="100%" stop-color="#050816"/>
     </radialGradient>
+    <linearGradient id="cosOrbit" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#C084FC"/>
+    </linearGradient>
+    <radialGradient id="cosHelmet" cx="36%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#6366F1"/>
+      <stop offset="58%" stop-color="#1E1B4B"/>
+      <stop offset="100%" stop-color="#090D26"/>
+    </radialGradient>
+    <linearGradient id="cosVisor" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="60%" stop-color="#020617"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
   </defs>
-  <rect width="128" height="128" rx="64" fill="url(#cos)"/>
-  <circle cx="28" cy="34" r="1.5" fill="#FDE68A"/><circle cx="96" cy="30" r="2" fill="#A5F3FC"/><circle cx="98" cy="88" r="1.5" fill="#F9A8D4"/>
-  <ellipse cx="64" cy="68" rx="46" ry="15" transform="rotate(-18 64 68)" fill="none" stroke="#38BDF8" stroke-width="3" opacity="0.8"/>
-  <circle cx="64" cy="64" r="26" fill="#1E1B4B" stroke="#C084FC" stroke-width="3"/>
-  <rect x="44" y="52" width="40" height="22" rx="11" fill="#020617" stroke="#38BDF8" stroke-width="2"/>
-  <circle cx="56" cy="63" r="3" fill="#38BDF8"/><circle cx="72" cy="63" r="3" fill="#38BDF8"/>
-  <ellipse cx="64" cy="68" rx="46" ry="15" transform="rotate(-18 64 68)" fill="none" stroke="#FDE047" stroke-width="1.5" stroke-dasharray="14 60"/>
+  <rect width="256" height="256" rx="128" fill="url(#cosBg)"/>
+  <!-- Starfield & nebula glow -->
+  <circle cx="164" cy="76" r="46" fill="#A855F7" opacity="0.16"/>
+  <circle cx="76" cy="176" r="38" fill="#38BDF8" opacity="0.14"/>
+  <circle cx="48" cy="56" r="2.8" fill="#FEF08A"/>
+  <circle cx="198" cy="54" r="3" fill="#A5F3FC"/>
+  <circle cx="212" cy="164" r="2.6" fill="#F9A8D4"/>
+  <circle cx="52" cy="186" r="2.2" fill="#E0E7FF"/>
+  <polygon points="204,92 207,99 214,102 207,105 204,112 201,105 194,102 201,99" fill="#FDE047"/>
+
+  <circle cx="128" cy="128" r="114" fill="none" stroke="url(#cosOrbit)" stroke-width="4" opacity="0.88"/>
+  <circle cx="128" cy="128" r="105" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+
+  <!-- Back arc of Saturnian orbital ring -->
+  <path d="M36 146 A98 30 -18 0 1 220 110" fill="none" stroke="url(#cosOrbit)" stroke-width="5" opacity="0.72"/>
+
+  <!-- Space suit shoulders -->
+  <path d="M58 220 C68 176, 94 164, 128 164 C162 164, 188 176, 198 220 Z" fill="#1E1B4B" stroke="#818CF8" stroke-width="3.5"/>
+  <path d="M88 174 H168" stroke="#FBBF24" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Helmet shell -->
+  <circle cx="128" cy="118" r="52" fill="url(#cosHelmet)" stroke="#C084FC" stroke-width="4"/>
+  <!-- Gold antenna crown -->
+  <circle cx="128" cy="60" r="8" fill="#FBBF24" stroke="#FEF08A" stroke-width="2"/>
+  <path d="M128 46 V54" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Panoramic Space Visor -->
+  <rect x="84" y="88" width="88" height="54" rx="26" fill="url(#cosVisor)" stroke="#38BDF8" stroke-width="3.2"/>
+  <!-- Glossy curved visor reflection -->
+  <path d="M98 98 Q128 90 158 100" fill="none" stroke="rgba(165,243,252,0.55)" stroke-width="4" stroke-linecap="round"/>
+  <!-- Holographic glowing eyes -->
+  <circle cx="110" cy="116" r="6.5" fill="#38BDF8"/>
+  <circle cx="146" cy="116" r="6.5" fill="#38BDF8"/>
+  <circle cx="108" cy="114" r="2.4" fill="#FFFFFF"/>
+  <circle cx="144" cy="114" r="2.4" fill="#FFFFFF"/>
+  <!-- Micro constellation inside visor -->
+  <path d="M120 128 L128 122 L136 128" fill="none" stroke="#FDE047" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Front arc of orbital ring + glowing orbiting moon -->
+  <path d="M36 146 A98 30 -18 0 0 220 110" fill="none" stroke="url(#cosOrbit)" stroke-width="5"/>
+  <circle cx="198" cy="128" r="8" fill="#FDE047" stroke="#FFFFFF" stroke-width="2"/>
+  <circle cx="48" cy="134" r="5" fill="#38BDF8"/>
 </svg>

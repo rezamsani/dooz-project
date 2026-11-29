@@ -1,20 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
   <defs>
-    <radialGradient id="neonBg" cx="50%" cy="45%" r="60%">
+    <radialGradient id="neonBg" cx="50%" cy="42%" r="65%">
       <stop offset="0%" stop-color="#1E1B4B"/>
-      <stop offset="100%" stop-color="#090D16"/>
+      <stop offset="55%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#040711"/>
     </radialGradient>
-    <linearGradient id="neonLine" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="neonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="50%" stop-color="#A855F7"/>
       <stop offset="100%" stop-color="#EC4899"/>
     </linearGradient>
+    <linearGradient id="neonMask" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="50%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#050811"/>
+    </linearGradient>
   </defs>
-  <rect width="128" height="128" rx="64" fill="url(#neonBg)"/>
-  <circle cx="64" cy="64" r="54" fill="none" stroke="url(#neonLine)" stroke-width="3"/>
-  <polygon points="34,30 46,52 28,60" fill="none" stroke="#22D3EE" stroke-width="3" stroke-linejoin="round"/>
-  <polygon points="94,30 82,52 100,60" fill="none" stroke="#EC4899" stroke-width="3" stroke-linejoin="round"/>
-  <polygon points="32,62 46,44 82,44 96,62 84,92 64,102 44,92" fill="#111827" stroke="url(#neonLine)" stroke-width="3" stroke-linejoin="round"/>
-  <polygon points="44,62 56,58 56,68" fill="#22D3EE"/>
-  <polygon points="84,62 72,58 72,68" fill="#EC4899"/>
-  <path d="M56 80 L64 86 L72 80" fill="none" stroke="#F8FAFC" stroke-width="2.5" stroke-linecap="round"/>
+  <rect width="256" height="256" rx="128" fill="url(#neonBg)"/>
+  <!-- Perspective cyber floor grid lines -->
+  <g stroke="#22D3EE" stroke-width="1.2" opacity="0.22">
+    <path d="M24 190 H232 M36 212 H220"/>
+    <path d="M70 170 L32 232 M108 170 L92 238 M148 170 L164 238 M186 170 L224 232"/>
+  </g>
+  <!-- Dual outer neon halo -->
+  <circle cx="128" cy="128" r="114" fill="none" stroke="url(#neonGrad)" stroke-width="12" opacity="0.22"/>
+  <circle cx="128" cy="128" r="114" fill="none" stroke="url(#neonGrad)" stroke-width="3.5"/>
+  <circle cx="128" cy="128" r="105" fill="none" stroke="#FFFFFF" stroke-width="1" opacity="0.45"/>
+
+  <!-- Cyber Fox / Kitsune Ears with neon plasma -->
+  <polygon points="62,48 96,92 52,112" fill="#0B1120" stroke="#22D3EE" stroke-width="8" stroke-linejoin="round" opacity="0.35"/>
+  <polygon points="62,48 96,92 52,112" fill="#0B1120" stroke="#22D3EE" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="66,62 84,88 60,100" fill="#22D3EE" opacity="0.65"/>
+
+  <polygon points="194,48 160,92 204,112" fill="#0B1120" stroke="#EC4899" stroke-width="8" stroke-linejoin="round" opacity="0.35"/>
+  <polygon points="194,48 160,92 204,112" fill="#0B1120" stroke="#EC4899" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="190,62 172,88 196,100" fill="#EC4899" opacity="0.65"/>
+
+  <!-- Collar armor -->
+  <path d="M58 220 L84 184 L128 202 L172 184 L198 220 Z" fill="#0F172A" stroke="url(#neonGrad)" stroke-width="3"/>
+
+  <!-- Sculpted cyber mask -->
+  <polygon points="60,118 86,82 170,82 196,118 176,174 128,200 80,174" fill="url(#neonMask)" stroke="url(#neonGrad)" stroke-width="9" stroke-linejoin="round" opacity="0.35"/>
+  <polygon points="60,118 86,82 170,82 196,118 176,174 128,200 80,174" fill="url(#neonMask)" stroke="url(#neonGrad)" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Cheek armor facets & circuit traces -->
+  <path d="M74 124 L98 148 L88 172 M182 124 L158 148 L168 172" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+  <path d="M128 84 V108" stroke="#A855F7" stroke-width="2.5"/>
+  <polygon points="128,108 136,118 128,128 120,118" fill="#A855F7"/>
+
+  <!-- Neon visor eyes -->
+  <polygon points="82,118 114,114 110,132 88,132" fill="#22D3EE" opacity="0.35"/>
+  <polygon points="84,120 112,117 109,130 90,130" fill="#ECFEFF" stroke="#22D3EE" stroke-width="2.5"/>
+  <polygon points="174,118 142,114 146,132 168,132" fill="#EC4899" opacity="0.35"/>
+  <polygon points="172,120 144,117 147,130 166,130" fill="#FFF1F2" stroke="#EC4899" stroke-width="2.5"/>
+
+  <!-- Whisker plasma bars -->
+  <g stroke-width="3" stroke-linecap="round">
+    <path d="M72 142 H92 M76 152 H94" stroke="#22D3EE"/>
+    <path d="M184 142 H164 M180 152 H162" stroke="#EC4899"/>
+  </g>
+  <path d="M112 166 L128 176 L144 166" fill="none" stroke="#F8FAFC" stroke-width="3.2" stroke-linecap="round"/>
 </svg>

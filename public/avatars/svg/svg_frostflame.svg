@@ -1,16 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
   <defs>
-    <linearGradient id="split" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0EA5E9"/>
+    <linearGradient id="ffBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284C7"/>
       <stop offset="48%" stop-color="#0F172A"/>
-      <stop offset="100%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+    <linearGradient id="ffIce" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="45%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0369A1"/>
+    </linearGradient>
+    <linearGradient id="ffFire" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="45%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#B91C1C"/>
+    </linearGradient>
+    <linearGradient id="ffRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7DD3FC"/>
+      <stop offset="50%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#FDBA74"/>
     </linearGradient>
   </defs>
-  <rect width="128" height="128" rx="64" fill="url(#split)"/>
-  <path d="M64 20 C48 40, 32 48, 28 74 C40 68, 48 76, 52 96 C58 84, 62 78, 64 78 Z" fill="#7DD3FC"/>
-  <path d="M64 20 C80 40, 96 48, 100 74 C88 68, 80 76, 76 96 C70 84, 66 78, 64 78 Z" fill="#FB923C"/>
-  <circle cx="64" cy="58" r="16" fill="#0F172A" stroke="#F8FAFC" stroke-width="2.5"/>
-  <path d="M52 56 L60 58 L54 62 Z" fill="#38BDF8"/>
-  <path d="M76 56 L68 58 L74 62 Z" fill="#FDBA74"/>
-  <polygon points="64,66 60,74 68,74" fill="#FDE047"/>
+  <rect width="256" height="256" rx="128" fill="url(#ffBg)"/>
+  <circle cx="128" cy="128" r="114" fill="none" stroke="url(#ffRim)" stroke-width="10" opacity="0.22"/>
+  <circle cx="128" cy="128" r="114" fill="none" stroke="url(#ffRim)" stroke-width="4"/>
+
+  <!-- Left Glacial Ice Crystal Wing -->
+  <polygon points="128,36 92,76 62,68 74,108 42,134 78,154 68,194 108,180 128,214" fill="url(#ffIce)" stroke="#E0F2FE" stroke-width="2.8" stroke-linejoin="round"/>
+  <polygon points="124,62 96,94 68,132 104,158 124,188" fill="rgba(255,255,255,0.28)"/>
+
+  <!-- Right Solar Flame Wing -->
+  <path d="M128 36 C162 56, 198 68, 208 104 C186 96, 178 106, 212 134 C184 140, 176 154, 194 188 C166 178, 152 192, 128 214 Z" fill="url(#ffFire)" stroke="#FEF08A" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M132 68 C156 84, 178 100, 180 132 C164 134, 158 156, 132 184 Z" fill="#FEF08A" opacity="0.34"/>
+
+  <!-- Central Obsidian Equilibrium Guardian Mask -->
+  <polygon points="128,68 164,96 158,154 128,178 98,154 92,96" fill="#090D16" stroke="url(#ffRim)" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M128 72 V174" stroke="rgba(255,255,255,0.25)" stroke-width="1.8"/>
+
+  <!-- Dual Elemental Eyes -->
+  <polygon points="100,114 122,120 116,134 102,130" fill="#7DD3FC" stroke="#FFFFFF" stroke-width="1.5"/>
+  <polygon points="156,114 134,120 140,134 154,130" fill="#FB923C" stroke="#FEF08A" stroke-width="1.5"/>
+
+  <!-- Center Equilibrium Diamond Gem -->
+  <polygon points="128,136 138,150 128,164 118,150" fill="#FDE047" stroke="#FFFFFF" stroke-width="1.8"/>
+  <!-- Sparkles -->
+  <circle cx="52" cy="88" r="3" fill="#E0F2FE"/>
+  <circle cx="204" cy="166" r="3.5" fill="#FEF08A"/>
+  <circle cx="194" cy="64" r="2.5" fill="#FDBA74"/>
 </svg>

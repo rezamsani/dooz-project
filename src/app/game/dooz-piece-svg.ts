@@ -69,6 +69,44 @@ let nextPieceSvgUid = 1;
         <svg:stop offset="62%" stop-color="rgba(0,0,0,0.34)" />
         <svg:stop offset="100%" stop-color="rgba(0,0,0,0)" />
       </svg:radialGradient>
+
+      <svg:linearGradient [attr.id]="uid('silver')" x1="12%" y1="8%" x2="88%" y2="92%">
+        <svg:stop offset="0%" stop-color="#FFFFFF" />
+        <svg:stop offset="38%" stop-color="#E2E8F0" />
+        <svg:stop offset="72%" stop-color="#64748B" />
+        <svg:stop offset="100%" stop-color="#F8FAFC" />
+      </svg:linearGradient>
+
+      <svg:linearGradient [attr.id]="uid('copper')" x1="12%" y1="8%" x2="88%" y2="92%">
+        <svg:stop offset="0%" stop-color="#FED7AA" />
+        <svg:stop offset="40%" stop-color="#D97706" />
+        <svg:stop offset="78%" stop-color="#7C2D12" />
+        <svg:stop offset="100%" stop-color="#FDBA74" />
+      </svg:linearGradient>
+
+      <svg:linearGradient [attr.id]="uid('aurora')" x1="10%" y1="10%" x2="90%" y2="90%">
+        <svg:stop offset="0%" stop-color="#A855F7" />
+        <svg:stop offset="45%" stop-color="#06B6D4" />
+        <svg:stop offset="100%" stop-color="#34D399" />
+      </svg:linearGradient>
+
+      <svg:linearGradient [attr.id]="uid('fire')" x1="20%" y1="5%" x2="80%" y2="95%">
+        <svg:stop offset="0%" stop-color="#FEF08A" />
+        <svg:stop offset="45%" stop-color="#FB923C" />
+        <svg:stop offset="100%" stop-color="#B91C1C" />
+      </svg:linearGradient>
+
+      <svg:linearGradient [attr.id]="uid('ice')" x1="15%" y1="10%" x2="85%" y2="90%">
+        <svg:stop offset="0%" stop-color="#F0F9FF" />
+        <svg:stop offset="45%" stop-color="#38BDF8" />
+        <svg:stop offset="100%" stop-color="#0369A1" />
+      </svg:linearGradient>
+
+      <svg:radialGradient [attr.id]="uid('turq')" cx="34%" cy="28%" r="74%">
+        <svg:stop offset="0%" stop-color="#A5F3FC" />
+        <svg:stop offset="48%" stop-color="#06B6D4" />
+        <svg:stop offset="100%" stop-color="#0E7490" />
+      </svg:radialGradient>
     </svg:defs>
 
     <!-- Grounded Directional Cast Shadow (long oblique shadow in 3D mode) -->
@@ -431,18 +469,39 @@ let nextPieceSvgUid = 1;
       }
 
       @case ('pixel_retro') {
-        <svg:g shape-rendering="crispEdges">
-          <svg:rect x="14" y="14" width="72" height="72" fill="#0F172A" />
-          <svg:rect x="18" y="18" width="64" height="64" [attr.fill]="shades().shadow" />
-          <svg:rect x="22" y="22" width="56" height="56" [attr.fill]="shades().mid" />
-          <svg:rect x="22" y="22" width="56" height="6" [attr.fill]="shades().highlight" opacity="0.5" />
+        <!-- Arcade 8-bit beveled cartridge token -->
+        @if (threeD()) {
+          <svg:rect x="12" y="18" width="76" height="74" rx="4" fill="#090D16" />
+        }
+        <svg:g shape-rendering="crispEdges" [attr.transform]="threeD() ? 'translate(0, -3)' : null">
+          <svg:rect x="11" y="11" width="78" height="78" fill="#090D16" />
+          <svg:rect x="15" y="15" width="70" height="70" [attr.fill]="shades().shadow" />
+          <svg:rect x="19" y="19" width="62" height="62" [attr.fill]="shades().mid" />
+          <!-- Top pixel specular & side bevel -->
+          <svg:rect x="19" y="19" width="62" height="6" [attr.fill]="shades().highlight" />
+          <svg:rect x="19" y="25" width="6" height="50" [attr.fill]="shades().highlight" opacity="0.55" />
+          <svg:rect x="19" y="75" width="62" height="6" fill="rgba(0,0,0,0.38)" />
+          <!-- Corner arcade rivets -->
+          <svg:rect x="22" y="22" width="4" height="4" fill="#FDE047" />
+          <svg:rect x="74" y="22" width="4" height="4" fill="#FDE047" />
+          <svg:rect x="22" y="74" width="4" height="4" fill="#FDE047" />
+          <svg:rect x="74" y="74" width="4" height="4" fill="#FDE047" />
           @if (player() === 'X') {
+            <svg:rect x="33" y="33" width="10" height="10" fill="rgba(0,0,0,0.35)" />
+            <svg:rect x="61" y="33" width="10" height="10" fill="rgba(0,0,0,0.35)" />
+            <svg:rect x="41" y="41" width="22" height="22" fill="rgba(0,0,0,0.35)" />
+            <svg:rect x="33" y="61" width="10" height="10" fill="rgba(0,0,0,0.35)" />
+            <svg:rect x="61" y="61" width="10" height="10" fill="rgba(0,0,0,0.35)" />
             <svg:rect x="30" y="30" width="10" height="10" fill="#FFFDF7" />
             <svg:rect x="60" y="30" width="10" height="10" fill="#FFFDF7" />
             <svg:rect x="38" y="38" width="24" height="24" fill="#FFFDF7" />
             <svg:rect x="30" y="60" width="10" height="10" fill="#FFFDF7" />
             <svg:rect x="60" y="60" width="10" height="10" fill="#FFFDF7" />
           } @else {
+            <svg:rect x="36" y="32" width="32" height="8" fill="rgba(0,0,0,0.35)" />
+            <svg:rect x="36" y="64" width="32" height="8" fill="rgba(0,0,0,0.35)" />
+            <svg:rect x="32" y="36" width="8" height="32" fill="rgba(0,0,0,0.35)" />
+            <svg:rect x="64" y="36" width="8" height="32" fill="rgba(0,0,0,0.35)" />
             <svg:rect x="34" y="30" width="32" height="8" fill="#FFFDF7" />
             <svg:rect x="34" y="62" width="32" height="8" fill="#FFFDF7" />
             <svg:rect x="30" y="34" width="8" height="32" fill="#FFFDF7" />
@@ -452,207 +511,333 @@ let nextPieceSvgUid = 1;
       }
 
       @case ('wood_carved') {
+        <!-- Hand-turned marquetry walnut & ivory disc -->
         @if (threeD()) {
           <svg:path d="M10 46 L10 57 A40 37 0 0 0 90 57 L90 46 Z" [attr.fill]="'url(#' + uid('cyl') + ')'" />
         }
         <svg:g [attr.transform]="threeD() ? 'translate(0, -4)' : null">
-          <svg:circle cx="50" cy="50" r="40" [attr.fill]="'url(#' + uid('body') + ')'" [attr.stroke]="shades().stroke" stroke-width="2.4" />
-          <svg:circle cx="50" cy="50" r="32" fill="none" [attr.stroke]="shades().innerRing" stroke-width="1.6" />
-          <svg:circle cx="50" cy="50" r="24" fill="none" [attr.stroke]="shades().innerRing" stroke-width="1" stroke-dasharray="5 4" />
+          <svg:circle cx="50" cy="50" r="40.5" [attr.fill]="'url(#' + uid('body') + ')'" [attr.stroke]="shades().stroke" stroke-width="2.4" />
+          <!-- Organic lathe-turned grain arcs -->
+          <svg:path d="M22 42 Q50 32 78 42 M20 56 Q50 66 80 56" fill="none" stroke="rgba(0,0,0,0.16)" stroke-width="1.6" stroke-linecap="round" />
+          <svg:circle cx="50" cy="50" r="34" fill="none" [attr.stroke]="'url(#' + uid('gold') + ')'" stroke-width="1.4" opacity="0.65" />
+          <svg:circle cx="50" cy="50" r="28" fill="none" [attr.stroke]="shades().innerRing" stroke-width="1.6" />
+          <svg:circle cx="50" cy="50" r="40" [attr.fill]="'url(#' + uid('sheen') + ')'" opacity="0.34" />
           @if (player() === 'X') {
-            <svg:g [attr.stroke]="shades().emblem" stroke-width="7.5" stroke-linecap="round">
-              <svg:line x1="35" y1="35" x2="65" y2="65" />
-              <svg:line x1="65" y1="35" x2="35" y2="65" />
+            <svg:g stroke="rgba(0,0,0,0.35)" stroke-width="9" stroke-linecap="round">
+              <svg:line x1="35" y1="36.5" x2="65" y2="66.5" /><svg:line x1="65" y1="36.5" x2="35" y2="66.5" />
             </svg:g>
+            <svg:g [attr.stroke]="shades().emblem" stroke-width="7.2" stroke-linecap="round">
+              <svg:line x1="35" y1="35" x2="65" y2="65" /><svg:line x1="65" y1="35" x2="35" y2="65" />
+            </svg:g>
+            <svg:circle cx="50" cy="50" r="4.5" [attr.fill]="'url(#' + uid('gold') + ')'" />
           } @else {
-            <svg:circle cx="50" cy="50" r="15" fill="none" [attr.stroke]="shades().emblem" stroke-width="7" />
+            <svg:circle cx="50" cy="51.5" r="15.5" fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="8.5" />
+            <svg:circle cx="50" cy="50" r="15.5" fill="none" [attr.stroke]="shades().emblem" stroke-width="6.8" />
+            <svg:circle cx="50" cy="50" r="11" fill="none" stroke="rgba(217,119,6,0.55)" stroke-width="1.2" />
           }
         </svg:g>
       }
 
       @case ('bamboo_zen') {
-        <svg:g [attr.transform]="threeD() ? 'translate(0, -3)' : null">
-          <svg:circle cx="50" cy="50" r="39" [attr.fill]="'url(#' + uid('body') + ')'" [attr.stroke]="shades().stroke" stroke-width="2" />
-          <svg:circle cx="50" cy="50" r="34" [attr.fill]="'url(#' + uid('sheen') + ')'" opacity="0.3" />
+        <!-- Jade & natural bamboo stone with sumi brush emblem -->
+        @if (threeD()) {
+          <svg:path d="M10.5 46 L10.5 57 A39.5 36.5 0 0 0 89.5 57 L89.5 46 Z" [attr.fill]="'url(#' + uid('cyl') + ')'" />
+        }
+        <svg:g [attr.transform]="threeD() ? 'translate(0, -4)' : null">
+          <svg:circle cx="50" cy="50" r="39.5" [attr.fill]="'url(#' + uid('body') + ')'" [attr.stroke]="shades().stroke" stroke-width="2.2" />
+          <!-- Knotted bamboo joint ring -->
+          <svg:circle cx="50" cy="50" r="33.5" fill="none" [attr.stroke]="shades().innerRing" stroke-width="2" stroke-dasharray="16 5" />
+          <svg:circle cx="50" cy="50" r="39" [attr.fill]="'url(#' + uid('sheen') + ')'" opacity="0.34" />
+          <!-- Tiny bamboo leaf flourish -->
+          <svg:path d="M24 27 Q31 23 34 29 Q27 32 24 27 Z" fill="#86EFAC" opacity="0.7" />
           @if (player() === 'X') {
-            <svg:g [attr.stroke]="shades().emblem" stroke-width="7" stroke-linecap="round">
-              <svg:line x1="34" y1="34" x2="66" y2="66" />
-              <svg:line x1="66" y1="34" x2="34" y2="66" />
+            <svg:g stroke="rgba(0,0,0,0.28)" stroke-width="8.5" stroke-linecap="round">
+              <svg:line x1="34" y1="35.5" x2="66" y2="67.5" /><svg:line x1="66" y1="35.5" x2="34" y2="67.5" />
             </svg:g>
-            <svg:circle cx="50" cy="50" r="4" [attr.fill]="shades().stroke" />
+            <svg:g [attr.stroke]="shades().emblem" stroke-width="6.8" stroke-linecap="round">
+              <svg:line x1="34" y1="34" x2="66" y2="66" /><svg:line x1="66" y1="34" x2="34" y2="66" />
+            </svg:g>
+            <svg:circle cx="50" cy="50" r="4.5" [attr.fill]="shades().highlight" />
           } @else {
-            <svg:path d="M50 32 A18 18 0 1 1 35 40" fill="none" [attr.stroke]="shades().emblem" stroke-width="7" stroke-linecap="round" />
+            <svg:path d="M50 32 A18 18 0 1 1 34.5 41" fill="none" stroke="rgba(0,0,0,0.25)" stroke-width="8.5" stroke-linecap="round" />
+            <svg:path d="M50 31 A18 18 0 1 1 34.5 40" fill="none" [attr.stroke]="shades().emblem" stroke-width="6.8" stroke-linecap="round" />
+            <svg:circle cx="34.5" cy="40" r="3.4" [attr.fill]="shades().highlight" />
           }
         </svg:g>
       }
 
       @case ('neon_pulse') {
-        <svg:g [attr.transform]="threeD() ? 'translate(0, -3)' : null">
-          <svg:circle cx="50" cy="50" r="40" fill="#090D16" [attr.stroke]="shades().mid" stroke-width="3.2" />
-          <svg:circle cx="50" cy="50" r="34" fill="none" [attr.stroke]="shades().highlight" stroke-width="1.4" opacity="0.7" />
+        <!-- Dark obsidian core + dual-bloom neon plasma core -->
+        @if (threeD()) {
+          <svg:path d="M10 46 L10 57 A40 37 0 0 0 90 57 L90 46 Z" [attr.fill]="'url(#' + uid('cyl') + ')'" />
+        }
+        <svg:g [attr.transform]="threeD() ? 'translate(0, -4)' : null">
+          <svg:circle cx="50" cy="50" r="40" fill="#070B14" [attr.stroke]="shades().mid" stroke-width="3.6" />
+          <svg:circle cx="50" cy="50" r="34.5" fill="none" [attr.stroke]="shades().highlight" stroke-width="1.6" opacity="0.85" />
+          <svg:circle cx="50" cy="50" r="28" fill="none" [attr.stroke]="shades().mid" stroke-width="1" stroke-dasharray="5 7" opacity="0.55" />
+          <!-- Top cyber glass arc -->
+          <svg:path d="M26 30 A30 30 0 0 1 74 30" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2.5" stroke-linecap="round" />
           @if (player() === 'X') {
-            <svg:g [attr.stroke]="shades().mid" stroke-width="9" stroke-linecap="round" opacity="0.45">
-              <svg:line x1="34" y1="34" x2="66" y2="66" />
-              <svg:line x1="66" y1="34" x2="34" y2="66" />
+            <svg:g [attr.stroke]="shades().mid" stroke-width="12" stroke-linecap="round" opacity="0.38">
+              <svg:line x1="34" y1="34" x2="66" y2="66" /><svg:line x1="66" y1="34" x2="34" y2="66" />
             </svg:g>
-            <svg:g stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round">
-              <svg:line x1="34" y1="34" x2="66" y2="66" />
-              <svg:line x1="66" y1="34" x2="34" y2="66" />
+            <svg:g [attr.stroke]="shades().highlight" stroke-width="7.2" stroke-linecap="round" opacity="0.85">
+              <svg:line x1="34" y1="34" x2="66" y2="66" /><svg:line x1="66" y1="34" x2="34" y2="66" />
+            </svg:g>
+            <svg:g stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round">
+              <svg:line x1="34" y1="34" x2="66" y2="66" /><svg:line x1="66" y1="34" x2="34" y2="66" />
             </svg:g>
           } @else {
-            <svg:circle cx="50" cy="50" r="16" fill="none" [attr.stroke]="shades().mid" stroke-width="9" opacity="0.45" />
-            <svg:circle cx="50" cy="50" r="16" fill="none" stroke="#FFFFFF" stroke-width="4.5" />
+            <svg:circle cx="50" cy="50" r="16" fill="none" [attr.stroke]="shades().mid" stroke-width="12" opacity="0.38" />
+            <svg:circle cx="50" cy="50" r="16" fill="none" [attr.stroke]="shades().highlight" stroke-width="7" opacity="0.85" />
+            <svg:circle cx="50" cy="50" r="16" fill="none" stroke="#FFFFFF" stroke-width="3.5" />
           }
         </svg:g>
       }
 
       @case ('japanese_kamon') {
-        <svg:g [attr.transform]="threeD() ? 'translate(0, -3)' : null">
-          <svg:circle cx="50" cy="50" r="40" [attr.fill]="'url(#' + uid('body') + ')'" stroke="#D97706" stroke-width="3" />
-          <svg:circle cx="50" cy="50" r="33" fill="none" stroke="#FDE68A" stroke-width="1.2" opacity="0.8" />
+        <!-- Lacquered Urushi medallion with gold leaf & Kamon family crest -->
+        @if (threeD()) {
+          <svg:path d="M9.5 46 L9.5 57 A40.5 37.5 0 0 0 90.5 57 L90.5 46 Z" [attr.fill]="'url(#' + uid('goldCyl') + ')'" />
+        }
+        <svg:g [attr.transform]="threeD() ? 'translate(0, -4)' : null">
+          <svg:circle cx="50" cy="50" r="40.5" [attr.fill]="'url(#' + uid('gold') + ')'" />
+          <svg:circle cx="50" cy="50" r="35.5" [attr.fill]="'url(#' + uid('body') + ')'" stroke="#78350F" stroke-width="1.5" />
+          <!-- 8-petal floral Kamon filigree halo -->
+          <svg:circle cx="50" cy="50" r="29" fill="none" stroke="#FDE68A" stroke-width="1.3" stroke-dasharray="7 4.4" opacity="0.85" />
+          <svg:circle cx="50" cy="50" r="35.5" [attr.fill]="'url(#' + uid('sheen') + ')'" opacity="0.35" />
           @if (player() === 'X') {
-            <svg:g stroke="#FFFBEB" stroke-width="6.5" stroke-linecap="round">
-              <svg:line x1="33" y1="33" x2="67" y2="67" />
-              <svg:line x1="67" y1="33" x2="33" y2="67" />
+            <!-- Crossed Katana Crest -->
+            <svg:g stroke="rgba(0,0,0,0.35)" stroke-width="8" stroke-linecap="round">
+              <svg:line x1="33" y1="34.5" x2="67" y2="68.5" /><svg:line x1="67" y1="34.5" x2="33" y2="68.5" />
             </svg:g>
-            <svg:polygon points="50,41 59,50 50,59 41,50" fill="#FDE047" />
+            <svg:g stroke="#FFFBEB" stroke-width="6" stroke-linecap="round">
+              <svg:line x1="33" y1="33" x2="67" y2="67" /><svg:line x1="67" y1="33" x2="33" y2="67" />
+            </svg:g>
+            <svg:polygon points="50,39 61,50 50,61 39,50" [attr.fill]="'url(#' + uid('gold') + ')'" stroke="#78350F" stroke-width="1.4" />
           } @else {
-            <svg:circle cx="50" cy="50" r="16" fill="none" stroke="#FFFBEB" stroke-width="6.5" />
-            <svg:circle cx="50" cy="28" r="3" fill="#FDE047" /><svg:circle cx="50" cy="72" r="3" fill="#FDE047" />
-            <svg:circle cx="28" cy="50" r="3" fill="#FDE047" /><svg:circle cx="72" cy="50" r="3" fill="#FDE047" />
+            <svg:circle cx="50" cy="51.2" r="16" fill="none" stroke="rgba(0,0,0,0.32)" stroke-width="7.5" />
+            <svg:circle cx="50" cy="50" r="16" fill="none" stroke="#FFFBEB" stroke-width="6.2" />
+            <svg:circle cx="50" cy="27" r="3.4" fill="#FDE047" stroke="#78350F" stroke-width="1" />
+            <svg:circle cx="50" cy="73" r="3.4" fill="#FDE047" stroke="#78350F" stroke-width="1" />
+            <svg:circle cx="27" cy="50" r="3.4" fill="#FDE047" stroke="#78350F" stroke-width="1" />
+            <svg:circle cx="73" cy="50" r="3.4" fill="#FDE047" stroke="#78350F" stroke-width="1" />
           }
         </svg:g>
       }
 
       @case ('ice_flame') {
+        <!-- Elemental Sculpted Flame Shield (X) vs Faceted Frost Crystal (O) -->
         @if (threeD()) {
-          <svg:path d="M10 46 L10 57 A40 37 0 0 0 90 57 L90 46 Z" [attr.fill]="'url(#' + uid('cyl') + ')'" />
+          <svg:path d="M9.5 46 L9.5 57.5 A40.5 38 0 0 0 90.5 57.5 L90.5 46 Z" [attr.fill]="'url(#' + uid('cyl') + ')'" />
         }
         <svg:g [attr.transform]="threeD() ? 'translate(0, -4)' : null">
-          <svg:circle cx="50" cy="50" r="40" [attr.fill]="'url(#' + uid('body') + ')'" [attr.stroke]="shades().stroke" stroke-width="2.5" />
           @if (player() === 'X') {
-            <svg:path d="M50 22 C60 36, 70 42, 66 60 C62 72, 54 76, 50 78 C46 76, 38 72, 34 60 C30 42, 40 36, 50 22 Z" fill="#FFF7ED" opacity="0.24" />
-            <svg:g stroke="#FFFDF7" stroke-width="7" stroke-linecap="round">
-              <svg:line x1="35" y1="35" x2="65" y2="65" />
-              <svg:line x1="65" y1="35" x2="35" y2="65" />
+            <svg:circle cx="50" cy="50" r="41" [attr.fill]="'url(#' + uid('gold') + ')'" />
+            <svg:circle cx="50" cy="50" r="36" [attr.fill]="'url(#' + uid('fire') + ')'" stroke="#7C2D12" stroke-width="1.8" />
+            <!-- Rising flame crown -->
+            <svg:path d="M50 18 C61 33, 73 43, 68 62 C64 73, 56 79, 50 81 C44 79, 36 73, 32 62 C27 43, 39 33, 50 18 Z" fill="#FEF08A" opacity="0.28" />
+            <svg:g stroke="rgba(124,45,18,0.45)" stroke-width="9" stroke-linecap="round">
+              <svg:line x1="35" y1="36.5" x2="65" y2="66.5" /><svg:line x1="65" y1="36.5" x2="35" y2="66.5" />
+            </svg:g>
+            <svg:g stroke="#FFFDF7" stroke-width="6.8" stroke-linecap="round">
+              <svg:line x1="35" y1="35" x2="65" y2="65" /><svg:line x1="65" y1="35" x2="35" y2="65" />
             </svg:g>
           } @else {
-            <svg:polygon points="50,21 75,35.5 75,64.5 50,79 25,64.5 25,35.5" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.8" />
-            <svg:circle cx="50" cy="50" r="15" fill="none" stroke="#F0F9FF" stroke-width="6.8" />
+            <svg:polygon points="50,8 86,29 86,71 50,92 14,71 14,29" [attr.fill]="'url(#' + uid('ice') + ')'" stroke="#E0F2FE" stroke-width="2.4" stroke-linejoin="round" />
+            <svg:polygon points="50,17 77,33 77,67 50,83 23,67 23,33" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.6)" stroke-width="1.4" />
+            <!-- Faceted prism diagonal highlights -->
+            <svg:line x1="50" y1="8" x2="50" y2="17" stroke="#FFFFFF" stroke-width="1.6" />
+            <svg:line x1="86" y1="29" x2="77" y2="33" stroke="#FFFFFF" stroke-width="1.6" />
+            <svg:line x1="14" y1="29" x2="23" y2="33" stroke="#FFFFFF" stroke-width="1.6" />
+            <svg:circle cx="50" cy="51.2" r="15.5" fill="none" stroke="rgba(3,105,161,0.45)" stroke-width="8.5" />
+            <svg:circle cx="50" cy="50" r="15.5" fill="none" stroke="#FFFFFF" stroke-width="6.6" />
           }
         </svg:g>
       }
 
       @case ('cosmos_orbit') {
+        <!-- Celestial Astrolabe Medallion with Twin Orbit Rings -->
+        @if (threeD()) {
+          <svg:path d="M9.5 46 L9.5 57 A40.5 37.5 0 0 0 90.5 57 L90.5 46 Z" [attr.fill]="'url(#' + uid('goldCyl') + ')'" />
+        }
         <svg:g [attr.transform]="threeD() ? 'translate(0, -4)' : null">
-          <svg:circle cx="50" cy="50" r="40" fill="#090D26" [attr.stroke]="shades().mid" stroke-width="2.6" />
-          <svg:ellipse cx="50" cy="50" rx="34" ry="12" transform="rotate(-22 50 50)" fill="none" [attr.stroke]="shades().highlight" stroke-width="1.8" opacity="0.65" />
+          <svg:circle cx="50" cy="50" r="41" [attr.fill]="'url(#' + uid('gold') + ')'" />
+          <svg:circle cx="50" cy="50" r="36.5" fill="#06091B" stroke="#818CF8" stroke-width="1.6" />
+          <!-- Star speckles -->
+          <svg:circle cx="29" cy="31" r="1.4" fill="#FEF08A" />
+          <svg:circle cx="71" cy="34" r="1.6" fill="#A5F3FC" />
+          <svg:circle cx="32" cy="71" r="1.2" fill="#F9A8D4" />
+          <svg:ellipse cx="50" cy="50" rx="33" ry="11.5" transform="rotate(-24 50 50)" fill="none" stroke="#38BDF8" stroke-width="2" opacity="0.8" />
+          <svg:ellipse cx="50" cy="50" rx="33" ry="11.5" transform="rotate(24 50 50)" fill="none" stroke="#FBBF24" stroke-width="1.3" opacity="0.55" />
           @if (player() === 'X') {
-            <svg:polygon points="50,24 57,43 76,50 57,57 50,76 43,57 24,50 43,43" [attr.fill]="shades().mid" stroke="#FFFBEB" stroke-width="1.8" />
-            <svg:g stroke="#1E1B4B" stroke-width="3.5" stroke-linecap="round">
-              <svg:line x1="43" y1="43" x2="57" y2="57" /><svg:line x1="57" y1="43" x2="43" y2="57" />
+            <svg:polygon points="50,21 58,42 79,50 58,58 50,79 42,58 21,50 42,42" [attr.fill]="'url(#' + uid('gold') + ')'" stroke="#FFFBEB" stroke-width="1.8" stroke-linejoin="round" />
+            <svg:g stroke="#1E1B4B" stroke-width="4" stroke-linecap="round">
+              <svg:line x1="42" y1="42" x2="58" y2="58" /><svg:line x1="58" y1="42" x2="42" y2="58" />
             </svg:g>
           } @else {
-            <svg:circle cx="50" cy="50" r="16" [attr.fill]="'url(#' + uid('body') + ')'" stroke="#E0E7FF" stroke-width="2.5" />
-            <svg:circle cx="50" cy="50" r="7" fill="#090D26" />
+            <svg:circle cx="50" cy="50" r="16.5" [attr.fill]="'url(#' + uid('body') + ')'" stroke="#E0E7FF" stroke-width="2.6" />
+            <svg:circle cx="50" cy="50" r="6.8" fill="#06091B" stroke="#FDE047" stroke-width="1.4" />
+            <svg:circle cx="77" cy="38" r="3.6" fill="#FDE047" stroke="#06091B" stroke-width="1.2" />
           }
         </svg:g>
       }
 
       @case ('imperial_gold') {
+        <!-- Hand-chased Royal Persian Gold Sovereign with Filigree Crest -->
         @if (threeD()) {
-          <svg:path d="M9 46 L9 57 A41 38 0 0 0 91 57 L91 46 Z" [attr.fill]="'url(#' + uid('goldCyl') + ')'" />
+          <svg:path d="M8.5 46 L8.5 58 A41.5 39 0 0 0 91.5 58 L91.5 46 Z" [attr.fill]="'url(#' + uid('goldCyl') + ')'" />
         }
         <svg:g [attr.transform]="threeD() ? 'translate(0, -4)' : null">
-          <svg:circle cx="50" cy="50" r="41" [attr.fill]="'url(#' + uid('gold') + ')'" />
-          <svg:circle cx="50" cy="50" r="35" [attr.fill]="'url(#' + uid('body') + ')'" stroke="#FEF3C7" stroke-width="1.5" />
-          <svg:circle cx="50" cy="50" r="30" fill="none" [attr.stroke]="shades().innerRing" stroke-width="1.4" stroke-dasharray="4 4" />
+          <svg:circle cx="50" cy="50" r="41.5" [attr.fill]="'url(#' + uid('gold') + ')'" stroke="#78350F" stroke-width="1.4" />
+          <!-- Beaded sovereign coin border -->
+          <svg:circle cx="50" cy="50" r="38" fill="none" stroke="#FFFBEB" stroke-width="1.8" stroke-dasharray="2.5 4.2" opacity="0.9" />
+          <svg:circle cx="50" cy="50" r="34" [attr.fill]="'url(#' + uid('body') + ')'" stroke="#FEF3C7" stroke-width="1.6" />
+          <svg:circle cx="50" cy="50" r="28" fill="none" [attr.stroke]="shades().innerRing" stroke-width="1.4" stroke-dasharray="6 4" />
+          <svg:circle cx="50" cy="50" r="34" [attr.fill]="'url(#' + uid('sheen') + ')'" opacity="0.42" />
           @if (player() === 'X') {
-            <svg:path d="M32 63 L30 38 L42 46 L50 32 L58 46 L70 38 L68 63 Z" fill="#FFFBEB" opacity="0.25" />
-            <svg:g [attr.stroke]="shades().emblem" stroke-width="7.2" stroke-linecap="round">
-              <svg:line x1="36" y1="36" x2="64" y2="64" />
-              <svg:line x1="64" y1="36" x2="36" y2="64" />
+            <svg:path d="M31 64 L29 37 L42 46 L50 30 L58 46 L71 37 L69 64 Z" fill="#FFFBEB" opacity="0.22" />
+            <svg:g stroke="rgba(120,53,15,0.45)" stroke-width="9" stroke-linecap="round">
+              <svg:line x1="36" y1="37.5" x2="64" y2="65.5" /><svg:line x1="64" y1="37.5" x2="36" y2="65.5" />
             </svg:g>
+            <svg:g [attr.stroke]="shades().emblem" stroke-width="6.8" stroke-linecap="round">
+              <svg:line x1="36" y1="36" x2="64" y2="64" /><svg:line x1="64" y1="36" x2="36" y2="64" />
+            </svg:g>
+            <svg:circle cx="50" cy="50" r="4.2" [attr.fill]="'url(#' + uid('gold') + ')'" />
           } @else {
-            <svg:circle cx="50" cy="50" r="15.5" fill="none" [attr.stroke]="shades().emblem" stroke-width="6.8" />
+            <svg:circle cx="50" cy="51.4" r="15.5" fill="none" stroke="rgba(120,53,15,0.45)" stroke-width="8.5" />
+            <svg:circle cx="50" cy="50" r="15.5" fill="none" [attr.stroke]="shades().emblem" stroke-width="6.6" />
+            <svg:circle cx="50" cy="50" r="6" fill="none" stroke="#FEF3C7" stroke-width="1.8" />
           }
         </svg:g>
       }
 
       @case ('obsidian_ruby') {
+        <!-- Faceted Octagon Ruby / Emerald Cabochon in Forged Gold Prongs -->
         @if (threeD()) {
-          <svg:path d="M10 46 L10 57 A40 37 0 0 0 90 57 L90 46 Z" [attr.fill]="'url(#' + uid('goldCyl') + ')'" />
+          <svg:path d="M10 46 L10 57.5 A40 37.5 0 0 0 90 57.5 L90 46 Z" [attr.fill]="'url(#' + uid('goldCyl') + ')'" />
         }
         <svg:g [attr.transform]="threeD() ? 'translate(0, -4)' : null">
-          <svg:polygon points="50,9 79,21 91,50 79,79 50,91 21,79 9,50 21,21" fill="#18181B" stroke="#F59E0B" stroke-width="2.4" />
-          <svg:polygon points="50,16 74,26 84,50 74,74 50,84 26,74 16,50 26,26" [attr.fill]="'url(#' + uid('body') + ')'" />
+          <svg:polygon points="50,8 80,20 92,50 80,80 50,92 20,80 8,50 20,20" fill="#18181B" [attr.stroke]="'url(#' + uid('gold') + ')'" stroke-width="3" stroke-linejoin="round" />
+          <svg:polygon points="50,15 74,25 85,50 74,75 50,85 26,75 15,50 26,25" [attr.fill]="'url(#' + uid('body') + ')'" />
+          <!-- Gem pavilion facet lines & table sheen -->
+          <svg:polygon points="50,24 68,32 76,50 68,68 50,76 32,68 24,50 32,32" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.34)" stroke-width="1.2" />
+          <svg:line x1="50" y1="15" x2="50" y2="24" stroke="rgba(255,255,255,0.4)" stroke-width="1.2" />
+          <svg:line x1="80" y1="20" x2="68" y2="32" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" />
+          <svg:line x1="20" y1="20" x2="32" y2="32" stroke="rgba(255,255,255,0.45)" stroke-width="1.2" />
+          <svg:ellipse cx="38" cy="31" rx="10" ry="4.5" transform="rotate(-32 38 31)" fill="rgba(255,255,255,0.45)" />
           @if (player() === 'X') {
-            <svg:g stroke="#FFF1F2" stroke-width="7" stroke-linecap="round">
+            <svg:g stroke="rgba(0,0,0,0.4)" stroke-width="8.5" stroke-linecap="round">
+              <svg:line x1="36" y1="37.5" x2="64" y2="65.5" /><svg:line x1="64" y1="37.5" x2="36" y2="65.5" />
+            </svg:g>
+            <svg:g stroke="#FFF1F2" stroke-width="6.8" stroke-linecap="round">
               <svg:line x1="36" y1="36" x2="64" y2="64" /><svg:line x1="64" y1="36" x2="36" y2="64" />
             </svg:g>
           } @else {
-            <svg:circle cx="50" cy="50" r="14.5" fill="none" stroke="#ECFDF5" stroke-width="6.8" />
+            <svg:circle cx="50" cy="51.4" r="14.5" fill="none" stroke="rgba(0,0,0,0.38)" stroke-width="8" />
+            <svg:circle cx="50" cy="50" r="14.5" fill="none" stroke="#ECFDF5" stroke-width="6.6" />
           }
         </svg:g>
       }
 
       @case ('phoenix_crest') {
+        <!-- Mythic Simorgh Sun-Crest Enamel & Gold Medallion -->
         @if (threeD()) {
-          <svg:path d="M9 46 L9 57 A41 38 0 0 0 91 57 L91 46 Z" [attr.fill]="'url(#' + uid('goldCyl') + ')'" />
+          <svg:path d="M8.5 46 L8.5 58 A41.5 39 0 0 0 91.5 58 L91.5 46 Z" [attr.fill]="'url(#' + uid('goldCyl') + ')'" />
         }
         <svg:g [attr.transform]="threeD() ? 'translate(0, -4)' : null">
-          <svg:circle cx="50" cy="50" r="41" [attr.fill]="'url(#' + uid('gold') + ')'" />
-          <svg:circle cx="50" cy="50" r="35.5" [attr.fill]="'url(#' + uid('body') + ')'" stroke="#FEF08A" stroke-width="1.6" />
-          <svg:polygon points="50,18 57,33 73,27 67,43 82,50 67,57 73,73 57,67 50,82 43,67 27,73 33,57 18,50 33,43 27,27 43,33" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="1.3" />
+          <svg:circle cx="50" cy="50" r="41.5" [attr.fill]="'url(#' + uid('gold') + ')'" stroke="#78350F" stroke-width="1.4" />
+          <svg:circle cx="50" cy="50" r="36" [attr.fill]="'url(#' + uid('body') + ')'" stroke="#FEF08A" stroke-width="1.6" />
+          <!-- 8-point Simorgh feather sunburst -->
+          <svg:polygon points="50,17 57,33 73,27 67,43 83,50 67,57 73,73 57,67 50,83 43,67 27,73 33,57 17,50 33,43 27,27 43,33" fill="rgba(254,240,138,0.12)" stroke="#FEF08A" stroke-width="1.3" opacity="0.72" />
+          <svg:circle cx="50" cy="50" r="36" [attr.fill]="'url(#' + uid('sheen') + ')'" opacity="0.35" />
           @if (player() === 'X') {
-            <svg:g stroke="#FFFBEB" stroke-width="7.2" stroke-linecap="round">
+            <svg:g stroke="rgba(120,53,15,0.45)" stroke-width="8.8" stroke-linecap="round">
+              <svg:line x1="36" y1="37.5" x2="64" y2="65.5" /><svg:line x1="64" y1="37.5" x2="36" y2="65.5" />
+            </svg:g>
+            <svg:g stroke="#FFFBEB" stroke-width="6.8" stroke-linecap="round">
               <svg:line x1="36" y1="36" x2="64" y2="64" /><svg:line x1="64" y1="36" x2="36" y2="64" />
             </svg:g>
+            <svg:polygon points="50,43 57,50 50,57 43,50" fill="#06B6D4" stroke="#FEF08A" stroke-width="1.4" />
           } @else {
-            <svg:circle cx="50" cy="50" r="15" fill="none" stroke="#FFFBEB" stroke-width="6.8" />
+            <svg:circle cx="50" cy="51.4" r="15" fill="none" stroke="rgba(0,0,0,0.34)" stroke-width="8.2" />
+            <svg:circle cx="50" cy="50" r="15" fill="none" stroke="#FFFBEB" stroke-width="6.6" />
+            <svg:circle cx="50" cy="50" r="5" fill="#FDE047" />
           }
         </svg:g>
       }
 
       @case ('ocean_coral') {
-        <svg:g [attr.transform]="threeD() ? 'translate(0, -3)' : null">
-          <svg:circle cx="50" cy="50" r="39" [attr.fill]="'url(#' + uid('body') + ')'" [attr.stroke]="shades().stroke" stroke-width="2.2" />
-          <svg:circle cx="50" cy="50" r="31" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="1.5" stroke-dasharray="6 5" />
+        <!-- Iridescent Mother-of-Pearl & Coral Wave Token -->
+        @if (threeD()) {
+          <svg:path d="M10 46 L10 57 A40 37 0 0 0 90 57 L90 46 Z" [attr.fill]="'url(#' + uid('cyl') + ')'" />
+        }
+        <svg:g [attr.transform]="threeD() ? 'translate(0, -4)' : null">
+          <svg:circle cx="50" cy="50" r="39.5" [attr.fill]="'url(#' + uid('body') + ')'" [attr.stroke]="shades().stroke" stroke-width="2.4" />
+          <svg:path d="M20 56 Q35 48 50 56 T80 56" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.6" />
+          <svg:circle cx="50" cy="50" r="32" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="1.5" stroke-dasharray="6 5" />
+          <svg:ellipse cx="37" cy="31" rx="11" ry="5" transform="rotate(-28 37 31)" fill="rgba(255,255,255,0.4)" />
           @if (player() === 'X') {
-            <svg:g stroke="#FFFDF7" stroke-width="7" stroke-linecap="round">
+            <svg:g stroke="rgba(0,0,0,0.28)" stroke-width="8.5" stroke-linecap="round">
+              <svg:line x1="35" y1="36.5" x2="65" y2="66.5" /><svg:line x1="65" y1="36.5" x2="35" y2="66.5" />
+            </svg:g>
+            <svg:g stroke="#FFFDF7" stroke-width="6.8" stroke-linecap="round">
               <svg:line x1="35" y1="35" x2="65" y2="65" /><svg:line x1="65" y1="35" x2="35" y2="65" />
             </svg:g>
           } @else {
-            <svg:circle cx="50" cy="50" r="15.5" fill="none" stroke="#FFFDF7" stroke-width="6.5" />
-            <svg:circle cx="50" cy="50" r="5" fill="#FDE68A" />
+            <svg:circle cx="50" cy="51.2" r="15.5" fill="none" stroke="rgba(0,0,0,0.28)" stroke-width="8" />
+            <svg:circle cx="50" cy="50" r="15.5" fill="none" stroke="#FFFDF7" stroke-width="6.4" />
+            <svg:circle cx="50" cy="50" r="5.5" fill="#FDE68A" stroke="#FFFFFF" stroke-width="1.2" />
           }
         </svg:g>
       }
 
       @case ('desert_turq') {
-        <svg:g [attr.transform]="threeD() ? 'translate(0, -3)' : null">
-          <svg:circle cx="50" cy="50" r="40" [attr.fill]="'url(#' + uid('gold') + ')'" />
-          <svg:circle cx="50" cy="50" r="34" [attr.fill]="'url(#' + uid('body') + ')'" stroke="#FEF3C7" stroke-width="1.4" />
+        <!-- Nishapur Turquoise Cabochon in Hammered Copper-Gold -->
+        @if (threeD()) {
+          <svg:path d="M9.5 46 L9.5 57.5 A40.5 38 0 0 0 90.5 57.5 L90.5 46 Z" [attr.fill]="'url(#' + uid('goldCyl') + ')'" />
+        }
+        <svg:g [attr.transform]="threeD() ? 'translate(0, -4)' : null">
+          <svg:circle cx="50" cy="50" r="40.5" [attr.fill]="'url(#' + uid('gold') + ')'" />
+          <svg:circle cx="50" cy="50" r="35" [attr.fill]="'url(#' + uid('body') + ')'" stroke="#FEF3C7" stroke-width="1.6" />
+          <svg:polygon points="50,20 57,37 74,30 67,47 80,50 67,53 74,70 57,63 50,80 43,63 26,70 33,53 20,50 33,47 26,30 43,37" fill="none" stroke="rgba(254,243,199,0.28)" stroke-width="1.3" />
+          <svg:ellipse cx="37" cy="31" rx="10" ry="4.5" transform="rotate(-28 37 31)" fill="rgba(255,255,255,0.42)" />
           @if (player() === 'X') {
+            <svg:g stroke="rgba(120,53,15,0.38)" stroke-width="8.5" stroke-linecap="round">
+              <svg:line x1="36" y1="37.5" x2="64" y2="65.5" /><svg:line x1="64" y1="37.5" x2="36" y2="65.5" />
+            </svg:g>
             <svg:g stroke="#FFFBEB" stroke-width="6.8" stroke-linecap="round">
               <svg:line x1="36" y1="36" x2="64" y2="64" /><svg:line x1="64" y1="36" x2="36" y2="64" />
             </svg:g>
           } @else {
-            <svg:circle cx="50" cy="50" r="15" fill="none" stroke="#FFFBEB" stroke-width="6.6" />
+            <svg:circle cx="50" cy="51.2" r="15" fill="none" stroke="rgba(0,0,0,0.3)" stroke-width="8" />
+            <svg:circle cx="50" cy="50" r="15" fill="none" stroke="#FFFBEB" stroke-width="6.4" />
           }
         </svg:g>
       }
 
       @case ('aurora_crystal') {
-        <svg:g [attr.transform]="threeD() ? 'translate(0, -3)' : null">
-          <svg:polygon points="50,10 86,32 86,68 50,90 14,68 14,32" [attr.fill]="'url(#' + uid('body') + ')'" [attr.stroke]="shades().stroke" stroke-width="2.2" />
-          <svg:polygon points="50,20 76,36 76,64 50,80 24,64 24,36" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.45)" stroke-width="1.2" />
+        <!-- Faceted Northern Lights Prism Crystal -->
+        @if (threeD()) {
+          <svg:polygon points="14,68 50,90 86,68 86,75 50,96 14,75" [attr.fill]="'url(#' + uid('cyl') + ')'" />
+        }
+        <svg:g [attr.transform]="threeD() ? 'translate(0, -4)' : null">
+          <svg:polygon points="50,9 87,31 87,69 50,91 13,69 13,31" [attr.fill]="'url(#' + uid('aurora') + ')'" stroke="#E0F2FE" stroke-width="2.2" stroke-linejoin="round" />
+          <svg:polygon points="50,18 77,34 77,66 50,82 23,66 23,34" [attr.fill]="'url(#' + uid('body') + ')'" opacity="0.82" stroke="rgba(255,255,255,0.65)" stroke-width="1.3" />
+          <svg:line x1="50" y1="9" x2="50" y2="18" stroke="#FFFFFF" stroke-width="1.4" />
+          <svg:line x1="87" y1="31" x2="77" y2="34" stroke="#FFFFFF" stroke-width="1.4" />
+          <svg:line x1="13" y1="31" x2="23" y2="34" stroke="#FFFFFF" stroke-width="1.4" />
+          <svg:polygon points="36,24 38,29 43,31 38,33 36,38 34,33 29,31 34,29" fill="#FFFFFF" opacity="0.85" />
           @if (player() === 'X') {
-            <svg:g stroke="#FFFFFF" stroke-width="7" stroke-linecap="round">
+            <svg:g stroke="rgba(15,23,42,0.4)" stroke-width="8.5" stroke-linecap="round">
+              <svg:line x1="36" y1="37.5" x2="64" y2="65.5" /><svg:line x1="64" y1="37.5" x2="36" y2="65.5" />
+            </svg:g>
+            <svg:g stroke="#FFFFFF" stroke-width="6.8" stroke-linecap="round">
               <svg:line x1="36" y1="36" x2="64" y2="64" /><svg:line x1="64" y1="36" x2="36" y2="64" />
             </svg:g>
           } @else {
-            <svg:circle cx="50" cy="50" r="14.5" fill="none" stroke="#FFFFFF" stroke-width="6.5" />
+            <svg:circle cx="50" cy="51.2" r="14.5" fill="none" stroke="rgba(15,23,42,0.38)" stroke-width="8" />
+            <svg:circle cx="50" cy="50" r="14.5" fill="none" stroke="#FFFFFF" stroke-width="6.4" />
           }
         </svg:g>
       }

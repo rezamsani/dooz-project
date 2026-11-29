@@ -187,25 +187,55 @@ import { TwelveBilling } from './twelve-billing';
               <span class="theme-chip">{{ item.themeName | t }}</span>
             </div>
 
-            <div class="item-thumb">
+            <div
+              class="item-thumb"
+              [class.thumb-rich]="item.tier === 'rare' || item.tier === 'special' || item.tier === 'milestone'"
+              [style.background]="item.category === 'piece' ? 'radial-gradient(circle at 50% 35%, ' + item.palette.boardAccent + '26, ' + item.palette.boardBg + ')' : null"
+            >
               @if (item.category === 'avatar') {
-                <img [src]="avatarSrc(asAvatar(item))" [alt]="item.name" width="68" height="68" loading="lazy" />
+                <img
+                  [src]="avatarSrc(asAvatar(item))"
+                  [alt]="item.name"
+                  width="72"
+                  height="72"
+                  loading="lazy"
+                  class="thumb-avatar"
+                  [style.border-color]="item.palette.boardAccent"
+                />
               } @else if (item.category === 'piece') {
                 <div class="thumb-pair">
                   <svg appPieceSvg player="X" [style]="asPiece(item)" class="thumb-svg"></svg>
                   <svg appPieceSvg player="O" [style]="asPiece(item)" class="thumb-svg"></svg>
                 </div>
               } @else {
-                <div
-                  class="thumb-board"
-                  [style.background-color]="item.palette.boardBg"
-                  [style.border-color]="item.palette.boardAccent"
+                <svg
+                  viewBox="0 0 80 80"
+                  class="thumb-board-svg"
+                  aria-hidden="true"
                 >
-                  <span [style.background-color]="item.palette.xHex"></span>
-                  <span [style.background-color]="item.palette.oHex"></span>
-                  <span [style.background-color]="item.palette.winLineHex"></span>
-                  <span [style.background-color]="item.palette.boardAccent"></span>
-                </div>
+                  <rect x="2" y="2" width="76" height="76" rx="12" [attr.fill]="item.palette.boardBg" [attr.stroke]="item.palette.boardAccent" stroke-width="2.5" />
+                  <rect x="7" y="7" width="66" height="66" rx="8" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
+                  <!-- 3x3 mini cells -->
+                  <rect x="12" y="12" width="16" height="16" rx="3.5" fill="rgba(255,255,255,0.08)" [attr.stroke]="item.palette.boardAccent" stroke-opacity="0.35" stroke-width="0.9" />
+                  <rect x="32" y="12" width="16" height="16" rx="3.5" fill="rgba(255,255,255,0.05)" [attr.stroke]="item.palette.boardAccent" stroke-opacity="0.25" stroke-width="0.9" />
+                  <rect x="52" y="12" width="16" height="16" rx="3.5" fill="rgba(255,255,255,0.08)" [attr.stroke]="item.palette.boardAccent" stroke-opacity="0.35" stroke-width="0.9" />
+                  <rect x="12" y="32" width="16" height="16" rx="3.5" fill="rgba(255,255,255,0.05)" [attr.stroke]="item.palette.boardAccent" stroke-opacity="0.25" stroke-width="0.9" />
+                  <rect x="32" y="32" width="16" height="16" rx="3.5" fill="rgba(255,255,255,0.1)" [attr.stroke]="item.palette.winLineHex" stroke-opacity="0.6" stroke-width="1" />
+                  <rect x="52" y="32" width="16" height="16" rx="3.5" fill="rgba(255,255,255,0.05)" [attr.stroke]="item.palette.boardAccent" stroke-opacity="0.25" stroke-width="0.9" />
+                  <rect x="12" y="52" width="16" height="16" rx="3.5" fill="rgba(255,255,255,0.05)" [attr.stroke]="item.palette.boardAccent" stroke-opacity="0.25" stroke-width="0.9" />
+                  <rect x="32" y="52" width="16" height="16" rx="3.5" fill="rgba(255,255,255,0.08)" [attr.stroke]="item.palette.boardAccent" stroke-opacity="0.35" stroke-width="0.9" />
+                  <rect x="52" y="52" width="16" height="16" rx="3.5" fill="rgba(255,255,255,0.1)" [attr.stroke]="item.palette.winLineHex" stroke-opacity="0.6" stroke-width="1" />
+                  <!-- Mini X diagonal win + mini O -->
+                  <g [attr.stroke]="item.palette.xHex" stroke-width="2.4" stroke-linecap="round">
+                    <line x1="16" y1="16" x2="24" y2="24" /><line x1="24" y1="16" x2="16" y2="24" />
+                    <line x1="36" y1="36" x2="44" y2="44" /><line x1="44" y1="36" x2="36" y2="44" />
+                    <line x1="56" y1="56" x2="64" y2="64" /><line x1="64" y1="56" x2="56" y2="64" />
+                  </g>
+                  <circle cx="60" cy="20" r="4.5" fill="none" [attr.stroke]="item.palette.oHex" stroke-width="2.4" />
+                  <circle cx="40" cy="60" r="4.5" fill="none" [attr.stroke]="item.palette.oHex" stroke-width="2.4" />
+                  <!-- Mini glowing win line -->
+                  <line x1="15" y1="15" x2="65" y2="65" [attr.stroke]="item.palette.winLineHex" stroke-width="2.6" stroke-linecap="round" opacity="0.78" />
+                </svg>
               }
             </div>
 
@@ -292,12 +322,12 @@ import { TwelveBilling } from './twelve-billing';
     .tier-milestone { background: rgba(16, 185, 129, 0.18); color: #10b981; }
     .theme-chip { font-size: 9px; color: var(--muted); }
 
-    .item-thumb { display: grid; place-items: center; height: 74px; border-radius: 12px; background: var(--soft); }
-    .item-thumb img { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; }
-    .thumb-pair { display: flex; align-items: center; gap: 8px; }
-    .thumb-svg { width: 42px; height: 42px; }
-    .thumb-board { width: 58px; height: 58px; border-radius: 12px; border: 2px solid; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 8px; }
-    .thumb-board span { border-radius: 4px; }
+    .item-thumb { display: grid; place-items: center; height: 92px; border-radius: 14px; background: var(--soft); border: 1px solid rgba(255,255,255,0.06); box-shadow: inset 0 1px 8px rgba(0,0,0,0.18); overflow: hidden; }
+    .item-thumb.thumb-rich { box-shadow: inset 0 1px 12px rgba(0,0,0,0.28), 0 4px 12px rgba(0,0,0,0.14); }
+    .thumb-avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--accent); box-shadow: 0 4px 12px rgba(0,0,0,0.28); }
+    .thumb-pair { display: flex; align-items: center; gap: 10px; }
+    .thumb-svg { width: 48px; height: 48px; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.35)); }
+    .thumb-board-svg { width: 76px; height: 76px; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.28)); }
 
     .item-card h4 { font-size: 13px; font-weight: 800; }
     .item-sub { font-size: 10px; color: var(--muted); line-height: 1.5; min-height: 30px; }

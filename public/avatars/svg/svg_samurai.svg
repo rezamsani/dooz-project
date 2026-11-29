@@ -1,10 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <rect width="128" height="128" rx="64" fill="#F5EFE6"/>
-  <circle cx="64" cy="54" r="32" fill="#DC2626" opacity="0.88"/>
-  <path d="M24 88 C36 66, 92 66, 104 88 L104 110 L24 110 Z" fill="#1C1917"/>
-  <path d="M36 52 L64 26 L92 52 L84 62 L44 62 Z" fill="#292524" stroke="#D97706" stroke-width="2.5"/>
-  <path d="M46 34 L64 18 L82 34 L64 40 Z" fill="#F59E0B"/>
-  <circle cx="64" cy="68" r="14" fill="#FDE68A"/>
-  <path d="M55 66 H61 M67 66 H73" stroke="#1C1917" stroke-width="3" stroke-linecap="round"/>
-  <path d="M34 94 L64 82 L94 94" fill="none" stroke="#D97706" stroke-width="2.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="samBg" cx="50%" cy="40%" r="68%">
+      <stop offset="0%" stop-color="#FFFDF7"/>
+      <stop offset="72%" stop-color="#F2E4CE"/>
+      <stop offset="100%" stop-color="#D7C09E"/>
+    </radialGradient>
+    <radialGradient id="samSun" cx="42%" cy="34%" r="65%">
+      <stop offset="0%" stop-color="#FB7185"/>
+      <stop offset="55%" stop-color="#DC2626"/>
+      <stop offset="100%" stop-color="#881337"/>
+    </radialGradient>
+    <linearGradient id="samGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FEF3C7"/>
+      <stop offset="40%" stop-color="#F59E0B"/>
+      <stop offset="78%" stop-color="#B45309"/>
+      <stop offset="100%" stop-color="#FDE68A"/>
+    </linearGradient>
+    <linearGradient id="samArmor" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#44403C"/>
+      <stop offset="55%" stop-color="#1C1917"/>
+      <stop offset="100%" stop-color="#09090B"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="128" fill="url(#samBg)"/>
+  <!-- Crimson rising sun -->
+  <circle cx="128" cy="112" r="76" fill="url(#samSun)"/>
+  <circle cx="128" cy="128" r="114" fill="none" stroke="url(#samGold)" stroke-width="5"/>
+  <circle cx="128" cy="128" r="105" fill="none" stroke="#1C1917" stroke-width="1.8" opacity="0.5"/>
+
+  <!-- Crossed katana hilts behind -->
+  <g stroke="#1C1917" stroke-width="6" stroke-linecap="round">
+    <path d="M52 204 L94 162"/>
+    <path d="M204 204 L162 162"/>
+  </g>
+  <circle cx="62" cy="194" r="6" fill="url(#samGold)"/>
+  <circle cx="194" cy="194" r="6" fill="url(#samGold)"/>
+
+  <!-- Armor shoulders & crimson cord -->
+  <path d="M46 226 C56 174, 90 156, 128 156 C166 156, 200 174, 210 226 Z" fill="url(#samArmor)" stroke="url(#samGold)" stroke-width="3.5"/>
+  <path d="M72 192 L128 170 L184 192" fill="none" stroke="url(#samGold)" stroke-width="3.5"/>
+  <path d="M88 214 L128 192 L168 214" fill="none" stroke="#DC2626" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Kabuto layered shikoro neck guard -->
+  <path d="M62 126 C64 156, 78 172, 92 178 L164 178 C178 172, 192 156, 194 126 Z" fill="#292524" stroke="#09090B" stroke-width="3"/>
+  <path d="M68 140 H188 M74 154 H182" stroke="url(#samGold)" stroke-width="2" opacity="0.85"/>
+
+  <!-- Kabuto dome -->
+  <path d="M72 114 C72 64, 184 64, 184 114 L196 130 C160 116, 96 116, 60 130 Z" fill="url(#samArmor)" stroke="url(#samGold)" stroke-width="3"/>
+  <path d="M128 66 V114" stroke="url(#samGold)" stroke-width="2.5" opacity="0.7"/>
+
+  <!-- Golden Kuwagata Horns Crest -->
+  <path d="M128 84 C112 72, 90 54, 72 28 C96 42, 114 58, 124 72 Z" fill="url(#samGold)" stroke="#78350F" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M128 84 C144 72, 166 54, 184 28 C160 42, 142 58, 132 72 Z" fill="url(#samGold)" stroke="#78350F" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="128" cy="82" r="10" fill="#DC2626" stroke="url(#samGold)" stroke-width="3"/>
+
+  <!-- Face & Menpo Half-Mask -->
+  <path d="M92 116 C92 146, 110 162, 128 162 C146 162, 164 146, 164 116 C144 108, 112 108, 92 116 Z" fill="#FDE68A" stroke="#1C1917" stroke-width="2.5"/>
+  <!-- Fierce brow & focused eyes -->
+  <path d="M100 124 L118 128 M156 124 L138 128" stroke="#1C1917" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="111" cy="133" r="3.6" fill="#1C1917"/>
+  <circle cx="145" cy="133" r="3.6" fill="#1C1917"/>
+  <!-- Armored Menpo mask -->
+  <path d="M96 140 C102 160, 116 170, 128 170 C140 170, 154 160, 160 140 L144 146 H112 Z" fill="#1C1917" stroke="url(#samGold)" stroke-width="2.2"/>
+  <path d="M116 154 H140" stroke="url(#samGold)" stroke-width="2.5" stroke-linecap="round"/>
 </svg>
