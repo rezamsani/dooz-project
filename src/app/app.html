@@ -24,21 +24,50 @@
 
   @if (!isFullscreenPlay()) {
     <header class="mobile-header">
-      <button class="brand" type="button" (click)="goToTitleMenu(); homeTab.set('play')" [attr.aria-label]="'دوز، صفحهٔ اصلی' | t">
-        <span class="brand-mark" aria-hidden="true"><app-dooz-icon name="close" /><app-dooz-icon name="circle" /></span><span>{{ 'دوز' | t }}<span class="brand-caption">{{ 'یک بازی، هزار فکر' | t }}</span></span>
-      </button>
-      <div class="header-tools">
-        <app-choice-sheet class="language-picker" [compact]="true" [label]="'زبان' | t" [value]="i18n.language()" [options]="languages" (changed)="i18n.setLanguage($event)" />
+      <div class="header-side">
         @if (gameState() === 'TITLE_MENU') {
-          <button class="icon-button" type="button" (click)="homeTab.set('stats')" [attr.aria-label]="'پروفایل من' | t"><app-player-avatar [avatar]="profile.avatar()" [label]="'عکس پروفایل شما' | t" /></button>
-        }
-        @if (gameState() !== 'TITLE_MENU') {
+          <button class="icon-button menu-button" type="button" (click)="drawerOpen.set(true)" [attr.aria-label]="'منو' | t" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+          </button>
+        } @else {
           <button class="icon-button" type="button" (click)="goToTitleMenu()" [attr.aria-label]="'بازگشت به منو' | t"><app-dooz-icon name="arrow" class="back-direction" /></button>
         }
-        <button class="icon-button" type="button" (click)="toggleColorMode()" [attr.aria-label]="playerStats.colorMode() === 'dark' ? ('ظاهر روشن' | t) : ('ظاهر تیره' | t)"><app-dooz-icon [name]="playerStats.colorMode() === 'dark' ? 'day' : 'night'" /></button>
-        <button class="icon-button" type="button" (click)="openHelp()" [attr.aria-label]="'راهنمای بازی' | t"><app-dooz-icon name="help" /></button>
+      </div>
+      <button class="brand" type="button" (click)="goToTitleMenu(); homeTab.set('play')" [attr.aria-label]="'دوز، صفحهٔ اصلی' | t">
+        <span class="brand-mark" aria-hidden="true"><app-dooz-icon name="close" /><app-dooz-icon name="circle" /></span><span class="brand-title">{{ 'دوز' | t }}</span>
+      </button>
+      <div class="header-side header-end">
+        @if (gameState() === 'TITLE_MENU') {
+          <button class="coin-chip" type="button" (click)="openHomeTab('store')" [attr.aria-label]="'فروشگاه' | t"><app-dooz-icon name="coin" /><span class="tabular-nums">{{ formatNumber(coinService.balance()) }}</span></button>
+          <button class="icon-button avatar-button" type="button" (click)="homeTab.set('stats')" [attr.aria-label]="'پروفایل من' | t"><app-player-avatar [avatar]="profile.avatar()" [label]="'عکس پروفایل شما' | t" /></button>
+        } @else {
+          <button class="icon-button" type="button" (click)="toggleColorMode()" [attr.aria-label]="playerStats.colorMode() === 'dark' ? ('ظاهر روشن' | t) : ('ظاهر تیره' | t)"><app-dooz-icon [name]="playerStats.colorMode() === 'dark' ? 'day' : 'night'" /></button>
+          <button class="icon-button" type="button" (click)="openHelp()" [attr.aria-label]="'راهنمای بازی' | t"><app-dooz-icon name="help" /></button>
+        }
       </div>
     </header>
+  }
+
+  @if (drawerOpen() && gameState() === 'TITLE_MENU') {
+    <div class="drawer-scrim" (click)="drawerOpen.set(false)" aria-hidden="true"></div>
+    <aside class="drawer" role="dialog" aria-modal="true" [attr.aria-label]="'منو' | t">
+      <div class="drawer-profile">
+        <app-player-avatar class="drawer-avatar" [avatar]="profile.avatar()" [label]="'عکس پروفایل شما' | t" />
+        <div class="drawer-who"><strong>{{ profile.name() || ('پروفایل من' | t) }}</strong><span class="coin-line"><app-dooz-icon name="coin" /><span class="tabular-nums">{{ formatNumber(coinService.balance()) }}</span></span></div>
+        <button class="icon-button drawer-close" type="button" (click)="drawerOpen.set(false)" [attr.aria-label]="'بستن' | t"><app-dooz-icon name="close" /></button>
+      </div>
+      <nav class="drawer-list">
+        <button type="button" (click)="openHomeTab('play'); drawerOpen.set(false)"><span class="d-ico d-blue"><app-dooz-icon name="play" /></span>{{ 'بازی' | t }}</button>
+        <button type="button" (click)="openHomeTab('store'); drawerOpen.set(false)"><span class="d-ico d-gold"><app-dooz-icon name="coin" /></span>{{ 'فروشگاه' | t }}</button>
+        <button type="button" (click)="openHomeTab('appearance'); drawerOpen.set(false)"><span class="d-ico d-pink"><app-dooz-icon name="style" /></span>{{ 'ظاهر' | t }}</button>
+        <button type="button" (click)="openHomeTab('stats'); drawerOpen.set(false)"><span class="d-ico d-green"><app-dooz-icon name="profile" /></span>{{ 'پروفایل' | t }}</button>
+      </nav>
+      <div class="drawer-list drawer-settings">
+        <button type="button" (click)="toggleColorMode()"><span class="d-ico d-violet"><app-dooz-icon [name]="playerStats.colorMode() === 'dark' ? 'day' : 'night'" /></span>{{ playerStats.colorMode() === 'dark' ? ('ظاهر روشن' | t) : ('ظاهر تیره' | t) }}</button>
+        <button type="button" (click)="drawerOpen.set(false); openHelp()"><span class="d-ico d-teal"><app-dooz-icon name="help" /></span>{{ 'راهنمای بازی' | t }}</button>
+        <div class="drawer-lang"><span class="d-ico d-orange"><app-dooz-icon name="online" /></span><span class="drawer-lang-label">{{ 'زبان' | t }}</span><app-choice-sheet class="language-picker" [compact]="true" [label]="'زبان' | t" [value]="i18n.language()" [options]="languages" (changed)="i18n.setLanguage($event)" /></div>
+      </div>
+    </aside>
   }
 
   @if (playerStats.storage.issue()==='load') {
@@ -72,8 +101,13 @@
         @if (homeTab() === 'play') {
           <section class="home-play" [attr.aria-label]="'آماده‌سازی بازی' | t">
             <div class="welcome">
-              <img class="welcome-art" src="/assets/dooz-table.jpg" width="1200" height="800" alt="" fetchpriority="high" />
               <div class="welcome-copy"><h1>{{ 'نوبتِ یک' | t }}<br>{{ 'فکر تازه‌ست.' | t }}</h1><p>{{ 'یک هم‌بازی انتخاب کن؛' | t }}<br>{{ 'بقیه‌اش روی صفحه معلوم می‌شه.' | t }}</p></div>
+              <svg class="welcome-art" viewBox="0 0 120 120" aria-hidden="true">
+                <g class="wa-grid" stroke-linecap="round"><path d="M42 12v96M78 12v96M12 42h96M12 78h96"/></g>
+                <g class="wa-x" stroke-linecap="round"><path d="M17 17l20 20M37 17L17 37"/><path d="M83 83l20 20M103 83L83 103"/><path d="M47 47l20 20M67 47L47 67"/></g>
+                <g class="wa-o"><circle cx="60" cy="22" r="10"/><circle cx="22" cy="60" r="10"/><circle cx="98" cy="60" r="10"/></g>
+                <path class="wa-win" d="M14 14L106 106" stroke-linecap="round"/>
+              </svg>
             </div>
             <button type="button" class="daily-entry history-compact" (click)="homeTab.set('daily')"><app-dooz-icon name="puzzle" /><span><strong>{{ 'معمای امروز؛ برد در دو حرکت' | t }}</strong><small>{{ 'یک فکر کوتاه، یک نتیجه برای اشتراک‌گذاری' | t }}</small></span><app-dooz-icon class="leading-arrow" name="arrow" /></button>
             <button type="button" class="daily-entry history-entry" (click)="homeTab.set('history')"><app-dooz-icon name="arch" /><span><strong>{{ 'تاریخچهٔ دوز؛ از سنگ‌نگاره‌های کهن تا امروز' | t }}</strong><small>{{ 'ریشه‌های سه‌هزارساله در ایران، مصر و جاده ابریشم' | t }}</small></span><app-dooz-icon class="leading-arrow" name="arrow" /></button>

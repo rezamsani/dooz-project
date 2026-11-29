@@ -2,7 +2,6 @@
 :host-context(.dark) { --surface: #1a2422; --canvas: #121b19; --ink: #edf3ec; --muted: #a0b2a9; --line: #30413a; --accent: #9ed5b6; --soft: #243c31; }
 .dooz-app { background: var(--canvas); color: var(--ink); }
 .dooz-app.environment-live { background: transparent; }
-.mobile-header { display: flex; justify-content: space-between; align-items: center; width: min(100%, 760px); margin: auto; padding: 18px 24px; }
 .brand { display: flex; align-items: center; gap: 10px; text-align: start; font-size: 23px; font-weight: 900; }
 .brand-caption { display: block; color: var(--muted); font-size: 10px; font-weight: 400; }
 .brand-mark { display: flex; align-items: center; gap: 2px; color: var(--accent); font-size: 26px; }

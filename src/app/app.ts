@@ -138,6 +138,7 @@ function createPreviewMorrisState(variant: MorrisVariant): MorrisState {
   styleUrls: ['./app.css', './visual-refresh.css'],
   host: {
     '(window:keydown)': 'onWindowKeyDown($event)',
+    '(document:keydown.escape)': 'drawerOpen.set(false)',
     '(document:fullscreenchange)': 'onFullscreenChange()',
   },
 })
@@ -205,6 +206,7 @@ export class App {
   // Game state machine
   readonly gameState = signal<GameState>('TITLE_MENU');
   readonly homeTab = signal<'play' | 'store' | 'appearance' | 'stats' | 'daily' | 'history'>('play');
+  readonly drawerOpen = signal(false);
   readonly activeBoardTheme = computed<BoardTheme>(() => this.storeService.activeBoardTheme());
   readonly activePieceStyle = computed<PieceStyle>(() => this.storeService.activePieceStyle());
   readonly ownedPieces = computed(() =>

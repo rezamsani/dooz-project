@@ -1,5 +1,6 @@
 // Persian source messages with English and Arabic translations. {0}, {1}, … are positional values.
 export const MESSAGES: Readonly<Record<string, readonly [string, string]>> = {
+  "منو": ["Menu", "القائمة"],
   "بازیکن X": ["Player X", "اللاعب X"],
   "{0} (شما)": ["{0} (you)", "{0} (أنت)"],
   "شما": ["You", "أنت"],
