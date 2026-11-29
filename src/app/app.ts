@@ -183,6 +183,26 @@ export class App {
   readonly matchExtrasOpen = signal<boolean>(false);
   readonly appearanceSubTab = signal<'env' | 'piece' | 'board' | 'color'>('env');
   readonly profileSubTab = signal<'stats' | 'badges' | 'edit'>('stats');
+  readonly navHistory = signal<readonly {
+    tab: 'play' | 'store' | 'appearance' | 'stats' | 'daily' | 'history';
+    appearanceSubTab: 'env' | 'piece' | 'board' | 'color';
+    profileSubTab: 'stats' | 'badges' | 'edit';
+  }[]>([]);
+  readonly canGoBack = computed(() => this.navHistory().length > 0);
+  readonly backTargetLabel = computed(() => {
+    const stack = this.navHistory();
+    const prev = stack[stack.length - 1];
+    if (!prev) return this.i18n.text('بازگشت');
+    const names: Record<typeof prev.tab, string> = {
+      play: 'بازگشت به بازی',
+      store: 'بازگشت به فروشگاه',
+      appearance: 'بازگشت به ظاهر',
+      stats: 'بازگشت به پروفایل',
+      daily: 'بازگشت به معمای روز',
+      history: 'بازگشت به تاریخچه',
+    };
+    return this.i18n.text(names[prev.tab]);
+  });
 
   closeAllSheets(): void {
     this.drawerOpen.set(false);
@@ -806,11 +826,14 @@ export class App {
       const openSheet = document.querySelector<HTMLDialogElement>('.choice-panel[open]');
       if (openSheet) { openSheet.close(); return; }
     }
-    if (this.showHelp()) this.closeHelp();
+    if (this.drawerOpen() || this.botSheetOpen() || this.matchExtrasOpen()) this.closeAllSheets();
+    else if (this.storeService.previewItem()) this.storeService.stopPreview();
+    else if (this.showHelp()) this.closeHelp();
     else if (this.replayActive()) this.exitReplay();
     else if (this.isFullscreen()) this.exitFullscreen();
     else if (this.gameState() !== 'TITLE_MENU') this.goToTitleMenu();
-    else if (this.homeTab() !== 'play') this.homeTab.set('play');
+    else if (this.canGoBack()) this.goBack();
+    else if (this.homeTab() !== 'play') this.openHomeTab('play', false);
     else void NativeApp.minimizeApp();
   }
 
@@ -883,7 +906,7 @@ export class App {
       this.soundFx.playClick();
       this.storeService.startPreview(item, false);
       this.gameState.set('TITLE_MENU');
-      this.homeTab.set('store');
+      this.openHomeTab('store');
       return;
     }
     this.soundFx.playClick();
@@ -922,7 +945,7 @@ export class App {
       this.soundFx.playClick();
       this.storeService.startPreview(item, false);
       this.gameState.set('TITLE_MENU');
-      this.homeTab.set('store');
+      this.openHomeTab('store');
       return;
     }
     this.soundFx.playClick();
@@ -972,11 +995,42 @@ export class App {
   private storeTitleTapCount = 0;
   private storeTitleTapMs = 0;
 
-  openHomeTab(tab: 'play' | 'store' | 'appearance' | 'stats' | 'daily' | 'history'): void {
+  openHomeTab(tab: 'play' | 'store' | 'appearance' | 'stats' | 'daily' | 'history', recordHistory = true): void {
+    const current = this.homeTab();
     if (tab !== 'store' && this.storeService.previewItem()) {
       this.storeService.stopPreview();
     }
+    if (recordHistory && current !== tab) {
+      this.navHistory.update((stack) => [
+        ...stack.slice(-19),
+        {
+          tab: current,
+          appearanceSubTab: this.appearanceSubTab(),
+          profileSubTab: this.profileSubTab(),
+        },
+      ]);
+    }
     this.homeTab.set(tab);
+  }
+
+  goBack(): void {
+    const stack = this.navHistory();
+    if (!stack.length) {
+      if (this.homeTab() !== 'play') {
+        this.soundFx.playClick();
+        this.openHomeTab('play', false);
+      }
+      return;
+    }
+    const prev = stack[stack.length - 1];
+    this.navHistory.set(stack.slice(0, -1));
+    this.soundFx.playClick();
+    if (prev.tab !== 'store' && this.storeService.previewItem()) {
+      this.storeService.stopPreview();
+    }
+    this.appearanceSubTab.set(prev.appearanceSubTab);
+    this.profileSubTab.set(prev.profileSubTab);
+    this.homeTab.set(prev.tab);
   }
 
   onStoreHeadingTap(): void {
@@ -1043,7 +1097,7 @@ export class App {
     this.soundFx.playClick();
     this.showHelp.set(false);
     this.gameState.set('TITLE_MENU');
-    this.homeTab.set('history');
+    this.openHomeTab('history');
   }
 
   openHelp(): void {

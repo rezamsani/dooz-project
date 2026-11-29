@@ -1113,3 +1113,36 @@ summary {
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
 }
+
+/* ---------- Smart Contextual Back Navigation ---------- */
+.back-nav-btn {
+  background: var(--soft);
+  color: var(--accent);
+}
+.context-back-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 13px;
+  margin-bottom: 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: var(--shadow);
+  transition: transform .14s, background .15s;
+}
+.context-back-pill:hover {
+  background: var(--soft);
+}
+.context-back-pill:active {
+  transform: scale(.96);
+}
+.context-back-pill app-dooz-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}

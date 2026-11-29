@@ -26,6 +26,11 @@
     <header class="mobile-header">
       <div class="header-side">
         @if (gameState() === 'TITLE_MENU') {
+          @if (canGoBack()) {
+            <button class="icon-button back-nav-btn" type="button" (click)="goBack()" [title]="backTargetLabel()" [attr.aria-label]="backTargetLabel()">
+              <app-dooz-icon name="arrow" class="back-direction" />
+            </button>
+          }
           <button class="icon-button menu-button" type="button" (click)="drawerOpen.set(true)" [attr.aria-label]="'منو' | t" aria-haspopup="dialog">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
           </button>
@@ -39,7 +44,7 @@
       <div class="header-side header-end">
         @if (gameState() === 'TITLE_MENU') {
           <button class="coin-chip" type="button" (click)="openHomeTab('store')" [attr.aria-label]="'فروشگاه' | t"><app-dooz-icon name="coin" /><span class="tabular-nums">{{ formatNumber(coinService.balance()) }}</span></button>
-          <button class="icon-button avatar-button" type="button" (click)="homeTab.set('stats')" [attr.aria-label]="'پروفایل من' | t"><app-player-avatar [avatar]="profile.avatar()" [label]="'عکس پروفایل شما' | t" /></button>
+          <button class="icon-button avatar-button" type="button" (click)="openHomeTab('stats')" [attr.aria-label]="'پروفایل من' | t"><app-player-avatar [avatar]="profile.avatar()" [label]="'عکس پروفایل شما' | t" /></button>
         } @else {
           <button class="icon-button" type="button" (click)="toggleColorMode()" [attr.aria-label]="playerStats.colorMode() === 'dark' ? ('ظاهر روشن' | t) : ('ظاهر تیره' | t)"><app-dooz-icon [name]="playerStats.colorMode() === 'dark' ? 'day' : 'night'" /></button>
           <button class="icon-button" type="button" (click)="openHelp()" [attr.aria-label]="'راهنمای بازی' | t"><app-dooz-icon name="help" /></button>
@@ -116,8 +121,8 @@
               <div class="welcome-copy"><h1>{{ 'نوبتِ یک' | t }}<br>{{ 'فکر تازه‌ست.' | t }}</h1><p>{{ 'یک هم‌بازی انتخاب کن؛' | t }}<br>{{ 'بقیه‌اش روی صفحه معلوم می‌شه.' | t }}</p></div>
             </div>
             <div class="quick-bento-row">
-              <button type="button" class="daily-entry history-compact" (click)="homeTab.set('daily')"><app-dooz-icon name="puzzle" /><span><strong>{{ 'معمای امروز' | t }}</strong><small>{{ 'برد در دو حرکت' | t }}</small></span></button>
-              <button type="button" class="daily-entry history-entry" (click)="homeTab.set('history')"><app-dooz-icon name="arch" /><span><strong>{{ 'تاریخچهٔ دوز' | t }}</strong><small>{{ 'ریشهٔ سه‌هزارساله' | t }}</small></span></button>
+              <button type="button" class="daily-entry history-compact" (click)="openHomeTab('daily')"><app-dooz-icon name="puzzle" /><span><strong>{{ 'معمای امروز' | t }}</strong><small>{{ 'برد در دو حرکت' | t }}</small></span></button>
+              <button type="button" class="daily-entry history-entry" (click)="openHomeTab('history')"><app-dooz-icon name="arch" /><span><strong>{{ 'تاریخچهٔ دوز' | t }}</strong><small>{{ 'ریشهٔ سه‌هزارساله' | t }}</small></span></button>
             </div>
             <div class="ad-block-top">
               <app-ad-slot
@@ -578,6 +583,12 @@
           </section>
         } @else if (homeTab() === 'store') {
           <section class="home-store animate-panel-in" [attr.aria-label]="'فروشگاه سکه و آیتم‌ها' | t">
+            @if (canGoBack()) {
+              <button type="button" class="context-back-pill" (click)="goBack()">
+                <app-dooz-icon name="arrow" class="back-direction" />
+                <span>{{ backTargetLabel() }}</span>
+              </button>
+            }
             <div class="page-heading">
               <span class="eyebrow">{{ 'فقط با سکهٔ مهارت' | t }}</span>
               <h1><button type="button" class="appearance-none bg-transparent p-0 text-inherit [font:inherit]" (click)="onStoreHeadingTap()">{{ 'فروشگاه دوز' | t }}</button></h1>
@@ -586,11 +597,17 @@
             <app-store-panel (launchTrial)="startTrialPreviewMatch($event)" />
           </section>
         } @else if (homeTab() === 'daily') {
-          <app-daily-challenge (back)="homeTab.set('play')" />
+          <app-daily-challenge (back)="goBack()" />
         } @else if (homeTab() === 'history') {
-          <app-dooz-history-panel (back)="homeTab.set('play')" (playVariant)="quickLaunchVariant($event)" />
+          <app-dooz-history-panel (back)="goBack()" (playVariant)="quickLaunchVariant($event)" />
         } @else if (homeTab() === 'appearance') {
-          <section class="home-appearance animate-panel-in" [attr.aria-label]="'تنظیمات ظاهر' | t"><div class="page-heading"><span class="eyebrow">{{ 'به سلیقهٔ خودت' | t }}</span><h1>{{ 'میز بازی تو' | t }}</h1><p>{{ 'محیط، صفحه و مهره‌ها رو انتخاب کن.' | t }}</p></div>
+          <section class="home-appearance animate-panel-in" [attr.aria-label]="'تنظیمات ظاهر' | t">
+            @if (canGoBack()) {
+              <button type="button" class="context-back-pill" (click)="goBack()">
+                <app-dooz-icon name="arrow" class="back-direction" />
+                <span>{{ backTargetLabel() }}</span>
+              </button>
+            }<div class="page-heading"><span class="eyebrow">{{ 'به سلیقهٔ خودت' | t }}</span><h1>{{ 'میز بازی تو' | t }}</h1><p>{{ 'محیط، صفحه و مهره‌ها رو انتخاب کن.' | t }}</p></div>
                     <details open class="appearance-panel lg:col-span-5">
           <summary><span>{{ 'شخصی‌سازی صفحه و مهره‌ها' | t }}</span><app-dooz-icon name="chevron" aria-hidden="true" /></summary>
           <div class="appearance-content space-y-5">
@@ -706,7 +723,7 @@
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">{{ 'طرح مهره‌های بازشده' | t }}</div>
-                <button type="button" (click)="homeTab.set('store')" class="text-[11px] font-bold text-teal-600 underline dark:text-teal-300">{{ 'فروشگاه مهره‌ها' | t }}</button>
+                <button type="button" (click)="openHomeTab('store')" class="text-[11px] font-bold text-teal-600 underline dark:text-teal-300">{{ 'فروشگاه مهره‌ها' | t }}</button>
               </div>
               <div class="grid grid-cols-2 gap-1.5">
                 @for (piece of ownedPieces(); track piece.id) {
@@ -741,7 +758,7 @@
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">{{ 'صفحه‌های بازشده' | t }}</div>
-                <button type="button" (click)="homeTab.set('store')" class="text-[11px] font-bold text-teal-600 underline dark:text-teal-300">{{ 'فروشگاه صفحه‌ها' | t }}</button>
+                <button type="button" (click)="openHomeTab('store')" class="text-[11px] font-bold text-teal-600 underline dark:text-teal-300">{{ 'فروشگاه صفحه‌ها' | t }}</button>
               </div>
               <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100 p-1.5 dark:bg-[#0E0E0E]">
                 @for (boardItem of ownedBoards(); track boardItem.id) {
@@ -785,6 +802,12 @@
           </section>
         } @else {
           <section class="home-stats animate-panel-in" [attr.aria-label]="'پروفایل و آمار بازیکن' | t">
+            @if (canGoBack()) {
+              <button type="button" class="context-back-pill" (click)="goBack()">
+                <app-dooz-icon name="arrow" class="back-direction" />
+                <span>{{ backTargetLabel() }}</span>
+              </button>
+            }
             <div class="page-heading">
               <span class="eyebrow">{{ 'هر دست، یک تجربه' | t }}</span>
               <h1>{{ 'پروفایل تو' | t }}</h1>
