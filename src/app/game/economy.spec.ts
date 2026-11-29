@@ -1,0 +1,161 @@
+import { TestBed } from '@angular/core/testing';
+import { BOTS } from './bot-personalities';
+import { CoinService } from './coin.service';
+import { DeviceStorage } from './device-storage';
+import { ECONOMY_CONFIG } from './economy.config';
+import { ItemCatalog } from './item-catalog';
+import {
+  calculateBotWinReward,
+  calculateTotalPoolByMode,
+  getStarsForAssists,
+  RewardCalculator,
+} from './reward-calculator';
+import { StoreService } from './store.service';
+
+describe('Game Economy, Stars, Store & Conditional Locks', () => {
+  let mem: Map<string, string>;
+
+  beforeEach(() => {
+    mem = new Map();
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: DeviceStorage,
+          useValue: {
+            canReadStats: () => true,
+            getItem: (k: string) => mem.get(k) ?? null,
+            setItem: (k: string, v: string) => mem.set(k, v),
+            removeItem: (k: string) => mem.delete(k),
+          },
+        },
+      ],
+    });
+  });
+
+  it('computes 3/2/1 stars from assists and never returns 0 coins on a win', () => {
+    expect(getStarsForAssists(0)).toBe(3);
+    expect(getStarsForAssists(1)).toBe(2);
+    expect(getStarsForAssists(2)).toBe(2);
+    expect(getStarsForAssists(3)).toBe(1);
+    expect(getStarsForAssists(99)).toBe(1);
+
+    const threeStar = calculateBotWinReward('baran', 'NINE', 0);
+    expect(threeStar.stars).toBe(3);
+    expect(threeStar.earnedCoins).toBe(20);
+
+    const twoStar = calculateBotWinReward('baran', 'NINE', 2);
+    expect(twoStar.stars).toBe(2);
+    expect(twoStar.earnedCoins).toBe(14); // 20 * 0.7
+
+    const oneStar = calculateBotWinReward('baran', 'NINE', 5);
+    expect(oneStar.stars).toBe(1);
+    expect(oneStar.earnedCoins).toBe(8); // 20 * 0.4
+  });
+
+  it('applies mode multipliers (0.3 / 1.0 / 1.5) across all 10 bots and caps repeat/star upgrades', () => {
+    expect(BOTS).toHaveLength(10);
+    const pools = calculateTotalPoolByMode();
+    expect(pools.NINE).toBe(915);
+    expect(pools.THREE).toBe(276);
+    expect(pools.TWELVE).toBe(1374);
+
+    const calc = TestBed.inject(RewardCalculator);
+    // Win bot 10 in 12-piece with 1 assist (2 stars): 200 * 1.5 * 0.7 = 210
+    const first = calc.computeBotWin('simorgh', 'TWELVE', 1, 0, 0);
+    expect(first.earnedCoins).toBe(210);
+    expect(first.isFirstWin).toBe(true);
+
+    // Repeat win with same or lower stars -> 0 coins + message
+    const repeat = calc.computeBotWin('simorgh', 'TWELVE', 2, 210, 2);
+    expect(repeat.earnedCoins).toBe(0);
+    expect(repeat.isRepeatSameOrLower).toBe(true);
+    expect(repeat.feedbackMessage).toBe('این ربات رو قبلاً شکست دادی');
+
+    // Repeat win with 0 assists (3 stars): max 300 -> delta = 90 coins
+    const upgraded = calc.computeBotWin('simorgh', 'TWELVE', 0, 210, 2);
+    expect(upgraded.earnedCoins).toBe(90);
+    expect(upgraded.isStarUpgrade).toBe(true);
+  });
+
+  it('enforces exact catalog counts, 1,960 coin store total, and no legacy items in paid/special tiers', () => {
+    const catalog = TestBed.inject(ItemCatalog);
+    expect(catalog.totalPaidCost()).toBe(1960);
+
+    const pieces = catalog.byCategory('piece');
+    const boards = catalog.byCategory('board');
+    const avatars = catalog.byCategory('avatar');
+    expect(pieces.filter((i) => !i.isLegacyStarter).length).toBeGreaterThanOrEqual(14);
+    expect(boards.filter((i) => !i.isLegacyStarter).length).toBeGreaterThanOrEqual(14);
+    expect(avatars.filter((i) => !i.isLegacyStarter).length).toBeGreaterThanOrEqual(8);
+
+    const paidOrSpecialLegacy = catalog.items.filter(
+      (i) => i.isLegacyStarter && i.tier !== 'starter',
+    );
+    expect(paidOrSpecialLegacy).toHaveLength(0);
+  });
+
+  it('unlocks 3x3 bots linearly, enforces dual-condition special locks, and buys items securely', () => {
+    const store = TestBed.inject(StoreService);
+    const coins = TestBed.inject(CoinService);
+    const catalog = TestBed.inject(ItemCatalog);
+
+    // Linear progression in 3x3
+    expect(store.isBotUnlocked('THREE', 'baran')).toBe(true);
+    expect(store.isBotUnlocked('THREE', 'simin')).toBe(false);
+    store.recordBotWin('baran', 'THREE', 0);
+    expect(store.isBotUnlocked('THREE', 'simin')).toBe(true);
+    expect(coins.balance()).toBe(6 + ECONOMY_CONFIG.achievementRewards['clean_win']); // 6 + 15 = 21
+
+    // Special item locked by bot condition even with enough coins
+    const specialPiece = catalog.byId('piece:ice_flame')!;
+    coins.credit(500, 'test-grant');
+    expect(store.getItemAccess(specialPiece).status).toBe('locked_bot');
+    expect(store.buyItem(specialPiece.id).ok).toBe(false);
+
+    // Beating bot 2 in 3x3 must NOT unlock 9-piece special item
+    store.recordBotWin('simin', 'THREE', 0);
+    expect(store.getItemAccess(specialPiece).status).toBe('locked_bot');
+
+    // Beating bot 2 in 9-piece unlocks buying it for 130 coins
+    store.recordBotWin('simin', 'NINE', 0);
+    expect(store.getItemAccess(specialPiece).status).toBe('locked_price');
+    const beforeSpend = coins.balance();
+    const bought = store.buyItem(specialPiece.id);
+    expect(bought.ok).toBe(true);
+    expect(coins.balance()).toBe(beforeSpend - 130);
+    expect(store.isEquipped(specialPiece)).toBe(true);
+  });
+
+  it('detects manual wallet tampering and claims daily + ad rewards at most once', () => {
+    const coins = TestBed.inject(CoinService);
+    const d1 = coins.claimDailyReward('2026-11-29');
+    expect(d1).toBe(10);
+    expect(coins.claimDailyReward('2026-11-29')).toBe(0);
+    expect(coins.claimDailyReward('2026-11-30')).toBe(15);
+
+    expect(coins.claimRewardedAdBonus('r1', 20)).toBe(20);
+    expect(coins.claimRewardedAdBonus('r1', 20)).toBe(0);
+
+    // Tamper stored balance directly
+    const raw = JSON.parse(mem.get('dooz_coin_wallet_v2')!);
+    raw.balance = 999999;
+    mem.set('dooz_coin_wallet_v2', JSON.stringify(raw));
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: DeviceStorage,
+          useValue: {
+            canReadStats: () => true,
+            getItem: (k: string) => mem.get(k) ?? null,
+            setItem: (k: string, v: string) => mem.set(k, v),
+            removeItem: (k: string) => mem.delete(k),
+          },
+        },
+      ],
+    });
+    const reloaded = TestBed.inject(CoinService);
+    expect(reloaded.tamperDetected()).toBe(true);
+    expect(reloaded.balance()).toBe(0);
+  });
+});

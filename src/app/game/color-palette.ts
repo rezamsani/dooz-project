@@ -98,20 +98,44 @@ export function relativeLuminance(hex: string): number {
 
 export function getDefaultPieceHex(player: Player, style: PieceStyle): string {
   switch (style) {
+    case 'paper_sketch':
+      return player === 'X' ? '#DC2626' : '#2563EB';
+    case 'pixel_retro':
+      return player === 'X' ? '#F43F5E' : '#22D3EE';
+    case 'wood_carved':
     case 'wood':
-      return player === 'X' ? '#7C2D12' : '#EFE2C6';
+      return player === 'X' ? '#9A3412' : '#F3E5C8';
+    case 'bamboo_zen':
+      return player === 'X' ? '#15803D' : '#E7E5E4';
+    case 'neon_pulse':
+    case 'neon':
+      return player === 'X' ? '#EC4899' : '#22D3EE';
+    case 'japanese_kamon':
+      return player === 'X' ? '#DC2626' : '#1E293B';
+    case 'ice_flame':
+      return player === 'X' ? '#F97316' : '#38BDF8';
+    case 'cosmos_orbit':
+      return player === 'X' ? '#FBBF24' : '#818CF8';
+    case 'imperial_gold':
     case 'crown':
-      return player === 'X' ? '#1E1B18' : '#F3E9D2';
+      return player === 'X' ? '#F59E0B' : '#E2E8F0';
+    case 'obsidian_ruby':
+      return player === 'X' ? '#E11D48' : '#14B8A6';
+    case 'phoenix_crest':
+      return player === 'X' ? '#F59E0B' : '#06B6D4';
+    case 'ocean_coral':
+      return player === 'X' ? '#FB7185' : '#0EA5E9';
+    case 'desert_turq':
+      return player === 'X' ? '#D97706' : '#06B6D4';
+    case 'aurora_crystal':
+      return player === 'X' ? '#A855F7' : '#34D399';
     case 'marble':
       return player === 'X' ? '#27272A' : '#F8FAFC';
     case 'brass':
       return player === 'X' ? '#B45309' : '#CBD5E1';
     case 'nature':
       return player === 'X' ? '#FB7185' : '#059669';
-    case 'neon':
-      return player === 'X' ? '#EC4899' : '#06B6D4';
     case 'classic':
-      return player === 'X' ? '#E11D48' : '#0D9488';
     default:
       return player === 'X' ? '#E11D48' : '#0D9488';
   }
@@ -132,16 +156,20 @@ export function resolvePieceShades(
   const innerRing = isLightBase ? 'rgba(30,20,10,0.22)' : 'rgba(255,255,255,0.34)';
 
   let stroke = '#FDE68A';
-  if (style === 'wood' || style === 'crown') {
+  if (style === 'wood' || style === 'crown' || style === 'wood_carved' || style === 'imperial_gold' || style === 'phoenix_crest') {
     stroke = isLightBase ? '#92400E' : '#F59E0B';
-  } else if (style === 'marble') {
-    stroke = isLightBase ? '#CBD5E1' : '#52525B';
-  } else if (style === 'brass') {
+  } else if (style === 'marble' || style === 'paper_sketch') {
+    stroke = isLightBase ? '#475569' : '#E2E8F0';
+  } else if (style === 'brass' || style === 'desert_turq') {
     stroke = isLightBase ? '#64748B' : '#FCD34D';
-  } else if (style === 'nature') {
+  } else if (style === 'nature' || style === 'bamboo_zen') {
     stroke = isLightBase ? mixHex(base, '#166534', 0.45) : mixHex(base, '#FFFFFF', 0.68);
-  } else if (style === 'neon') {
-    stroke = mixHex(base, '#FFFFFF', 0.75);
+  } else if (style === 'neon' || style === 'neon_pulse' || style === 'aurora_crystal' || style === 'pixel_retro') {
+    stroke = mixHex(base, '#FFFFFF', 0.78);
+  } else if (style === 'japanese_kamon') {
+    stroke = '#D97706';
+  } else if (style === 'ice_flame' || style === 'cosmos_orbit' || style === 'ocean_coral') {
+    stroke = mixHex(base, '#FFFFFF', 0.7);
   } else if (style === 'classic') {
     stroke = isLightBase ? mixHex(base, '#0F172A', 0.55) : mixHex(base, '#FFFFFF', 0.72);
   }
@@ -196,7 +224,7 @@ export function resolveBoardColorTokens(
     };
   }
 
-  if (theme === 'walnut') {
+  if (theme === 'walnut' || theme === 'wood_stone') {
     return {
       frameBg: '#321E16',
       cellBg: '#452B20',
@@ -208,28 +236,160 @@ export function resolveBoardColorTokens(
       slabEdge: '#1E100A',
     };
   }
-  if (theme === 'felt') {
+  if (theme === 'felt' || theme === 'bamboo_garden') {
     return {
       frameBg: '#103828',
       cellBg: '#174D37',
-      borderColor: 'rgba(4, 120, 87, 0.45)',
-      trackStroke: '#D8B86A',
-      diagonalStroke: 'rgba(216, 184, 106, 0.55)',
+      borderColor: 'rgba(52, 211, 153, 0.35)',
+      trackStroke: '#86EFAC',
+      diagonalStroke: 'rgba(134, 239, 172, 0.48)',
       socketFill: '#0B281C',
-      socketStroke: '#A98E52',
-      slabEdge: '#160B06',
+      socketStroke: '#6EE7B7',
+      slabEdge: '#071F15',
     };
   }
-  if (theme === 'tile') {
+  if (theme === 'tile' || theme === 'turquoise_tile') {
     return {
       frameBg: '#0E3A47',
       cellBg: '#144E5E',
-      borderColor: 'rgba(6, 182, 212, 0.38)',
+      borderColor: 'rgba(6, 182, 212, 0.42)',
       trackStroke: '#7ED2DF',
       diagonalStroke: 'rgba(126, 210, 223, 0.5)',
       socketFill: '#082730',
-      socketStroke: '#5BB6C5',
+      socketStroke: '#FDE68A',
       slabEdge: '#07222B',
+    };
+  }
+  if (theme === 'paper_grid') {
+    return {
+      frameBg: '#F6EEDF',
+      cellBg: '#FFFDF7',
+      borderColor: 'rgba(59, 130, 246, 0.35)',
+      trackStroke: '#64748B',
+      diagonalStroke: '#93C5FD',
+      socketFill: '#FFFDF7',
+      socketStroke: '#475569',
+      slabEdge: '#D6CBB8',
+    };
+  }
+  if (theme === 'pixel_arcade') {
+    return {
+      frameBg: '#1E1B4B',
+      cellBg: '#312E81',
+      borderColor: 'rgba(34, 211, 238, 0.45)',
+      trackStroke: '#818CF8',
+      diagonalStroke: 'rgba(34, 211, 238, 0.45)',
+      socketFill: '#17153B',
+      socketStroke: '#22D3EE',
+      slabEdge: '#0F0D2B',
+    };
+  }
+  if (theme === 'neon_grid') {
+    return {
+      frameBg: '#090D16',
+      cellBg: '#111827',
+      borderColor: 'rgba(34, 211, 238, 0.5)',
+      trackStroke: '#38BDF8',
+      diagonalStroke: 'rgba(236, 72, 153, 0.45)',
+      socketFill: '#050811',
+      socketStroke: '#EC4899',
+      slabEdge: '#03050B',
+    };
+  }
+  if (theme === 'japanese_shoji') {
+    return {
+      frameBg: '#E7DCC8',
+      cellBg: '#FAF5EB',
+      borderColor: 'rgba(120, 53, 15, 0.42)',
+      trackStroke: '#78350F',
+      diagonalStroke: 'rgba(220, 38, 38, 0.35)',
+      socketFill: '#F5EFE6',
+      socketStroke: '#92400E',
+      slabEdge: '#5C280A',
+    };
+  }
+  if (theme === 'ice_flame_arena') {
+    return {
+      frameBg: '#0F172A',
+      cellBg: '#1E293B',
+      borderColor: 'rgba(249, 115, 22, 0.45)',
+      trackStroke: '#38BDF8',
+      diagonalStroke: 'rgba(249, 115, 22, 0.48)',
+      socketFill: '#0B1220',
+      socketStroke: '#FDBA74',
+      slabEdge: '#070B14',
+    };
+  }
+  if (theme === 'cosmos_nebula') {
+    return {
+      frameBg: '#06091B',
+      cellBg: '#14183A',
+      borderColor: 'rgba(129, 140, 248, 0.45)',
+      trackStroke: '#A5B4FC',
+      diagonalStroke: 'rgba(251, 191, 36, 0.38)',
+      socketFill: '#090D26',
+      socketStroke: '#FBBF24',
+      slabEdge: '#030510',
+    };
+  }
+  if (theme === 'imperial_palace') {
+    return {
+      frameBg: '#1C140D',
+      cellBg: '#2A1E14',
+      borderColor: 'rgba(245, 158, 11, 0.5)',
+      trackStroke: '#F59E0B',
+      diagonalStroke: 'rgba(253, 230, 138, 0.42)',
+      socketFill: '#140E09',
+      socketStroke: '#FBBF24',
+      slabEdge: '#0D0906',
+    };
+  }
+  if (theme === 'obsidian_sanctum') {
+    return {
+      frameBg: '#121016',
+      cellBg: '#1E1B24',
+      borderColor: 'rgba(225, 29, 72, 0.42)',
+      trackStroke: '#FB7185',
+      diagonalStroke: 'rgba(20, 184, 166, 0.42)',
+      socketFill: '#0A090D',
+      socketStroke: '#F43F5E',
+      slabEdge: '#050408',
+    };
+  }
+  if (theme === 'simorgh_throne') {
+    return {
+      frameBg: '#1D1024',
+      cellBg: '#2B1836',
+      borderColor: 'rgba(251, 191, 36, 0.52)',
+      trackStroke: '#FBBF24',
+      diagonalStroke: 'rgba(6, 182, 212, 0.46)',
+      socketFill: '#140A1A',
+      socketStroke: '#FDE047',
+      slabEdge: '#0D0611',
+    };
+  }
+  if (theme === 'ocean_reef') {
+    return {
+      frameBg: '#0C2D3E',
+      cellBg: '#124057',
+      borderColor: 'rgba(56, 189, 248, 0.42)',
+      trackStroke: '#7DD3FC',
+      diagonalStroke: 'rgba(251, 113, 133, 0.36)',
+      socketFill: '#08202D',
+      socketStroke: '#38BDF8',
+      slabEdge: '#05151E',
+    };
+  }
+  if (theme === 'aurora_glass') {
+    return {
+      frameBg: '#0B132B',
+      cellBg: '#142147',
+      borderColor: 'rgba(52, 211, 153, 0.42)',
+      trackStroke: '#5EEAD4',
+      diagonalStroke: 'rgba(168, 85, 247, 0.45)',
+      socketFill: '#070D1E',
+      socketStroke: '#A7F3D0',
+      slabEdge: '#040814',
     };
   }
 

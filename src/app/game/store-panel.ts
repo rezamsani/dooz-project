@@ -1,0 +1,364 @@
+import { ChangeDetectionStrategy, Component, computed, inject, output, signal } from '@angular/core';
+import { I18n, TranslatePipe } from '../i18n';
+import { DoozIcon } from '../ui/dooz-icon';
+import { cartoonAvatarUrl, CartoonAvatar } from './avatar';
+import { CoinService } from './coin.service';
+import { DoozBoard } from './dooz-board';
+import { DoozPieceSvg } from './dooz-piece-svg';
+import { CellValue, PieceStyle } from './dooz.types';
+import { ItemCategory, ItemTier } from './economy.config';
+import { ItemCatalog, StoreItem } from './item-catalog';
+import { PlayerStats } from './player-stats';
+import { SoundFx } from './sound-fx';
+import { StoreService } from './store.service';
+
+@Component({
+  selector: 'app-store-panel',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [TranslatePipe, DoozIcon, DoozBoard, DoozPieceSvg],
+  template: `
+    <section class="store-shell" [attr.aria-label]="'فروشگاه دوز' | t">
+      <!-- Wallet & Collection Progress Header -->
+      <div class="store-hero">
+        <div class="hero-top">
+          <div class="wallet-pill">
+            <app-dooz-icon name="coin" />
+            <span>{{ 'موجودی سکه' | t }}:</span>
+            <strong>{{ n(coins.balance()) }}</strong>
+          </div>
+          <div class="collection-pill">
+            {{ '{0} از {1} آیتم باز شده' | t: [n(store.collectionProgress().unlocked), n(store.collectionProgress().total)] }}
+          </div>
+        </div>
+        <progress
+          [value]="store.collectionProgress().unlocked"
+          [max]="store.collectionProgress().total"
+          [attr.aria-label]="'پیشرفت کل مجموعه' | t"
+        ></progress>
+
+        <!-- Daily Login Reward Strip -->
+        <div class="daily-bar">
+          <div>
+            <strong>{{ 'پاداش روزانه (روز {0} از ۷)' | t: [n(coins.nextDailyDay())] }}</strong>
+            <span>{{ coins.canClaimDaily() ? ('امروز +{0} سکه آمادهٔ دریافت است' | t: [n(coins.nextDailyAmount())]) : ('پاداش امروز دریافت شد؛ فردا برگرد!' | t) }}</span>
+          </div>
+          <button
+            type="button"
+            class="daily-btn"
+            [disabled]="!coins.canClaimDaily()"
+            (click)="claimDaily()"
+          >
+            {{ coins.canClaimDaily() ? ('+{0} دریافت' | t: [n(coins.nextDailyAmount())]) : ('دریافت شد' | t) }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Preview Stage -->
+      <div class="preview-card">
+        <div class="preview-meta">
+          <div>
+            <span class="preview-tag">{{ store.previewItem() ? ('پیش‌نمایش زنده' | t) : ('چیدمان فعال فعلی' | t) }}</span>
+            <h3>{{ store.previewItem()?.name || ('نمای زندهٔ میز بازی' | t) }}</h3>
+          </div>
+          @if (store.previewItem(); as pv) {
+            <div class="preview-actions">
+              <button type="button" class="trial-btn" (click)="launchTrial.emit(pv)">
+                <app-dooz-icon name="play" />
+                {{ 'بازی امتحانی' | t }}
+              </button>
+              <button type="button" class="clear-btn" (click)="store.stopPreview()">
+                {{ 'بستن' | t }}
+              </button>
+            </div>
+          }
+        </div>
+        <div class="preview-stage">
+          <div class="preview-board-wrap">
+            <app-dooz-board
+              [board]="previewBoard()"
+              currentTurn="X"
+              [theme]="activePreviewBoard()"
+              [pieceStyle]="activePreviewPiece()"
+              [colorMode]="stats.colorMode()"
+              [showCellNumbers]="false"
+              [disabled]="false"
+              (cellSelected)="onPreviewCellClick($event)"
+            />
+          </div>
+          <div class="preview-avatar-box">
+            <img [src]="avatarSrc(activePreviewAvatar())" alt="" width="72" height="72" />
+            <span>{{ 'آواتار نمایشی' | t }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Tabs: Avatar | Piece | Board -->
+      <div class="store-tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="tab() === 'avatar'"
+          [class.active]="tab() === 'avatar'"
+          (click)="selectTab('avatar')"
+        >
+          {{ 'آواتار' | t }} ({{ n(countOwned('avatar')) }}/{{ n(countTotal('avatar')) }})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="tab() === 'piece'"
+          [class.active]="tab() === 'piece'"
+          (click)="selectTab('piece')"
+        >
+          {{ 'مهره' | t }} ({{ n(countOwned('piece')) }}/{{ n(countTotal('piece')) }})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="tab() === 'board'"
+          [class.active]="tab() === 'board'"
+          (click)="selectTab('board')"
+        >
+          {{ 'صفحه' | t }} ({{ n(countOwned('board')) }}/{{ n(countTotal('board')) }})
+        </button>
+      </div>
+
+      @if (feedback()) {
+        <p class="store-feedback" role="status">{{ feedback() }}</p>
+      }
+
+      <!-- Items Grid -->
+      <div class="items-grid">
+        @for (item of visibleItems(); track item.id) {
+          @let access = store.getItemAccess(item);
+          <article
+            class="item-card"
+            [class.equipped]="access.status === 'equipped'"
+            [class.previewing]="store.previewItem()?.id === item.id"
+          >
+            <div class="item-head">
+              <span class="tier-badge" [class]="'tier-' + item.tier">{{ tierLabel(item.tier) | t }}</span>
+              <span class="theme-chip">{{ item.themeName | t }}</span>
+            </div>
+
+            <div class="item-thumb">
+              @if (item.category === 'avatar') {
+                <img [src]="avatarSrc(asAvatar(item))" [alt]="item.name" width="68" height="68" loading="lazy" />
+              } @else if (item.category === 'piece') {
+                <div class="thumb-pair">
+                  <svg appPieceSvg player="X" [style]="asPiece(item)" class="thumb-svg"></svg>
+                  <svg appPieceSvg player="O" [style]="asPiece(item)" class="thumb-svg"></svg>
+                </div>
+              } @else {
+                <div
+                  class="thumb-board"
+                  [style.background-color]="item.palette.boardBg"
+                  [style.border-color]="item.palette.boardAccent"
+                >
+                  <span [style.background-color]="item.palette.xHex"></span>
+                  <span [style.background-color]="item.palette.oHex"></span>
+                  <span [style.background-color]="item.palette.winLineHex"></span>
+                  <span [style.background-color]="item.palette.boardAccent"></span>
+                </div>
+              }
+            </div>
+
+            <h4>{{ item.name | t }}</h4>
+            <p class="item-sub">{{ item.subtitle | t }}</p>
+
+            <div class="item-actions">
+              @if (access.status === 'equipped') {
+                <span class="status-equipped"><app-dooz-icon name="check" />{{ 'در حال استفاده' | t }}</span>
+              } @else if (access.status === 'owned') {
+                <button type="button" class="btn-equip" (click)="equip(item)">
+                  {{ 'انتخاب و استفاده' | t }}
+                </button>
+              } @else if (access.status === 'locked_price') {
+                <button
+                  type="button"
+                  class="btn-buy"
+                  [disabled]="!access.canBuy"
+                  (click)="buy(item)"
+                >
+                  <app-dooz-icon name="coin" />
+                  {{ '{0} سکه · خرید' | t: [n(item.price)] }}
+                </button>
+                <button type="button" class="btn-preview" (click)="preview(item)">
+                  {{ 'پیش‌نمایش' | t }}
+                </button>
+              } @else {
+                <div class="lock-reason">
+                  <app-dooz-icon name="lock" />
+                  <span>{{ access.lockText }}</span>
+                </div>
+                <button type="button" class="btn-preview" (click)="preview(item)">
+                  {{ 'پیش‌نمایش زنده' | t }}
+                </button>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+  `,
+  styles: `
+    :host { display: block; }
+    .store-shell { display: flex; flex-direction: column; gap: 14px; }
+    .store-hero { padding: 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); display: flex; flex-direction: column; gap: 10px; }
+    .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .wallet-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--soft); font-size: 12px; font-weight: 700; }
+    .wallet-pill app-dooz-icon { color: #f59e0b; width: 16px; height: 16px; }
+    .collection-pill { font-size: 11px; color: var(--muted); font-weight: 700; }
+    progress { width: 100%; height: 6px; border-radius: 999px; accent-color: var(--accent); }
+    .daily-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--soft); border: 1px dashed var(--line); }
+    .daily-bar strong { display: block; font-size: 12px; }
+    .daily-bar span { font-size: 11px; color: var(--muted); }
+    .daily-btn { min-height: 36px; padding: 6px 12px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .daily-btn:disabled { opacity: 0.45; }
+
+    .preview-card { padding: 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); }
+    .preview-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .preview-tag { font-size: 10px; font-weight: 700; color: var(--accent); }
+    .preview-meta h3 { font-size: 14px; font-weight: 800; }
+    .preview-actions { display: flex; gap: 6px; }
+    .trial-btn { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; }
+    .clear-btn { padding: 6px 10px; border-radius: 10px; background: var(--soft); font-size: 11px; font-weight: 700; }
+    .preview-stage { display: flex; align-items: center; gap: 14px; justify-content: space-between; }
+    .preview-board-wrap { width: 176px; flex-shrink: 0; }
+    .preview-avatar-box { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; font-size: 11px; color: var(--muted); }
+    .preview-avatar-box img { width: 68px; height: 68px; border-radius: 50%; border: 2px solid var(--accent); object-fit: cover; }
+
+    .store-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 4px; border-radius: 14px; background: var(--soft); border: 1px solid var(--line); }
+    .store-tabs button { min-height: 38px; border-radius: 10px; font-size: 11px; font-weight: 700; color: var(--muted); }
+    .store-tabs button.active { background: var(--surface); color: var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .store-feedback { padding: 8px 12px; border-radius: 10px; background: var(--soft); color: var(--accent); font-size: 12px; font-weight: 700; text-align: center; }
+
+    .items-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .item-card { display: flex; flex-direction: column; gap: 6px; padding: 11px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); }
+    .item-card.equipped { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .item-card.previewing { border-color: #f59e0b; }
+    .item-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .tier-badge { padding: 2px 7px; border-radius: 999px; font-size: 9px; font-weight: 800; }
+    .tier-starter { background: rgba(148, 163, 184, 0.2); color: var(--ink); }
+    .tier-common { background: rgba(59, 130, 246, 0.16); color: #3b82f6; }
+    .tier-rare { background: rgba(168, 85, 247, 0.18); color: #a855f7; }
+    .tier-special { background: rgba(245, 158, 11, 0.2); color: #d97706; }
+    .tier-milestone { background: rgba(16, 185, 129, 0.18); color: #10b981; }
+    .theme-chip { font-size: 9px; color: var(--muted); }
+
+    .item-thumb { display: grid; place-items: center; height: 74px; border-radius: 12px; background: var(--soft); }
+    .item-thumb img { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; }
+    .thumb-pair { display: flex; align-items: center; gap: 8px; }
+    .thumb-svg { width: 42px; height: 42px; }
+    .thumb-board { width: 58px; height: 58px; border-radius: 12px; border: 2px solid; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 8px; }
+    .thumb-board span { border-radius: 4px; }
+
+    .item-card h4 { font-size: 13px; font-weight: 800; }
+    .item-sub { font-size: 10px; color: var(--muted); line-height: 1.5; min-height: 30px; }
+    .item-actions { margin-top: auto; display: flex; flex-direction: column; gap: 5px; }
+    .status-equipped { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 34px; border-radius: 10px; background: var(--soft); color: var(--accent); font-size: 11px; font-weight: 800; }
+    .btn-equip, .btn-buy { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 34px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 800; padding-inline: 8px; }
+    .btn-buy:disabled { opacity: 0.45; }
+    .btn-preview { min-height: 30px; border-radius: 9px; background: var(--soft); color: var(--ink); font-size: 10px; font-weight: 700; }
+    .lock-reason { display: flex; align-items: center; gap: 4px; font-size: 10px; color: #d97706; font-weight: 700; line-height: 1.4; }
+    .lock-reason app-dooz-icon { width: 13px; height: 13px; flex-shrink: 0; }
+  `,
+})
+export class StorePanel {
+  readonly i18n = inject(I18n);
+  readonly n = this.i18n.digits;
+  readonly catalog = inject(ItemCatalog);
+  readonly coins = inject(CoinService);
+  readonly store = inject(StoreService);
+  readonly stats = inject(PlayerStats);
+  private readonly sound = inject(SoundFx);
+
+  readonly launchTrial = output<StoreItem>();
+
+  readonly tab = signal<ItemCategory>('piece');
+  readonly feedback = signal<string | null>(null);
+  readonly previewBoard = signal<CellValue[]>(['X', 'O', null, null, 'X', null, 'O', null, null]);
+
+  readonly visibleItems = computed(() => this.catalog.byCategory(this.tab()));
+  readonly activePreviewAvatar = computed(() => this.store.activeAvatar());
+  readonly activePreviewPiece = computed(() => this.store.activePieceStyle());
+  readonly activePreviewBoard = computed(() => this.store.activeBoardTheme());
+
+  selectTab(next: ItemCategory): void {
+    this.sound.playClick();
+    this.tab.set(next);
+  }
+
+  countOwned(category: ItemCategory): number {
+    return this.catalog.byCategory(category).filter((item) => this.store.isOwned(item.id)).length;
+  }
+
+  countTotal(category: ItemCategory): number {
+    return this.catalog.byCategory(category).length;
+  }
+
+  tierLabel(tier: ItemTier): string {
+    switch (tier) {
+      case 'starter':
+        return 'رایگان';
+      case 'common':
+        return 'معمولی';
+      case 'rare':
+        return 'کمیاب';
+      case 'special':
+        return 'ویژه';
+      case 'milestone':
+        return 'دستاورد';
+    }
+  }
+
+  avatarSrc(id: CartoonAvatar): string {
+    return cartoonAvatarUrl(id);
+  }
+
+  asAvatar(item: StoreItem): CartoonAvatar {
+    return item.assetId as CartoonAvatar;
+  }
+
+  asPiece(item: StoreItem): PieceStyle {
+    return item.assetId as PieceStyle;
+  }
+
+  onPreviewCellClick(index: number): void {
+    this.sound.playMoveX();
+    this.previewBoard.update((board) => {
+      const next = [...board];
+      next[index] = next[index] === null ? 'X' : next[index] === 'X' ? 'O' : null;
+      return next;
+    });
+  }
+
+  claimDaily(): void {
+    const earned = this.coins.claimDailyReward();
+    if (earned > 0) {
+      this.sound.playCoinReward();
+      this.feedback.set(`+${this.n(earned)} سکهٔ پاداش روزانه دریافت شد!`);
+    }
+  }
+
+  preview(item: StoreItem): void {
+    this.sound.playClick();
+    this.store.startPreview(item, false);
+    this.feedback.set(`در حال پیش‌نمایش زندهٔ «${item.name}»`);
+  }
+
+  buy(item: StoreItem): void {
+    const res = this.store.buyItem(item.id);
+    if (res.ok) {
+      this.sound.playUnlock();
+    }
+    this.feedback.set(res.message);
+  }
+
+  equip(item: StoreItem): void {
+    if (this.store.equipItem(item.id)) {
+      this.sound.playClick();
+      this.feedback.set(`«${item.name}» انتخاب شد.`);
+    }
+  }
+}

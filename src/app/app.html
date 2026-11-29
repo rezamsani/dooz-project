@@ -65,6 +65,7 @@
       <div class="home-shell">
         <nav class="home-navigation" [attr.aria-label]="'بخش‌های بازی' | t">
           <button type="button" [class.selected]="homeTab() === 'play'" [attr.aria-current]="homeTab() === 'play' ? 'page' : null" (click)="homeTab.set('play')"><app-dooz-icon name="play" />{{ 'بازی' | t }}</button>
+          <button type="button" [class.selected]="homeTab() === 'store'" [attr.aria-current]="homeTab() === 'store' ? 'page' : null" (click)="homeTab.set('store')"><app-dooz-icon name="coin" />{{ 'فروشگاه' | t }}</button>
           <button type="button" [class.selected]="homeTab() === 'appearance'" [attr.aria-current]="homeTab() === 'appearance' ? 'page' : null" (click)="homeTab.set('appearance')"><app-dooz-icon name="style" />{{ 'ظاهر' | t }}</button>
           <button type="button" [class.selected]="homeTab() === 'stats'" [attr.aria-current]="homeTab() === 'stats' ? 'page' : null" (click)="homeTab.set('stats')"><app-dooz-icon name="profile" />{{ 'پروفایل' | t }}</button>
         </nav>
@@ -85,7 +86,7 @@
                 <button type="button" (click)="setGameMode('LAN')" [class.chosen]="isLanMode()" [attr.aria-pressed]="isLanMode()"><app-dooz-icon name="wifi" /><strong>{{ 'با وای‌فای' | t }}</strong><small>{{ 'بدون اینترنت' | t }}</small></button>
               </div>
             </div>
-            @if (gameMode() === 'AI') { <app-bot-roster (choose)="selectBot($event)" /> }
+            @if (gameMode() === 'AI') { <app-bot-roster [variant]="gameVariant()" (choose)="selectBot($event)" /> }
             <div class="setup-section">
               <div class="section-label"><h2>{{ 'کدوم دوز؟' | t }}</h2></div>
               <div class="variant-options" role="group" [attr.aria-label]="'نوع بازی' | t">
@@ -501,6 +502,15 @@
               @if (!isLanMode()) { <p>{{ isOnlineMode() ? ('برای بازی آنلاین به اینترنت نیاز داری' | t) : ('بدون اینترنت هم می‌تونی بازی کنی' | t) }}</p> }
             </div>
           </section>
+        } @else if (homeTab() === 'store') {
+          <section class="home-store animate-panel-in" [attr.aria-label]="'فروشگاه سکه و آیتم‌ها' | t">
+            <div class="page-heading">
+              <span class="eyebrow">{{ 'فقط با سکهٔ مهارت' | t }}</span>
+              <h1>{{ 'فروشگاه دوز' | t }}</h1>
+              <p>{{ 'آواتار، مهره و صفحه‌های تازه را باز کن و قبل از خرید امتحان کن.' | t }}</p>
+            </div>
+            <app-store-panel (launchTrial)="startTrialPreviewMatch($event)" />
+          </section>
         } @else if (homeTab() === 'daily') {
           <app-daily-challenge (back)="homeTab.set('play')" />
         } @else if (homeTab() === 'history') {
@@ -609,131 +619,63 @@
               }
             </div>
 
-            <!-- 4 Piece Style Options -->
+            <!-- Owned Piece Styles -->
             <div class="space-y-2">
-              <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">{{ 'طرح مهره‌ها' | t }}</div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">{{ 'طرح مهره‌های بازشده' | t }}</div>
+                <button type="button" (click)="homeTab.set('store')" class="text-[11px] font-bold text-teal-600 underline dark:text-teal-300">{{ 'فروشگاه مهره‌ها' | t }}</button>
+              </div>
               <div class="grid grid-cols-2 gap-1.5">
-                @for (piece of pieceStyles; track piece.id) {
+                @for (piece of ownedPieces(); track piece.id) {
                   <button
                     type="button"
-                    (click)="setPieceStyle(piece.id)"
+                    (click)="setPieceStyle($any(piece.assetId))"
                     class="flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-start transition-colors"
-                    [class.border-teal-600]="playerStats.pieceStyle() === piece.id"
-                    [class.dark:border-teal-400]="playerStats.pieceStyle() === piece.id"
-                    [class.bg-teal-50]="playerStats.pieceStyle() === piece.id"
-                    [class.dark:bg-teal-500/15]="playerStats.pieceStyle() === piece.id"
-                    [class.border-slate-200]="playerStats.pieceStyle() !== piece.id"
-                    [class.dark:border-white/10]="playerStats.pieceStyle() !== piece.id"
-                    [class.bg-slate-50]="playerStats.pieceStyle() !== piece.id"
-                    [class.dark:bg-[#0E0E0E]]="playerStats.pieceStyle() !== piece.id"
+                    [class.border-teal-600]="playerStats.pieceStyle() === piece.assetId"
+                    [class.dark:border-teal-400]="playerStats.pieceStyle() === piece.assetId"
+                    [class.bg-teal-50]="playerStats.pieceStyle() === piece.assetId"
+                    [class.dark:bg-teal-500/15]="playerStats.pieceStyle() === piece.assetId"
+                    [class.border-slate-200]="playerStats.pieceStyle() !== piece.assetId"
+                    [class.dark:border-white/10]="playerStats.pieceStyle() !== piece.assetId"
+                    [class.bg-slate-50]="playerStats.pieceStyle() !== piece.assetId"
+                    [class.dark:bg-[#0E0E0E]]="playerStats.pieceStyle() !== piece.assetId"
                   >
                     <div class="min-w-0">
-                      <div
-                        class="truncate text-xs font-bold"
-                        [class.text-teal-900]="playerStats.pieceStyle() === piece.id"
-                        [class.dark:text-teal-200]="playerStats.pieceStyle() === piece.id"
-                        [class.text-slate-800]="playerStats.pieceStyle() !== piece.id"
-                        [class.dark:text-slate-200]="playerStats.pieceStyle() !== piece.id"
-                      >
-                        {{ piece.label | t }}
-                      </div>
-                      <div class="truncate text-[10px] text-slate-500 dark:text-slate-400">
-                        {{ piece.subtitle | t }}
-                      </div>
+                      <div class="truncate text-xs font-bold text-slate-800 dark:text-slate-200">{{ piece.name | t }}</div>
+                      <div class="truncate text-[10px] text-slate-500 dark:text-slate-400">{{ piece.subtitle | t }}</div>
                     </div>
-                    <!-- Miniature dual token dot indicator -->
                     <span class="flex shrink-0 items-center -space-x-1 space-x-reverse" aria-hidden="true">
-                      <span
-                        class="h-3.5 w-3.5 rounded-full border border-white/80 shadow-xs"
-                        [class.bg-rose-600]="piece.id === 'gemstone' || piece.id === 'classic'"
-                        [class.bg-[#1E1B18]]="piece.id === 'crown'"
-                        [class.bg-amber-800]="piece.id === 'wood'"
-                        [class.bg-zinc-800]="piece.id === 'marble'"
-                        [class.bg-amber-600]="piece.id === 'brass'"
-                        [class.bg-rose-400]="piece.id === 'nature'"
-                        [class.bg-pink-500]="piece.id === 'neon'"
-                      ></span>
-                      <span
-                        class="h-3.5 w-3.5 rounded-full border border-white/80 shadow-xs"
-                        [class.bg-teal-500]="piece.id === 'gemstone' || piece.id === 'classic'"
-                        [class.bg-[#F3E9D2]]="piece.id === 'crown'"
-                        [class.bg-amber-100]="piece.id === 'wood'"
-                        [class.bg-slate-100]="piece.id === 'marble'"
-                        [class.bg-slate-300]="piece.id === 'brass'"
-                        [class.bg-emerald-600]="piece.id === 'nature'"
-                        [class.bg-cyan-400]="piece.id === 'neon'"
-                      ></span>
+                      <span class="h-3.5 w-3.5 rounded-full border border-white/80 shadow-xs" [style.background-color]="piece.palette.xHex"></span>
+                      <span class="h-3.5 w-3.5 rounded-full border border-white/80 shadow-xs" [style.background-color]="piece.palette.oHex"></span>
                     </span>
                   </button>
                 }
               </div>
             </div>
 
-            <!-- 5 Board Material Finishes -->
+            <!-- Owned Board Themes -->
             <div class="space-y-2">
-              <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">{{ 'جنس صفحه بازی' | t }}</div>
-              <div class="grid grid-cols-5 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-[#0E0E0E]">
-                <button
-                  type="button"
-                  (click)="setBoardTheme('navy')"
-                  class="min-h-[34px] whitespace-nowrap rounded-lg px-1.5 text-[11px] font-semibold transition-colors"
-                  [class.bg-white]="playerStats.boardTheme() === 'navy'"
-                  [class.dark:bg-[#2A2A2A]]="playerStats.boardTheme() === 'navy'"
-                  [class.text-slate-950]="playerStats.boardTheme() === 'navy'"
-                  [class.dark:text-white]="playerStats.boardTheme() === 'navy'"
-                  [class.shadow-xs]="playerStats.boardTheme() === 'navy'"
-                  [class.text-slate-500]="playerStats.boardTheme() !== 'navy'"
-                  [class.dark:text-slate-400]="playerStats.boardTheme() !== 'navy'"
-                >
-                  {{ 'ساده' | t }}
-                </button>
-                <button
-                  type="button"
-                  (click)="setBoardTheme('walnut')"
-                  class="min-h-[34px] whitespace-nowrap rounded-lg px-1.5 text-[11px] font-semibold transition-colors"
-                  [class.bg-[#452B20]]="playerStats.boardTheme() === 'walnut'"
-                  [class.text-amber-100]="playerStats.boardTheme() === 'walnut'"
-                  [class.text-slate-500]="playerStats.boardTheme() !== 'walnut'"
-                  [class.dark:text-slate-400]="playerStats.boardTheme() !== 'walnut'"
-                >
-                  {{ 'چوب گردو' | t }}
-                </button>
-                <button
-                  type="button"
-                  (click)="setBoardTheme('felt')"
-                  class="min-h-[34px] whitespace-nowrap rounded-lg px-1.5 text-[11px] font-semibold transition-colors"
-                  [class.bg-[#174D37]]="playerStats.boardTheme() === 'felt'"
-                  [class.text-emerald-100]="playerStats.boardTheme() === 'felt'"
-                  [class.text-slate-500]="playerStats.boardTheme() !== 'felt'"
-                  [class.dark:text-slate-400]="playerStats.boardTheme() !== 'felt'"
-                >
-                  {{ 'نمد سبز' | t }}
-                </button>
-                <button
-                  type="button"
-                  (click)="setBoardTheme('tile')"
-                  class="min-h-[34px] whitespace-nowrap rounded-lg px-1 text-[11px] font-semibold transition-colors"
-                  [class.bg-[#144E5E]]="playerStats.boardTheme() === 'tile'"
-                  [class.text-cyan-100]="playerStats.boardTheme() === 'tile'"
-                  [class.text-slate-500]="playerStats.boardTheme() !== 'tile'"
-                  [class.dark:text-slate-400]="playerStats.boardTheme() !== 'tile'"
-                >
-                  {{ 'کاشی فیروزه' | t }}
-                </button>
-                <button
-                  type="button"
-                  (click)="setBoardTheme('glass')"
-                  class="min-h-[34px] whitespace-nowrap rounded-lg px-1 text-[11px] font-semibold transition-colors"
-                  [class.bg-white/75]="playerStats.boardTheme() === 'glass'"
-                  [class.dark:bg-white/20]="playerStats.boardTheme() === 'glass'"
-                  [class.text-slate-950]="playerStats.boardTheme() === 'glass'"
-                  [class.dark:text-white]="playerStats.boardTheme() === 'glass'"
-                  [class.shadow-xs]="playerStats.boardTheme() === 'glass'"
-                  [class.text-slate-500]="playerStats.boardTheme() !== 'glass'"
-                  [class.dark:text-slate-400]="playerStats.boardTheme() !== 'glass'"
-                >
-                  {{ 'شیشه‌ای' | t }}
-                </button>
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">{{ 'صفحه‌های بازشده' | t }}</div>
+                <button type="button" (click)="homeTab.set('store')" class="text-[11px] font-bold text-teal-600 underline dark:text-teal-300">{{ 'فروشگاه صفحه‌ها' | t }}</button>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100 p-1.5 dark:bg-[#0E0E0E]">
+                @for (boardItem of ownedBoards(); track boardItem.id) {
+                  <button
+                    type="button"
+                    (click)="setBoardTheme($any(boardItem.assetId))"
+                    class="min-h-[34px] truncate rounded-lg px-2 text-[11px] font-semibold transition-colors"
+                    [class.bg-white]="playerStats.boardTheme() === boardItem.assetId"
+                    [class.dark:bg-[#2A2A2A]]="playerStats.boardTheme() === boardItem.assetId"
+                    [class.text-slate-950]="playerStats.boardTheme() === boardItem.assetId"
+                    [class.dark:text-white]="playerStats.boardTheme() === boardItem.assetId"
+                    [class.shadow-xs]="playerStats.boardTheme() === boardItem.assetId"
+                    [class.text-slate-500]="playerStats.boardTheme() !== boardItem.assetId"
+                    [class.dark:text-slate-400]="playerStats.boardTheme() !== boardItem.assetId"
+                  >
+                    {{ boardItem.name | t }}
+                  </button>
+                }
               </div>
             </div>
 
@@ -1065,8 +1007,8 @@
                 [xOutCount]="trayXOutCount()"
                 [oOutCount]="trayOOutCount()"
                 [environment]="playerStats.environment()"
-                [boardTheme]="playerStats.boardTheme()"
-                [pieceStyle]="playerStats.pieceStyle()"
+                [boardTheme]="activeBoardTheme()"
+                [pieceStyle]="activePieceStyle()"
                 [colorMode]="playerStats.colorMode()"
                 [customXColor]="playerStats.customXColor()"
                 [customOColor]="playerStats.customOColor()"
@@ -1118,8 +1060,8 @@
                   [outCount]="trayXOutCount()"
                   [showReserve]="isMorrisVariant()"
                   [isActiveTurn]="gameState() === 'PLAYING' && !isWaitingForOnlineOpponent() && activeTurn() === 'X'"
-                  [theme]="playerStats.boardTheme()"
-                  [pieceStyle]="playerStats.pieceStyle()"
+                  [theme]="activeBoardTheme()"
+                  [pieceStyle]="activePieceStyle()"
                   [colorMode]="playerStats.colorMode()"
                   [customPieceColor]="playerStats.customXColor()"
                   [customBoardColor]="playerStats.customBoardColor()"
@@ -1133,8 +1075,8 @@
                   <app-morris-board
                     class="w-full"
                     [state]="displayMorrisState()"
-                    [theme]="playerStats.boardTheme()"
-                    [pieceStyle]="playerStats.pieceStyle()"
+                    [theme]="activeBoardTheme()"
+                    [pieceStyle]="activePieceStyle()"
                     [colorMode]="playerStats.colorMode()"
                     [customXColor]="playerStats.customXColor()"
                     [customOColor]="playerStats.customOColor()"
@@ -1150,8 +1092,8 @@
                     [board]="displayThreeBoard()"
                     [currentTurn]="activeTurn()"
                     [winResult]="displayThreeWin()"
-                    [theme]="playerStats.boardTheme()"
-                    [pieceStyle]="playerStats.pieceStyle()"
+                    [theme]="activeBoardTheme()"
+                    [pieceStyle]="activePieceStyle()"
                     [colorMode]="playerStats.colorMode()"
                     [customXColor]="playerStats.customXColor()"
                     [customOColor]="playerStats.customOColor()"
@@ -1178,8 +1120,8 @@
                   [outCount]="trayOOutCount()"
                   [showReserve]="isMorrisVariant()"
                   [isActiveTurn]="gameState() === 'PLAYING' && !isWaitingForOnlineOpponent() && activeTurn() === 'O'"
-                  [theme]="playerStats.boardTheme()"
-                  [pieceStyle]="playerStats.pieceStyle()"
+                  [theme]="activeBoardTheme()"
+                  [pieceStyle]="activePieceStyle()"
                   [colorMode]="playerStats.colorMode()"
                   [customPieceColor]="playerStats.customOColor()"
                   [customBoardColor]="playerStats.customBoardColor()"
@@ -1274,11 +1216,35 @@
                   {{ summaryDescription() }}
                 </div>
                 @if (roundCoins(); as earned) {
-                  <span role="status" class="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold tabular-nums text-amber-900 dark:bg-amber-400/15 dark:text-amber-200">
-                    <app-dooz-icon name="coin" />{{ '{0} سکه گرفتی' | t: [formatNumber(earned)] }}
+                  <span role="status" class="coin-award-pop inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold tabular-nums text-amber-900 shadow-xs dark:bg-amber-400/20 dark:text-amber-200">
+                    <app-dooz-icon name="coin" />+{{ formatNumber(earned) }} {{ 'سکه گرفتی' | t }}
                   </span>
                 }
               </div>
+
+              @if (lastBotReward(); as reward) {
+                <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-100/90 px-3 py-2 text-xs dark:bg-white/5">
+                  <div class="flex items-center gap-1.5 font-bold">
+                    <span class="tracking-widest text-amber-500" [attr.aria-label]="'امتیاز ستاره' | t">
+                      @for (s of [1, 2, 3]; track s) {
+                        <span [class.opacity-25]="s > reward.stars">★</span>
+                      }
+                    </span>
+                    <span class="text-slate-600 dark:text-slate-300">
+                      {{ reward.feedbackMessage | t }}
+                    </span>
+                  </div>
+                  @if (reward.earnedCoins > 0 && !adDoubledUsed()) {
+                    <button
+                      type="button"
+                      (click)="doubleRoundCoinsViaAd()"
+                      class="rounded-lg bg-amber-500 px-2.5 py-1 text-[11px] font-extrabold text-slate-950 transition-transform hover:scale-105"
+                    >
+                      {{ '۲ برابر کن (تبلیغ)' | t }}
+                    </button>
+                  }
+                </div>
+              }
 
               <div class="flex flex-wrap items-center gap-2">
                 <button
@@ -1554,21 +1520,21 @@
 
               <div>
                 <div class="mb-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400">{{ 'طرح مهره' | t }}</div>
-                <div class="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 sm:grid-cols-4 dark:bg-[#0E0E0E]">
-                  @for (piece of pieceStyles; track piece.id) {
+                <div class="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 sm:grid-cols-3 dark:bg-[#0E0E0E]">
+                  @for (piece of ownedPieces(); track piece.id) {
                     <button
                       type="button"
-                      (click)="setPieceStyle(piece.id)"
+                      (click)="setPieceStyle($any(piece.assetId))"
                       class="min-h-[32px] truncate rounded-lg px-1 text-[10px] font-semibold transition-colors"
-                      [class.bg-white]="playerStats.pieceStyle() === piece.id"
-                      [class.dark:bg-[#2A2A2A]]="playerStats.pieceStyle() === piece.id"
-                      [class.text-slate-950]="playerStats.pieceStyle() === piece.id"
-                      [class.dark:text-white]="playerStats.pieceStyle() === piece.id"
-                      [class.shadow-xs]="playerStats.pieceStyle() === piece.id"
-                      [class.text-slate-500]="playerStats.pieceStyle() !== piece.id"
-                      [class.dark:text-slate-400]="playerStats.pieceStyle() !== piece.id"
+                      [class.bg-white]="playerStats.pieceStyle() === piece.assetId"
+                      [class.dark:bg-[#2A2A2A]]="playerStats.pieceStyle() === piece.assetId"
+                      [class.text-slate-950]="playerStats.pieceStyle() === piece.assetId"
+                      [class.dark:text-white]="playerStats.pieceStyle() === piece.assetId"
+                      [class.shadow-xs]="playerStats.pieceStyle() === piece.assetId"
+                      [class.text-slate-500]="playerStats.pieceStyle() !== piece.assetId"
+                      [class.dark:text-slate-400]="playerStats.pieceStyle() !== piece.assetId"
                     >
-                      {{ piece.label | t }}
+                      {{ piece.name | t }}
                     </button>
                   }
                 </div>
@@ -1576,68 +1542,23 @@
 
               <div>
                 <div class="mb-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400">{{ 'جنس صفحه' | t }}</div>
-                <div class="grid grid-cols-5 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-[#0E0E0E]">
-                  <button
-                    type="button"
-                    (click)="setBoardTheme('navy')"
-                    class="min-h-[32px] whitespace-nowrap rounded-lg px-1.5 text-[11px] font-semibold transition-colors"
-                    [class.bg-white]="playerStats.boardTheme() === 'navy'"
-                    [class.dark:bg-[#2A2A2A]]="playerStats.boardTheme() === 'navy'"
-                    [class.text-slate-950]="playerStats.boardTheme() === 'navy'"
-                    [class.dark:text-white]="playerStats.boardTheme() === 'navy'"
-                    [class.shadow-xs]="playerStats.boardTheme() === 'navy'"
-                    [class.text-slate-500]="playerStats.boardTheme() !== 'navy'"
-                    [class.dark:text-slate-400]="playerStats.boardTheme() !== 'navy'"
-                  >
-                    {{ 'ساده' | t }}
-                  </button>
-                  <button
-                    type="button"
-                    (click)="setBoardTheme('walnut')"
-                    class="min-h-[32px] whitespace-nowrap rounded-lg px-1.5 text-[11px] font-semibold transition-colors"
-                    [class.bg-[#452B20]]="playerStats.boardTheme() === 'walnut'"
-                    [class.text-amber-100]="playerStats.boardTheme() === 'walnut'"
-                    [class.text-slate-500]="playerStats.boardTheme() !== 'walnut'"
-                    [class.dark:text-slate-400]="playerStats.boardTheme() !== 'walnut'"
-                  >
-                    {{ 'گردویی' | t }}
-                  </button>
-                  <button
-                    type="button"
-                    (click)="setBoardTheme('felt')"
-                    class="min-h-[32px] whitespace-nowrap rounded-lg px-1.5 text-[11px] font-semibold transition-colors"
-                    [class.bg-[#174D37]]="playerStats.boardTheme() === 'felt'"
-                    [class.text-emerald-100]="playerStats.boardTheme() === 'felt'"
-                    [class.text-slate-500]="playerStats.boardTheme() !== 'felt'"
-                    [class.dark:text-slate-400]="playerStats.boardTheme() !== 'felt'"
-                  >
-                    {{ 'نمد سبز' | t }}
-                  </button>
-                  <button
-                    type="button"
-                    (click)="setBoardTheme('tile')"
-                    class="min-h-[32px] whitespace-nowrap rounded-lg px-1 text-[11px] font-semibold transition-colors"
-                    [class.bg-[#144E5E]]="playerStats.boardTheme() === 'tile'"
-                    [class.text-cyan-100]="playerStats.boardTheme() === 'tile'"
-                    [class.text-slate-500]="playerStats.boardTheme() !== 'tile'"
-                    [class.dark:text-slate-400]="playerStats.boardTheme() !== 'tile'"
-                  >
-                    {{ 'کاشی' | t }}
-                  </button>
-                  <button
-                    type="button"
-                    (click)="setBoardTheme('glass')"
-                    class="min-h-[32px] whitespace-nowrap rounded-lg px-1 text-[11px] font-semibold transition-colors"
-                    [class.bg-white/75]="playerStats.boardTheme() === 'glass'"
-                    [class.dark:bg-white/20]="playerStats.boardTheme() === 'glass'"
-                    [class.text-slate-950]="playerStats.boardTheme() === 'glass'"
-                    [class.dark:text-white]="playerStats.boardTheme() === 'glass'"
-                    [class.shadow-xs]="playerStats.boardTheme() === 'glass'"
-                    [class.text-slate-500]="playerStats.boardTheme() !== 'glass'"
-                    [class.dark:text-slate-400]="playerStats.boardTheme() !== 'glass'"
-                  >
-                    {{ 'شیشه‌ای' | t }}
-                  </button>
+                <div class="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-[#0E0E0E]">
+                  @for (boardItem of ownedBoards(); track boardItem.id) {
+                    <button
+                      type="button"
+                      (click)="setBoardTheme($any(boardItem.assetId))"
+                      class="min-h-[32px] truncate rounded-lg px-1.5 text-[11px] font-semibold transition-colors"
+                      [class.bg-white]="playerStats.boardTheme() === boardItem.assetId"
+                      [class.dark:bg-[#2A2A2A]]="playerStats.boardTheme() === boardItem.assetId"
+                      [class.text-slate-950]="playerStats.boardTheme() === boardItem.assetId"
+                      [class.dark:text-white]="playerStats.boardTheme() === boardItem.assetId"
+                      [class.shadow-xs]="playerStats.boardTheme() === boardItem.assetId"
+                      [class.text-slate-500]="playerStats.boardTheme() !== boardItem.assetId"
+                      [class.dark:text-slate-400]="playerStats.boardTheme() !== boardItem.assetId"
+                    >
+                      {{ boardItem.name | t }}
+                    </button>
+                  }
                 </div>
               </div>
 
@@ -1651,7 +1572,7 @@
               <div class="flex flex-col gap-1 px-2">
                 <span class="text-slate-500 dark:text-slate-400">{{ 'موجودی سکه' | t }}</span>
                 <span class="inline-flex items-center justify-center gap-1 text-lg font-extrabold text-amber-700 tabular-nums dark:text-amber-300">
-                  <app-dooz-icon name="coin" />{{ formatNumber(playerStats.stats().coins) }}
+                  <app-dooz-icon name="coin" />{{ formatNumber(coinService.balance()) }}
                 </span>
               </div>
               <div class="flex flex-col gap-1 px-2">

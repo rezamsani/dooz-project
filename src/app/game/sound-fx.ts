@@ -178,5 +178,18 @@ export class SoundFx {
   playHint(): void {
     this.playTone(620, 0.08, 'sine', 0.09, 0, 780);
   }
+
+  playCoinReward(): void {
+    this.playTone(880, 0.09, 'triangle', 0.14, 0);
+    this.playTone(1174.66, 0.11, 'triangle', 0.15, 0.07);
+    this.playTone(1567.98, 0.22, 'sine', 0.14, 0.14);
+  }
+
+  playUnlock(): void {
+    this.playTone(587.33, 0.1, 'triangle', 0.13, 0);
+    this.playTone(783.99, 0.12, 'triangle', 0.14, 0.07);
+    this.playTone(1046.5, 0.26, 'triangle', 0.16, 0.15);
+  }
+
   setStyle(style:'wood'|'soft'|'santur'):void{this.style.set(style);this.storage.setItem('dooz_sound_style_v1',style);this.playMoveX();}
 }

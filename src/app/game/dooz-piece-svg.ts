@@ -11,7 +11,23 @@ let nextPieceSvgUid = 1;
   host: {
     viewBox: '0 0 100 100',
     'aria-hidden': 'true',
+    class: 'piece-pop-in',
   },
+  styles: `
+    :host {
+      animation: doozPiecePop 220ms cubic-bezier(0.22, 1.3, 0.36, 1) both;
+      transform-origin: center;
+      will-change: transform, opacity;
+    }
+    @keyframes doozPiecePop {
+      0% { opacity: 0; transform: scale(0.55); }
+      70% { opacity: 1; transform: scale(1.06); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :host { animation: none; }
+    }
+  `,
   template: `
     <svg:defs>
       <svg:radialGradient [attr.id]="uid('body')" cx="34%" cy="28%" r="74%">
@@ -391,6 +407,252 @@ let nextPieceSvgUid = 1;
             </svg:g>
           } @else {
             <svg:circle cx="50" cy="50" r="14.5" fill="none" [attr.stroke]="shades().emblem" stroke-width="6.8" />
+          }
+        </svg:g>
+      }
+
+      @case ('paper_sketch') {
+        <svg:g>
+          <svg:circle cx="50" cy="50" r="38" fill="#FFFDF7" stroke="#334155" stroke-width="2.5" stroke-dasharray="10 4" />
+          @if (player() === 'X') {
+            <svg:g [attr.stroke]="shades().mid" stroke-width="7.5" stroke-linecap="round">
+              <svg:line x1="31" y1="31" x2="69" y2="69" />
+              <svg:line x1="69" y1="31" x2="31" y2="69" />
+            </svg:g>
+            <svg:g stroke="#1E293B" stroke-width="1.8" stroke-linecap="round" opacity="0.5">
+              <svg:line x1="33" y1="29" x2="71" y2="67" />
+              <svg:line x1="67" y1="29" x2="29" y2="67" />
+            </svg:g>
+          } @else {
+            <svg:circle cx="50" cy="50" r="19" fill="none" [attr.stroke]="shades().mid" stroke-width="7.5" />
+            <svg:circle cx="51" cy="49" r="20" fill="none" stroke="#1E293B" stroke-width="1.6" stroke-dasharray="14 6" opacity="0.5" />
+          }
+        </svg:g>
+      }
+
+      @case ('pixel_retro') {
+        <svg:g shape-rendering="crispEdges">
+          <svg:rect x="14" y="14" width="72" height="72" fill="#0F172A" />
+          <svg:rect x="18" y="18" width="64" height="64" [attr.fill]="shades().shadow" />
+          <svg:rect x="22" y="22" width="56" height="56" [attr.fill]="shades().mid" />
+          <svg:rect x="22" y="22" width="56" height="6" [attr.fill]="shades().highlight" opacity="0.5" />
+          @if (player() === 'X') {
+            <svg:rect x="30" y="30" width="10" height="10" fill="#FFFDF7" />
+            <svg:rect x="60" y="30" width="10" height="10" fill="#FFFDF7" />
+            <svg:rect x="38" y="38" width="24" height="24" fill="#FFFDF7" />
+            <svg:rect x="30" y="60" width="10" height="10" fill="#FFFDF7" />
+            <svg:rect x="60" y="60" width="10" height="10" fill="#FFFDF7" />
+          } @else {
+            <svg:rect x="34" y="30" width="32" height="8" fill="#FFFDF7" />
+            <svg:rect x="34" y="62" width="32" height="8" fill="#FFFDF7" />
+            <svg:rect x="30" y="34" width="8" height="32" fill="#FFFDF7" />
+            <svg:rect x="62" y="34" width="8" height="32" fill="#FFFDF7" />
+          }
+        </svg:g>
+      }
+
+      @case ('wood_carved') {
+        @if (threeD()) {
+          <svg:path d="M10 46 L10 57 A40 37 0 0 0 90 57 L90 46 Z" [attr.fill]="'url(#' + uid('cyl') + ')'" />
+        }
+        <svg:g [attr.transform]="threeD() ? 'translate(0, -4)' : null">
+          <svg:circle cx="50" cy="50" r="40" [attr.fill]="'url(#' + uid('body') + ')'" [attr.stroke]="shades().stroke" stroke-width="2.4" />
+          <svg:circle cx="50" cy="50" r="32" fill="none" [attr.stroke]="shades().innerRing" stroke-width="1.6" />
+          <svg:circle cx="50" cy="50" r="24" fill="none" [attr.stroke]="shades().innerRing" stroke-width="1" stroke-dasharray="5 4" />
+          @if (player() === 'X') {
+            <svg:g [attr.stroke]="shades().emblem" stroke-width="7.5" stroke-linecap="round">
+              <svg:line x1="35" y1="35" x2="65" y2="65" />
+              <svg:line x1="65" y1="35" x2="35" y2="65" />
+            </svg:g>
+          } @else {
+            <svg:circle cx="50" cy="50" r="15" fill="none" [attr.stroke]="shades().emblem" stroke-width="7" />
+          }
+        </svg:g>
+      }
+
+      @case ('bamboo_zen') {
+        <svg:g [attr.transform]="threeD() ? 'translate(0, -3)' : null">
+          <svg:circle cx="50" cy="50" r="39" [attr.fill]="'url(#' + uid('body') + ')'" [attr.stroke]="shades().stroke" stroke-width="2" />
+          <svg:circle cx="50" cy="50" r="34" [attr.fill]="'url(#' + uid('sheen') + ')'" opacity="0.3" />
+          @if (player() === 'X') {
+            <svg:g [attr.stroke]="shades().emblem" stroke-width="7" stroke-linecap="round">
+              <svg:line x1="34" y1="34" x2="66" y2="66" />
+              <svg:line x1="66" y1="34" x2="34" y2="66" />
+            </svg:g>
+            <svg:circle cx="50" cy="50" r="4" [attr.fill]="shades().stroke" />
+          } @else {
+            <svg:path d="M50 32 A18 18 0 1 1 35 40" fill="none" [attr.stroke]="shades().emblem" stroke-width="7" stroke-linecap="round" />
+          }
+        </svg:g>
+      }
+
+      @case ('neon_pulse') {
+        <svg:g [attr.transform]="threeD() ? 'translate(0, -3)' : null">
+          <svg:circle cx="50" cy="50" r="40" fill="#090D16" [attr.stroke]="shades().mid" stroke-width="3.2" />
+          <svg:circle cx="50" cy="50" r="34" fill="none" [attr.stroke]="shades().highlight" stroke-width="1.4" opacity="0.7" />
+          @if (player() === 'X') {
+            <svg:g [attr.stroke]="shades().mid" stroke-width="9" stroke-linecap="round" opacity="0.45">
+              <svg:line x1="34" y1="34" x2="66" y2="66" />
+              <svg:line x1="66" y1="34" x2="34" y2="66" />
+            </svg:g>
+            <svg:g stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round">
+              <svg:line x1="34" y1="34" x2="66" y2="66" />
+              <svg:line x1="66" y1="34" x2="34" y2="66" />
+            </svg:g>
+          } @else {
+            <svg:circle cx="50" cy="50" r="16" fill="none" [attr.stroke]="shades().mid" stroke-width="9" opacity="0.45" />
+            <svg:circle cx="50" cy="50" r="16" fill="none" stroke="#FFFFFF" stroke-width="4.5" />
+          }
+        </svg:g>
+      }
+
+      @case ('japanese_kamon') {
+        <svg:g [attr.transform]="threeD() ? 'translate(0, -3)' : null">
+          <svg:circle cx="50" cy="50" r="40" [attr.fill]="'url(#' + uid('body') + ')'" stroke="#D97706" stroke-width="3" />
+          <svg:circle cx="50" cy="50" r="33" fill="none" stroke="#FDE68A" stroke-width="1.2" opacity="0.8" />
+          @if (player() === 'X') {
+            <svg:g stroke="#FFFBEB" stroke-width="6.5" stroke-linecap="round">
+              <svg:line x1="33" y1="33" x2="67" y2="67" />
+              <svg:line x1="67" y1="33" x2="33" y2="67" />
+            </svg:g>
+            <svg:polygon points="50,41 59,50 50,59 41,50" fill="#FDE047" />
+          } @else {
+            <svg:circle cx="50" cy="50" r="16" fill="none" stroke="#FFFBEB" stroke-width="6.5" />
+            <svg:circle cx="50" cy="28" r="3" fill="#FDE047" /><svg:circle cx="50" cy="72" r="3" fill="#FDE047" />
+            <svg:circle cx="28" cy="50" r="3" fill="#FDE047" /><svg:circle cx="72" cy="50" r="3" fill="#FDE047" />
+          }
+        </svg:g>
+      }
+
+      @case ('ice_flame') {
+        @if (threeD()) {
+          <svg:path d="M10 46 L10 57 A40 37 0 0 0 90 57 L90 46 Z" [attr.fill]="'url(#' + uid('cyl') + ')'" />
+        }
+        <svg:g [attr.transform]="threeD() ? 'translate(0, -4)' : null">
+          <svg:circle cx="50" cy="50" r="40" [attr.fill]="'url(#' + uid('body') + ')'" [attr.stroke]="shades().stroke" stroke-width="2.5" />
+          @if (player() === 'X') {
+            <svg:path d="M50 22 C60 36, 70 42, 66 60 C62 72, 54 76, 50 78 C46 76, 38 72, 34 60 C30 42, 40 36, 50 22 Z" fill="#FFF7ED" opacity="0.24" />
+            <svg:g stroke="#FFFDF7" stroke-width="7" stroke-linecap="round">
+              <svg:line x1="35" y1="35" x2="65" y2="65" />
+              <svg:line x1="65" y1="35" x2="35" y2="65" />
+            </svg:g>
+          } @else {
+            <svg:polygon points="50,21 75,35.5 75,64.5 50,79 25,64.5 25,35.5" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.8" />
+            <svg:circle cx="50" cy="50" r="15" fill="none" stroke="#F0F9FF" stroke-width="6.8" />
+          }
+        </svg:g>
+      }
+
+      @case ('cosmos_orbit') {
+        <svg:g [attr.transform]="threeD() ? 'translate(0, -4)' : null">
+          <svg:circle cx="50" cy="50" r="40" fill="#090D26" [attr.stroke]="shades().mid" stroke-width="2.6" />
+          <svg:ellipse cx="50" cy="50" rx="34" ry="12" transform="rotate(-22 50 50)" fill="none" [attr.stroke]="shades().highlight" stroke-width="1.8" opacity="0.65" />
+          @if (player() === 'X') {
+            <svg:polygon points="50,24 57,43 76,50 57,57 50,76 43,57 24,50 43,43" [attr.fill]="shades().mid" stroke="#FFFBEB" stroke-width="1.8" />
+            <svg:g stroke="#1E1B4B" stroke-width="3.5" stroke-linecap="round">
+              <svg:line x1="43" y1="43" x2="57" y2="57" /><svg:line x1="57" y1="43" x2="43" y2="57" />
+            </svg:g>
+          } @else {
+            <svg:circle cx="50" cy="50" r="16" [attr.fill]="'url(#' + uid('body') + ')'" stroke="#E0E7FF" stroke-width="2.5" />
+            <svg:circle cx="50" cy="50" r="7" fill="#090D26" />
+          }
+        </svg:g>
+      }
+
+      @case ('imperial_gold') {
+        @if (threeD()) {
+          <svg:path d="M9 46 L9 57 A41 38 0 0 0 91 57 L91 46 Z" [attr.fill]="'url(#' + uid('goldCyl') + ')'" />
+        }
+        <svg:g [attr.transform]="threeD() ? 'translate(0, -4)' : null">
+          <svg:circle cx="50" cy="50" r="41" [attr.fill]="'url(#' + uid('gold') + ')'" />
+          <svg:circle cx="50" cy="50" r="35" [attr.fill]="'url(#' + uid('body') + ')'" stroke="#FEF3C7" stroke-width="1.5" />
+          <svg:circle cx="50" cy="50" r="30" fill="none" [attr.stroke]="shades().innerRing" stroke-width="1.4" stroke-dasharray="4 4" />
+          @if (player() === 'X') {
+            <svg:path d="M32 63 L30 38 L42 46 L50 32 L58 46 L70 38 L68 63 Z" fill="#FFFBEB" opacity="0.25" />
+            <svg:g [attr.stroke]="shades().emblem" stroke-width="7.2" stroke-linecap="round">
+              <svg:line x1="36" y1="36" x2="64" y2="64" />
+              <svg:line x1="64" y1="36" x2="36" y2="64" />
+            </svg:g>
+          } @else {
+            <svg:circle cx="50" cy="50" r="15.5" fill="none" [attr.stroke]="shades().emblem" stroke-width="6.8" />
+          }
+        </svg:g>
+      }
+
+      @case ('obsidian_ruby') {
+        @if (threeD()) {
+          <svg:path d="M10 46 L10 57 A40 37 0 0 0 90 57 L90 46 Z" [attr.fill]="'url(#' + uid('goldCyl') + ')'" />
+        }
+        <svg:g [attr.transform]="threeD() ? 'translate(0, -4)' : null">
+          <svg:polygon points="50,9 79,21 91,50 79,79 50,91 21,79 9,50 21,21" fill="#18181B" stroke="#F59E0B" stroke-width="2.4" />
+          <svg:polygon points="50,16 74,26 84,50 74,74 50,84 26,74 16,50 26,26" [attr.fill]="'url(#' + uid('body') + ')'" />
+          @if (player() === 'X') {
+            <svg:g stroke="#FFF1F2" stroke-width="7" stroke-linecap="round">
+              <svg:line x1="36" y1="36" x2="64" y2="64" /><svg:line x1="64" y1="36" x2="36" y2="64" />
+            </svg:g>
+          } @else {
+            <svg:circle cx="50" cy="50" r="14.5" fill="none" stroke="#ECFDF5" stroke-width="6.8" />
+          }
+        </svg:g>
+      }
+
+      @case ('phoenix_crest') {
+        @if (threeD()) {
+          <svg:path d="M9 46 L9 57 A41 38 0 0 0 91 57 L91 46 Z" [attr.fill]="'url(#' + uid('goldCyl') + ')'" />
+        }
+        <svg:g [attr.transform]="threeD() ? 'translate(0, -4)' : null">
+          <svg:circle cx="50" cy="50" r="41" [attr.fill]="'url(#' + uid('gold') + ')'" />
+          <svg:circle cx="50" cy="50" r="35.5" [attr.fill]="'url(#' + uid('body') + ')'" stroke="#FEF08A" stroke-width="1.6" />
+          <svg:polygon points="50,18 57,33 73,27 67,43 82,50 67,57 73,73 57,67 50,82 43,67 27,73 33,57 18,50 33,43 27,27 43,33" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="1.3" />
+          @if (player() === 'X') {
+            <svg:g stroke="#FFFBEB" stroke-width="7.2" stroke-linecap="round">
+              <svg:line x1="36" y1="36" x2="64" y2="64" /><svg:line x1="64" y1="36" x2="36" y2="64" />
+            </svg:g>
+          } @else {
+            <svg:circle cx="50" cy="50" r="15" fill="none" stroke="#FFFBEB" stroke-width="6.8" />
+          }
+        </svg:g>
+      }
+
+      @case ('ocean_coral') {
+        <svg:g [attr.transform]="threeD() ? 'translate(0, -3)' : null">
+          <svg:circle cx="50" cy="50" r="39" [attr.fill]="'url(#' + uid('body') + ')'" [attr.stroke]="shades().stroke" stroke-width="2.2" />
+          <svg:circle cx="50" cy="50" r="31" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="1.5" stroke-dasharray="6 5" />
+          @if (player() === 'X') {
+            <svg:g stroke="#FFFDF7" stroke-width="7" stroke-linecap="round">
+              <svg:line x1="35" y1="35" x2="65" y2="65" /><svg:line x1="65" y1="35" x2="35" y2="65" />
+            </svg:g>
+          } @else {
+            <svg:circle cx="50" cy="50" r="15.5" fill="none" stroke="#FFFDF7" stroke-width="6.5" />
+            <svg:circle cx="50" cy="50" r="5" fill="#FDE68A" />
+          }
+        </svg:g>
+      }
+
+      @case ('desert_turq') {
+        <svg:g [attr.transform]="threeD() ? 'translate(0, -3)' : null">
+          <svg:circle cx="50" cy="50" r="40" [attr.fill]="'url(#' + uid('gold') + ')'" />
+          <svg:circle cx="50" cy="50" r="34" [attr.fill]="'url(#' + uid('body') + ')'" stroke="#FEF3C7" stroke-width="1.4" />
+          @if (player() === 'X') {
+            <svg:g stroke="#FFFBEB" stroke-width="6.8" stroke-linecap="round">
+              <svg:line x1="36" y1="36" x2="64" y2="64" /><svg:line x1="64" y1="36" x2="36" y2="64" />
+            </svg:g>
+          } @else {
+            <svg:circle cx="50" cy="50" r="15" fill="none" stroke="#FFFBEB" stroke-width="6.6" />
+          }
+        </svg:g>
+      }
+
+      @case ('aurora_crystal') {
+        <svg:g [attr.transform]="threeD() ? 'translate(0, -3)' : null">
+          <svg:polygon points="50,10 86,32 86,68 50,90 14,68 14,32" [attr.fill]="'url(#' + uid('body') + ')'" [attr.stroke]="shades().stroke" stroke-width="2.2" />
+          <svg:polygon points="50,20 76,36 76,64 50,80 24,64 24,36" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.45)" stroke-width="1.2" />
+          @if (player() === 'X') {
+            <svg:g stroke="#FFFFFF" stroke-width="7" stroke-linecap="round">
+              <svg:line x1="36" y1="36" x2="64" y2="64" /><svg:line x1="64" y1="36" x2="36" y2="64" />
+            </svg:g>
+          } @else {
+            <svg:circle cx="50" cy="50" r="14.5" fill="none" stroke="#FFFFFF" stroke-width="6.5" />
           }
         </svg:g>
       }

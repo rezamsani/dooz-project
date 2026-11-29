@@ -1,0 +1,18 @@
+{
+  "2": "dooz.types.ts",
+  "4": "i18n.ts",
+  "12": "online-client.ts",
+  "17": "I18n",
+  "21": "PlayerDashboard",
+  "24": "online-server.test.mjs",
+  "25": "GameVariant",
+  "28": "item-catalog.ts",
+  "39": "coin.service.ts",
+  "40": "store.service.ts",
+  "54": "StoreService",
+  "56": ".resetRoundState",
+  "58": "Player",
+  "59": "app.ts",
+  "60": "ColorPalettePicker",
+  "66": "build-mobile.mjs"
+}

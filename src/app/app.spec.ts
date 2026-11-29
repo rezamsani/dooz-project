@@ -11,6 +11,8 @@ describe('App', () => {
     localStorage.removeItem('dooz_player_stats_v1');
     localStorage.removeItem('dooz_journey_v1');
     localStorage.removeItem('dooz_ai_starter_v1');
+    localStorage.removeItem('dooz_coin_wallet_v2');
+    localStorage.removeItem('dooz_store_progress_v2');
     await TestBed.configureTestingModule({
       imports: [App],
     }).compileComponents();
@@ -64,17 +66,16 @@ describe('App', () => {
     expect(app.gameState()).toBe('PLAYING');
   });
 
-  it('shows every robot and updates the selected opponent as coins unlock it', () => {
+  it('shows all 10 robots and unlocks the next robot linearly on 3x3 wins', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     fixture.detectChanges();
     const roster: HTMLElement = fixture.nativeElement.querySelector('app-bot-roster');
     const cards = roster.querySelectorAll<HTMLButtonElement>('button');
-    expect(cards).toHaveLength(6);
-    expect(roster.querySelectorAll(':disabled')).toHaveLength(5);
-    expect(cards[5].textContent).toContain('سختی ۶ از ۶');
-    expect(cards[5].textContent).toContain('با ۱۵ سکه باز می‌شود');
-    app.playerStats.recordMatchOutcome('LOSS', 'unlock-simin');
+    expect(cards).toHaveLength(10);
+    expect(roster.querySelectorAll(':disabled')).toHaveLength(9);
+    expect(cards[9].textContent).toContain('سطح ۱۰ از ۱۰');
+    app.journey.recordMatch('win-baran-1', 'WIN', 'baran', 'THREE', false, false, 0);
     fixture.detectChanges();
     expect(cards[1].disabled).toBe(false);
     cards[1].click();
@@ -141,59 +142,73 @@ describe('App', () => {
     expect(app.homeTab()).toBe('play');
   });
 
-  it('awards a coin for a completed local round',()=>{
+  it('does not award coins for local 2-player rounds (coins come only from bots)', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
-    app.setGameMode('LOCAL_2P');app.startGame();
+    app.setGameMode('LOCAL_2P'); app.startGame();
     app.onCellSelected(5);
     app.restartCurrentRound();
-    expect(app.playerStats.stats().coins).toBe(0);
-    for(const index of [0,3,1,4,2,2]) app.onCellSelected(index);
-    expect(app.scores()).toEqual({X:1,O:0,draws:0});
+    expect(app.coinService.balance()).toBe(0);
+    for (const index of [0, 3, 1, 4, 2, 2]) app.onCellSelected(index);
+    expect(app.scores()).toEqual({ X: 1, O: 0, draws: 0 });
     expect(app.playerStats.totalGames()).toBe(0);
-    expect(app.playerStats.stats().coins).toBe(1);
-    fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('۱ سکه گرفتی');
+    expect(app.coinService.balance()).toBe(0);
+    expect(app.roundCoins()).toBe(0);
     app.nextRound();
     expect(app.roundCoins()).toBe(0);
   });
 
-  it('awards progress from an actual AI win and reveals coaching after an actual loss',()=>{
-    vi.useFakeTimers();const random=vi.spyOn(Math,'random').mockReturnValue(.99);
-    try{
-      const fixture=TestBed.createComponent(App),app=fixture.componentInstance;
-      app.setGameMode('AI');app.startGame();
-      for(const index of [0,1,2]){app.onCellSelected(index);vi.advanceTimersByTime(1000);}
-      expect(app.gameState()).toBe('ROUND_SUMMARY');expect(app.journey.isUnlocked('simin')).toBe(true);
-      expect(app.journey.state().badges['clean_win']).toBeTruthy();expect(app.journey.state().wins.baran).toBe(1);
-      app.restartCurrentRound();
-      for(const index of [0,1,4]){app.onCellSelected(index);vi.advanceTimersByTime(1000);}
-      expect(app.gameState()).toBe('ROUND_SUMMARY');expect(app.threeLesson()).toBeTruthy();
-      expect(app.playerStats.stats().coins).toBe(2);
-      fixture.detectChanges();expect(fixture.nativeElement.querySelector('app-coach-review')).toBeTruthy();
+  it('awards first-win bot coins + stars, prevents repeat farming, and reveals coaching after a loss', () => {
+    vi.useFakeTimers(); const random = vi.spyOn(Math, 'random').mockReturnValue(.99);
+    try {
+      const fixture = TestBed.createComponent(App), app = fixture.componentInstance;
+      app.setGameMode('AI'); app.startGame();
+      for (const index of [0, 1, 2]) { app.onCellSelected(index); vi.advanceTimersByTime(1000); }
+      expect(app.gameState()).toBe('ROUND_SUMMARY');
+      expect(app.journey.isUnlocked('simin', 'THREE')).toBe(true);
+      expect(app.journey.state().badges['clean_win']).toBeTruthy();
       expect(app.journey.state().wins.baran).toBe(1);
-    }finally{random.mockRestore();vi.useRealTimers();}
+      // 3x3 bot 1 = 20 * 0.3 = 6 coins (+ 15 clean_win achievement = 21)
+      expect(app.roundCoins()).toBe(6);
+      expect(app.coinService.balance()).toBe(21);
+
+      // Repeat win against baran yields 0 coins and repeat message
+      app.restartCurrentRound();
+      for (const index of [0, 1, 2]) { app.onCellSelected(index); vi.advanceTimersByTime(1000); }
+      expect(app.roundCoins()).toBe(0);
+      expect(app.lastBotReward()?.feedbackMessage).toBe('این ربات رو قبلاً شکست دادی');
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).toContain('این ربات رو قبلاً شکست دادی');
+
+      // Loss triggers coach review without granting coins
+      app.restartCurrentRound();
+      for (const index of [0, 1, 4]) { app.onCellSelected(index); vi.advanceTimersByTime(1000); }
+      expect(app.gameState()).toBe('ROUND_SUMMARY'); expect(app.threeLesson()).toBeTruthy();
+      expect(app.coinService.balance()).toBe(21);
+      fixture.detectChanges(); expect(fixture.nativeElement.querySelector('app-coach-review')).toBeTruthy();
+    } finally { random.mockRestore(); vi.useRealTimers(); }
   });
 
-  it.each(['ONLINE', 'LAN'] as const)('awards coins once for a participated %s round', (mode)=>{
-    const client=TestBed.inject(OnlineClient);
+  it.each(['ONLINE', 'LAN'] as const)('tracks participated %s round stats without awarding bot coins', (mode) => {
+    const client = TestBed.inject(OnlineClient);
     client.localMode.set(mode === 'LAN');
-    const registered=vi.spyOn(client,'onRoomState');
-    const app=TestBed.createComponent(App).componentInstance;
-    const listener=registered.mock.calls[0][0];
-    const room: RoomSnapshotDto={
-      code:'ABCDE',roundId:'unique-round',variant:'THREE',boardRule:'CLASSIC',allowFlying:false,turnTimeLimit:0,status:'FINISHED',
-      players:{X:{name:'You',connected:true},O:{name:'Opponent',connected:true}},scores:{X:1,O:0,draws:0},rematchVotes:[],drawOfferFrom:null,
-      threeBoard:Array(9).fill(null),threeXQueue:[],threeOQueue:[],threeTurn:'X',threeMoveCount:5,threeLastMove:2,threeWin:null,threeDraw:false,morrisState:null,winner:'X',isDraw:false,endReason:'NORMAL',
+    const registered = vi.spyOn(client, 'onRoomState');
+    const app = TestBed.createComponent(App).componentInstance;
+    const listener = registered.mock.calls[0][0];
+    const room: RoomSnapshotDto = {
+      code: 'ABCDE', roundId: 'unique-round', variant: 'THREE', boardRule: 'CLASSIC', allowFlying: false, turnTimeLimit: 0, status: 'FINISHED',
+      players: { X: { name: 'You', connected: true }, O: { name: 'Opponent', connected: true } }, scores: { X: 1, O: 0, draws: 0 }, rematchVotes: [], drawOfferFrom: null,
+      threeBoard: Array(9).fill(null), threeXQueue: [], threeOQueue: [], threeTurn: 'X', threeMoveCount: 5, threeLastMove: 2, threeWin: null, threeDraw: false, morrisState: null, winner: 'X', isDraw: false, endReason: 'NORMAL',
     };
-    const emit=(snapshot:RoomSnapshotDto)=>{client.room.set(snapshot);client.yourRole.set('X');listener(snapshot,'X');};
-    emit(room);expect(app.playerStats.stats().coins).toBe(0);
-    emit({...room,status:'PLAYING',winner:null});
-    emit(room);emit(room);
+    const emit = (snapshot: RoomSnapshotDto) => { client.room.set(snapshot); client.yourRole.set('X'); listener(snapshot, 'X'); };
+    emit(room); expect(app.playerStats.stats().wins).toBe(0);
+    emit({ ...room, status: 'PLAYING', winner: null });
+    emit(room); emit(room);
     expect(app.playerStats.stats()).toMatchObject(mode === 'LAN'
-      ? {coins:1,wins:0}
-      : {coins:1,wins:1});
-    expect(app.roundCoins()).toBe(1);
+      ? { wins: 0 }
+      : { wins: 1 });
+    expect(app.coinService.balance()).toBe(0);
+    expect(app.roundCoins()).toBe(0);
   });
 
   it('supports starting with the human, the bot, or alternating after each round in AI mode', () => {

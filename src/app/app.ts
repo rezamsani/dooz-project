@@ -80,7 +80,11 @@ import { PlayerAvatar } from './game/avatar';
 import { PlayerJourney, BADGES } from './game/player-journey';
 import { BotRoster, JourneyPanel } from './game/journey-panel';
 import { DailyChallenge } from './game/daily-challenge';
-import { COINS_PER_ROUND } from './game/player-score';
+import { CoinService } from './game/coin.service';
+import { ItemCatalog, StoreItem } from './game/item-catalog';
+import { BotWinRewardResult } from './game/reward-calculator';
+import { StorePanel } from './game/store-panel';
+import { StoreService } from './game/store.service';
 import { DoozHistoryPanel } from './game/dooz-history-panel';
 import { CoachReview, MorrisLesson, reviewMorris } from './game/coach-review';
 import { RivalryPanel } from './game/rivalry-panel';
@@ -128,7 +132,7 @@ function createPreviewMorrisState(variant: MorrisVariant): MorrisState {
     ColorPalettePicker,
     ProfilePanel,
     PlayerAvatarComponent,
-    PlayerDashboard, BotRoster, JourneyPanel, DailyChallenge, DoozHistoryPanel, CoachReview, RivalryPanel,
+    PlayerDashboard, BotRoster, JourneyPanel, DailyChallenge, DoozHistoryPanel, CoachReview, RivalryPanel, StorePanel,
   ],
   templateUrl: './app.html',
   styleUrls: ['./app.css', './visual-refresh.css'],
@@ -162,6 +166,9 @@ export class App {
   readonly onlineClient = inject(OnlineClient);
   readonly runtimeConfig = inject(RuntimeConfig);
   readonly profile = inject(PlayerProfile);
+  readonly coinService = inject(CoinService);
+  readonly storeService = inject(StoreService);
+  readonly itemCatalog = inject(ItemCatalog);
   readonly journey = inject(PlayerJourney);
   readonly twelveBilling = inject(TwelveBilling);
   readonly badgeCatalog = BADGES;
@@ -169,7 +176,10 @@ export class App {
   readonly threeLesson = signal<ThreeLesson|null>(null);
   readonly morrisLesson = signal<MorrisLesson|null>(null);
   readonly targetWins = signal<0|3>(0);
+  readonly lastBotReward = signal<BotWinRewardResult | null>(null);
+  readonly adDoubledUsed = signal<boolean>(false);
   private assistedRound = false;
+  private assistsCount = 0;
   private readonly zone = inject(NgZone);
 
   private aiTimerId: ReturnType<typeof setTimeout> | null = null;
@@ -194,7 +204,15 @@ export class App {
 
   // Game state machine
   readonly gameState = signal<GameState>('TITLE_MENU');
-  readonly homeTab = signal<'play' | 'appearance' | 'stats' | 'daily' | 'history'>('play');
+  readonly homeTab = signal<'play' | 'store' | 'appearance' | 'stats' | 'daily' | 'history'>('play');
+  readonly activeBoardTheme = computed<BoardTheme>(() => this.storeService.activeBoardTheme());
+  readonly activePieceStyle = computed<PieceStyle>(() => this.storeService.activePieceStyle());
+  readonly ownedPieces = computed(() =>
+    this.itemCatalog.byCategory('piece').filter((item) => this.storeService.isOwned(item.id)),
+  );
+  readonly ownedBoards = computed(() =>
+    this.itemCatalog.byCategory('board').filter((item) => this.storeService.isOwned(item.id)),
+  );
 
   // Match settings
   readonly gameVariant = signal<GameVariant>('THREE');
@@ -770,6 +788,7 @@ export class App {
   setGameVariant(variant: GameVariant): void {
     this.soundFx.playClick();
     this.gameVariant.set(variant);
+    this.journey.ensureBotForVariant(variant);
     if (variant === 'TWELVE' && !this.twelveBilling.canPlay()) this.twelveBilling.prepareOffer();
   }
 
@@ -798,7 +817,7 @@ export class App {
   }
 
   selectBot(id: BotId): void {
-    if (this.gameState() === 'TITLE_MENU' && this.journey.selectBot(id)) this.soundFx.playClick();
+    if (this.gameState() === 'TITLE_MENU' && this.journey.selectBot(id, this.gameVariant())) this.soundFx.playClick();
   }
 
   setBoardRule(rule: BoardRule): void {
@@ -817,6 +836,14 @@ export class App {
   }
 
   setBoardTheme(theme: BoardTheme): void {
+    const item = this.itemCatalog.byAsset('board', theme);
+    if (item && !this.storeService.isOwned(item.id)) {
+      this.soundFx.playClick();
+      this.storeService.startPreview(item, false);
+      this.gameState.set('TITLE_MENU');
+      this.homeTab.set('store');
+      return;
+    }
     this.soundFx.playClick();
     this.playerStats.setBoardTheme(theme);
   }
@@ -841,6 +868,14 @@ export class App {
   }
 
   setPieceStyle(style: PieceStyle): void {
+    const item = this.itemCatalog.byAsset('piece', style);
+    if (item && !this.storeService.isOwned(item.id)) {
+      this.soundFx.playClick();
+      this.storeService.startPreview(item, false);
+      this.gameState.set('TITLE_MENU');
+      this.homeTab.set('store');
+      return;
+    }
     this.soundFx.playClick();
     this.playerStats.setPieceStyle(style);
   }
@@ -890,6 +925,9 @@ export class App {
     this.stopTurnTimer();
     this.exitReplay();
     this.clearHints();
+    if (this.storeService.trialModeActive()) {
+      this.storeService.stopPreview();
+    }
     if (this.isOnlineMode()) {
       this.onlineClient.leaveRoom();
     }
@@ -897,6 +935,24 @@ export class App {
     this.showHelp.set(false);
     this.gameState.set('TITLE_MENU');
     this.homeTab.set('play');
+  }
+
+  startTrialPreviewMatch(item: StoreItem): void {
+    this.storeService.startPreview(item, true);
+    this.setGameMode('AI');
+    this.gameVariant.set('THREE');
+    this.startGame();
+  }
+
+  doubleRoundCoinsViaAd(): void {
+    const reward = this.lastBotReward();
+    if (!reward || reward.earnedCoins <= 0 || this.adDoubledUsed()) return;
+    const bonus = this.coinService.claimRewardedAdBonus(this.offlineMatchId, reward.earnedCoins);
+    if (bonus > 0) {
+      this.adDoubledUsed.set(true);
+      this.roundCoins.update((c) => c + bonus);
+      this.soundFx.playCoinReward();
+    }
   }
 
   quickLaunchVariant(variant: GameVariant): void {
@@ -1215,8 +1271,9 @@ export class App {
   // ---------- SMART HINT ----------
 
   requestSmartHint(): void {
-    if(this.canRequestHint()) this.assistedRound = true;
     if (!this.canRequestHint()) return;
+    this.assistedRound = true;
+    this.assistsCount += 1;
     this.soundFx.playHint();
 
     if (this.isMorrisVariant()) {
@@ -1362,6 +1419,7 @@ export class App {
   undoLastMove(): void {
     if (!this.canUndo()) return;
     this.assistedRound = true;
+    this.assistsCount += 1;
 
     this.clearAiTimer();
     this.clearHints();
@@ -1579,11 +1637,10 @@ export class App {
       }
       if (room.winner || room.isDraw) {
         if (local) {
-          if (this.playerStats.recordRoundCompletion(matchId, 'LAN')) this.roundCoins.set(COINS_PER_ROUND);
+          this.playerStats.recordRoundCompletion(matchId, 'LAN');
         } else {
           const outcome = room.isDraw ? 'DRAW' : room.winner === role ? 'WIN' : 'LOSS';
           if (this.playerStats.recordMatchOutcome(outcome, matchId, 'ONLINE')) {
-            this.roundCoins.set(COINS_PER_ROUND);
             this.freshBadges.set(this.journey.recordMatch(matchId, outcome, null, room.variant, false));
           }
         }
@@ -1633,7 +1690,11 @@ export class App {
 
   private resetRoundState(starter: Player): void {
     this.journeyOnlineRound = '';
-    this.assistedRound=false; this.freshBadges.set([]); this.threeLesson.set(null); this.morrisLesson.set(null);
+    this.assistedRound = false;
+    this.assistsCount = 0;
+    this.lastBotReward.set(null);
+    this.adDoubledUsed.set(false);
+    this.freshBadges.set([]); this.threeLesson.set(null); this.morrisLesson.set(null);
     this.offlineMatchId=`offline:${Date.now()}:${Math.random().toString(36).slice(2)}:${this.roundCounter}`;
     this.clearAiTimer();
     this.stopTurnTimer();
@@ -1831,18 +1892,25 @@ export class App {
         : winnerPlayer === this.humanSymbol()
           ? 'WIN'
           : 'LOSS';
-      if(this.playerStats.recordMatchOutcome(outcome, this.offlineMatchId)) {
-        this.roundCoins.set(COINS_PER_ROUND);
-        const hero=this.humanSymbol(), frames=this.threeReplayFrames();
-        const saved=this.gameVariant()==='THREE' && this.boardRule()==='CLASSIC' && frames.some((f,i)=>f.currentTurn===hero && i<frames.length-1 && immediateWins(f.board,getOpponent(hero)).length>0 && immediateWins(frames[i+1].board,getOpponent(hero)).length===0);
-        this.freshBadges.set(this.journey.recordMatch(this.offlineMatchId,outcome,this.journey.bot().id,this.gameVariant(),this.assistedRound,saved));
+      if (this.playerStats.recordMatchOutcome(outcome, this.offlineMatchId)) {
+        const hero = this.humanSymbol(), frames = this.threeReplayFrames();
+        const saved = this.gameVariant() === 'THREE' && this.boardRule() === 'CLASSIC' && frames.some((f, i) => f.currentTurn === hero && i < frames.length - 1 && immediateWins(f.board, getOpponent(hero)).length > 0 && immediateWins(frames[i + 1].board, getOpponent(hero)).length === 0);
+        this.freshBadges.set(this.journey.recordMatch(this.offlineMatchId, outcome, this.journey.bot().id, this.gameVariant(), this.assistedRound, saved, this.assistsCount));
+        const reward = this.journey.lastReward();
+        this.lastBotReward.set(reward);
+        const earned = reward?.earnedCoins ?? 0;
+        this.roundCoins.set(earned);
+        if (earned > 0) {
+          this.soundFx.playCoinReward();
+        }
       }
-      if(outcome==='LOSS') {
-        if(this.isMorrisVariant()) this.morrisLesson.set(reviewMorris(this.morrisReplayFrames(),this.humanSymbol()));
-        else this.threeLesson.set(reviewThree(this.threeReplayFrames(),this.humanSymbol(),this.boardRule()));
+      if (outcome === 'LOSS') {
+        if (this.isMorrisVariant()) this.morrisLesson.set(reviewMorris(this.morrisReplayFrames(), this.humanSymbol()));
+        else this.threeLesson.set(reviewThree(this.threeReplayFrames(), this.humanSymbol(), this.boardRule()));
       }
-    } else if (this.gameMode() === 'LOCAL_2P' && this.playerStats.recordRoundCompletion(this.offlineMatchId, 'LOCAL_2P')) {
-      this.roundCoins.set(COINS_PER_ROUND);
+    } else if (this.gameMode() === 'LOCAL_2P') {
+      this.playerStats.recordRoundCompletion(this.offlineMatchId, 'LOCAL_2P');
+      this.roundCoins.set(0);
     }
 
     this.roundCounter += 1;

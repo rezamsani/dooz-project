@@ -1,10 +1,30 @@
-export const CARTOON_AVATARS = ['mint', 'peach', 'lilac', 'sunny', 'sky', 'rose'] as const;
+export const LEGACY_CARTOON_AVATARS = ['mint', 'peach', 'lilac', 'sunny', 'sky', 'rose'] as const;
+export const NEW_SVG_AVATARS = [
+  'svg_rookie',
+  'svg_sketch',
+  'svg_pixel',
+  'svg_neon',
+  'svg_samurai',
+  'svg_frostflame',
+  'svg_cosmos',
+  'svg_falcon',
+] as const;
+
+export const CARTOON_AVATARS = [
+  ...LEGACY_CARTOON_AVATARS,
+  ...NEW_SVG_AVATARS,
+] as const;
 export type CartoonAvatar = typeof CARTOON_AVATARS[number];
 
 export const AVATAR_ART_DIR = '/avatars/ceramic';
+export const AVATAR_SVG_DIR = '/avatars/svg';
+
+export function isSvgAvatar(id: CartoonAvatar): boolean {
+  return id.startsWith('svg_');
+}
 
 export function cartoonAvatarUrl(id: CartoonAvatar): string {
-  return `${AVATAR_ART_DIR}/${id}.jpg`;
+  return isSvgAvatar(id) ? `${AVATAR_SVG_DIR}/${id}.svg` : `${AVATAR_ART_DIR}/${id}.jpg`;
 }
 export interface PlayerAvatar {
   cartoon: CartoonAvatar;

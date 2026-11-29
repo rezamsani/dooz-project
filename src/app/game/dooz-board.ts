@@ -101,7 +101,7 @@ import { DoozPieceSvg } from './dooz-piece-svg';
               [attr.y1]="win.geometry.y1"
               [attr.x2]="win.geometry.x2"
               [attr.y2]="win.geometry.y2"
-              stroke="#FBBF24"
+              [attr.stroke]="winLineColor()"
               stroke-width="8"
               stroke-linecap="round"
               class="animate-win-line"
@@ -134,8 +134,28 @@ export class DoozBoard {
   readonly cellSelected = output<number>();
 
   readonly isLightNeutral = computed<boolean>(
-    () => this.theme() === 'navy' && this.colorMode() === 'light',
+    () => (this.theme() === 'navy' && this.colorMode() === 'light')
+      || this.theme() === 'paper_grid'
+      || this.theme() === 'japanese_shoji',
   );
+
+  readonly winLineColor = computed<string>(() => {
+    switch (this.theme()) {
+      case 'neon_grid':
+        return '#F0ABFC';
+      case 'paper_grid':
+      case 'japanese_shoji':
+        return '#DC2626';
+      case 'bamboo_garden':
+        return '#BEF264';
+      case 'aurora_glass':
+        return '#A7F3D0';
+      case 'cosmos_nebula':
+        return '#38BDF8';
+      default:
+        return '#FBBF24';
+    }
+  });
 
   readonly boardTokens = computed<BoardColorTokens>(() =>
     resolveBoardColorTokens(this.theme(), this.colorMode(), this.customBoardColor()),

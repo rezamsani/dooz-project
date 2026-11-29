@@ -2,7 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { normalizeHex } from './color-palette';
 import { DeviceStorage } from './device-storage';
-import { COINS_PER_ROUND, PlayerRecord, MatchOutcome, emptyRecord, restoreRecord } from './player-score';
+import { PlayerRecord, MatchOutcome, emptyRecord, restoreRecord } from './player-score';
 import {
   AiStarterMode,
   BoardTheme,
@@ -191,7 +191,6 @@ export class PlayerStats {
     const updated = {
       ...current,
       ...result,
-      coins: Math.min(Number.MAX_SAFE_INTEGER, current.coins + COINS_PER_ROUND),
       processedMatchIds: [...current.processedMatchIds, matchId].slice(-100),
       pendingOnlineMatches: current.pendingOnlineMatches.filter(id => id !== matchId),
     };
@@ -231,14 +230,14 @@ export class PlayerStats {
       }
 
       const rawTheme = this.storage.getItem(THEME_KEY);
-      if (
-        rawTheme === 'navy' ||
-        rawTheme === 'walnut' ||
-        rawTheme === 'felt' ||
-        rawTheme === 'tile' ||
-        rawTheme === 'glass'
-      ) {
-        this.boardTheme.set(rawTheme);
+      const validThemes = new Set([
+        'navy', 'walnut', 'felt', 'tile', 'glass',
+        'paper_grid', 'pixel_arcade', 'wood_stone', 'bamboo_garden', 'neon_grid',
+        'japanese_shoji', 'ice_flame_arena', 'cosmos_nebula', 'imperial_palace',
+        'obsidian_sanctum', 'simorgh_throne', 'ocean_reef', 'turquoise_tile', 'aurora_glass',
+      ]);
+      if (rawTheme && validThemes.has(rawTheme)) {
+        this.boardTheme.set(rawTheme as BoardTheme);
       }
 
       const rawColorMode = this.storage.getItem(COLOR_MODE_KEY);
@@ -258,17 +257,14 @@ export class PlayerStats {
       }
 
       const rawPiece = this.storage.getItem(PIECE_STYLE_KEY);
-      if (
-        rawPiece === 'gemstone' ||
-        rawPiece === 'crown' ||
-        rawPiece === 'wood' ||
-        rawPiece === 'marble' ||
-        rawPiece === 'brass' ||
-        rawPiece === 'nature' ||
-        rawPiece === 'neon' ||
-        rawPiece === 'classic'
-      ) {
-        this.pieceStyle.set(rawPiece);
+      const validPieces = new Set([
+        'classic', 'gemstone', 'crown', 'wood', 'marble', 'brass', 'nature', 'neon',
+        'paper_sketch', 'pixel_retro', 'wood_carved', 'bamboo_zen', 'neon_pulse',
+        'japanese_kamon', 'ice_flame', 'cosmos_orbit', 'imperial_gold', 'obsidian_ruby',
+        'phoenix_crest', 'ocean_coral', 'desert_turq', 'aurora_crystal',
+      ]);
+      if (rawPiece && validPieces.has(rawPiece)) {
+        this.pieceStyle.set(rawPiece as PieceStyle);
       }
 
       const rawView = this.storage.getItem(VIEW_MODE_KEY);

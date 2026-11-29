@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="neonBg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#1E1B4B"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </radialGradient>
+    <linearGradient id="neonLine" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#EC4899"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="64" fill="url(#neonBg)"/>
+  <circle cx="64" cy="64" r="54" fill="none" stroke="url(#neonLine)" stroke-width="3"/>
+  <polygon points="34,30 46,52 28,60" fill="none" stroke="#22D3EE" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="94,30 82,52 100,60" fill="none" stroke="#EC4899" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="32,62 46,44 82,44 96,62 84,92 64,102 44,92" fill="#111827" stroke="url(#neonLine)" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="44,62 56,58 56,68" fill="#22D3EE"/>
+  <polygon points="84,62 72,58 72,68" fill="#EC4899"/>
+  <path d="M56 80 L64 86 L72 80" fill="none" stroke="#F8FAFC" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
