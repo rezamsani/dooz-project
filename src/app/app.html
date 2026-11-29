@@ -64,10 +64,10 @@
 
       <div class="home-shell">
         <nav class="home-navigation" [attr.aria-label]="'بخش‌های بازی' | t">
-          <button type="button" [class.selected]="homeTab() === 'play'" [attr.aria-current]="homeTab() === 'play' ? 'page' : null" (click)="homeTab.set('play')"><app-dooz-icon name="play" />{{ 'بازی' | t }}</button>
-          <button type="button" [class.selected]="homeTab() === 'store'" [attr.aria-current]="homeTab() === 'store' ? 'page' : null" (click)="homeTab.set('store')"><app-dooz-icon name="coin" />{{ 'فروشگاه' | t }}</button>
-          <button type="button" [class.selected]="homeTab() === 'appearance'" [attr.aria-current]="homeTab() === 'appearance' ? 'page' : null" (click)="homeTab.set('appearance')"><app-dooz-icon name="style" />{{ 'ظاهر' | t }}</button>
-          <button type="button" [class.selected]="homeTab() === 'stats'" [attr.aria-current]="homeTab() === 'stats' ? 'page' : null" (click)="homeTab.set('stats')"><app-dooz-icon name="profile" />{{ 'پروفایل' | t }}</button>
+          <button type="button" [class.selected]="homeTab() === 'play'" [attr.aria-current]="homeTab() === 'play' ? 'page' : null" (click)="openHomeTab('play')"><app-dooz-icon name="play" />{{ 'بازی' | t }}</button>
+          <button type="button" [class.selected]="homeTab() === 'store'" [attr.aria-current]="homeTab() === 'store' ? 'page' : null" (click)="openHomeTab('store')"><app-dooz-icon name="coin" />{{ 'فروشگاه' | t }}</button>
+          <button type="button" [class.selected]="homeTab() === 'appearance'" [attr.aria-current]="homeTab() === 'appearance' ? 'page' : null" (click)="openHomeTab('appearance')"><app-dooz-icon name="style" />{{ 'ظاهر' | t }}</button>
+          <button type="button" [class.selected]="homeTab() === 'stats'" [attr.aria-current]="homeTab() === 'stats' ? 'page' : null" (click)="openHomeTab('stats')"><app-dooz-icon name="profile" />{{ 'پروفایل' | t }}</button>
         </nav>
         @if (homeTab() === 'play') {
           <section class="home-play" [attr.aria-label]="'آماده‌سازی بازی' | t">
@@ -506,7 +506,7 @@
           <section class="home-store animate-panel-in" [attr.aria-label]="'فروشگاه سکه و آیتم‌ها' | t">
             <div class="page-heading">
               <span class="eyebrow">{{ 'فقط با سکهٔ مهارت' | t }}</span>
-              <h1>{{ 'فروشگاه دوز' | t }}</h1>
+              <h1><button type="button" class="appearance-none bg-transparent p-0 text-inherit [font:inherit]" (click)="onStoreHeadingTap()">{{ 'فروشگاه دوز' | t }}</button></h1>
               <p>{{ 'آواتار، مهره و صفحه‌های تازه را باز کن و قبل از خرید امتحان کن.' | t }}</p>
             </div>
             <app-store-panel (launchTrial)="startTrialPreviewMatch($event)" />

@@ -1,9 +1,11 @@
 import { TranslatePipe } from '../i18n';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { CARTOON_AVATARS, cartoonAvatarUrl } from './avatar';
+import { cartoonAvatarUrl } from './avatar';
+import { ItemCatalog } from './item-catalog';
 import { PlayerProfile } from './player-profile';
 import { PlayerAvatarComponent } from './player-avatar';
+import { StoreService } from './store.service';
 import { DoozIcon } from '../ui/dooz-icon';
 
 @Component({
@@ -22,13 +24,14 @@ import { DoozIcon } from '../ui/dooz-icon';
         <label for="profile-name">{{ 'نام بازیکن' | t }}</label>
         <div class="input-row"><input id="profile-name" autocomplete="nickname" maxlength="18" [placeholder]="'دوست داری چی صدات کنیم؟' | t" [formControl]="nameControl" /><button type="submit">{{ 'ذخیره' | t }}</button></div>
       </form>
-      <fieldset><legend>{{ 'آواتارهای کارتونی' | t }}</legend>
+      <fieldset><legend>{{ 'آواتارهای بازشده' | t }}</legend>
         <div class="avatar-options">
-          @for (id of cartoons; track id; let i = $index) {
-            <button type="button" [class.selected]="profile.avatar().cartoon === id && !profile.avatar().gravatarHash"
-              [attr.aria-pressed]="profile.avatar().cartoon === id && !profile.avatar().gravatarHash"
-              [attr.aria-label]="('انتخاب آواتار کارتونی {0}' | t: [i + 1])" (click)="profile.useCartoon(id); feedback.set('آواتار کارتونی انتخاب شد.')">
-              <img [src]="cartoonUrl(id)" alt="" width="192" height="192" />
+          @for (item of ownedAvatars(); track item.id; let i = $index) {
+            <button type="button" [class.selected]="profile.avatar().cartoon === item.assetId && !profile.avatar().gravatarHash"
+              [attr.aria-pressed]="profile.avatar().cartoon === item.assetId && !profile.avatar().gravatarHash"
+              [attr.aria-label]="item.name | t"
+              (click)="selectOwnedAvatar(item.id)">
+              <img [src]="cartoonUrl($any(item.assetId))" [alt]="item.name | t" width="192" height="192" />
             </button>
           }
         </div>
@@ -79,11 +82,20 @@ import { DoozIcon } from '../ui/dooz-icon';
 })
 export class ProfilePanel {
   readonly profile = inject(PlayerProfile);
-  readonly cartoons = CARTOON_AVATARS;
+  private readonly store = inject(StoreService);
+  private readonly catalog = inject(ItemCatalog);
+  readonly ownedAvatars = computed(() =>
+    this.catalog.byCategory('avatar').filter((item) => this.store.isOwned(item.id)),
+  );
   protected readonly cartoonUrl = cartoonAvatarUrl;
   readonly nameControl = new FormControl(this.profile.name(), {nonNullable:true});
   readonly emailControl = new FormControl('', {nonNullable:true, validators:[Validators.required,Validators.email,Validators.maxLength(254)]});
   readonly feedback = signal<string | null>(null);
+  selectOwnedAvatar(itemId: string): void {
+    if (this.store.equipItem(itemId)) {
+      this.feedback.set('آواتار انتخاب شد.');
+    }
+  }
   saveName(): void { this.profile.setName(this.nameControl.value); this.nameControl.setValue(this.profile.name()); this.feedback.set('نام بازیکن ذخیره شد.'); }
   connectGravatar(): void {
     this.emailControl.setValue(this.emailControl.value.trim());

@@ -1,21 +1,23 @@
 import { ChangeDetectionStrategy, Component, computed, inject, output, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { I18n, TranslatePipe } from '../i18n';
 import { DoozIcon } from '../ui/dooz-icon';
 import { cartoonAvatarUrl, CartoonAvatar } from './avatar';
 import { CoinService } from './coin.service';
 import { DoozBoard } from './dooz-board';
 import { DoozPieceSvg } from './dooz-piece-svg';
-import { CellValue, PieceStyle } from './dooz.types';
+import { BoardTheme, CellValue, PieceStyle } from './dooz.types';
 import { ItemCategory, ItemTier } from './economy.config';
 import { ItemCatalog, StoreItem } from './item-catalog';
 import { PlayerStats } from './player-stats';
 import { SoundFx } from './sound-fx';
 import { StoreService } from './store.service';
+import { TwelveBilling } from './twelve-billing';
 
 @Component({
   selector: 'app-store-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, DoozIcon, DoozBoard, DoozPieceSvg],
+  imports: [TranslatePipe, ReactiveFormsModule, DoozIcon, DoozBoard, DoozPieceSvg],
   template: `
     <section class="store-shell" [attr.aria-label]="'فروشگاه دوز' | t">
       <!-- Wallet & Collection Progress Header -->
@@ -26,9 +28,9 @@ import { StoreService } from './store.service';
             <span>{{ 'موجودی سکه' | t }}:</span>
             <strong>{{ n(coins.balance()) }}</strong>
           </div>
-          <div class="collection-pill">
+          <button type="button" class="collection-pill" (click)="onSecretHeaderTap()">
             {{ '{0} از {1} آیتم باز شده' | t: [n(store.collectionProgress().unlocked), n(store.collectionProgress().total)] }}
-          </div>
+          </button>
         </div>
         <progress
           [value]="store.collectionProgress().unlocked"
@@ -52,6 +54,50 @@ import { StoreService } from './store.service';
           </button>
         </div>
       </div>
+
+      @if (store.qaPromptOpen()) {
+        <form class="qa-gate" (submit)="$event.preventDefault(); submitQaCode()">
+          <div class="qa-gate-head">
+            <strong>{{ 'حالت تست توسعه‌دهنده' | t }}</strong>
+            <button type="button" class="clear-btn" (click)="store.closeQaPrompt()">{{ 'بستن' | t }}</button>
+          </div>
+          <div class="qa-gate-row">
+            <input
+              type="password"
+              autocomplete="off"
+              [formControl]="qaCodeControl"
+              [placeholder]="'کد مخفی تست را وارد کن' | t"
+              [attr.aria-label]="'کد مخفی تست' | t"
+            />
+            <button type="submit" class="daily-btn">{{ 'ورود' | t }}</button>
+          </div>
+          @if (qaError()) {
+            <p class="qa-error" role="alert">{{ qaError()! | t }}</p>
+          }
+        </form>
+      }
+
+      @if (store.qaUnlocked()) {
+        <section class="qa-toolbar" [attr.aria-label]="'ابزار تست توسعه‌دهنده' | t">
+          <div class="qa-toolbar-head">
+            <strong>{{ 'پنل تست مخفی (موقتی و درون‌حافظه‌ای)' | t }}</strong>
+            <button type="button" class="clear-btn" (click)="store.lockQa()">{{ 'خروج از تست' | t }}</button>
+          </div>
+          <div class="qa-actions">
+            <button type="button" class="qa-btn" (click)="runQaAction('coins500')">{{ '+۵۰۰ سکه' | t }}</button>
+            <button type="button" class="qa-btn" (click)="runQaAction('coins2000')">{{ '+۲۰۰۰ سکه' | t }}</button>
+            <button type="button" class="qa-btn" (click)="runQaAction('bots3')">{{ 'باز کردن ۱۰ ربات ۳×۳' | t }}</button>
+            <button type="button" class="qa-btn" (click)="runQaAction('beat9')">{{ 'برد کل ربات‌های ۹ تایی' | t }}</button>
+            <button type="button" class="qa-btn" (click)="runQaAction('beat12')">{{ 'برد کل ربات‌های ۱۲ تایی' | t }}</button>
+            <button type="button" class="qa-btn" (click)="runQaAction('unlockAll')">{{ 'باز کردن همه آیتم‌ها' | t }}</button>
+            <button type="button" class="qa-btn" (click)="runQaAction('toggle12')">
+              {{ twelveBilling.canPlay() ? ('بستن تست ۱۲ تایی' | t) : ('باز کردن تست ۱۲ تایی' | t) }}
+            </button>
+            <button type="button" class="qa-btn" (click)="runQaAction('nextDay')">{{ 'شبیه‌سازی روز بعد پاداش' | t }}</button>
+            <button type="button" class="qa-btn qa-danger" (click)="runQaAction('reset')">{{ 'ریست کامل تست' | t }}</button>
+          </div>
+        </section>
+      }
 
       <!-- Live Preview Stage -->
       <div class="preview-card">
@@ -208,7 +254,7 @@ import { StoreService } from './store.service';
     .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .wallet-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--soft); font-size: 12px; font-weight: 700; }
     .wallet-pill app-dooz-icon { color: #f59e0b; width: 16px; height: 16px; }
-    .collection-pill { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .collection-pill { font-size: 11px; color: var(--muted); font-weight: 700; background: transparent; border: 0; padding: 0; }
     progress { width: 100%; height: 6px; border-radius: 999px; accent-color: var(--accent); }
     .daily-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--soft); border: 1px dashed var(--line); }
     .daily-bar strong { display: block; font-size: 12px; }
@@ -262,6 +308,14 @@ import { StoreService } from './store.service';
     .btn-preview { min-height: 30px; border-radius: 9px; background: var(--soft); color: var(--ink); font-size: 10px; font-weight: 700; }
     .lock-reason { display: flex; align-items: center; gap: 4px; font-size: 10px; color: #d97706; font-weight: 700; line-height: 1.4; }
     .lock-reason app-dooz-icon { width: 13px; height: 13px; flex-shrink: 0; }
+    .qa-gate, .qa-toolbar { padding: 12px; border-radius: 16px; border: 1px dashed #f59e0b; background: rgba(245, 158, 11, 0.08); display: flex; flex-direction: column; gap: 8px; }
+    .qa-gate-head, .qa-toolbar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+    .qa-gate-row { display: flex; gap: 8px; }
+    .qa-gate-row input { flex: 1; min-height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); padding-inline: 10px; font-size: 12px; }
+    .qa-error { font-size: 11px; color: #ef4444; font-weight: 700; }
+    .qa-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .qa-btn { min-height: 32px; padding: 5px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); font-size: 11px; font-weight: 700; }
+    .qa-btn.qa-danger { color: #ef4444; border-color: rgba(239, 68, 68, 0.4); }
   `,
 })
 export class StorePanel {
@@ -271,18 +325,99 @@ export class StorePanel {
   readonly coins = inject(CoinService);
   readonly store = inject(StoreService);
   readonly stats = inject(PlayerStats);
+  readonly twelveBilling = inject(TwelveBilling);
   private readonly sound = inject(SoundFx);
 
   readonly launchTrial = output<StoreItem>();
 
   readonly tab = signal<ItemCategory>('piece');
   readonly feedback = signal<string | null>(null);
+  readonly qaCodeControl = new FormControl<string>('', { nonNullable: true });
+  readonly qaError = signal<string | null>(null);
+  private secretTapCount = 0;
+  private secretLastTapMs = 0;
   readonly previewBoard = signal<CellValue[]>(['X', 'O', null, null, 'X', null, 'O', null, null]);
 
   readonly visibleItems = computed(() => this.catalog.byCategory(this.tab()));
-  readonly activePreviewAvatar = computed(() => this.store.activeAvatar());
-  readonly activePreviewPiece = computed(() => this.store.activePieceStyle());
-  readonly activePreviewBoard = computed(() => this.store.activeBoardTheme());
+  readonly activePreviewAvatar = computed<CartoonAvatar>(() => {
+    const pv = this.store.previewItem();
+    return pv?.category === 'avatar' ? (pv.assetId as CartoonAvatar) : this.store.activeAvatar();
+  });
+  readonly activePreviewPiece = computed<PieceStyle>(() => {
+    const pv = this.store.previewItem();
+    return pv?.category === 'piece' ? (pv.assetId as PieceStyle) : this.store.activePieceStyle();
+  });
+  readonly activePreviewBoard = computed<BoardTheme>(() => {
+    const pv = this.store.previewItem();
+    return pv?.category === 'board' ? (pv.assetId as BoardTheme) : this.store.activeBoardTheme();
+  });
+
+  onSecretHeaderTap(): void {
+    const now = Date.now();
+    this.secretTapCount = now - this.secretLastTapMs <= 1800 ? this.secretTapCount + 1 : 1;
+    this.secretLastTapMs = now;
+    if (this.secretTapCount >= 7) {
+      this.secretTapCount = 0;
+      this.qaError.set(null);
+      this.qaCodeControl.reset();
+      this.store.openQaPrompt();
+    }
+  }
+
+  submitQaCode(): void {
+    const ok = this.store.unlockQa(this.qaCodeControl.value);
+    if (!ok) {
+      this.qaError.set('کد تست نادرست است.');
+      return;
+    }
+    this.qaError.set(null);
+    this.qaCodeControl.reset();
+    this.feedback.set('حالت تست مخفی فعال شد.');
+  }
+
+  runQaAction(action: 'coins500' | 'coins2000' | 'bots3' | 'beat9' | 'beat12' | 'unlockAll' | 'toggle12' | 'nextDay' | 'reset'): void {
+    this.sound.playClick();
+    switch (action) {
+      case 'coins500':
+        this.store.qaGrantCoins(500);
+        this.feedback.set('+۵۰۰ سکه تست اضافه شد.');
+        break;
+      case 'coins2000':
+        this.store.qaGrantCoins(2000);
+        this.feedback.set('+۲۰۰۰ سکه تست اضافه شد.');
+        break;
+      case 'bots3':
+        this.store.qaUnlockAllThreeBots();
+        this.feedback.set('همهٔ ۱۰ ربات ۳×۳ باز شدند.');
+        break;
+      case 'beat9':
+        this.store.qaBeatAllBots('NINE');
+        this.feedback.set('همهٔ ربات‌های ۹ خانه‌ای شکست‌خورده علامت خوردند.');
+        break;
+      case 'beat12':
+        this.store.qaBeatAllBots('TWELVE');
+        this.feedback.set('همهٔ ربات‌های ۱۲ خانه‌ای شکست‌خورده علامت خوردند.');
+        break;
+      case 'unlockAll':
+        this.store.qaUnlockAllItems();
+        this.feedback.set('تمام آیتم‌های فروشگاه برای تست باز شدند.');
+        break;
+      case 'toggle12': {
+        const next = !this.twelveBilling.canPlay();
+        this.store.qaToggleTwelve(next);
+        this.feedback.set(next ? 'آزمایش ۱۲ خانه‌ای فعال شد.' : 'آزمایش ۱۲ خانه‌ای بسته شد.');
+        break;
+      }
+      case 'nextDay':
+        this.store.qaAdvanceDaily();
+        this.feedback.set('تاریخ پاداش روزانه به دیروز منتقل شد؛ اکنون پاداش روز بعد قابل دریافت است.');
+        break;
+      case 'reset':
+        this.store.qaResetAll();
+        this.feedback.set('کیف‌پول، آیتم‌ها و دسترسی تست به حالت اولیه بازنشانی شد.');
+        break;
+    }
+  }
 
   selectTab(next: ItemCategory): void {
     this.sound.playClick();

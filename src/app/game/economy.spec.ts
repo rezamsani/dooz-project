@@ -4,6 +4,10 @@ import { CoinService } from './coin.service';
 import { DeviceStorage } from './device-storage';
 import { ECONOMY_CONFIG } from './economy.config';
 import { ItemCatalog } from './item-catalog';
+import { PlayerProfile } from './player-profile';
+import { PlayerStats } from './player-stats';
+import { ProfilePanel } from './profile-panel';
+import { TwelveBilling } from './twelve-billing';
 import {
   calculateBotWinReward,
   calculateTotalPoolByMode,
@@ -157,5 +161,87 @@ describe('Game Economy, Stars, Store & Conditional Locks', () => {
     const reloaded = TestBed.inject(CoinService);
     expect(reloaded.tamperDetected()).toBe(true);
     expect(reloaded.balance()).toBe(0);
+  });
+
+  it('blocks bypass paths across environment presets, localStorage tampering, preview leakage, and locked bots', () => {
+    localStorage.setItem('dooz_piece_style_v1', 'imperial_gold');
+    localStorage.setItem('dooz_board_theme_v1', 'imperial_palace');
+    localStorage.setItem('dooz_profile_v1', JSON.stringify({ name: 'test', avatar: { cartoon: 'svg_falcon', gravatarHash: null } }));
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    const store = TestBed.inject(StoreService);
+    const stats = TestBed.inject(PlayerStats);
+    const profile = TestBed.inject(PlayerProfile);
+    const catalog = TestBed.inject(ItemCatalog);
+
+    // Tampered storage sanitized back to free starters
+    expect(stats.pieceStyle()).toBe('classic');
+    expect(stats.boardTheme()).toBe('navy');
+    expect(profile.avatar().cartoon).toBe('mint');
+    expect(store.activeAvatar()).toBe('mint');
+
+    // Environment preset must not bypass locked boards
+    stats.setEnvironment('carpet');
+    expect(stats.boardTheme()).toBe('navy');
+    expect(store.activeBoardTheme()).toBe('navy');
+
+    // Non-trial preview must NOT leak into active game cosmetics
+    const lockedPiece = catalog.byId('piece:imperial_gold')!;
+    expect(lockedPiece).toBeTruthy();
+    store.startPreview(lockedPiece, false);
+    expect(store.activePieceStyle()).toBe('classic');
+    store.startPreview(lockedPiece, true);
+    expect(store.activePieceStyle()).toBe('imperial_gold');
+    store.stopPreview();
+    expect(store.activePieceStyle()).toBe('classic');
+
+    // ProfilePanel must only expose owned avatars
+    const profilePanel = TestBed.createComponent(ProfilePanel).componentInstance;
+    expect(profilePanel.ownedAvatars().every((a) => store.isOwned(a.id))).toBe(true);
+    expect(profilePanel.ownedAvatars().length).toBe(2);
+
+    // Locked 3x3 bot & locked TWELVE mode must grant 0 coins
+    const lockedThree = store.recordBotWin('simorgh', 'THREE', 0);
+    expect(lockedThree.earnedCoins).toBe(0);
+    const lockedTwelve = store.recordBotWin('baran', 'TWELVE', 0);
+    expect(lockedTwelve.earnedCoins).toBe(0);
+  });
+
+  it('supports secret QA mode with PIN verification and clean reset', () => {
+    const store = TestBed.inject(StoreService);
+    const coins = TestBed.inject(CoinService);
+    const billing = TestBed.inject(TwelveBilling);
+
+    expect(store.qaUnlocked()).toBe(false);
+    store.openQaPrompt();
+    expect(store.qaPromptOpen()).toBe(true);
+    expect(store.unlockQa('wrong-code')).toBe(false);
+    expect(store.qaUnlocked()).toBe(false);
+
+    expect(store.unlockQa('dooz77')).toBe(true);
+    expect(store.qaUnlocked()).toBe(true);
+    expect(store.qaPromptOpen()).toBe(false);
+
+    store.qaGrantCoins(500);
+    expect(coins.balance()).toBe(500);
+
+    store.qaToggleTwelve(true);
+    expect(billing.canPlay()).toBe(true);
+
+    store.qaBeatAllBots('NINE');
+    expect(store.hasWonBot('NINE', 'simorgh')).toBe(true);
+
+    store.qaAdvanceDaily();
+    expect(coins.canClaimDaily()).toBe(true);
+
+    store.qaUnlockAllItems();
+    expect(store.isOwned('board:imperial_palace')).toBe(true);
+
+    store.qaResetAll();
+    expect(store.qaUnlocked()).toBe(false);
+    expect(billing.canPlay()).toBe(false);
+    expect(coins.balance()).toBe(0);
+    expect(store.isOwned('board:imperial_palace')).toBe(false);
   });
 });

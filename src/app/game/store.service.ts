@@ -9,10 +9,22 @@ import { StarRating } from './economy.config';
 import { ItemCatalog, StoreItem } from './item-catalog';
 import { PlayerProfile } from './player-profile';
 import { PlayerStats } from './player-stats';
-import { BotWinRewardResult, RewardCalculator } from './reward-calculator';
+import { BotWinRewardResult, RewardCalculator, getBotModeMaxCoins } from './reward-calculator';
+import { TwelveBilling } from './twelve-billing';
 
 const STORE_KEY = 'dooz_store_progress_v2';
 const STORE_SALT = 'dooz-store-v2-integrity-58c2';
+const QA_PASS_HASH = '941cec2f';
+
+function hashQaPass(raw: string): string {
+  const normalized = raw.trim().toLowerCase();
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < normalized.length; i++) {
+    hash ^= normalized.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
 
 export interface BotVariantRecord {
   readonly firstWinClaimed: boolean;
@@ -83,6 +95,7 @@ export class StoreService {
   private readonly rewards = inject(RewardCalculator);
   private readonly stats = inject(PlayerStats);
   private readonly profile = inject(PlayerProfile);
+  private readonly twelveBilling = inject(TwelveBilling);
 
   private readonly starterIds = this.catalog.items
     .filter((item) => item.tier === 'starter')
@@ -91,6 +104,8 @@ export class StoreService {
   readonly state = signal<StoreProgressState>(initialStoreState(this.starterIds));
   readonly previewItem = signal<StoreItem | null>(null);
   readonly trialModeActive = signal<boolean>(false);
+  readonly qaUnlocked = signal<boolean>(false);
+  readonly qaPromptOpen = signal<boolean>(false);
 
   readonly collectionProgress = computed(() => {
     const owned = new Set(this.state().ownedIds);
@@ -106,24 +121,53 @@ export class StoreService {
 
   readonly activeAvatar = computed<CartoonAvatar>(() => {
     const preview = this.previewItem();
-    if (preview?.category === 'avatar') return preview.assetId as CartoonAvatar;
-    return this.profile.avatar().cartoon;
+    if (this.trialModeActive() && preview?.category === 'avatar') {
+      return preview.assetId as CartoonAvatar;
+    }
+    const current = this.profile.avatar().cartoon;
+    const item = this.catalog.byAsset('avatar', current);
+    return item && this.isOwned(item.id) ? current : 'mint';
   });
 
   readonly activePieceStyle = computed<PieceStyle>(() => {
     const preview = this.previewItem();
-    if (preview?.category === 'piece') return preview.assetId as PieceStyle;
-    return this.stats.pieceStyle();
+    if (this.trialModeActive() && preview?.category === 'piece') {
+      return preview.assetId as PieceStyle;
+    }
+    const current = this.stats.pieceStyle();
+    const item = this.catalog.byAsset('piece', current);
+    return item && this.isOwned(item.id) ? current : 'classic';
   });
 
   readonly activeBoardTheme = computed<BoardTheme>(() => {
     const preview = this.previewItem();
-    if (preview?.category === 'board') return preview.assetId as BoardTheme;
-    return this.stats.boardTheme();
+    if (this.trialModeActive() && preview?.category === 'board') {
+      return preview.assetId as BoardTheme;
+    }
+    const current = this.stats.boardTheme();
+    const item = this.catalog.byAsset('board', current);
+    return item && this.isOwned(item.id) ? current : 'navy';
   });
 
   constructor() {
     this.load();
+    this.sanitizeEquipped();
+  }
+
+  /** Resets any tampered or legacy unowned equipped cosmetic back to free starter defaults. */
+  sanitizeEquipped(): void {
+    const pieceItem = this.catalog.byAsset('piece', this.stats.pieceStyle());
+    if (!pieceItem || !this.isOwned(pieceItem.id)) {
+      this.stats.setPieceStyle('classic');
+    }
+    const boardItem = this.catalog.byAsset('board', this.stats.boardTheme());
+    if (!boardItem || !this.isOwned(boardItem.id)) {
+      this.stats.setBoardTheme('navy');
+    }
+    const avatarItem = this.catalog.byAsset('avatar', this.profile.avatar().cartoon);
+    if (!avatarItem || !this.isOwned(avatarItem.id)) {
+      this.profile.useCartoon('mint');
+    }
   }
 
   private load(): void {
@@ -203,7 +247,36 @@ export class StoreService {
   }
 
   recordBotWin(botId: BotId, variant: GameVariant, assistsUsed: number): BotWinRewardResult {
+    const bot = getBotById(botId);
     const prevRecord = this.getBotRecord(variant, botId);
+    if (
+      (variant === 'THREE' && !this.isBotUnlocked('THREE', botId)) ||
+      (variant === 'TWELVE' && !this.twelveBilling.canPlay())
+    ) {
+      return {
+        botId,
+        botLevel: bot.level,
+        variant,
+        assistsUsed,
+        stars: 1,
+        starRate: 0,
+        baseCoins: bot.nineBaseCoins,
+        modeMultiplier: 0,
+        maxVariantCoins: getBotModeMaxCoins(botId, variant),
+        targetCoins: prevRecord.claimedCoins,
+        previousClaimedCoins: prevRecord.claimedCoins,
+        previousBestStars: prevRecord.bestStars,
+        earnedCoins: 0,
+        isFirstWin: false,
+        isStarUpgrade: false,
+        isRepeatSameOrLower: true,
+        feedbackMessage:
+          variant === 'TWELVE'
+            ? 'برای دریافت پاداش ۱۲ تایی، ابتدا این حالت را باز کن.'
+            : 'ابتدا ربات‌های قبلی را شکست بده.',
+      };
+    }
+
     const result = this.rewards.computeBotWin(
       botId,
       variant,
@@ -213,7 +286,6 @@ export class StoreService {
     );
 
     const prevState = this.state();
-    const bot = getBotById(botId);
     const nextThreeLevel = variant === 'THREE'
       ? Math.min(BOTS.length, Math.max(prevState.threeUnlockedLevel, bot.level + 1))
       : prevState.threeUnlockedLevel;
@@ -379,6 +451,105 @@ export class StoreService {
   stopPreview(): void {
     this.previewItem.set(null);
     this.trialModeActive.set(false);
+  }
+
+  // ---------- SECRET QA / DEVELOPER TEST TOOLS (in-memory gate only) ----------
+
+  openQaPrompt(): void {
+    this.qaPromptOpen.set(true);
+  }
+
+  closeQaPrompt(): void {
+    this.qaPromptOpen.set(false);
+  }
+
+  unlockQa(code: string): boolean {
+    if (hashQaPass(code) !== QA_PASS_HASH) return false;
+    this.qaUnlocked.set(true);
+    this.qaPromptOpen.set(false);
+    return true;
+  }
+
+  lockQa(): void {
+    this.qaUnlocked.set(false);
+    this.qaPromptOpen.set(false);
+    this.twelveBilling.setQaOverride(false);
+  }
+
+  qaGrantCoins(amount: number): void {
+    if (!this.qaUnlocked() || amount <= 0) return;
+    this.coins.credit(amount, 'تست توسعه‌دهنده (+سکه)', `qa:coins:${Date.now()}`);
+  }
+
+  qaUnlockAllThreeBots(): void {
+    if (!this.qaUnlocked()) return;
+    const prev = this.state();
+    const nextBase: Omit<StoreProgressState, 'signature'> = {
+      ...prev,
+      threeUnlockedLevel: BOTS.length,
+    };
+    const signed: StoreProgressState = { ...nextBase, signature: signStoreState(nextBase) };
+    this.state.set(signed);
+    this.persist(signed);
+  }
+
+  qaBeatAllBots(variant: GameVariant): void {
+    if (!this.qaUnlocked()) return;
+    const prev = this.state();
+    const nextRecords: Record<string, BotVariantRecord> = { ...prev.botRecords[variant] };
+    for (const bot of BOTS) {
+      nextRecords[bot.id] = {
+        firstWinClaimed: true,
+        bestStars: 3,
+        claimedCoins: getBotModeMaxCoins(bot.id, variant),
+      };
+    }
+    const nextBase: Omit<StoreProgressState, 'signature'> = {
+      ...prev,
+      botRecords: {
+        ...prev.botRecords,
+        [variant]: nextRecords,
+      },
+      threeUnlockedLevel: variant === 'THREE' ? BOTS.length : prev.threeUnlockedLevel,
+    };
+    const signed: StoreProgressState = { ...nextBase, signature: signStoreState(nextBase) };
+    this.state.set(signed);
+    this.persist(signed);
+  }
+
+  qaUnlockAllItems(): void {
+    if (!this.qaUnlocked()) return;
+    const prev = this.state();
+    const nextBase: Omit<StoreProgressState, 'signature'> = {
+      ...prev,
+      ownedIds: this.catalog.items.map((item) => item.id),
+      unlockedAchievements: ['clean_win', 'daily_3', 'daily_7', 'streak_5', 'twelve_explorer'],
+    };
+    const signed: StoreProgressState = { ...nextBase, signature: signStoreState(nextBase) };
+    this.state.set(signed);
+    this.persist(signed);
+  }
+
+  qaToggleTwelve(enabled: boolean): void {
+    if (!this.qaUnlocked()) return;
+    this.twelveBilling.setQaOverride(enabled);
+  }
+
+  qaAdvanceDaily(): void {
+    if (!this.qaUnlocked()) return;
+    this.coins.qaShiftDailyDateToYesterday();
+  }
+
+  qaResetAll(): void {
+    this.twelveBilling.setQaOverride(false);
+    this.qaUnlocked.set(false);
+    this.qaPromptOpen.set(false);
+    this.stopPreview();
+    this.coins.qaResetWallet();
+    const fresh = initialStoreState(this.starterIds);
+    this.state.set(fresh);
+    this.persist(fresh);
+    this.sanitizeEquipped();
   }
 
   private persist(state: StoreProgressState): void {

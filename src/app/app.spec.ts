@@ -262,4 +262,40 @@ describe('App', () => {
     expect(guide).toBeTruthy();
     expect(guide?.querySelectorAll('li')).toHaveLength(4);
   });
+
+  it('prevents cosmetic bypass in trial/environment and supports Ctrl+Shift+Q QA test unlock', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+
+    // Environment preset must not equip locked imperial_palace
+    app.setEnvironment('carpet');
+    expect(app.activeBoardTheme()).toBe('navy');
+
+    // Non-trial store preview must clear when normal match starts
+    const specialPiece = app.itemCatalog.byId('piece:imperial_gold')!;
+    expect(specialPiece).toBeTruthy();
+    app.storeService.startPreview(specialPiece, false);
+    expect(app.activePieceStyle()).toBe('classic');
+    app.startGame();
+    expect(app.storeService.previewItem()).toBeNull();
+    expect(app.activePieceStyle()).toBe('classic');
+
+    // Trial match equips previewed item for one round, awards 0 coins, and exits on nextRound
+    app.goToTitleMenu();
+    app.startTrialPreviewMatch(specialPiece);
+    expect(app.storeService.trialModeActive()).toBe(true);
+    expect(app.activePieceStyle()).toBe('imperial_gold');
+    app.nextRound();
+    expect(app.storeService.trialModeActive()).toBe(false);
+    expect(app.gameState()).toBe('TITLE_MENU');
+    expect(app.homeTab()).toBe('store');
+
+    // Ctrl+Shift+Q opens QA gate and unlocks TWELVE for QA testing
+    app.onWindowKeyDown(new KeyboardEvent('keydown', { key: 'Q', ctrlKey: true, shiftKey: true }));
+    expect(app.storeService.qaPromptOpen()).toBe(true);
+    expect(app.storeService.unlockQa('dooz77')).toBe(true);
+    app.storeService.qaToggleTwelve(true);
+    expect(app.twelveBilling.canPlay()).toBe(true);
+    app.storeService.qaResetAll();
+  });
 });

@@ -98,7 +98,7 @@ export class PlayerJourney {
           ? raw.processed.filter((id: unknown) => typeof id === 'string').slice(-100)
           : [];
         this.state.set(v);
-        this.coins.applyLegacyMigration(v.wins);
+        this.coins.applyLegacyMigration(v.wins, this.stats.stats().wins);
       }
     } catch {
       /* Invalid progress starts a fresh local journey. */

@@ -93,10 +93,6 @@ export class PlayerStats {
   setEnvironment(env: EnvironmentTheme): void {
     this.environment.set(env);
     this.writeStorage(ENV_KEY, env);
-    const preset = ENVIRONMENT_THEMES.find((item) => item.id === env);
-    if (preset) {
-      this.setBoardTheme(preset.recommendedBoard);
-    }
   }
 
   setPieceStyle(style: PieceStyle): void {

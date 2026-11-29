@@ -31,11 +31,16 @@ export class TwelveBilling {
   readonly busy = signal<Operation | 'loading' | null>(null);
   readonly message = signal('');
   readonly price = signal<string | null>(null);
-  readonly canPlay = computed(() => !!this.native && !!this.status()?.owned);
+  readonly qaOverride = signal<boolean>(false);
+  readonly canPlay = computed(() => this.qaOverride() || (!!this.native && !!this.status()?.owned));
   readonly storeName = computed(() => this.status()?.store === 'myket' ? 'مایکت' : this.status()?.store === 'bazaar' ? 'بازار' : 'فروشگاه');
   readonly ready = this.native ? this.loadStatus(this.native) : Promise.resolve();
 
-  readonly storefrontRequired = computed(() => !this.native || this.status()?.store === 'standalone');
+  readonly storefrontRequired = computed(() => !this.qaOverride() && (!this.native || this.status()?.store === 'standalone'));
+
+  setQaOverride(enabled: boolean): void {
+    this.qaOverride.set(enabled);
+  }
 
   constructor() {
     if (this.native) void this.ready.then(() => {

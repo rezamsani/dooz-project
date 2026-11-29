@@ -238,10 +238,19 @@ export class CoinService {
     return bonus;
   }
 
-  applyLegacyMigration(legacyWinsByBot: Partial<Record<string, number>>): number {
+  applyLegacyMigration(legacyWinsByBot: Partial<Record<string, number>>, recordedWinsCap?: number): number {
     const prev = this.wallet();
     if (prev.migratedLegacy) return 0;
-    const retroactive = calculateLegacyRetroactiveCoins(legacyWinsByBot);
+    let totalLegacyWins = 0;
+    const filtered: Partial<Record<string, number>> = {};
+    for (const [botId, count] of Object.entries(legacyWinsByBot)) {
+      if (typeof count === 'number' && Number.isSafeInteger(count) && count > 0) {
+        if (recordedWinsCap !== undefined && totalLegacyWins >= recordedWinsCap) break;
+        filtered[botId] = count;
+        totalLegacyWins += 1;
+      }
+    }
+    const retroactive = calculateLegacyRetroactiveCoins(filtered);
     const nextBase: Omit<CoinWalletState, 'signature'> = {
       ...prev,
       balance: prev.balance + retroactive,
@@ -255,6 +264,25 @@ export class CoinService {
     this.wallet.set(signed);
     this.persist(signed);
     return retroactive;
+  }
+
+  qaShiftDailyDateToYesterday(): void {
+    const prev = this.wallet();
+    if (!prev.lastDailyDate) return;
+    const d = new Date(`${prev.lastDailyDate}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() - 1);
+    const yesterday = d.toISOString().slice(0, 10);
+    const nextBase: Omit<CoinWalletState, 'signature'> = { ...prev, lastDailyDate: yesterday };
+    const signed: CoinWalletState = { ...nextBase, signature: signWalletState(nextBase) };
+    this.wallet.set(signed);
+    this.persist(signed);
+  }
+
+  qaResetWallet(): void {
+    const fresh = emptyWallet();
+    this.tamperDetected.set(false);
+    this.wallet.set(fresh);
+    this.persist(fresh);
   }
 
   private persist(state: CoinWalletState): void {

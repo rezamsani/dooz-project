@@ -861,6 +861,13 @@ export class App {
   setEnvironment(env: EnvironmentTheme): void {
     this.soundFx.playClick();
     this.playerStats.setEnvironment(env);
+    const preset = ENVIRONMENT_THEMES.find((item) => item.id === env);
+    if (preset) {
+      const boardItem = this.itemCatalog.byAsset('board', preset.recommendedBoard);
+      if (boardItem && this.storeService.isOwned(boardItem.id)) {
+        this.playerStats.setBoardTheme(preset.recommendedBoard);
+      }
+    }
   }
 
   updateSoundStyle(value: string): void {
@@ -920,12 +927,33 @@ export class App {
     });
   }
 
+  private storeTitleTapCount = 0;
+  private storeTitleTapMs = 0;
+
+  openHomeTab(tab: 'play' | 'store' | 'appearance' | 'stats' | 'daily' | 'history'): void {
+    if (tab !== 'store' && this.storeService.previewItem()) {
+      this.storeService.stopPreview();
+    }
+    this.homeTab.set(tab);
+  }
+
+  onStoreHeadingTap(): void {
+    const now = Date.now();
+    this.storeTitleTapCount = now - this.storeTitleTapMs <= 1800 ? this.storeTitleTapCount + 1 : 1;
+    this.storeTitleTapMs = now;
+    if (this.storeTitleTapCount >= 7) {
+      this.storeTitleTapCount = 0;
+      this.storeService.openQaPrompt();
+    }
+  }
+
   goToTitleMenu(): void {
     this.clearAiTimer();
     this.stopTurnTimer();
     this.exitReplay();
     this.clearHints();
-    if (this.storeService.trialModeActive()) {
+    const wasTrial = this.storeService.trialModeActive();
+    if (this.storeService.previewItem()) {
       this.storeService.stopPreview();
     }
     if (this.isOnlineMode()) {
@@ -934,14 +962,18 @@ export class App {
     this.soundFx.playClick();
     this.showHelp.set(false);
     this.gameState.set('TITLE_MENU');
-    this.homeTab.set('play');
+    this.homeTab.set(wasTrial ? 'store' : 'play');
   }
 
   startTrialPreviewMatch(item: StoreItem): void {
     this.storeService.startPreview(item, true);
-    this.setGameMode('AI');
+    this.gameMode.set('AI');
     this.gameVariant.set('THREE');
-    this.startGame();
+    this.journey.ensureBotForVariant('THREE');
+    this.soundFx.playClick();
+    const starter: Player = this.resolveAiStarter(false);
+    this.startingPlayer.set(starter);
+    this.resetRoundState(starter);
   }
 
   doubleRoundCoinsViaAd(): void {
@@ -1124,7 +1156,14 @@ export class App {
 
   avatarForPlayer(player: Player): PlayerAvatar {
     if (this.isOnlineMode()) return this.onlineRoom()?.players[player]?.avatar ?? {cartoon: player === 'X' ? 'mint' : 'sky', gravatarHash:null};
-    if (this.gameMode() === 'AI' || player === 'X') return this.profile.avatar();
+    if (this.gameMode() === 'AI' || player === 'X') {
+      const safeCartoon = this.storeService.activeAvatar();
+      if (this.storeService.trialModeActive()) {
+        return { cartoon: safeCartoon, gravatarHash: null };
+      }
+      const current = this.profile.avatar();
+      return current.gravatarHash ? current : { cartoon: safeCartoon, gravatarHash: null };
+    }
     return {cartoon:'sky',gravatarHash:null};
   }
 
@@ -1213,6 +1252,9 @@ export class App {
 
   startGame(): void {
     if (!this.requireVariantAccess()) return;
+    if (this.storeService.previewItem()) {
+      this.storeService.stopPreview();
+    }
     if (this.isLanMode()) {
       this.hostWifiRoom();
       return;
@@ -1222,6 +1264,10 @@ export class App {
       this.createOnlineRoom();
       return;
     }
+    if (this.gameMode() === 'AI') {
+      this.journey.ensureBotForVariant(this.gameVariant());
+      if (!this.journey.isUnlocked(this.journey.bot().id, this.gameVariant())) return;
+    }
     this.soundFx.playClick();
     const starter: Player =
       this.gameMode() === 'AI' ? this.resolveAiStarter(false) : 'X';
@@ -1230,6 +1276,10 @@ export class App {
   }
 
   nextRound(): void {
+    if (this.storeService.trialModeActive()) {
+      this.goToTitleMenu();
+      return;
+    }
     if (this.isOnlineMode()) {
       this.requestOnlineRematch();
       return;
@@ -1253,6 +1303,10 @@ export class App {
   }
 
   restartCurrentRound(): void {
+    if (this.storeService.trialModeActive()) {
+      this.goToTitleMenu();
+      return;
+    }
     if (this.isOnlineMode()) {
       this.requestOnlineRematch();
       return;
@@ -1500,6 +1554,16 @@ export class App {
     // Let form controls handle their own keys.
     const target = event.target as HTMLElement | null;
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
+      return;
+    }
+
+    if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === 'q') {
+      event.preventDefault();
+      if (this.gameState() !== 'TITLE_MENU') {
+        this.goToTitleMenu();
+      }
+      this.openHomeTab('store');
+      this.storeService.openQaPrompt();
       return;
     }
 
@@ -1871,6 +1935,14 @@ export class App {
     this.winResult.set(win);
     this.isDraw.set(draw);
     this.gameState.set('ROUND_SUMMARY');
+
+    if (this.storeService.trialModeActive()) {
+      if (winnerPlayer) this.soundFx.playWin();
+      else if (draw) this.soundFx.playDraw();
+      this.roundCoins.set(0);
+      this.lastBotReward.set(null);
+      return;
+    }
 
     if (winnerPlayer) {
       this.soundFx.playWin();
