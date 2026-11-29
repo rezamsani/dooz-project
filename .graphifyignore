@@ -1,0 +1,18 @@
+# Ignore secondary/legacy Flutter copy and heavy/generated artifacts
+flutter/
+node_modules/
+dist/
+out-tsc/
+.angular/
+.data/
+android/app/build/
+android/.gradle/
+android/build/
+graphify-out/
+package-lock.json
+.env*
+appsettings.json
+*.jks
+*.keystore
+public/licenses/
+src/assets/

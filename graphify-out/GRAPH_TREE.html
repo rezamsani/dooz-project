@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>/ — graphify tree viewer</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f9f9f9;
+      color: #333;
+    }
+    h1 {
+      margin: 20px 0 0 24px;
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: #1e3a56;
+    }
+    .controls {
+      margin: 20px 0 15px 24px;
+    }
+    button {
+      margin-right: 10px;
+      padding: 8px 18px;
+      background: #007bff;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s ease-in-out;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    button:active {
+      background: #004085;
+    }
+    #tree-container {
+      width: calc(100vw - 48px); /* Adjust for body margin/padding */
+      height: 85vh;
+      overflow: auto;
+      border-radius: 8px;
+      background: #fff;
+      margin-left: 24px;
+      margin-right: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      border: 1px solid #ddd;
+    }
+    svg {
+      background: #fff;
+      border-radius: 8px;
+      display: block; /* Important for D3 */
+    }
+    .node circle {
+      stroke-width: 2.5px;
+    }
+    .node text { /* Base style for the <text> container */
+      font: 13px 'Segoe UI', sans-serif;
+      paint-order: stroke fill; /* Ensures text is readable over lines */
+      stroke: #fff; /* White halo */
+      stroke-width: 3px; /* Halo thickness */
+      stroke-linejoin: round;
+      stroke-opacity: 0.85; /* Halo opacity */
+    }
+    .link {
+      fill: none;
+      stroke-opacity: 0.7;
+      stroke-width: 2px;
+    }
+  </style>
+</head>
+<body>
+  <h1>/ — Knowledge Graph</h1>
+  <div class="controls">
+    <button onclick="expandAll()">Expand All</button>
+    <button onclick="collapseAll()">Collapse All</button>
+    <button onclick="resetView()">Reset View</button>
+  </div>
+  <div id="tree-container">
+    <svg id="tree-svg" width="6000" height="8000"></svg>
+  </div>
+
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script>
+    const initialJsonData = {"name":"/","total_count":849,"children":[{"name":"android","total_count":77,"children":[{"name":"app","total_count":70,"children":[{"name":"src","total_count":68,"children":[{"name":"androidTest","total_count":2,"children":[{"name":"java","total_count":2,"children":[{"name":"com","total_count":2,"children":[{"name":"getcapacitor","total_count":2,"children":[{"name":"myapp","total_count":2,"children":[{"name":"ExampleInstrumentedTest.java","total_count":2,"children":[{"name":".useAppContext()","total_count":1,"children":[]},{"name":"ExampleInstrumentedTest","total_count":1,"children":[]}]}]}]}]}]}]},{"name":"main","total_count":33,"children":[{"name":"java","total_count":33,"children":[{"name":"ir","total_count":33,"children":[{"name":"dooz","total_count":33,"children":[{"name":"game","total_count":33,"children":[{"name":"LanAddresses.java","total_count":5,"children":[{"name":".isPrivateIpv4()","total_count":1,"children":[]},{"name":".LanAddresses()","total_count":1,"children":[]},{"name":".matchesSubnet()","total_count":1,"children":[]},{"name":".wifiPriority()","total_count":1,"children":[]},{"name":"LanAddresses","total_count":1,"children":[]}]},{"name":"LanFrames.java","total_count":4,"children":[{"name":".LanFrames()","total_count":1,"children":[]},{"name":".read()","total_count":1,"children":[]},{"name":".write()","total_count":1,"children":[]},{"name":"LanFrames","total_count":1,"children":[]}]},{"name":"LanTransportPlugin.java","total_count":22,"children":[{"name":".attach()","total_count":1,"children":[]},{"name":".closeQuietly()","total_count":1,"children":[]},{"name":".drop()","total_count":1,"children":[]},{"name":".findWifiLink()","total_count":1,"children":[]},{"name":".handleOnDestroy()","total_count":1,"children":[]},{"name":".heartbeat()","total_count":1,"children":[]},{"name":".host()","total_count":1,"children":[]},{"name":".isVpnActive()","total_count":1,"children":[]},{"name":".join()","total_count":1,"children":[]},{"name":".launchIntent()","total_count":1,"children":[]},{"name":".load()","total_count":1,"children":[]},{"name":".openSettings()","total_count":1,"children":[]},{"name":".peerEvent()","total_count":1,"children":[]},{"name":".read()","total_count":1,"children":[]},{"name":".reset()","total_count":1,"children":[]},{"name":".send()","total_count":1,"children":[]},{"name":".settingsIntentsFor()","total_count":1,"children":[]},{"name":".status()","total_count":1,"children":[]},{"name":".stop()","total_count":1,"children":[]},{"name":".WifiLink()","total_count":1,"children":[]},{"name":"LanTransportPlugin","total_count":1,"children":[]},{"name":"WifiLink","total_count":1,"children":[]}]},{"name":"MainActivity.java","total_count":2,"children":[{"name":".onCreate()","total_count":1,"children":[]},{"name":"MainActivity","total_count":1,"children":[]}]}]}]}]}]}]},{"name":"standalone","total_count":2,"children":[{"name":"java","total_count":2,"children":[{"name":"ir","total_count":2,"children":[{"name":"dooz","total_count":2,"children":[{"name":"game","total_count":2,"children":[{"name":"DoozBillingPlugin.java","total_count":2,"children":[{"name":".getStatus()","total_count":1,"children":[]},{"name":"DoozBillingPlugin","total_count":1,"children":[]}]}]}]}]}]}]},{"name":"store","total_count":21,"children":[{"name":"java","total_count":21,"children":[{"name":"ir","total_count":21,"children":[{"name":"dooz","total_count":21,"children":[{"name":"game","total_count":21,"children":[{"name":"DoozBillingPlugin.java","total_count":21,"children":[{"name":".connect()","total_count":1,"children":[]},{"name":".fail()","total_count":1,"children":[]},{"name":".getOffer()","total_count":1,"children":[]},{"name":".getStatus()","total_count":1,"children":[]},{"name":".handleOnDestroy()","total_count":1,"children":[]},{"name":".handlePurchase()","total_count":1,"children":[]},{"name":".isValid()","total_count":1,"children":[]},{"name":".preferences()","total_count":1,"children":[]},{"name":".purchase()","total_count":1,"children":[]},{"name":".query()","total_count":1,"children":[]},{"name":".releaseHelper()","total_count":1,"children":[]},{"name":".resolve()","total_count":1,"children":[]},{"name":".restore()","total_count":1,"children":[]},{"name":".saveReceipt()","total_count":1,"children":[]},{"name":".startPurchase()","total_count":1,"children":[]},{"name":".status()","total_count":1,"children":[]},{"name":"Action","total_count":1,"children":[]},{"name":"DoozBillingPlugin","total_count":1,"children":[]},{"name":"OFFER","total_count":1,"children":[]},{"name":"PURCHASE","total_count":1,"children":[]},{"name":"RESTORE","total_count":1,"children":[]}]}]}]}]}]}]},{"name":"test","total_count":10,"children":[{"name":"java","total_count":10,"children":[{"name":"com","total_count":2,"children":[{"name":"getcapacitor","total_count":2,"children":[{"name":"myapp","total_count":2,"children":[{"name":"ExampleUnitTest.java","total_count":2,"children":[{"name":".addition_isCorrect()","total_count":1,"children":[]},{"name":"ExampleUnitTest","total_count":1,"children":[]}]}]}]}]},{"name":"ir","total_count":8,"children":[{"name":"dooz","total_count":8,"children":[{"name":"game","total_count":8,"children":[{"name":"LanAddressesTest.java","total_count":4,"children":[{"name":".comparesWifiAndHotspotAddressesUsingTheirSubnetPrefix()","total_count":1,"children":[]},{"name":".ip()","total_count":1,"children":[]},{"name":".prefersHotspotInterfacesAndExcludesMobileAndVpnInterfaces()","total_count":1,"children":[]},{"name":"LanAddressesTest","total_count":1,"children":[]}]},{"name":"LanFramesTest.java","total_count":4,"children":[{"name":".readsMultipleFramesWithUtf8PlayerNames()","total_count":1,"children":[]},{"name":".rejectsOversizedPacketBeforeAllocating()","total_count":1,"children":[]},{"name":".sendsInvitesAndMovesOverTcpWithoutAnInternetService()","total_count":1,"children":[]},{"name":"LanFramesTest","total_count":1,"children":[]}]}]}]}]}]}]}]},{"name":"build.gradle","total_count":1,"children":[]},{"name":"capacitor.build.gradle","total_count":1,"children":[]}]},{"name":"gradlew","total_count":3,"children":[{"name":"die()","total_count":1,"children":[]},{"name":"gradlew script","total_count":1,"children":[]},{"name":"warn()","total_count":1,"children":[]}]},{"name":"build.gradle","total_count":1,"children":[]},{"name":"capacitor.settings.gradle","total_count":1,"children":[]},{"name":"settings.gradle","total_count":1,"children":[]},{"name":"variables.gradle","total_count":1,"children":[]}]},{"name":"angular.json","total_count":58,"children":[{"name":"$schema","total_count":1,"children":[]},{"name":"analytics","total_count":1,"children":[]},{"name":"app","total_count":1,"children":[]},{"name":"architect","total_count":1,"children":[]},{"name":"assets","total_count":1,"children":[]},{"name":"browser","total_count":1,"children":[]},{"name":"budgets","total_count":1,"children":[]},{"name":"budgets","total_count":1,"children":[]},{"name":"build","total_count":1,"children":[]},{"name":"builder","total_count":1,"children":[]},{"name":"builder","total_count":1,"children":[]},{"name":"builder","total_count":1,"children":[]},{"name":"builder","total_count":1,"children":[]},{"name":"buildTarget","total_count":1,"children":[]},{"name":"buildTarget","total_count":1,"children":[]},{"name":"cli","total_count":1,"children":[]},{"name":"configurations","total_count":1,"children":[]},{"name":"configurations","total_count":1,"children":[]},{"name":"defaultConfiguration","total_count":1,"children":[]},{"name":"defaultConfiguration","total_count":1,"children":[]},{"name":"development","total_count":1,"children":[]},{"name":"entry","total_count":1,"children":[]},{"name":"extractLicenses","total_count":1,"children":[]},{"name":"lint","total_count":1,"children":[]},{"name":"lintFilePatterns","total_count":1,"children":[]},{"name":"mobile","total_count":1,"children":[]},{"name":"newProjectRoot","total_count":1,"children":[]},{"name":"optimization","total_count":1,"children":[]},{"name":"optimization","total_count":1,"children":[]},{"name":"options","total_count":1,"children":[]},{"name":"options","total_count":1,"children":[]},{"name":"options","total_count":1,"children":[]},{"name":"outputHashing","total_count":1,"children":[]},{"name":"outputHashing","total_count":1,"children":[]},{"name":"outputMode","total_count":1,"children":[]},{"name":"outputMode","total_count":1,"children":[]},{"name":"outputPath","total_count":1,"children":[]},{"name":"packageManager","total_count":1,"children":[]},{"name":"prefix","total_count":1,"children":[]},{"name":"production","total_count":1,"children":[]},{"name":"projects","total_count":1,"children":[]},{"name":"projectType","total_count":1,"children":[]},{"name":"proxyConfig","total_count":1,"children":[]},{"name":"root","total_count":1,"children":[]},{"name":"schematicCollections","total_count":1,"children":[]},{"name":"schematics","total_count":1,"children":[]},{"name":"serve","total_count":1,"children":[]},{"name":"server","total_count":1,"children":[]},{"name":"server","total_count":1,"children":[]},{"name":"sourceMap","total_count":1,"children":[]},{"name":"sourceMap","total_count":1,"children":[]},{"name":"sourceRoot","total_count":1,"children":[]},{"name":"ssr","total_count":1,"children":[]},{"name":"ssr","total_count":1,"children":[]},{"name":"styles","total_count":1,"children":[]},{"name":"test","total_count":1,"children":[]},{"name":"tsConfig","total_count":1,"children":[]},{"name":"version","total_count":1,"children":[]}]},{"name":"capacitor.config.ts","total_count":1,"children":[{"name":"config","total_count":1,"children":[]}]},{"name":"eslint.config.js","total_count":4,"children":[{"name":"angular","total_count":1,"children":[]},{"name":"eslint","total_count":1,"children":[]},{"name":"tseslint","total_count":1,"children":[]},{"name":"{defineConfig}","total_count":1,"children":[]}]},{"name":"package.json","total_count":106,"children":[{"name":"@angular/build","total_count":1,"children":[]},{"name":"@angular/build@^21.0.0","total_count":1,"children":[]},{"name":"@angular/cdk","total_count":1,"children":[]},{"name":"@angular/cdk@^21.0.0","total_count":1,"children":[]},{"name":"@angular/cli","total_count":1,"children":[]},{"name":"@angular/cli@^21.0.0","total_count":1,"children":[]},{"name":"@angular/common","total_count":1,"children":[]},{"name":"@angular/common@^21.0.0","total_count":1,"children":[]},{"name":"@angular/compiler","total_count":1,"children":[]},{"name":"@angular/compiler-cli","total_count":1,"children":[]},{"name":"@angular/compiler-cli@^21.0.0","total_count":1,"children":[]},{"name":"@angular/compiler@^21.0.0","total_count":1,"children":[]},{"name":"@angular/core","total_count":1,"children":[]},{"name":"@angular/core@^21.0.0","total_count":1,"children":[]},{"name":"@angular/forms","total_count":1,"children":[]},{"name":"@angular/forms@^21.0.0","total_count":1,"children":[]},{"name":"@angular/material","total_count":1,"children":[]},{"name":"@angular/material@^21.0.0","total_count":1,"children":[]},{"name":"@angular/platform-browser","total_count":1,"children":[]},{"name":"@angular/platform-browser@^21.0.0","total_count":1,"children":[]},{"name":"@angular/platform-server","total_count":1,"children":[]},{"name":"@angular/platform-server@^21.0.0","total_count":1,"children":[]},{"name":"@angular/router","total_count":1,"children":[]},{"name":"@angular/router@^21.0.0","total_count":1,"children":[]},{"name":"@angular/ssr","total_count":1,"children":[]},{"name":"@angular/ssr@^21.0.0","total_count":1,"children":[]},{"name":"@capacitor/android","total_count":1,"children":[]},{"name":"@capacitor/android@^8.6.3","total_count":1,"children":[]},{"name":"@capacitor/app","total_count":1,"children":[]},{"name":"@capacitor/app@^8.1.2","total_count":1,"children":[]},{"name":"@capacitor/cli","total_count":1,"children":[]},{"name":"@capacitor/cli@^8.0.0","total_count":1,"children":[]},{"name":"@capacitor/core","total_count":1,"children":[]},{"name":"@capacitor/core@^8.6.3","total_count":1,"children":[]},{"name":"@capacitor/filesystem","total_count":1,"children":[]},{"name":"@capacitor/filesystem@^8.0.0","total_count":1,"children":[]},{"name":"@capacitor/preferences","total_count":1,"children":[]},{"name":"@capacitor/preferences@^8.0.0","total_count":1,"children":[]},{"name":"@capacitor/share","total_count":1,"children":[]},{"name":"@capacitor/share@^8.0.0","total_count":1,"children":[]},{"name":"@fontsource-variable/vazirmatn","total_count":1,"children":[]},{"name":"@fontsource-variable/vazirmatn@^5.2.0","total_count":1,"children":[]},{"name":"@fontsource/material-icons","total_count":1,"children":[]},{"name":"@fontsource/material-icons@^5.2.0","total_count":1,"children":[]},{"name":"@google/genai","total_count":1,"children":[]},{"name":"@google/genai@^2.4.0","total_count":1,"children":[]},{"name":"@tailwindcss/postcss","total_count":1,"children":[]},{"name":"@tailwindcss/postcss@^4.1.12","total_count":1,"children":[]},{"name":"@types/express","total_count":1,"children":[]},{"name":"@types/express@^5.0.1","total_count":1,"children":[]},{"name":"@types/node","total_count":1,"children":[]},{"name":"@types/node@^20.17.19","total_count":1,"children":[]},{"name":"@types/three","total_count":1,"children":[]},{"name":"@types/three@^0.187.0","total_count":1,"children":[]},{"name":"@types/ws","total_count":1,"children":[]},{"name":"@types/ws@^8.18.2","total_count":1,"children":[]},{"name":"android:init","total_count":1,"children":[]},{"name":"android:open","total_count":1,"children":[]},{"name":"android:sync","total_count":1,"children":[]},{"name":"angular-eslint","total_count":1,"children":[]},{"name":"angular-eslint@21.1.0","total_count":1,"children":[]},{"name":"build","total_count":1,"children":[]},{"name":"build:mobile","total_count":1,"children":[]},{"name":"cross-env","total_count":1,"children":[]},{"name":"cross-env@^10.1.0","total_count":1,"children":[]},{"name":"dependencies","total_count":1,"children":[]},{"name":"dev","total_count":1,"children":[]},{"name":"devDependencies","total_count":1,"children":[]},{"name":"eslint","total_count":1,"children":[]},{"name":"eslint@^9.39.1","total_count":1,"children":[]},{"name":"express","total_count":1,"children":[]},{"name":"express@^5.1.0","total_count":1,"children":[]},{"name":"jsdom","total_count":1,"children":[]},{"name":"jsdom@^27.0.0","total_count":1,"children":[]},{"name":"lint","total_count":1,"children":[]},{"name":"motion","total_count":1,"children":[]},{"name":"motion@^12.23.24","total_count":1,"children":[]},{"name":"name","total_count":1,"children":[]},{"name":"ng","total_count":1,"children":[]},{"name":"postcss","total_count":1,"children":[]},{"name":"postcss@^8.5.3","total_count":1,"children":[]},{"name":"private","total_count":1,"children":[]},{"name":"rxjs","total_count":1,"children":[]},{"name":"rxjs@~7.8.0","total_count":1,"children":[]},{"name":"scripts","total_count":1,"children":[]},{"name":"serve:online","total_count":1,"children":[]},{"name":"serve:ssr:app","total_count":1,"children":[]},{"name":"start","total_count":1,"children":[]},{"name":"tailwindcss","total_count":1,"children":[]},{"name":"tailwindcss@^4.1.12","total_count":1,"children":[]},{"name":"test","total_count":1,"children":[]},{"name":"test:online","total_count":1,"children":[]},{"name":"three","total_count":1,"children":[]},{"name":"three@^0.187.0","total_count":1,"children":[]},{"name":"tslib","total_count":1,"children":[]},{"name":"tslib@^2.3.0","total_count":1,"children":[]},{"name":"typescript","total_count":1,"children":[]},{"name":"typescript-eslint","total_count":1,"children":[]},{"name":"typescript-eslint@8.47.0","total_count":1,"children":[]},{"name":"typescript@~5.9.2","total_count":1,"children":[]},{"name":"version","total_count":1,"children":[]},{"name":"vitest","total_count":1,"children":[]},{"name":"vitest@^4.0.0","total_count":1,"children":[]},{"name":"watch","total_count":1,"children":[]},{"name":"ws","total_count":1,"children":[]},{"name":"ws@^8.23.0","total_count":1,"children":[]}]},{"name":"proxy.conf.cjs","total_count":1,"children":[{"name":"{ onlinePort }","total_count":1,"children":[]}]},{"name":"scripts","total_count":11,"children":[{"name":"build-mobile.mjs","total_count":4,"children":[{"name":"build","total_count":1,"children":[]},{"name":"envFile","total_count":1,"children":[]},{"name":"root","total_count":1,"children":[]},{"name":"settings","total_count":1,"children":[]}]},{"name":"online-server.test.mjs","total_count":2,"children":[{"name":"nextMessage()","total_count":1,"children":[]},{"name":"onMessage()","total_count":1,"children":[]}]},{"name":"start-dev.mjs","total_count":5,"children":[{"name":"compile","total_count":1,"children":[]},{"name":"online","total_count":1,"children":[]},{"name":"root","total_count":1,"children":[]},{"name":"stop()","total_count":1,"children":[]},{"name":"{ webPort }","total_count":1,"children":[]}]}]},{"name":"src","total_count":578,"children":[{"name":"app","total_count":538,"children":[{"name":"app.config.server.ts","total_count":2,"children":[{"name":"config","total_count":1,"children":[]},{"name":"serverConfig","total_count":1,"children":[]}]},{"name":"app.config.ts","total_count":1,"children":[{"name":"appConfig","total_count":1,"children":[]}]},{"name":"app.routes.server.ts","total_count":1,"children":[{"name":"serverRoutes","total_count":1,"children":[]}]},{"name":"app.routes.ts","total_count":1,"children":[{"name":"routes","total_count":1,"children":[]}]},{"name":"app.ts","total_count":85,"children":[{"name":".applyMorrisTransition()","total_count":1,"children":[]},{"name":".avatarForPlayer()","total_count":1,"children":[]},{"name":".clearAiTimer()","total_count":1,"children":[]},{"name":".clearHints()","total_count":1,"children":[]},{"name":".clearRoundHistory()","total_count":1,"children":[]},{"name":".closeHelp()","total_count":1,"children":[]},{"name":".commitThreeMove()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".copyInviteLink()","total_count":1,"children":[]},{"name":".copyRoomCode()","total_count":1,"children":[]},{"name":".copyToClipboard()","total_count":1,"children":[]},{"name":".createOnlineRoom()","total_count":1,"children":[]},{"name":".downloadProjectZip()","total_count":1,"children":[]},{"name":".enterFullscreen()","total_count":1,"children":[]},{"name":".exitFullscreen()","total_count":1,"children":[]},{"name":".exitReplay()","total_count":1,"children":[]},{"name":".finishOfflineRound()","total_count":1,"children":[]},{"name":".formatNumber()","total_count":1,"children":[]},{"name":".getRoundMetaText()","total_count":1,"children":[]},{"name":".getRoundResultText()","total_count":1,"children":[]},{"name":".goToTitleMenu()","total_count":1,"children":[]},{"name":".hostWifiRoom()","total_count":1,"children":[]},{"name":".joinOnlineRoom()","total_count":1,"children":[]},{"name":".joinWifiRoom()","total_count":1,"children":[]},{"name":".matchRoomSettings()","total_count":1,"children":[]},{"name":".nextRound()","total_count":1,"children":[]},{"name":".offerOnlineDraw()","total_count":1,"children":[]},{"name":".onCellSelected()","total_count":1,"children":[]},{"name":".onFullscreenChange()","total_count":1,"children":[]},{"name":".onMorrisNodeSelected()","total_count":1,"children":[]},{"name":".onNativeBack()","total_count":1,"children":[]},{"name":".onWindowKeyDown()","total_count":1,"children":[]},{"name":".openBotRoster()","total_count":1,"children":[]},{"name":".openHelp()","total_count":1,"children":[]},{"name":".openHistoryFromHelp()","total_count":1,"children":[]},{"name":".openWifiDeviceSettings()","total_count":1,"children":[]},{"name":".parseKeyDigit()","total_count":1,"children":[]},{"name":".pasteAndJoinWifiRoom()","total_count":1,"children":[]},{"name":".quickLaunchVariant()","total_count":1,"children":[]},{"name":".reconnectWifiRoom()","total_count":1,"children":[]},{"name":".refreshWifiStatus()","total_count":1,"children":[]},{"name":".registerNativeListener()","total_count":1,"children":[]},{"name":".replayStepTo()","total_count":1,"children":[]},{"name":".requestOnlineRematch()","total_count":1,"children":[]},{"name":".requestSmartHint()","total_count":1,"children":[]},{"name":".requireVariantAccess()","total_count":1,"children":[]},{"name":".resetRoundState()","total_count":1,"children":[]},{"name":".resetTurnTimer()","total_count":1,"children":[]},{"name":".resignOnlineMatch()","total_count":1,"children":[]},{"name":".resolveAiStarter()","total_count":1,"children":[]},{"name":".respondOnlineDraw()","total_count":1,"children":[]},{"name":".restartCurrentRound()","total_count":1,"children":[]},{"name":".robotForPlayer()","total_count":1,"children":[]},{"name":".saveMorrisSnapshot()","total_count":1,"children":[]},{"name":".scheduleMorrisAiTurn()","total_count":1,"children":[]},{"name":".scheduleThreeAiTurn()","total_count":1,"children":[]},{"name":".selectBot()","total_count":1,"children":[]},{"name":".sendQuickEmote()","total_count":1,"children":[]},{"name":".setAiStarterMode()","total_count":1,"children":[]},{"name":".setAllowFlying()","total_count":1,"children":[]},{"name":".setBoardRule()","total_count":1,"children":[]},{"name":".setBoardTheme()","total_count":1,"children":[]},{"name":".setCameraPreset()","total_count":1,"children":[]},{"name":".setColorMode()","total_count":1,"children":[]},{"name":".setEnvironment()","total_count":1,"children":[]},{"name":".setGameMode()","total_count":1,"children":[]},{"name":".setGameVariant()","total_count":1,"children":[]},{"name":".setHumanSymbol()","total_count":1,"children":[]},{"name":".setPieceStyle()","total_count":1,"children":[]},{"name":".setTurnTimeLimit()","total_count":1,"children":[]},{"name":".setViewMode()","total_count":1,"children":[]},{"name":".startGame()","total_count":1,"children":[]},{"name":".startReplay()","total_count":1,"children":[]},{"name":".stopReplayAutoPlay()","total_count":1,"children":[]},{"name":".stopTurnTimer()","total_count":1,"children":[]},{"name":".syncFromOnlineRoom()","total_count":1,"children":[]},{"name":".toggleColorMode()","total_count":1,"children":[]},{"name":".toggleDock()","total_count":1,"children":[]},{"name":".toggleFullscreen()","total_count":1,"children":[]},{"name":".toggleReplayAutoPlay()","total_count":1,"children":[]},{"name":".toggleViewMode()","total_count":1,"children":[]},{"name":".undoLastMove()","total_count":1,"children":[]},{"name":".updateSoundStyle()","total_count":1,"children":[]},{"name":"App","total_count":1,"children":[]},{"name":"createPreviewMorrisState()","total_count":1,"children":[]}]},{"name":"game","total_count":416,"children":[{"name":"avatar.ts","total_count":9,"children":[{"name":"AVATAR_ART_DIR","total_count":1,"children":[]},{"name":"CARTOON_AVATARS","total_count":1,"children":[]},{"name":"CartoonAvatar","total_count":1,"children":[]},{"name":"cartoonAvatarUrl()","total_count":1,"children":[]},{"name":"gravatarUrl()","total_count":1,"children":[]},{"name":"hashGravatarEmail()","total_count":1,"children":[]},{"name":"normalizeAvatar()","total_count":1,"children":[]},{"name":"PlayerAvatar","total_count":1,"children":[]},{"name":"rotate()","total_count":1,"children":[]}]},{"name":"bot-personalities.ts","total_count":6,"children":[{"name":"BotId","total_count":1,"children":[]},{"name":"BOTS","total_count":1,"children":[]},{"name":"personalityMorris()","total_count":1,"children":[]},{"name":"personalityMove()","total_count":1,"children":[]},{"name":"SEARCH_BY_BOT","total_count":1,"children":[]},{"name":"win()","total_count":1,"children":[]}]},{"name":"coach-review.ts","total_count":6,"children":[{"name":".reset()","total_count":1,"children":[]},{"name":".tryMorris()","total_count":1,"children":[]},{"name":".tryThree()","total_count":1,"children":[]},{"name":"CoachReview","total_count":1,"children":[]},{"name":"MorrisLesson","total_count":1,"children":[]},{"name":"reviewMorris()","total_count":1,"children":[]}]},{"name":"color-palette-picker.ts","total_count":8,"children":[{"name":".applySwatch()","total_count":1,"children":[]},{"name":".onHexTextChange()","total_count":1,"children":[]},{"name":".onNativeColorInput()","total_count":1,"children":[]},{"name":".resetAll()","total_count":1,"children":[]},{"name":".resetCurrentTarget()","total_count":1,"children":[]},{"name":".selectTarget()","total_count":1,"children":[]},{"name":"ColorPalettePicker","total_count":1,"children":[]},{"name":"PaletteTarget","total_count":1,"children":[]}]},{"name":"color-palette.ts","total_count":14,"children":[{"name":"BoardColorTokens","total_count":1,"children":[]},{"name":"clamp()","total_count":1,"children":[]},{"name":"ColorSwatch","total_count":1,"children":[]},{"name":"CURATED_COLOR_SWATCHES","total_count":1,"children":[]},{"name":"getDefaultPieceHex()","total_count":1,"children":[]},{"name":"hexToRgb()","total_count":1,"children":[]},{"name":"hexToRgba()","total_count":1,"children":[]},{"name":"mixHex()","total_count":1,"children":[]},{"name":"normalizeHex()","total_count":1,"children":[]},{"name":"PieceShades","total_count":1,"children":[]},{"name":"relativeLuminance()","total_count":1,"children":[]},{"name":"resolveBoardColorTokens()","total_count":1,"children":[]},{"name":"resolvePieceShades()","total_count":1,"children":[]},{"name":"rgbToHex()","total_count":1,"children":[]}]},{"name":"daily-challenge.ts","total_count":8,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".loadDate()","total_count":1,"children":[]},{"name":".openCode()","total_count":1,"children":[]},{"name":".play()","total_count":1,"children":[]},{"name":".reset()","total_count":1,"children":[]},{"name":".restoreSolved()","total_count":1,"children":[]},{"name":".share()","total_count":1,"children":[]},{"name":"DailyChallenge","total_count":1,"children":[]}]},{"name":"device-storage.spec.ts","total_count":1,"children":[{"name":"Preferences","total_count":1,"children":[]}]},{"name":"device-storage.ts","total_count":13,"children":[{"name":".canReadStats()","total_count":1,"children":[]},{"name":".flush()","total_count":1,"children":[]},{"name":".getItem()","total_count":1,"children":[]},{"name":".load()","total_count":1,"children":[]},{"name":".removeItem()","total_count":1,"children":[]},{"name":".retry()","total_count":1,"children":[]},{"name":".setItem()","total_count":1,"children":[]},{"name":".write()","total_count":1,"children":[]},{"name":"DeviceStorage","total_count":1,"children":[]},{"name":"KEYS","total_count":1,"children":[]},{"name":"NATIVE_PREFERENCES","total_count":1,"children":[]},{"name":"NATIVE_STORAGE","total_count":1,"children":[]},{"name":"NativePreferences","total_count":1,"children":[]}]},{"name":"dooz-3d-stage.ts","total_count":9,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".onStagePointerDown()","total_count":1,"children":[]},{"name":".onStagePointerMove()","total_count":1,"children":[]},{"name":".onStagePointerUp()","total_count":1,"children":[]},{"name":".resetOrbit()","total_count":1,"children":[]},{"name":"CameraPreset","total_count":1,"children":[]},{"name":"Dooz3DStage","total_count":1,"children":[]},{"name":"STAGE_ENV_CONFIG","total_count":1,"children":[]},{"name":"StageEnvironmentConfig","total_count":1,"children":[]}]},{"name":"dooz-board.ts","total_count":9,"children":[{"name":".formatDigit()","total_count":1,"children":[]},{"name":".getCellAriaLabel()","total_count":1,"children":[]},{"name":".getCellBackground()","total_count":1,"children":[]},{"name":".getCellBorderColor()","total_count":1,"children":[]},{"name":".isExpiringCell()","total_count":1,"children":[]},{"name":".isHintCell()","total_count":1,"children":[]},{"name":".isWinningCell()","total_count":1,"children":[]},{"name":".onSelect()","total_count":1,"children":[]},{"name":"DoozBoard","total_count":1,"children":[]}]},{"name":"dooz-engine.ts","total_count":16,"children":[{"name":"AppliedMove","total_count":1,"children":[]},{"name":"applyMove()","total_count":1,"children":[]},{"name":"checkWinner()","total_count":1,"children":[]},{"name":"chooseAiMove()","total_count":1,"children":[]},{"name":"createEmptyBoard()","total_count":1,"children":[]},{"name":"evaluateBoardHeuristic()","total_count":1,"children":[]},{"name":"findImmediateWinningMove()","total_count":1,"children":[]},{"name":"getAvailableCells()","total_count":1,"children":[]},{"name":"getOpponent()","total_count":1,"children":[]},{"name":"isBoardFull()","total_count":1,"children":[]},{"name":"minimaxClassic()","total_count":1,"children":[]},{"name":"minimaxInfinite()","total_count":1,"children":[]},{"name":"PERSIAN_DIGITS","total_count":1,"children":[]},{"name":"PREFERRED_CELLS","total_count":1,"children":[]},{"name":"toPersianDigits()","total_count":1,"children":[]},{"name":"WINNING_LINES","total_count":1,"children":[]}]},{"name":"dooz-history-panel.ts","total_count":5,"children":[{"name":"DoozHistoryPanel","total_count":1,"children":[]},{"name":"HISTORY_ERAS","total_count":1,"children":[]},{"name":"HistoryEra","total_count":1,"children":[]},{"name":"VARIANT_EVOLUTION","total_count":1,"children":[]},{"name":"VariantEvolution","total_count":1,"children":[]}]},{"name":"dooz-piece-svg.ts","total_count":2,"children":[{"name":".uid()","total_count":1,"children":[]},{"name":"DoozPieceSvg","total_count":1,"children":[]}]},{"name":"dooz.types.ts","total_count":26,"children":[{"name":"AiStarterMode","total_count":1,"children":[]},{"name":"BoardRule","total_count":1,"children":[]},{"name":"BoardTheme","total_count":1,"children":[]},{"name":"CellValue","total_count":1,"children":[]},{"name":"ColorMode","total_count":1,"children":[]},{"name":"Difficulty","total_count":1,"children":[]},{"name":"ENVIRONMENT_THEMES","total_count":1,"children":[]},{"name":"EnvironmentOption","total_count":1,"children":[]},{"name":"EnvironmentTheme","total_count":1,"children":[]},{"name":"GameMode","total_count":1,"children":[]},{"name":"GameState","total_count":1,"children":[]},{"name":"GameVariant","total_count":1,"children":[]},{"name":"MoveSnapshot","total_count":1,"children":[]},{"name":"PIECE_STYLES","total_count":1,"children":[]},{"name":"PieceStyle","total_count":1,"children":[]},{"name":"PieceStyleOption","total_count":1,"children":[]},{"name":"Player","total_count":1,"children":[]},{"name":"QUICK_EMOTES","total_count":1,"children":[]},{"name":"QuickEmote","total_count":1,"children":[]},{"name":"QuickEmoteId","total_count":1,"children":[]},{"name":"RoundRecord","total_count":1,"children":[]},{"name":"ScoreBoard","total_count":1,"children":[]},{"name":"TurnTimeLimit","total_count":1,"children":[]},{"name":"ViewMode","total_count":1,"children":[]},{"name":"WinLineGeometry","total_count":1,"children":[]},{"name":"WinResult","total_count":1,"children":[]}]},{"name":"journey-panel.ts","total_count":4,"children":[{"name":".earned()","total_count":1,"children":[]},{"name":".focusSelection()","total_count":1,"children":[]},{"name":"BotRoster","total_count":1,"children":[]},{"name":"JourneyPanel","total_count":1,"children":[]}]},{"name":"lan-session.spec.ts","total_count":13,"children":[{"name":".addListener()","total_count":1,"children":[]},{"name":".drop()","total_count":1,"children":[]},{"name":".host()","total_count":1,"children":[]},{"name":".join()","total_count":1,"children":[]},{"name":".listenerCount()","total_count":1,"children":[]},{"name":".remove()","total_count":1,"children":[]},{"name":".send()","total_count":1,"children":[]},{"name":".stop()","total_count":1,"children":[]},{"name":"Event","total_count":1,"children":[]},{"name":"LocalTestTransport","total_count":1,"children":[]},{"name":"pairedSessions()","total_count":1,"children":[]},{"name":"setup()","total_count":1,"children":[]},{"name":"snapshot()","total_count":1,"children":[]}]},{"name":"lan-session.ts","total_count":29,"children":[{"name":".addListener()","total_count":1,"children":[]},{"name":".close()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".drop()","total_count":1,"children":[]},{"name":".ensureCurrent()","total_count":1,"children":[]},{"name":".host()","total_count":1,"children":[]},{"name":".host()","total_count":1,"children":[]},{"name":".join()","total_count":1,"children":[]},{"name":".join()","total_count":1,"children":[]},{"name":".onPacket()","total_count":1,"children":[]},{"name":".openSettings()","total_count":1,"children":[]},{"name":".prepare()","total_count":1,"children":[]},{"name":".send()","total_count":1,"children":[]},{"name":".send()","total_count":1,"children":[]},{"name":".status()","total_count":1,"children":[]},{"name":".stop()","total_count":1,"children":[]},{"name":"bytes()","total_count":1,"children":[]},{"name":"checkLanStatus()","total_count":1,"children":[]},{"name":"lanAvailable()","total_count":1,"children":[]},{"name":"LanNetworkStatus","total_count":1,"children":[]},{"name":"LanPlugin","total_count":1,"children":[]},{"name":"LanSession","total_count":1,"children":[]},{"name":"LanSettingsTarget","total_count":1,"children":[]},{"name":"LocalEndpoint","total_count":1,"children":[]},{"name":"LocalInvite","total_count":1,"children":[]},{"name":"openLanSettings()","total_count":1,"children":[]},{"name":"parseLanInvite()","total_count":1,"children":[]},{"name":"PeerEvent","total_count":1,"children":[]},{"name":"transport","total_count":1,"children":[]}]},{"name":"learning-engine.ts","total_count":11,"children":[{"name":"bestClassicMoves()","total_count":1,"children":[]},{"name":"canForceWin()","total_count":1,"children":[]},{"name":"classicValue()","total_count":1,"children":[]},{"name":"dailyPuzzle()","total_count":1,"children":[]},{"name":"immediateWins()","total_count":1,"children":[]},{"name":"part()","total_count":1,"children":[]},{"name":"ReviewPosition","total_count":1,"children":[]},{"name":"reviewThree()","total_count":1,"children":[]},{"name":"solved","total_count":1,"children":[]},{"name":"tehranDay()","total_count":1,"children":[]},{"name":"ThreeLesson","total_count":1,"children":[]}]},{"name":"morris-board.ts","total_count":6,"children":[{"name":".getNodeAriaLabel()","total_count":1,"children":[]},{"name":".isBlockedCurrentPlayerPiece()","total_count":1,"children":[]},{"name":".isNodeInteractive()","total_count":1,"children":[]},{"name":".onNodeClick()","total_count":1,"children":[]},{"name":".uid()","total_count":1,"children":[]},{"name":"MorrisBoard","total_count":1,"children":[]}]},{"name":"morris-engine.ts","total_count":35,"children":[{"name":"ADJACENCY_NINE","total_count":1,"children":[]},{"name":"ADJACENCY_TWELVE","total_count":1,"children":[]},{"name":"applyDecision()","total_count":1,"children":[]},{"name":"applyMorrisMove()","total_count":1,"children":[]},{"name":"applyMorrisPlace()","total_count":1,"children":[]},{"name":"applyMorrisRemove()","total_count":1,"children":[]},{"name":"buildAdjacency()","total_count":1,"children":[]},{"name":"canPlayerFly()","total_count":1,"children":[]},{"name":"chooseMorrisAiDecision()","total_count":1,"children":[]},{"name":"chooseMorrisBySearch()","total_count":1,"children":[]},{"name":"COMMON_MILLS","total_count":1,"children":[]},{"name":"countPiecesOnBoard()","total_count":1,"children":[]},{"name":"createInitialMorrisState()","total_count":1,"children":[]},{"name":"DIAGONAL_EDGES","total_count":1,"children":[]},{"name":"DIAGONAL_MILLS","total_count":1,"children":[]},{"name":"evaluateMorrisBoard()","total_count":1,"children":[]},{"name":"finalizeTurnTransition()","total_count":1,"children":[]},{"name":"findFormedMillAt()","total_count":1,"children":[]},{"name":"generateLegalDecisions()","total_count":1,"children":[]},{"name":"getInitialPieceCount()","total_count":1,"children":[]},{"name":"getMorrisAdjacency()","total_count":1,"children":[]},{"name":"getMorrisEdges()","total_count":1,"children":[]},{"name":"getMorrisMills()","total_count":1,"children":[]},{"name":"getRemovableOpponentNodes()","total_count":1,"children":[]},{"name":"getValidDestinationsForNode()","total_count":1,"children":[]},{"name":"hasAnyLegalMove()","total_count":1,"children":[]},{"name":"isNodeInMill()","total_count":1,"children":[]},{"name":"MILLS_TWELVE","total_count":1,"children":[]},{"name":"MORRIS_NODES","total_count":1,"children":[]},{"name":"MorrisAiDecision","total_count":1,"children":[]},{"name":"MorrisSearchLimits","total_count":1,"children":[]},{"name":"MorrisSearchPosition","total_count":1,"children":[]},{"name":"orderedMorrisPositions()","total_count":1,"children":[]},{"name":"ORTHOGONAL_EDGES","total_count":1,"children":[]},{"name":"searchMorris()","total_count":1,"children":[]}]},{"name":"morris.types.ts","total_count":7,"children":[{"name":"MorrisEdge","total_count":1,"children":[]},{"name":"MorrisMill","total_count":1,"children":[]},{"name":"MorrisNodeCoord","total_count":1,"children":[]},{"name":"MorrisSnapshot","total_count":1,"children":[]},{"name":"MorrisState","total_count":1,"children":[]},{"name":"MorrisTurnAction","total_count":1,"children":[]},{"name":"MorrisVariant","total_count":1,"children":[]}]},{"name":"online-client.spec.ts","total_count":4,"children":[{"name":".close()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".open()","total_count":1,"children":[]},{"name":"TestSocket","total_count":1,"children":[]}]},{"name":"online-client.ts","total_count":29,"children":[{"name":".beginLocal()","total_count":1,"children":[]},{"name":".clearJoinTimeout()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".createRoom()","total_count":1,"children":[]},{"name":".disconnect()","total_count":1,"children":[]},{"name":".failLocal()","total_count":1,"children":[]},{"name":".handleServerMessage()","total_count":1,"children":[]},{"name":".hostLocal()","total_count":1,"children":[]},{"name":".joinLocal()","total_count":1,"children":[]},{"name":".joinRoom()","total_count":1,"children":[]},{"name":".leaveRoom()","total_count":1,"children":[]},{"name":".offerDraw()","total_count":1,"children":[]},{"name":".onRoomState()","total_count":1,"children":[]},{"name":".openLocalSettings()","total_count":1,"children":[]},{"name":".openWebSocket()","total_count":1,"children":[]},{"name":".refreshLocalStatus()","total_count":1,"children":[]},{"name":".reportTimeout()","total_count":1,"children":[]},{"name":".requestRematch()","total_count":1,"children":[]},{"name":".resign()","total_count":1,"children":[]},{"name":".respondDraw()","total_count":1,"children":[]},{"name":".send()","total_count":1,"children":[]},{"name":".sendEmote()","total_count":1,"children":[]},{"name":".sendMorrisMove()","total_count":1,"children":[]},{"name":".sendMorrisPlace()","total_count":1,"children":[]},{"name":".sendMorrisRemove()","total_count":1,"children":[]},{"name":".sendThreeMove()","total_count":1,"children":[]},{"name":"CreateOptions","total_count":1,"children":[]},{"name":"EmoteBanner","total_count":1,"children":[]},{"name":"OnlineClient","total_count":1,"children":[]}]},{"name":"online.types.ts","total_count":4,"children":[{"name":"ClientWsMessage","total_count":1,"children":[]},{"name":"OnlinePlayerInfo","total_count":1,"children":[]},{"name":"RoomSnapshotDto","total_count":1,"children":[]},{"name":"ServerWsMessage","total_count":1,"children":[]}]},{"name":"piece-tray.ts","total_count":2,"children":[{"name":".formatDigit()","total_count":1,"children":[]},{"name":"PieceTray","total_count":1,"children":[]}]},{"name":"player-avatar.ts","total_count":1,"children":[{"name":"PlayerAvatarComponent","total_count":1,"children":[]}]},{"name":"player-dashboard.ts","total_count":2,"children":[{"name":".outcomeLabel()","total_count":1,"children":[]},{"name":"PlayerDashboard","total_count":1,"children":[]}]},{"name":"player-journey.ts","total_count":14,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".isUnlocked()","total_count":1,"children":[]},{"name":".recordMatch()","total_count":1,"children":[]},{"name":".save()","total_count":1,"children":[]},{"name":".selectBot()","total_count":1,"children":[]},{"name":".solve()","total_count":1,"children":[]},{"name":".startAttempt()","total_count":1,"children":[]},{"name":".streakAt()","total_count":1,"children":[]},{"name":"award()","total_count":1,"children":[]},{"name":"BADGES","total_count":1,"children":[]},{"name":"DailyResult","total_count":1,"children":[]},{"name":"initial()","total_count":1,"children":[]},{"name":"Journey","total_count":1,"children":[]},{"name":"PlayerJourney","total_count":1,"children":[]}]},{"name":"player-profile.ts","total_count":6,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".save()","total_count":1,"children":[]},{"name":".setName()","total_count":1,"children":[]},{"name":".useCartoon()","total_count":1,"children":[]},{"name":".useGravatar()","total_count":1,"children":[]},{"name":"PlayerProfile","total_count":1,"children":[]}]},{"name":"player-score.ts","total_count":8,"children":[{"name":"COINS_PER_ROUND","total_count":1,"children":[]},{"name":"count()","total_count":1,"children":[]},{"name":"emptyRecord()","total_count":1,"children":[]},{"name":"ids()","total_count":1,"children":[]},{"name":"MatchOutcome","total_count":1,"children":[]},{"name":"MatchResult","total_count":1,"children":[]},{"name":"PlayerRecord","total_count":1,"children":[]},{"name":"restoreRecord()","total_count":1,"children":[]}]},{"name":"player-stats.ts","total_count":23,"children":[{"name":".applyColorModeClass()","total_count":1,"children":[]},{"name":".beginOnlineMatch()","total_count":1,"children":[]},{"name":".canCompleteRound()","total_count":1,"children":[]},{"name":".completeRound()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".loadFromStorage()","total_count":1,"children":[]},{"name":".persistStats()","total_count":1,"children":[]},{"name":".recordMatchOutcome()","total_count":1,"children":[]},{"name":".recordRoundCompletion()","total_count":1,"children":[]},{"name":".resetCustomColors()","total_count":1,"children":[]},{"name":".resetStats()","total_count":1,"children":[]},{"name":".setAiStarterMode()","total_count":1,"children":[]},{"name":".setBoardTheme()","total_count":1,"children":[]},{"name":".setColorMode()","total_count":1,"children":[]},{"name":".setCustomColor()","total_count":1,"children":[]},{"name":".setEnvironment()","total_count":1,"children":[]},{"name":".setPieceStyle()","total_count":1,"children":[]},{"name":".setViewMode()","total_count":1,"children":[]},{"name":".toggleColorMode()","total_count":1,"children":[]},{"name":".toggleViewMode()","total_count":1,"children":[]},{"name":".writeStorage()","total_count":1,"children":[]},{"name":"PersistentStats","total_count":1,"children":[]},{"name":"PlayerStats","total_count":1,"children":[]}]},{"name":"profile-panel.ts","total_count":3,"children":[{"name":".connectGravatar()","total_count":1,"children":[]},{"name":".saveName()","total_count":1,"children":[]},{"name":"ProfilePanel","total_count":1,"children":[]}]},{"name":"rivalry-panel.ts","total_count":1,"children":[{"name":"RivalryPanel","total_count":1,"children":[]}]},{"name":"room-coordinator.ts","total_count":41,"children":[{"name":".broadcastRoomState()","total_count":1,"children":[]},{"name":".connect()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".createRoom()","total_count":1,"children":[]},{"name":".detachSocket()","total_count":1,"children":[]},{"name":".disconnect()","total_count":1,"children":[]},{"name":".finishRoomRound()","total_count":1,"children":[]},{"name":".getRoomAndRole()","total_count":1,"children":[]},{"name":".handleDrawOffer()","total_count":1,"children":[]},{"name":".handleDrawRespond()","total_count":1,"children":[]},{"name":".handleEmote()","total_count":1,"children":[]},{"name":".handleMessage()","total_count":1,"children":[]},{"name":".handleMorrisAction()","total_count":1,"children":[]},{"name":".handleRematch()","total_count":1,"children":[]},{"name":".handleResign()","total_count":1,"children":[]},{"name":".handleThreeMove()","total_count":1,"children":[]},{"name":".handleTimeout()","total_count":1,"children":[]},{"name":".history()","total_count":1,"children":[]},{"name":".identify()","total_count":1,"children":[]},{"name":".identityFor()","total_count":1,"children":[]},{"name":".joinRoom()","total_count":1,"children":[]},{"name":".pruneIdleRooms()","total_count":1,"children":[]},{"name":".receive()","total_count":1,"children":[]},{"name":".record()","total_count":1,"children":[]},{"name":".send()","total_count":1,"children":[]},{"name":".toDto()","total_count":1,"children":[]},{"name":"ActiveRoom","total_count":1,"children":[]},{"name":"ALLOWED_EMOTE_IDS","total_count":1,"children":[]},{"name":"generateRoomCode()","total_count":1,"children":[]},{"name":"GuestIdentity","total_count":1,"children":[]},{"name":"PlayerSlot","total_count":1,"children":[]},{"name":"RandomBytes","total_count":1,"children":[]},{"name":"randomHex()","total_count":1,"children":[]},{"name":"RoomCoordinator","total_count":1,"children":[]},{"name":"RoomHistory","total_count":1,"children":[]},{"name":"RoomIdentityStore","total_count":1,"children":[]},{"name":"RoomPeer","total_count":1,"children":[]},{"name":"sanitizePlayerName()","total_count":1,"children":[]},{"name":"sanitizeRoomCode()","total_count":1,"children":[]},{"name":"sendJson()","total_count":1,"children":[]},{"name":"SocketMeta","total_count":1,"children":[]}]},{"name":"share-card.ts","total_count":3,"children":[{"name":".daily()","total_count":1,"children":[]},{"name":"challengeCode()","total_count":1,"children":[]},{"name":"ShareCard","total_count":1,"children":[]}]},{"name":"sound-fx.ts","total_count":17,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".getContext()","total_count":1,"children":[]},{"name":".playCapture()","total_count":1,"children":[]},{"name":".playClick()","total_count":1,"children":[]},{"name":".playDraw()","total_count":1,"children":[]},{"name":".playHint()","total_count":1,"children":[]},{"name":".playMill()","total_count":1,"children":[]},{"name":".playMoveO()","total_count":1,"children":[]},{"name":".playMoveX()","total_count":1,"children":[]},{"name":".playTabletopKnock()","total_count":1,"children":[]},{"name":".playTick()","total_count":1,"children":[]},{"name":".playTone()","total_count":1,"children":[]},{"name":".playUndo()","total_count":1,"children":[]},{"name":".playWin()","total_count":1,"children":[]},{"name":".setStyle()","total_count":1,"children":[]},{"name":".toggleMute()","total_count":1,"children":[]},{"name":"SoundFx","total_count":1,"children":[]}]},{"name":"twelve-billing.spec.ts","total_count":1,"children":[{"name":"native","total_count":1,"children":[]}]},{"name":"twelve-billing.ts","total_count":16,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".getOffer()","total_count":1,"children":[]},{"name":".getStatus()","total_count":1,"children":[]},{"name":".loadStatus()","total_count":1,"children":[]},{"name":".prepareOffer()","total_count":1,"children":[]},{"name":".purchase()","total_count":1,"children":[]},{"name":".purchase()","total_count":1,"children":[]},{"name":".restore()","total_count":1,"children":[]},{"name":".restore()","total_count":1,"children":[]},{"name":".run()","total_count":1,"children":[]},{"name":"NATIVE_TWELVE_BILLING","total_count":1,"children":[]},{"name":"Operation","total_count":1,"children":[]},{"name":"plugin","total_count":1,"children":[]},{"name":"TwelveBilling","total_count":1,"children":[]},{"name":"TwelveBillingPlugin","total_count":1,"children":[]},{"name":"TwelveStoreStatus","total_count":1,"children":[]}]},{"name":"avatar.spec.ts","total_count":1,"children":[]},{"name":"learning-engine.spec.ts","total_count":1,"children":[]},{"name":"player-journey.spec.ts","total_count":1,"children":[]},{"name":"player-score.spec.ts","total_count":1,"children":[]}]},{"name":"i18n.ts","total_count":11,"children":[{"name":".applyLanguage()","total_count":1,"children":[]},{"name":".constructor()","total_count":1,"children":[]},{"name":".digits()","total_count":1,"children":[]},{"name":".load()","total_count":1,"children":[]},{"name":".setLanguage()","total_count":1,"children":[]},{"name":".text()","total_count":1,"children":[]},{"name":".transform()","total_count":1,"children":[]},{"name":"I18n","total_count":1,"children":[]},{"name":"Language","total_count":1,"children":[]},{"name":"TITLES","total_count":1,"children":[]},{"name":"TranslatePipe","total_count":1,"children":[]}]},{"name":"messages.ts","total_count":1,"children":[{"name":"MESSAGES","total_count":1,"children":[]}]},{"name":"runtime-config.ts","total_count":7,"children":[{"name":".challengeLink()","total_count":1,"children":[]},{"name":".inviteLink()","total_count":1,"children":[]},{"name":".load()","total_count":1,"children":[]},{"name":".socketUrl()","total_count":1,"children":[]},{"name":"onlineSocketUrl()","total_count":1,"children":[]},{"name":"RuntimeConfig","total_count":1,"children":[]},{"name":"serverOrigin()","total_count":1,"children":[]}]},{"name":"ui","total_count":11,"children":[{"name":"choice-sheet.ts","total_count":8,"children":[{"name":".choose()","total_count":1,"children":[]},{"name":".onBackdrop()","total_count":1,"children":[]},{"name":".onClose()","total_count":1,"children":[]},{"name":".selected()","total_count":1,"children":[]},{"name":".selectedLabel()","total_count":1,"children":[]},{"name":".show()","total_count":1,"children":[]},{"name":"ChoiceOption","total_count":1,"children":[]},{"name":"ChoiceSheet","total_count":1,"children":[]}]},{"name":"dooz-icon.ts","total_count":3,"children":[{"name":"DoozIcon","total_count":1,"children":[]},{"name":"DoozIconName","total_count":1,"children":[]},{"name":"ICON_PATHS","total_count":1,"children":[]}]}]},{"name":"app.spec.ts","total_count":1,"children":[]},{"name":"runtime-config.spec.ts","total_count":1,"children":[]}]},{"name":"dev-online-server.ts","total_count":3,"children":[{"name":"rooms","total_count":1,"children":[]},{"name":"server","total_count":1,"children":[]},{"name":"settings","total_count":1,"children":[]}]},{"name":"main.server.ts","total_count":1,"children":[{"name":"bootstrap()","total_count":1,"children":[]}]},{"name":"project-settings.cjs","total_count":8,"children":[{"name":"developmentSettings()","total_count":1,"children":[]},{"name":"origin()","total_count":1,"children":[]},{"name":"port()","total_count":1,"children":[]},{"name":"publicRuntimeSettings()","total_count":1,"children":[]},{"name":"readProjectSettings()","total_count":1,"children":[]},{"name":"serverSettings()","total_count":1,"children":[]},{"name":"{ readFileSync }","total_count":1,"children":[]},{"name":"{ resolve }","total_count":1,"children":[]}]},{"name":"server-rivalries.ts","total_count":10,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".history()","total_count":1,"children":[]},{"name":".identify()","total_count":1,"children":[]},{"name":".record()","total_count":1,"children":[]},{"name":".save()","total_count":1,"children":[]},{"name":"GuestIdentity","total_count":1,"children":[]},{"name":"Journal","total_count":1,"children":[]},{"name":"Meeting","total_count":1,"children":[]},{"name":"Rivalry","total_count":1,"children":[]},{"name":"RivalryStore","total_count":1,"children":[]}]},{"name":"server-rooms.ts","total_count":3,"children":[{"name":".constructor()","total_count":1,"children":[]},{"name":".handleUpgrade()","total_count":1,"children":[]},{"name":"OnlineRoomManager","total_count":1,"children":[]}]},{"name":"server-zip.ts","total_count":8,"children":[{"name":"ALLOWED_DIRS","total_count":1,"children":[]},{"name":"ALLOWED_ROOT_FILES","total_count":1,"children":[]},{"name":"buildZipBuffer()","total_count":1,"children":[]},{"name":"collectSafeFiles()","total_count":1,"children":[]},{"name":"crc32()","total_count":1,"children":[]},{"name":"CRC_TABLE","total_count":1,"children":[]},{"name":"createProjectZipArchive()","total_count":1,"children":[]},{"name":"ZipEntry","total_count":1,"children":[]}]},{"name":"server.ts","total_count":6,"children":[{"name":"angularApp","total_count":1,"children":[]},{"name":"app","total_count":1,"children":[]},{"name":"browserDistFolder","total_count":1,"children":[]},{"name":"reqHandler","total_count":1,"children":[]},{"name":"roomManager","total_count":1,"children":[]},{"name":"settings","total_count":1,"children":[]}]},{"name":"main.ts","total_count":1,"children":[]}]},{"name":"tsconfig.online.json","total_count":13,"children":[{"name":"allowJs","total_count":1,"children":[]},{"name":"compilerOptions","total_count":1,"children":[]},{"name":"esModuleInterop","total_count":1,"children":[]},{"name":"extends","total_count":1,"children":[]},{"name":"files","total_count":1,"children":[]},{"name":"include","total_count":1,"children":[]},{"name":"module","total_count":1,"children":[]},{"name":"moduleResolution","total_count":1,"children":[]},{"name":"noEmitOnError","total_count":1,"children":[]},{"name":"outDir","total_count":1,"children":[]},{"name":"references","total_count":1,"children":[]},{"name":"rootDir","total_count":1,"children":[]},{"name":"types","total_count":1,"children":[]}]}]};
+
+    function transformData(jsonData) {
+        // Helper function to recursively build the children structure
+        function processNode(node, parentL1StageName) {
+            let displayName = node.name;
+            // Append total_count if it exists and is not already in the name
+            if (node.total_count !== undefined) {
+                if (!/\(Total Count: \d+\)$/.test(displayName)) {
+                    displayName += ` (Total Count: ${node.total_count})`;
+                }
+            }
+
+            const newNode = { name: displayName };
+
+            if (parentL1StageName === "Root") {
+                 newNode.originalStageName = node.name;
+            } else {
+                newNode.originalStageName = parentL1StageName;
+            }
+
+            if (node.children && node.children.length > 0) {
+                const stageNameToPass = (parentL1StageName === "Root") ? node.name : parentL1StageName;
+                newNode.children = node.children.map(child => processNode(child, stageNameToPass));
+            }
+
+            return newNode;
+        }
+
+        let rootDisplayName = jsonData.name;
+        if (jsonData.total_count !== undefined && !/\(Total Count: \d+\)$/.test(rootDisplayName)) {
+            rootDisplayName += ` (Total Count: ${jsonData.total_count})`;
+        }
+
+        return {
+            name: rootDisplayName,
+            originalStageName: "Root",
+            children: (jsonData.children || []).map(child => processNode(child, "Root"))
+        };
+    }
+
+    const treeData = transformData(initialJsonData);
+
+    // Auto-populated phaseColors: every depth-1 child of the root gets
+    // a stable colour from a bigger palette so all top-level dirs are
+    // distinguishable.
+    const PALETTE = [
+      ["#3498DB","#2980B9","#AED6F1"], ["#2ECC71","#27AE60","#A9DFBF"],
+      ["#E74C3C","#C0392B","#F5B7B1"], ["#9B59B6","#8E44AD","#D7BDE2"],
+      ["#F39C12","#D68910","#FAD7A0"], ["#1ABC9C","#117864","#A2D9CE"],
+      ["#34495E","#1B2631","#ABB2B9"], ["#E67E22","#BA4A00","#F5CBA7"],
+      ["#16A085","#0E6655","#A2D9CE"], ["#D35400","#A04000","#EDBB99"],
+      ["#7F8C8D","#566573","#D5DBDB"], ["#C0392B","#7B241C","#F5B7B1"],
+      ["#2E86C1","#1B4F72","#A9CCE3"], ["#28B463","#196F3D","#A9DFBF"],
+      ["#AF7AC5","#6C3483","#D2B4DE"],
+    ];
+    const phaseColors = { "Root": { fill: "#4A4A4A", stroke: "#333333", collapsedFill: "#6C757D" },
+                          "Default": { fill: "#BDC3C7", stroke: "#95A5A6", collapsedFill: "#ECF0F1" } };
+    (initialJsonData.children || []).forEach((c, i) => {
+      const pal = PALETTE[i % PALETTE.length];
+      phaseColors[c.name] = { fill: pal[0], stroke: pal[1], collapsedFill: pal[2] };
+    });
+
+    const levelSpecificPalettes = {
+      0: { fill: "#4A4A4A", stroke: "#333333", collapsedFill: "#6C757D" },
+      2: { fill: "#6ab04c", stroke: "#508a38", collapsedFill: "#a3d391" },
+      3: { fill: "#f0932b", stroke: "#d0730f", collapsedFill: "#f6c07e" },
+      4: { fill: "#be2edd", stroke: "#a01cb3", collapsedFill: "#e08bf2" },
+      5: { fill: "#00a8ff", stroke: "#007ac1", collapsedFill: "#74d2ff" },
+      6: { fill: "#e55039", stroke: "#c23620", collapsedFill: "#f09a8d" },
+      default: { fill: "#747d8c", stroke: "#57606f", collapsedFill: "#a4b0be" }
+    };
+
+    const svgElement = d3.select("#tree-svg");
+    const initialSvgWidth = +svgElement.attr("width");
+    const initialSvgHeight = +svgElement.attr("height");
+    const margin = { top: 40, right: 120, bottom: 80, left: 450 };
+    let width = initialSvgWidth - margin.left - margin.right;
+    let height = initialSvgHeight - margin.top - margin.bottom;
+    const duration = 500;
+    let nodeCounter = 0;
+    const g = svgElement.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
+    const treemap = d3.tree().nodeSize([40, 0]);
+    let rootNode = d3.hierarchy(treeData, d => d.children);
+    rootNode.x0 = 0;
+    rootNode.y0 = 0;
+
+    if (rootNode.children) {
+      rootNode.children.forEach(d_child => {
+        if (d_child.children) { collapseBranch(d_child); }
+      });
+    }
+    updateTree(rootNode);
+
+    function collapseBranch(d) { if (d.children) { d._children = d.children; d._children.forEach(collapseBranch); d.children = null; } }
+    function expandBranch(d) { if (d._children) { d.children = d._children; d._children = null; } if (d.children) { d.children.forEach(expandBranch); } }
+    window.expandAll = () => { expandBranch(rootNode); updateTree(rootNode); };
+    window.collapseAll = () => { if (rootNode.children) { rootNode.children.forEach(collapseBranch); } updateTree(rootNode); };
+    window.resetView = () => { if (rootNode.children) { rootNode.children.forEach(d_child => { if (d_child.children || d_child._children) { collapseBranch(d_child); } }); } if (rootNode._children && !rootNode.children) { rootNode.children = rootNode._children; rootNode._children = null; } updateTree(rootNode); };
+
+    function updateTree(source) {
+      const treeLayoutData = treemap(rootNode);
+      let nodes = treeLayoutData.descendants();
+      let links = treeLayoutData.descendants().slice(1);
+
+      let minX = 0;
+      let maxX = 0;
+      if (nodes.length > 0) {
+        minX = d3.min(nodes, d => d.x);
+        maxX = d3.max(nodes, d => d.x);
+      }
+
+      let neededHeight = Math.max(initialSvgHeight, maxX - minX + margin.top + margin.bottom + 100);
+      svgElement.transition().duration(duration / 2).attr("height", neededHeight);
+      g.transition().duration(duration / 2).attr("transform", `translate(${margin.left},${margin.top - minX + 40})`);
+
+      nodes.forEach(d => { d.y = d.depth * 400; }); // Adjust horizontal separation if needed
+
+      const node = g.selectAll('g.node').data(nodes, d => d.id || (d.id = ++nodeCounter));
+      const nodeEnter = node.enter().append('g')
+        .attr('class', d => "node" + (d.children || d._children ? " node--internal" : " node--leaf") + (d._children ? " _children" : ""))
+        .attr('transform', d => `translate(${source.y0},${source.x0})`)
+        .on('click', (event, d) => { if (d.children) { d._children = d.children; d.children = null; } else if (d._children) { d.children = d._children; d._children = null; } updateTree(d); })
+        .style('cursor', d => (d.children || d._children) ? 'pointer' : 'default');
+
+      nodeEnter.append('circle').attr('r', 1e-6);
+
+      nodeEnter.append('text')
+        .attr('dy', '.35em')
+        .attr('x', d => d.children || d._children ? -14 : 14)
+        .attr('text-anchor', d => d.children || d._children ? 'end' : 'start')
+        .style("fill-opacity", 1e-6)
+        .call(wrapText, 380);
+
+      const nodeUpdate = nodeEnter.merge(node);
+      nodeUpdate.transition().duration(duration)
+        .attr('transform', d => `translate(${d.y},${d.x})`)
+        .attr('class', d => "node" + (d.children ? " node--internal" : " node--leaf") + (d._children ? " node--internal _children" : ""));
+
+      nodeUpdate.select('circle').attr('r', 8.5)
+        .style('fill', d => {
+            let palette;
+            if (d.depth === 0) {
+                palette = levelSpecificPalettes[0];
+            } else if (d.depth === 1) {
+                palette = phaseColors[d.data.originalStageName] || phaseColors.Default;
+            } else {
+                palette = levelSpecificPalettes[d.depth] || levelSpecificPalettes.default;
+            }
+            if (d._children) return palette.collapsedFill;
+            if (d.children) return palette.fill;
+            return "#fff";
+        })
+        .style('stroke', d => {
+            let palette;
+            if (d.depth === 0) {
+                palette = levelSpecificPalettes[0];
+            } else if (d.depth === 1) {
+                palette = phaseColors[d.data.originalStageName] || phaseColors.Default;
+            } else {
+                palette = levelSpecificPalettes[d.depth] || levelSpecificPalettes.default;
+            }
+            return palette.stroke;
+        });
+      nodeUpdate.select('text').style("fill-opacity", 1).call(wrapText, 380);
+
+      const nodeExit = node.exit().transition().duration(duration).attr('transform', d => `translate(${source.y},${source.x})`).remove();
+      nodeExit.select('circle').attr('r', 1e-6);
+      nodeExit.select('text').style('fill-opacity', 1e-6);
+
+      const link = g.selectAll('path.link').data(links, d => d.id);
+      const linkEnter = link.enter().insert('path', "g").attr('class', 'link').attr('d', d => { const o = { x: source.x0, y: source.y0 }; return diagonal(o, o); });
+
+      linkEnter.merge(link).transition().duration(duration).attr('d', d => diagonal(d, d.parent))
+        .style('stroke', d => {
+            const sourceNode = d.parent;
+            if (!sourceNode) return phaseColors.Default.stroke;
+            const l1AncestorName = sourceNode.data.originalStageName;
+            const colorPalette = phaseColors[l1AncestorName] || phaseColors.Default;
+            return colorPalette.stroke;
+        });
+      link.exit().transition().duration(duration).attr('d', d => { const o = { x: source.x, y: source.y }; return diagonal(o, o); }).remove();
+      nodes.forEach(d => { d.x0 = d.x; d.y0 = d.y; });
+    }
+
+    function diagonal(s, d) { return `M ${s.y} ${s.x} C ${(s.y + d.y) / 2} ${s.x}, ${(s.y + d.y) / 2} ${d.x}, ${d.y} ${d.x}`; }
+
+    function wrapText(textElements, maxWidth) {
+        const textPartColors = {
+            name: '#343a40',
+            count: '#0056b3'
+        };
+        const countRegex = /(\s\(Total Count: \d+\))$/;
+
+        textElements.each(function () {
+            const textD3 = d3.select(this);
+            const originalNodeText = textD3.datum().data.name;
+            const x = parseFloat(textD3.attr("x") || 0);
+            const initialDy = textD3.attr("dy");
+            const textAnchor = textD3.attr("text-anchor");
+            const lineHeight = 1.1;
+
+            textD3.text(null);
+
+            let namePart = originalNodeText;
+            let countPartText = "";
+
+            const countMatch = originalNodeText.match(countRegex);
+            if (countMatch && originalNodeText.endsWith(countMatch[0])) {
+                namePart = originalNodeText.substring(0, originalNodeText.length - countMatch[0].length).trim();
+                countPartText = countMatch[0].trim();
+            }
+
+            const tokens = [];
+            namePart.split(/\s+/).filter(Boolean).forEach(word => {
+                tokens.push({ text: word, type: 'name' });
+            });
+            if (countPartText) {
+                tokens.push({ text: countPartText, type: 'count' });
+            }
+
+            if (tokens.length === 0 && originalNodeText) {
+                tokens.push({ text: originalNodeText, type: 'name' });
+            }
+
+            let currentTspan = textD3.append("tspan").attr("x", x).attr("dy", initialDy);
+            if (textAnchor === "end") currentTspan.attr("text-anchor", "end");
+
+            let lineTokens = [];
+
+            for (let i = 0; i < tokens.length; i++) {
+                const tokenObj = tokens[i];
+
+                lineTokens.push(tokenObj);
+                currentTspan.text(lineTokens.map(t => t.text).join(" "));
+
+                if (currentTspan.node().getComputedTextLength() > maxWidth && lineTokens.length > 1) {
+                    lineTokens.pop();
+
+                    currentTspan.text(null);
+                    lineTokens.forEach((prevToken, idx) => {
+                        currentTspan.append("tspan")
+                            .text((idx > 0 ? " " : "") + prevToken.text)
+                            .style("fill", textPartColors[prevToken.type] || textPartColors.name)
+                            .style("font-weight", prevToken.type === 'count' ? "bold" : "normal");
+                    });
+
+                    lineTokens = [tokenObj];
+                    currentTspan = textD3.append("tspan").attr("x", x).attr("dy", lineHeight + "em");
+                    if (textAnchor === "end") currentTspan.attr("text-anchor", "end");
+                }
+            }
+
+            currentTspan.text(null);
+            lineTokens.forEach((token, idx) => {
+                currentTspan.append("tspan")
+                    .text((idx > 0 ? " " : "") + token.text)
+                    .style("fill", textPartColors[token.type] || textPartColors.name)
+                    .style("font-weight", token.type === 'count' ? "bold" : "normal");
+            });
+
+            if (textD3.selectAll("tspan > tspan").empty() && textD3.select("tspan").text().length === 0 && originalNodeText) {
+                let t = textD3.select("tspan");
+                let displayText = originalNodeText;
+                t.text(displayText).style("fill", textPartColors.name);
+                if (t.node() && t.node().getComputedTextLength() > maxWidth && displayText.length > 20) {
+                    let estimatedChars = Math.floor(maxWidth / (t.node().getComputedTextLength()/displayText.length) );
+                    displayText = displayText.substring(0, Math.max(0, estimatedChars - 3)) + "...";
+                    t.text(displayText);
+                }
+            }
+        });
+    }
+  </script>
+</body>
+</html>
