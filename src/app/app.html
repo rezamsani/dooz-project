@@ -101,13 +101,8 @@
         @if (homeTab() === 'play') {
           <section class="home-play" [attr.aria-label]="'آماده‌سازی بازی' | t">
             <div class="welcome">
+              <img class="welcome-art" src="/assets/dooz-table-navy.jpg" width="1200" height="800" alt="" fetchpriority="high" />
               <div class="welcome-copy"><h1>{{ 'نوبتِ یک' | t }}<br>{{ 'فکر تازه‌ست.' | t }}</h1><p>{{ 'یک هم‌بازی انتخاب کن؛' | t }}<br>{{ 'بقیه‌اش روی صفحه معلوم می‌شه.' | t }}</p></div>
-              <svg class="welcome-art" viewBox="0 0 120 120" aria-hidden="true">
-                <g class="wa-grid" stroke-linecap="round"><path d="M42 12v96M78 12v96M12 42h96M12 78h96"/></g>
-                <g class="wa-x" stroke-linecap="round"><path d="M17 17l20 20M37 17L17 37"/><path d="M83 83l20 20M103 83L83 103"/><path d="M47 47l20 20M67 47L47 67"/></g>
-                <g class="wa-o"><circle cx="60" cy="22" r="10"/><circle cx="22" cy="60" r="10"/><circle cx="98" cy="60" r="10"/></g>
-                <path class="wa-win" d="M14 14L106 106" stroke-linecap="round"/>
-              </svg>
             </div>
             <button type="button" class="daily-entry history-compact" (click)="homeTab.set('daily')"><app-dooz-icon name="puzzle" /><span><strong>{{ 'معمای امروز؛ برد در دو حرکت' | t }}</strong><small>{{ 'یک فکر کوتاه، یک نتیجه برای اشتراک‌گذاری' | t }}</small></span><app-dooz-icon class="leading-arrow" name="arrow" /></button>
             <button type="button" class="daily-entry history-entry" (click)="homeTab.set('history')"><app-dooz-icon name="arch" /><span><strong>{{ 'تاریخچهٔ دوز؛ از سنگ‌نگاره‌های کهن تا امروز' | t }}</strong><small>{{ 'ریشه‌های سه‌هزارساله در ایران، مصر و جاده ابریشم' | t }}</small></span><app-dooz-icon class="leading-arrow" name="arrow" /></button>
