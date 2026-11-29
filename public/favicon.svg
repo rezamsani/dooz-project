@@ -1,52 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
   <defs>
-    <linearGradient id="bg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#134E4A" />
-      <stop offset="55%" stop-color="#0A2829" />
-      <stop offset="100%" stop-color="#061217" />
+    <linearGradient id="walnutFrame" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A85B2A" />
+      <stop offset="55%" stop-color="#7B3C17" />
+      <stop offset="100%" stop-color="#4F230B" />
     </linearGradient>
-    <linearGradient id="gold" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FEF3C7" />
-      <stop offset="45%" stop-color="#F59E0B" />
-      <stop offset="100%" stop-color="#D97706" />
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FED7AA" />
+      <stop offset="50%" stop-color="#F97316" />
+      <stop offset="100%" stop-color="#C2410C" />
     </linearGradient>
-    <radialGradient id="turq" cx="35%" cy="28%" r="70%">
-      <stop offset="0%" stop-color="#ECFEFF" />
-      <stop offset="42%" stop-color="#2DD4BF" />
-      <stop offset="100%" stop-color="#0F766E" />
-    </radialGradient>
-    <radialGradient id="ruby" cx="35%" cy="28%" r="70%">
-      <stop offset="0%" stop-color="#FFE4E6" />
-      <stop offset="45%" stop-color="#FB7185" />
-      <stop offset="100%" stop-color="#BE123C" />
-    </radialGradient>
+    <linearGradient id="ivory" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="70%" stop-color="#FEF3C7" />
+      <stop offset="100%" stop-color="#EAB308" />
+    </linearGradient>
   </defs>
 
-  <!-- Full-bleed rounded tile for maximum crispness at 16x16 & 32x32 -->
-  <rect x="0" y="0" width="64" height="64" rx="16" fill="url(#bg)" />
-  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" stroke="url(#gold)" stroke-opacity="0.72" stroke-width="3" />
+  <!-- Full-bleed rounded walnut board so all 9 cells stay crisp even at 16x16 -->
+  <rect x="0" y="0" width="32" height="32" rx="6.5" fill="url(#walnutFrame)" />
+  <rect x="0.8" y="0.8" width="30.4" height="30.4" rx="5.8" stroke="#F59E0B" stroke-opacity="0.75" stroke-width="1.2" />
 
-  <!-- Clean bold 2x2 inner board cross -->
-  <line x1="32" y1="10" x2="32" y2="54" stroke="#5EEAD4" stroke-opacity="0.22" stroke-width="4" stroke-linecap="round" />
-  <line x1="10" y1="32" x2="54" y2="32" stroke="#5EEAD4" stroke-opacity="0.22" stroke-width="4" stroke-linecap="round" />
+  <!-- Subtle emerald khatam inlay dots on the 4 borders -->
+  <circle cx="16" cy="1.8" r="1.1" fill="#10B981" />
+  <circle cx="16" cy="30.2" r="1.1" fill="#10B981" />
+  <circle cx="1.8" cy="16" r="1.1" fill="#10B981" />
+  <circle cx="30.2" cy="16" r="1.1" fill="#10B981" />
 
-  <!-- Bold golden Dooz winning beam -->
-  <line x1="15" y1="15" x2="49" y2="49" stroke="url(#gold)" stroke-width="6.5" stroke-linecap="round" />
+  <!-- Recessed dark walnut 3x3 interior -->
+  <rect x="3" y="3" width="26" height="26" rx="3" fill="#341708" stroke="#B45309" stroke-width="1" />
 
-  <!-- Contrasting Ruby X & Ring accents -->
-  <g stroke="url(#ruby)" stroke-width="5.5" stroke-linecap="round">
-    <line x1="43" y1="12" x2="52" y2="21" />
-    <line x1="52" y1="12" x2="43" y2="21" />
+  <!-- Crisp 3x3 grid dividers -->
+  <line x1="11.67" y1="3" x2="11.67" y2="29" stroke="#C27838" stroke-width="1.2" />
+  <line x1="20.33" y1="3" x2="20.33" y2="29" stroke="#C27838" stroke-width="1.2" />
+  <line x1="3" y1="11.67" x2="29" y2="11.67" stroke="#C27838" stroke-width="1.2" />
+  <line x1="3" y1="20.33" x2="29" y2="20.33" stroke="#C27838" stroke-width="1.2" />
+
+  <!-- Exact piece positions matching reference screenshot:
+       Row 1: X (left), empty, O (right)
+       Row 2: O (left), X (center), empty
+       Row 3: X (left), empty, O (right) -->
+
+  <!-- Copper X pieces: (0,0), (1,1), (0,2) -->
+  <g stroke="url(#copper)" stroke-width="2.1" stroke-linecap="round">
+    <!-- Top-left (7.33, 7.33) -->
+    <line x1="5.4" y1="5.4" x2="9.3" y2="9.3" />
+    <line x1="9.3" y1="5.4" x2="5.4" y2="9.3" />
+    <!-- Center (16, 16) -->
+    <line x1="14.05" y1="14.05" x2="17.95" y2="17.95" />
+    <line x1="17.95" y1="14.05" x2="14.05" y2="17.95" />
+    <!-- Bottom-left (7.33, 24.67) -->
+    <line x1="5.4" y1="22.7" x2="9.3" y2="26.6" />
+    <line x1="9.3" y1="22.7" x2="5.4" y2="26.6" />
   </g>
-  <circle cx="16.5" cy="47.5" r="6.5" fill="url(#ruby)" stroke="#061217" stroke-width="2" />
 
-  <!-- Three luminous Turquoise Dooz gems -->
-  <circle cx="15" cy="15" r="8" fill="url(#turq)" stroke="#FEF3C7" stroke-width="2" />
-  <circle cx="32" cy="32" r="8.5" fill="url(#turq)" stroke="#FEF3C7" stroke-width="2" />
-  <circle cx="49" cy="49" r="8" fill="url(#turq)" stroke="#FEF3C7" stroke-width="2" />
-
-  <!-- Crisp catchlight glints -->
-  <circle cx="12.5" cy="12.5" r="2.2" fill="#FFFFFF" fill-opacity="0.85" />
-  <circle cx="29.2" cy="29.2" r="2.4" fill="#FFFFFF" fill-opacity="0.85" />
-  <circle cx="46.5" cy="46.5" r="2.2" fill="#FFFFFF" fill-opacity="0.85" />
+  <!-- Cream Ivory O rings: (2,0), (0,1), (2,2) -->
+  <g stroke="url(#ivory)" stroke-width="2.0">
+    <!-- Top-right (24.67, 7.33) -->
+    <circle cx="24.67" cy="7.33" r="2.2" />
+    <!-- Middle-left (7.33, 16) -->
+    <circle cx="7.33" cy="16" r="2.2" />
+    <!-- Bottom-right (24.67, 24.67) -->
+    <circle cx="24.67" cy="24.67" r="2.2" />
+  </g>
 </svg>
