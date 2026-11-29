@@ -75,7 +75,6 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); 
   .match-status .fullscreen-control { display: none; }
   .variant-options button { gap: 7px; }.mode-options { gap: 8px; }.mode-options small { font-size: 11px; }
   .appearance-content .grid-cols-5 { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  .play-layout app-piece-tray { display: none; }
   .match-players > div { padding: 8px 5px; gap: 5px; }
 }
 @media(prefers-reduced-motion: reduce) { .launch-button { transition: none; } }

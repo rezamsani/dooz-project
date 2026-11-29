@@ -447,3 +447,413 @@ details[open] > summary app-dooz-icon { transform: rotate(180deg); }
   color: var(--accent) !important;
   border-radius: 999px !important;
 }
+
+/* ==========================================================================
+   Drawer Footer Ad, Always-Visible Piece Telemetry HUD & Mobile Landscape UX
+   ========================================================================== */
+
+/* ---------- Drawer Footer Ad Placement ---------- */
+.drawer-ad {
+  margin-top: auto;
+  padding: 10px 10px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- Always-Visible Responsive Piece Telemetry HUD ---------- */
+/* Visible on all phones (< 768px) and rotated mobile landscape (max-height <= 540px).
+   On full desktop/tablet (>= 768px and tall enough), side app-piece-tray dishes take over seamlessly. */
+.piece-hud-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 440px;
+}
+
+.piece-hud-player {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  box-shadow: var(--shadow);
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+
+.piece-hud-player.hud-x.hud-active {
+  border-color: #e5484d;
+  background: color-mix(in srgb, #e5484d 7%, var(--surface));
+}
+
+.piece-hud-player.hud-o.hud-active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+
+.hud-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hud-name strong {
+  font-size: 11.5px;
+  font-weight: 850;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.hud-dot-x {
+  background: #e5484d;
+  box-shadow: 0 0 0 3px rgba(229, 72, 77, .18);
+}
+
+.hud-dot-o {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.hud-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.hud-pill {
+  flex: 1 1 0;
+  min-width: 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 5px;
+  border-radius: 10px;
+  background: var(--canvas);
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  line-height: 1.2;
+}
+
+.hud-pill small {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.hud-pill b {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--ink);
+  margin-top: 1px;
+}
+
+.hud-pill.hud-hand b {
+  color: var(--accent);
+}
+
+.hud-pill.hud-lost.has-lost {
+  background: color-mix(in srgb, var(--gold) 15%, var(--canvas));
+  border-color: color-mix(in srgb, var(--gold) 45%, transparent);
+}
+
+.hud-pill.hud-lost.has-lost small,
+.hud-pill.hud-lost.has-lost b {
+  color: var(--gold);
+}
+
+/* Hide side app-piece-tray on mobile portrait (< 768px) where piece-hud-strip is active */
+@media (max-width: 767px) {
+  .play-arena-row app-piece-tray {
+    display: none !important;
+  }
+}
+
+/* On desktop / tall tablet (>= 768px and height > 540px), show side dishes and hide compact HUD strip */
+@media (min-width: 768px) and (min-height: 541px) {
+  .piece-hud-strip {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .piece-hud-strip {
+    gap: 6px;
+  }
+  .piece-hud-player {
+    padding: 7px 8px;
+  }
+  .hud-pill {
+    min-width: 38px;
+    padding: 3px 4px;
+  }
+  .hud-pill small {
+    font-size: 8.5px;
+  }
+  .hud-pill b {
+    font-size: 12px;
+  }
+}
+
+/* ==========================================================================
+   Mobile Rotate / Landscape Optimization (Short-height wide viewports)
+   Covers phones rotated horizontally (e.g. 667x375, 844x390, 915x412)
+   ========================================================================== */
+@media (orientation: landscape) and (max-height: 540px) {
+  :host {
+    --tab-h: 50px;
+  }
+
+  /* Slimmer sticky header to preserve vertical play space */
+  .mobile-header {
+    padding: 4px 12px;
+    padding-top: calc(4px + env(safe-area-inset-top, 0px));
+  }
+  .icon-button {
+    width: 36px;
+    height: 36px;
+  }
+  .brand {
+    font-size: 17px;
+  }
+  .brand-mark {
+    padding: 3px 7px;
+    border-radius: 10px;
+  }
+  .coin-chip {
+    height: 30px;
+    font-size: 12px;
+    padding-inline: 9px 10px;
+  }
+  .avatar-button {
+    width: 34px;
+    height: 34px;
+  }
+
+  /* Wider shell & slimmer horizontal bottom tab bar */
+  .app-main {
+    padding-top: 8px !important;
+    padding-bottom: 16px !important;
+  }
+  .home-shell {
+    max-width: 760px;
+    padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 12px);
+  }
+  .home-navigation {
+    width: min(94%, 520px);
+    bottom: 6px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px 6px;
+    box-shadow: var(--shadow);
+  }
+  .home-navigation button {
+    min-height: 40px;
+    flex-direction: row;
+    gap: 6px;
+    font-size: 11.5px;
+    border-radius: 999px;
+  }
+  .home-navigation app-dooz-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+  .home-navigation .selected::before {
+    display: none;
+  }
+  .home-navigation .selected {
+    background: var(--soft);
+  }
+
+  /* Compact Hero & 4-column Mode Options in landscape */
+  .welcome {
+    min-height: 128px;
+    padding: 14px 18px;
+    border-radius: 20px;
+  }
+  .welcome-copy {
+    width: 64%;
+  }
+  .welcome .welcome-copy h1 {
+    font-size: 22px;
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+  .welcome .welcome-copy p {
+    font-size: 11px;
+    line-height: 1.6;
+  }
+  .mode-options {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .mode-options button {
+    grid-template-columns: 32px minmax(0, 1fr);
+    min-height: 54px;
+    padding: 8px;
+    border-radius: 16px;
+    column-gap: 7px;
+  }
+  .mode-options button > app-dooz-icon {
+    width: 32px;
+    height: 32px;
+    padding: 6px;
+    border-radius: 10px;
+  }
+  .mode-options strong {
+    font-size: 12px;
+  }
+  .mode-options small {
+    font-size: 9.5px;
+  }
+
+  /* Un-stick primary launch button so it doesn't cover 40% of a landscape phone */
+  .launch-area {
+    position: static;
+    margin: 12px 0 0;
+    padding: 0;
+    background: none;
+  }
+  .launch-button {
+    min-height: 48px;
+    font-size: 14.5px;
+  }
+
+  /* Compact Drawer in Landscape */
+  .drawer {
+    width: min(65vw, 310px);
+  }
+  .drawer-profile {
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .drawer-avatar {
+    width: 44px;
+    height: 44px;
+  }
+  .drawer-list > button,
+  .drawer-lang {
+    min-height: 42px;
+    padding: 4px 8px;
+  }
+  .d-ico {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+  }
+
+  /* Page Headings tighter */
+  .page-heading {
+    padding-block: 6px 10px;
+  }
+  .page-heading h1 {
+    font-size: 21px;
+    margin-block: 3px;
+  }
+
+  /* Play Screen: 2-Column Landscape Cockpit so the whole board fits without vertical scrolling */
+  .play-layout {
+    max-width: 960px;
+    gap: 10px;
+  }
+  .play-stage-col {
+    display: grid !important;
+    grid-template-columns: minmax(220px, 46vw) minmax(0, 1fr);
+    align-items: start;
+    gap: 8px 14px !important;
+    width: 100%;
+  }
+
+  /* Board stays pinned in column 1, scaled cleanly to viewport height */
+  .play-stage-col > .play-arena-row,
+  .play-stage-col > .relative.w-full.overflow-hidden.rounded-3xl {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    width: 100%;
+    max-width: min(46vw, calc(100dvh - 76px));
+    margin-inline: auto;
+    align-self: center;
+  }
+  .play-stage-col > .relative.w-full.overflow-hidden.rounded-3xl {
+    height: calc(100dvh - 76px) !important;
+    min-height: 240px;
+  }
+
+  /* Hide side app-piece-tray in rotated mobile; compact piece-hud-strip takes its place in column 2 */
+  .play-arena-row app-piece-tray {
+    display: none !important;
+  }
+
+  /* HUD elements stack cleanly in column 2 */
+  .play-stage-col > .match-players,
+  .play-stage-col > .match-status,
+  .play-stage-col > .piece-hud-strip,
+  .play-stage-col > .phase-guidance,
+  .play-stage-col > .match-toolbar,
+  .play-stage-col > .play-ad-wrap,
+  .play-stage-col > .animate-panel-in,
+  .play-stage-col > app-coach-review,
+  .play-stage-col > app-rivalry-panel {
+    grid-column: 2;
+    max-width: none !important;
+    width: 100%;
+  }
+
+  .match-players > div {
+    padding: 6px 8px;
+    border-radius: 14px;
+  }
+  .match-status {
+    padding: 8px 11px !important;
+    border-radius: 16px !important;
+  }
+  .match-status h1 {
+    font-size: 15px !important;
+    line-height: 1.4 !important;
+  }
+  .match-status .h-10 {
+    height: auto !important;
+  }
+  .phase-guidance {
+    height: auto !important;
+    min-height: 44px;
+    padding: 7px 10px !important;
+    font-size: 11px !important;
+  }
+  .match-toolbar {
+    padding: 4px;
+    border-radius: 16px;
+  }
+  .match-toolbar button {
+    min-height: 42px;
+    flex-direction: row;
+    gap: 5px;
+    font-size: 10.5px;
+    border-radius: 12px;
+  }
+  .piece-hud-player {
+    padding: 6px 8px;
+    gap: 4px;
+  }
+
+  /* Help dialog fits cleanly in landscape */
+  .help-dialog-card {
+    max-height: 92dvh;
+    padding: 16px !important;
+  }
+}

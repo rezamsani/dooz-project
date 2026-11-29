@@ -131,6 +131,9 @@ import { StoreService } from './store.service';
     }
     .bot-card:disabled { border-color: var(--line); border-style: dashed; box-shadow: none; cursor: default; opacity: .72; }
     .bot-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    @media (orientation: landscape) and (max-height: 540px) {
+      .bots { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    }
   `,
 })
 export class BotRoster {

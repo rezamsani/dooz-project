@@ -543,6 +543,10 @@ import { TwelveBilling } from './twelve-billing';
     }
     .qa-btn.qa-danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
 
+    @media (orientation: landscape) and (max-height: 540px) {
+      .items-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+      .store-hero { padding: 13px 16px; gap: 9px; }
+    }
     @media (max-width: 400px) {
       .preview-stage { flex-direction: column; }
       .daily-bar { flex-direction: column; align-items: stretch; }

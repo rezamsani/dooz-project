@@ -67,6 +67,17 @@
         <button type="button" (click)="drawerOpen.set(false); openHelp()"><span class="d-ico d-teal"><app-dooz-icon name="help" /></span>{{ 'راهنمای بازی' | t }}</button>
         <div class="drawer-lang"><span class="d-ico d-orange"><app-dooz-icon name="online" /></span><span class="drawer-lang-label">{{ 'زبان' | t }}</span><app-choice-sheet class="language-picker" [compact]="true" [label]="'زبان' | t" [value]="i18n.language()" [options]="languages" (changed)="i18n.setLanguage($event)" /></div>
       </div>
+      <div class="drawer-ad">
+        <app-ad-slot
+          slotId="drawer-footer-promo"
+          variant="compact"
+          badgeText="تبلیغات"
+          networkHint="Drawer Slot"
+          title="پیشنهاد ویژهٔ حامیان دوز"
+          subtitle="فضای تبلیغاتی تمیز در پایین منوی کشویی"
+          ctaLabel="مشاهده"
+        />
+      </div>
     </aside>
   }
 
@@ -763,7 +774,7 @@
       <section class="play-layout animate-panel-in grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         <!-- Board Arena (Primary Focal Anchor) -->
         <div
-          class="flex flex-col items-center gap-4"
+          class="play-stage-col flex flex-col items-center gap-4"
           [class.lg:col-span-8]="!isFullscreenPlay() && is3DView()"
           [class.lg:col-span-7]="!isFullscreenPlay() && !is3DView()"
           [class.lg:col-span-12]="isFullscreenPlay()"
@@ -1037,6 +1048,57 @@
             </div>
           }
 
+          <!-- Always-Visible Compact Piece Counter HUD (In-Hand, On-Board & Lost/Captured across all mobile & landscape sizes) -->
+          @if (showSidePieceTrays()) {
+            <div class="piece-hud-strip" role="region" [attr.aria-label]="'وضعیت مهره‌های مانده و از دست رفته' | t">
+              <div class="piece-hud-player hud-x" [class.hud-active]="gameState() === 'PLAYING' && !isWaitingForOnlineOpponent() && activeTurn() === 'X'">
+                <div class="hud-name">
+                  <span class="hud-dot hud-dot-x" aria-hidden="true"></span>
+                  <strong>{{ playerXLabel() }}</strong>
+                </div>
+                <div class="hud-pills">
+                  @if (isMorrisVariant()) {
+                    <span class="hud-pill hud-hand" [title]="'مهره‌های مانده در دست' | t">
+                      <small>{{ 'مانده' | t }}</small>
+                      <b class="tabular-nums">{{ formatNumber(trayXInHand()) }}</b>
+                    </span>
+                  }
+                  <span class="hud-pill hud-board" [title]="'مهره‌های روی صفحه' | t">
+                    <small>{{ 'صفحه' | t }}</small>
+                    <b class="tabular-nums">{{ formatNumber(trayXOnBoard()) }}</b>
+                  </span>
+                  <span class="hud-pill hud-lost" [class.has-lost]="trayXOutCount() > 0" [title]="'مهره‌های از دست رفته' | t">
+                    <small>{{ 'خارج‌شده' | t }}</small>
+                    <b class="tabular-nums">{{ formatNumber(trayXOutCount()) }}</b>
+                  </span>
+                </div>
+              </div>
+
+              <div class="piece-hud-player hud-o" [class.hud-active]="gameState() === 'PLAYING' && !isWaitingForOnlineOpponent() && activeTurn() === 'O'">
+                <div class="hud-name">
+                  <span class="hud-dot hud-dot-o" aria-hidden="true"></span>
+                  <strong>{{ playerOLabel() }}</strong>
+                </div>
+                <div class="hud-pills">
+                  @if (isMorrisVariant()) {
+                    <span class="hud-pill hud-hand" [title]="'مهره‌های مانده در دست' | t">
+                      <small>{{ 'مانده' | t }}</small>
+                      <b class="tabular-nums">{{ formatNumber(trayOInHand()) }}</b>
+                    </span>
+                  }
+                  <span class="hud-pill hud-board" [title]="'مهره‌های روی صفحه' | t">
+                    <small>{{ 'صفحه' | t }}</small>
+                    <b class="tabular-nums">{{ formatNumber(trayOOnBoard()) }}</b>
+                  </span>
+                  <span class="hud-pill hud-lost" [class.has-lost]="trayOOutCount() > 0" [title]="'مهره‌های از دست رفته' | t">
+                    <small>{{ 'خارج‌شده' | t }}</small>
+                    <b class="tabular-nums">{{ formatNumber(trayOOutCount()) }}</b>
+                  </span>
+                </div>
+              </div>
+            </div>
+          }
+
           @if (is3DView()) {
             <!-- 3D Diorama Tabletop Stage -->
             <div
@@ -1111,7 +1173,7 @@
             </div>
           } @else {
             <!-- Tabletop Arena: Board flanked by Physical Piece Trays (In-Hand + Knocked-Out Pieces) -->
-            <div class="flex w-full flex-col items-center justify-center gap-3 md:flex-row md:items-stretch">
+            <div class="play-arena-row flex w-full flex-col items-center justify-center gap-3 md:flex-row md:items-stretch">
               <!-- Right Side Tray (Player X Reserve + Knocked-Out Pieces) -->
               @if (showSidePieceTrays()) {
                 <app-piece-tray
@@ -1349,6 +1411,19 @@
             </div>
             @for(badge of badgeCatalog;track badge.id){@if(freshBadges().includes(badge.id)){<p class="text-sm text-teal-700 dark:text-teal-300" role="status">{{ 'نشان تازه: {0}' | t: [(badge.name | t)] }}</p>}}
             @if(gameMode()==='AI' && !isDraw() && (timeoutWinner() ?? winResult()?.winner ?? morrisState().winner)!==humanSymbol()) {<app-coach-review [three]="threeLesson()" [morris]="morrisLesson()" />}
+            @if (!isFullscreenPlay()) {
+              <div class="play-ad-wrap">
+                <app-ad-slot
+                  slotId="round-summary-native"
+                  variant="native"
+                  badgeText="تبلیغات پایان دست"
+                  networkHint="Post-Match Native"
+                  title="پیشنهاد ویژه بین دو دست بازی"
+                  subtitle="نمایش اصولی در وقفهٔ طبیعی پایان هر دست بدون مزاحمت هنگام بازی"
+                  ctaLabel="مشاهده"
+                />
+              </div>
+            }
           } @else if (!isMorrisVariant() && boardRule() === 'INFINITE') {
             <div class="flex w-full max-w-[440px] items-center justify-between gap-3 rounded-xl border border-slate-900/10 bg-white/85 px-3.5 py-2 text-xs text-slate-600 backdrop-blur-md dark:border-white/10 dark:bg-[#171717]/85 dark:text-slate-300">
               <span>{{ 'حالت بی‌نهایت: حداکثر ۳ مهره هم‌زمان روی صفحه' | t }}</span>
