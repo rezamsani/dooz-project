@@ -11,8 +11,10 @@ import {
   PLATFORM_ID,
   afterNextRender,
   computed,
+  effect,
   inject,
   signal,
+  untracked,
   NgZone,
   viewChild,
 } from '@angular/core';
@@ -92,6 +94,11 @@ import { RivalryPanel } from './game/rivalry-panel';
 import { BotId, personalityMove, personalityMorris } from './game/bot-personalities';
 import { ThreeLesson, reviewThree, immediateWins } from './game/learning-engine';
 import { PlayerDashboard } from './game/player-dashboard';
+import { MatchExtrasSheet } from './game/match-extras-sheet';
+import { PlaySessionSummary } from './game/play-session-summary';
+import { PlayTimerModal } from './game/play-timer-modal';
+import { PlayTimerRing } from './game/play-timer-ring';
+import { PlayTimerService, SavedMatchSnapshot } from './game/play-timer.service';
 
 function createPreviewMorrisState(variant: MorrisVariant): MorrisState {
   const base = createInitialMorrisState(variant, 'X', true);
@@ -134,6 +141,7 @@ function createPreviewMorrisState(variant: MorrisVariant): MorrisState {
     ProfilePanel,
     PlayerAvatarComponent,
     PlayerDashboard, BotRoster, JourneyPanel, DailyChallenge, DoozHistoryPanel, CoachReview, RivalryPanel, StorePanel,
+    MatchExtrasSheet, PlayTimerRing, PlayTimerModal, PlaySessionSummary,
   ],
   templateUrl: './app.html',
   styleUrls: ['./app.css', './visual-refresh.css'],
@@ -173,6 +181,8 @@ export class App {
   readonly itemCatalog = inject(ItemCatalog);
   readonly journey = inject(PlayerJourney);
   readonly twelveBilling = inject(TwelveBilling);
+  readonly playTimer = inject(PlayTimerService);
+  readonly playTimerModalOpen = signal<boolean>(false);
   readonly badgeCatalog = BADGES;
   readonly freshBadges = signal<string[]>([]);
   readonly threeLesson = signal<ThreeLesson|null>(null);
@@ -208,6 +218,7 @@ export class App {
     this.drawerOpen.set(false);
     this.botSheetOpen.set(false);
     this.matchExtrasOpen.set(false);
+    this.playTimerModalOpen.set(false);
     this.storeService.closeQaPrompt();
     this.storeService.closeQaPanel();
   }
@@ -220,6 +231,7 @@ export class App {
   private turnIntervalId: ReturnType<typeof setInterval> | null = null;
   private replayIntervalId: ReturnType<typeof setInterval> | null = null;
   private copyToastTimerId: ReturnType<typeof setTimeout> | null = null;
+  private coinPauseTimerId: ReturnType<typeof setTimeout> | null = null;
   private roundCounter = 0;
   private offlineMatchId = '';
   private journeyOnlineRound = '';
@@ -771,14 +783,49 @@ export class App {
       );
       this.registerNativeListener(
         NativeApp.addListener('appStateChange', ({ isActive }) => {
-          if (isActive && this.isLanMode()) {
-            this.zone.run(() => { void this.onlineClient.refreshLocalStatus(); });
-          }
+          this.zone.run(() => {
+            this.playTimer.handleAppStateChange(isActive);
+            if (isActive && this.isLanMode()) {
+              void this.onlineClient.refreshLocalStatus();
+            }
+          });
         }),
       );
     }
     this.onlineClient.onRoomState((room, role) => {
       this.syncFromOnlineRoom(room, role);
+    });
+
+    effect(() => {
+      const inStore = this.gameState() === 'TITLE_MENU' && this.homeTab() === 'store';
+      const inHelp = this.showHelp();
+      const inModal = this.playTimerModalOpen();
+      untracked(() => {
+        if (inStore) this.playTimer.pauseFor('store');
+        else this.playTimer.resumeFrom('store');
+        if (inHelp) this.playTimer.pauseFor('help');
+        else this.playTimer.resumeFrom('help');
+        if (inModal) this.playTimer.pauseFor('modal');
+        else this.playTimer.resumeFrom('modal');
+      });
+    });
+
+    effect(() => {
+      if (this.playTimer.saveAndExitSignal() > 0) {
+        untracked(() => this.handleSaveAndExitFromTimer());
+      }
+    });
+
+    effect(() => {
+      if (this.playTimer.disciplinedAchievedSignal() > 0) {
+        untracked(() => {
+          if (this.journey.awardDisciplinedBadge()) {
+            this.freshBadges.update((list) =>
+              list.includes('disciplined_play') ? list : [...list, 'disciplined_play'],
+            );
+          }
+        });
+      }
     });
 
     const savedRounds = this.playerStats.storage.getItem('dooz_recent_rounds_v1');
@@ -805,6 +852,11 @@ export class App {
         this.gameMode.set('ONLINE');
         this.joinCodeControl.setValue(invitedCode.trim().toUpperCase());
       }
+      const onVis = () => {
+        this.zone.run(() => this.playTimer.handleAppStateChange(!document.hidden));
+      };
+      document.addEventListener('visibilitychange', onVis);
+      this.destroyRef.onDestroy(() => document.removeEventListener('visibilitychange', onVis));
     }
 
     this.destroyRef.onDestroy(() => {
@@ -813,6 +865,9 @@ export class App {
       this.stopReplayAutoPlay();
       if (this.copyToastTimerId !== null) {
         clearTimeout(this.copyToastTimerId);
+      }
+      if (this.coinPauseTimerId !== null) {
+        clearTimeout(this.coinPauseTimerId);
       }
       if (isPlatformBrowser(this.platformId) && document.fullscreenElement) {
         void document.exitFullscreen().catch(() => {
@@ -831,7 +886,7 @@ export class App {
       const openSheet = document.querySelector<HTMLDialogElement>('.choice-panel[open]');
       if (openSheet) { openSheet.close(); return; }
     }
-    if (this.drawerOpen() || this.botSheetOpen() || this.matchExtrasOpen()) this.closeAllSheets();
+    if (this.drawerOpen() || this.botSheetOpen() || this.matchExtrasOpen() || this.playTimerModalOpen()) this.closeAllSheets();
     else if (this.storeService.previewItem()) this.storeService.stopPreview();
     else if (this.showHelp()) this.closeHelp();
     else if (this.replayActive()) this.exitReplay();
@@ -1156,8 +1211,171 @@ export class App {
     }
     this.soundFx.playClick();
     this.showHelp.set(false);
+    if (this.playTimer.isActiveSession()) {
+      this.playTimer.pauseFor('menu');
+    }
     this.gameState.set('TITLE_MENU');
     this.homeTab.set(wasTrial ? 'store' : 'play');
+  }
+
+  openPlayTimerModal(): void {
+    this.soundFx.playClick();
+    this.playTimerModalOpen.set(true);
+  }
+
+  closePlayTimerModal(): void {
+    this.playTimerModalOpen.set(false);
+  }
+
+  extendSessionFromSummary(minutes: number): void {
+    this.soundFx.playClick();
+    this.playTimer.extendMinutes(minutes);
+    if (this.gameState() === 'ROUND_SUMMARY' && !this.isOnlineMode()) {
+      this.nextRound();
+    } else if (this.gameState() === 'TITLE_MENU' && this.playTimer.savedMatch()) {
+      this.resumeSavedMatch();
+    }
+  }
+
+  exitSessionSummary(): void {
+    this.soundFx.playClick();
+    this.playTimer.closeSummaryAndExit();
+    if (this.gameState() !== 'TITLE_MENU') {
+      this.goToTitleMenu();
+    }
+  }
+
+  resumeSavedMatch(): void {
+    const snap = this.playTimer.savedMatch();
+    if (!snap) return;
+    if (!this.requireVariantAccess(snap.variant)) return;
+
+    this.clearAiTimer();
+    this.stopTurnTimer();
+    this.exitReplay();
+    this.clearHints();
+    this.soundFx.playClick();
+
+    this.gameVariant.set(snap.variant);
+    this.gameMode.set(snap.gameMode);
+    this.boardRule.set(snap.boardRule);
+    this.allowFlying.set(snap.allowFlying);
+    this.humanSymbol.set(snap.humanSymbol);
+    this.startingPlayer.set(snap.startingPlayer);
+    if (snap.gameMode === 'AI') {
+      this.journey.selectBot(snap.botId, snap.variant);
+    }
+    this.assistedRound = snap.assistedRound;
+    this.assistsCount = snap.assistsCount;
+    this.winResult.set(null);
+    this.isDraw.set(false);
+    this.timeoutWinner.set(null);
+    this.isAiThinking.set(false);
+    this.roundCoins.set(0);
+    this.lastBotReward.set(null);
+    this.adDoubledUsed.set(false);
+    this.freshBadges.set([]);
+    this.threeLesson.set(null);
+    this.morrisLesson.set(null);
+    this.offlineMatchId = `offline:${Date.now()}:${Math.random().toString(36).slice(2)}:resumed`;
+
+    if (snap.variant !== 'THREE' && snap.morrisState) {
+      const restored: MorrisState = {
+        ...snap.morrisState,
+        board: [...snap.morrisState.board],
+        inHand: { ...snap.morrisState.inHand },
+        captured: { ...snap.morrisState.captured },
+        selectedNode: null,
+      };
+      this.morrisState.set(restored);
+      this.morrisHistory.set([]);
+      this.morrisReplayFrames.set([restored]);
+    } else {
+      this.board.set([...snap.threeBoard]);
+      this.xQueue.set([...snap.xQueue]);
+      this.oQueue.set([...snap.oQueue]);
+      this.currentTurn.set(snap.currentTurn);
+      this.moveCount.set(snap.moveCount);
+      this.lastMoveIndex.set(snap.lastMoveIndex);
+      this.history.set([]);
+      this.threeReplayFrames.set([
+        {
+          board: [...snap.threeBoard],
+          xQueue: [...snap.xQueue],
+          oQueue: [...snap.oQueue],
+          currentTurn: snap.currentTurn,
+          moveCount: snap.moveCount,
+          lastMoveIndex: snap.lastMoveIndex,
+        },
+      ]);
+    }
+
+    this.playTimer.clearSavedMatch();
+    this.playTimer.resumeFrom('menu');
+    this.playTimer.armForMatch();
+    this.gameState.set('PLAYING');
+    this.resetTurnTimer();
+
+    if (snap.gameMode === 'AI') {
+      const turn = snap.variant === 'THREE' ? snap.currentTurn : snap.morrisState?.currentTurn;
+      if (turn === this.aiSymbol()) {
+        if (snap.variant === 'THREE') this.scheduleThreeAiTurn();
+        else this.scheduleMorrisAiTurn();
+      }
+    }
+  }
+
+  private handleSaveAndExitFromTimer(): void {
+    const canSave =
+      this.gameState() === 'PLAYING' &&
+      !this.isOnlineMode() &&
+      !this.storeService.trialModeActive() &&
+      (this.gameMode() === 'AI' || this.gameMode() === 'LOCAL_2P');
+
+    if (canSave) {
+      const snapshot: SavedMatchSnapshot = {
+        savedAt: Date.now(),
+        variant: this.gameVariant(),
+        gameMode: this.gameMode() as Exclude<GameMode, 'ONLINE' | 'LAN'>,
+        boardRule: this.boardRule(),
+        allowFlying: this.allowFlying(),
+        botId: this.journey.bot().id,
+        humanSymbol: this.humanSymbol(),
+        startingPlayer: this.startingPlayer(),
+        threeBoard: [...this.board()],
+        xQueue: [...this.xQueue()],
+        oQueue: [...this.oQueue()],
+        currentTurn: this.currentTurn(),
+        moveCount: this.moveCount(),
+        lastMoveIndex: this.lastMoveIndex(),
+        morrisState: this.isMorrisVariant()
+          ? {
+              ...this.morrisState(),
+              board: [...this.morrisState().board],
+              inHand: { ...this.morrisState().inHand },
+              captured: { ...this.morrisState().captured },
+            }
+          : null,
+        assistedRound: this.assistedRound,
+        assistsCount: this.assistsCount,
+      };
+      this.playTimer.saveMatch(snapshot);
+    }
+
+    if (this.gameState() !== 'TITLE_MENU') {
+      this.goToTitleMenu();
+    }
+    this.playTimer.openSessionSummary();
+  }
+
+  private pauseTimerForCoinReward(): void {
+    if (!this.playTimer.isActiveSession()) return;
+    this.playTimer.pauseFor('coin_anim');
+    if (this.coinPauseTimerId !== null) clearTimeout(this.coinPauseTimerId);
+    this.coinPauseTimerId = setTimeout(() => {
+      this.coinPauseTimerId = null;
+      this.playTimer.resumeFrom('coin_anim');
+    }, 900);
   }
 
   startTrialPreviewMatch(item: StoreItem): void {
@@ -1174,11 +1392,18 @@ export class App {
   doubleRoundCoinsViaAd(): void {
     const reward = this.lastBotReward();
     if (!reward || reward.earnedCoins <= 0 || this.adDoubledUsed()) return;
-    const bonus = this.coinService.claimRewardedAdBonus(this.offlineMatchId, reward.earnedCoins);
-    if (bonus > 0) {
-      this.adDoubledUsed.set(true);
-      this.roundCoins.update((c) => c + bonus);
-      this.soundFx.playCoinReward();
+    this.playTimer.pauseFor('ad');
+    try {
+      const bonus = this.coinService.claimRewardedAdBonus(this.offlineMatchId, reward.earnedCoins);
+      if (bonus > 0) {
+        this.adDoubledUsed.set(true);
+        this.roundCoins.update((c) => c + bonus);
+        this.playTimer.recordRoundStats('DRAW', bonus, false);
+        this.soundFx.playCoinReward();
+        this.pauseTimerForCoinReward();
+      }
+    } finally {
+      this.playTimer.resumeFrom('ad');
     }
   }
 
@@ -1475,6 +1700,9 @@ export class App {
       if (!this.journey.isUnlocked(this.journey.bot().id, this.gameVariant())) return;
     }
     this.soundFx.playClick();
+    this.playTimer.clearSavedMatch();
+    this.playTimer.resumeFrom('menu');
+    this.playTimer.armForMatch();
     const starter: Player =
       this.gameMode() === 'AI' ? this.resolveAiStarter(false) : 'X';
     this.startingPlayer.set(starter);
@@ -1610,6 +1838,7 @@ export class App {
     if (this.isMorrisVariant() || this.isBoardLocked()) return;
     if (this.displayThreeBoard()[index] !== null) return;
 
+    this.playTimer.markFirstMove();
     this.clearHints();
     if (this.isOnlineMode()) {
       this.onlineClient.sendThreeMove(index);
@@ -1626,6 +1855,7 @@ export class App {
 
     if (current.action === 'PLACE') {
       if (current.board[nodeId] !== null) return;
+      this.playTimer.markFirstMove();
       this.clearHints();
       if (this.isOnlineMode()) {
         this.onlineClient.sendMorrisPlace(nodeId);
@@ -1640,6 +1870,7 @@ export class App {
     }
 
     if (current.action === 'REMOVE') {
+      this.playTimer.markFirstMove();
       this.clearHints();
       if (this.isOnlineMode()) {
         this.onlineClient.sendMorrisRemove(nodeId);
@@ -1664,6 +1895,7 @@ export class App {
     }
 
     if (owner === null && current.selectedNode !== null) {
+      this.playTimer.markFirstMove();
       this.clearHints();
       if (this.isOnlineMode()) {
         this.onlineClient.sendMorrisMove(current.selectedNode, nodeId);
@@ -1905,10 +2137,14 @@ export class App {
       }
       if (room.winner || room.isDraw) {
         if (local) {
+          if (this.lastOnlineStatus !== 'FINISHED') {
+            this.playTimer.recordRoundStats(room.winner ? 'WIN' : 'DRAW', 0, false);
+          }
           this.playerStats.recordRoundCompletion(matchId, 'LAN');
         } else {
           const outcome = room.isDraw ? 'DRAW' : room.winner === role ? 'WIN' : 'LOSS';
           if (this.playerStats.recordMatchOutcome(outcome, matchId, 'ONLINE')) {
+            this.playTimer.recordRoundStats(outcome, 0, false);
             this.freshBadges.set(this.journey.recordMatch(matchId, outcome, null, room.variant, false));
           }
         }
@@ -1924,6 +2160,10 @@ export class App {
         this.lastOnlineTurnKey = '';
         this.stopTurnTimer();
       } else if (room.status === 'PLAYING' && turnKey !== this.lastOnlineTurnKey) {
+        if (this.playTimer.status() === 'IDLE') {
+          this.playTimer.resumeFrom('menu');
+          this.playTimer.armForMatch();
+        }
         this.lastOnlineTurnKey = turnKey;
         this.resetTurnTimer();
       } else if (room.status === 'WAITING') {
@@ -2148,6 +2388,8 @@ export class App {
       return;
     }
 
+    this.playTimer.clearSavedMatch();
+
     if (winnerPlayer) {
       this.soundFx.playWin();
       this.scores.update((s) => ({
@@ -2178,7 +2420,10 @@ export class App {
         this.roundCoins.set(earned);
         if (earned > 0) {
           this.soundFx.playCoinReward();
+          this.pauseTimerForCoinReward();
         }
+        const threeStars = (reward?.stars ?? (outcome === 'WIN' && this.assistsCount === 0 ? 3 : 0)) === 3;
+        this.playTimer.recordRoundStats(outcome, earned, threeStars);
       }
       if (outcome === 'LOSS') {
         if (this.isMorrisVariant()) this.morrisLesson.set(reviewMorris(this.morrisReplayFrames(), this.humanSymbol()));
@@ -2187,6 +2432,7 @@ export class App {
     } else if (this.gameMode() === 'LOCAL_2P') {
       this.playerStats.recordRoundCompletion(this.offlineMatchId, 'LOCAL_2P');
       this.roundCoins.set(0);
+      this.playTimer.recordRoundStats(winnerPlayer ? 'WIN' : 'DRAW', 0, false);
     }
 
     this.roundCounter += 1;

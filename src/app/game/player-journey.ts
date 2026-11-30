@@ -22,6 +22,7 @@ export const BADGES = [
   { id: 'win_twelve', name: 'دوازده‌گام', detail: 'برد در دوز ۱۲ تایی مقابل ربات', icon: 'twelve' },
   { id: 'daily_3', name: 'سه روز فکر تازه', detail: 'حل معمای روز در سه روز پیاپی', icon: 'flame' },
   { id: 'daily_7', name: 'هفتهٔ طلایی', detail: 'حل معمای روز در هفت روز پیاپی', icon: 'sparkle' },
+  { id: 'disciplined_play', name: 'بازیکن منضبط', detail: 'رعایت ۵ بار زمان بازی انتخاب‌شده', icon: 'stopwatch' },
 ] as const;
 
 interface DailyResult {
@@ -199,6 +200,16 @@ export class PlayerJourney {
     }
     this.state.update((s) => ({ ...s, badges }));
     this.save();
+  }
+
+  awardDisciplinedBadge(): boolean {
+    const s = this.state();
+    if (s.badges['disciplined_play']) return false;
+    const badges = { ...s.badges, disciplined_play: Date.now() };
+    this.state.set({ ...s, badges });
+    this.store.grantAchievement('disciplined_play');
+    this.save();
+    return true;
   }
 
   private streakAt(day: string): number {

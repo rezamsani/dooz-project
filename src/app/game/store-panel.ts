@@ -10,6 +10,7 @@ import { BoardTheme, CellValue, PieceStyle } from './dooz.types';
 import { ItemCategory, ItemTier } from './economy.config';
 import { ItemCatalog, StoreItem } from './item-catalog';
 import { PlayerStats } from './player-stats';
+import { PlayTimerService } from './play-timer.service';
 import { SoundFx } from './sound-fx';
 import { StoreService } from './store.service';
 import { TwelveBilling } from './twelve-billing';
@@ -319,6 +320,7 @@ export class StorePanel {
   readonly store = inject(StoreService);
   readonly stats = inject(PlayerStats);
   readonly twelveBilling = inject(TwelveBilling);
+  private readonly playTimer = inject(PlayTimerService);
   private readonly sound = inject(SoundFx);
 
   readonly launchTrial = output<StoreItem>();
@@ -502,6 +504,7 @@ export class StorePanel {
   buy(item: StoreItem): void {
     const res = this.store.buyItem(item.id);
     if (res.ok) {
+      this.playTimer.recordUnlockedItemInSession(item.id);
       this.sound.playUnlock();
     }
     this.feedback.set(res.message);

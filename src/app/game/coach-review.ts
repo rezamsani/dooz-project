@@ -34,7 +34,9 @@ export function reviewMorris(frames: readonly MorrisState[], hero: Player): Morr
         <app-dooz-board [board]="practiceBoard() ?? lesson.board" [currentTurn]="lesson.player" [showCellNumbers]="false" [hintIndex]="revealed() ? lesson.better : null" [disabled]="done()" [winResult]="practiceWin()" pieceStyle="classic" (cellSelected)="tryThree($event)" />
       } @else if (morris(); as lesson) {
         <p>{{ (lesson.message | t) }}</p>
-        <app-morris-board [state]="practiceState() ?? lesson.state" [disabled]="done()" pieceStyle="classic" [hintDecision]="revealed() ? lesson.decision : null" (nodeSelected)="tryMorris($event)" />
+        @defer (when morris() !== null) {
+          <app-morris-board [state]="practiceState() ?? lesson.state" [disabled]="done()" pieceStyle="classic" [hintDecision]="revealed() ? lesson.decision : null" (nodeSelected)="tryMorris($event)" />
+        }
       } @else {
         <p>{{ 'در این بازی اشتباه روشنی برای تمرین پیدا نشد. از بازپخش حرکت‌ها می‌تونی مسیر بازی را بررسی کنی.' | t }}</p>
       }

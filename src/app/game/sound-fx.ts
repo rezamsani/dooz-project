@@ -175,6 +175,11 @@ export class SoundFx {
     this.playTone(720, 0.03, 'sine', 0.055);
   }
 
+  playTimerChime(): void {
+    this.playTone(587.33, 0.11, 'sine', 0.08, 0);
+    this.playTone(880, 0.16, 'sine', 0.08, 0.09);
+  }
+
   playHint(): void {
     this.playTone(620, 0.08, 'sine', 0.09, 0, 780);
   }

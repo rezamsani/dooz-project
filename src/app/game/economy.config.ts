@@ -54,6 +54,7 @@ export const ECONOMY_CONFIG: EconomyConfigShape = {
     daily_3: 20,
     daily_7: 50,
     twelve_explorer: 25,
+    disciplined_play: 25,
   },
   legacyMigrationRate: 0.7,
   rewardedAdMultiplier: 2,

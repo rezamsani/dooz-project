@@ -13,8 +13,8 @@
     "semantic_hash": "7e9f14c2dde6b21cb0cac232abe2848a"
   },
   "android/app/capacitor.build.gradle": {
-    "mtime": 1796024605.5146658,
-    "seen": 1796024694.9786494,
+    "mtime": 1796028203.9030747,
+    "seen": 1796028273.5714934,
     "ast_hash": "6810f91dd0198aa0493b0ad4aa11777a",
     "semantic_hash": ""
   },
@@ -43,10 +43,10 @@
     "semantic_hash": "178383c41d2319a9aaa466549a56ef18"
   },
   "android/app/src/main/java/ir/dooz/game/MainActivity.java": {
-    "mtime": 1795936721.0457363,
-    "seen": 1795937724.8541899,
-    "ast_hash": "499042771e974455d9af054ab99b4818",
-    "semantic_hash": "499042771e974455d9af054ab99b4818"
+    "mtime": 1796025873.7502835,
+    "seen": 1796026803.6813855,
+    "ast_hash": "cb7f56e2123881d73b710fcbef9762d8",
+    "semantic_hash": ""
   },
   "android/app/src/standalone/java/ir/dooz/game/DoozBillingPlugin.java": {
     "mtime": 1795936721.0764816,
@@ -85,8 +85,8 @@
     "semantic_hash": "ca5f0fa0ea4c3997363777d8a2b6467b"
   },
   "android/capacitor.settings.gradle": {
-    "mtime": 1796024605.513618,
-    "seen": 1796024694.9786494,
+    "mtime": 1796028203.9020722,
+    "seen": 1796028273.5714934,
     "ast_hash": "0f53464d06f66dbd8e57349dd3dcffa0",
     "semantic_hash": ""
   },
@@ -207,9 +207,9 @@
     "semantic_hash": ""
   },
   "src/app/app.ts": {
-    "mtime": 1796024374.7639582,
-    "seen": 1796024694.9786494,
-    "ast_hash": "8caf63d2a5571950284628922ee2fd38",
+    "mtime": 1796027638.9709036,
+    "seen": 1796028273.5714934,
+    "ast_hash": "4e51786e0ac48fc3438624e28830e7e5",
     "semantic_hash": ""
   },
   "src/app/game/avatar.spec.ts": {
@@ -231,9 +231,9 @@
     "semantic_hash": ""
   },
   "src/app/game/coach-review.ts": {
-    "mtime": 1795968222.0,
-    "seen": 1796024694.9786494,
-    "ast_hash": "25b2e1b53a320e23c0b47c78b5c90e9c",
+    "mtime": 1796027094.8421907,
+    "seen": 1796028273.5714934,
+    "ast_hash": "a9661dc4cd50933a3bbb4cefb55acfcc",
     "semantic_hash": ""
   },
   "src/app/game/color-palette-picker.ts": {
@@ -261,9 +261,9 @@
     "semantic_hash": ""
   },
   "src/app/game/device-storage.ts": {
-    "mtime": 1795967852.0,
-    "seen": 1796024694.9786494,
-    "ast_hash": "e8c0c767fa0c2f41a553833b384b7fb0",
+    "mtime": 1796025759.8197918,
+    "seen": 1796026803.6813855,
+    "ast_hash": "20aacdadb3b699f338fe29f32b63b2a2",
     "semantic_hash": ""
   },
   "src/app/game/dooz-3d-stage.css": {
@@ -399,9 +399,9 @@
     "semantic_hash": ""
   },
   "src/app/game/player-journey.ts": {
-    "mtime": 1795967852.0,
-    "seen": 1796024694.9786494,
-    "ast_hash": "ee66c88a16a9a6856941c962b0d8f61a",
+    "mtime": 1796025832.0878212,
+    "seen": 1796026803.6813855,
+    "ast_hash": "06738319ce601ec85187b99a7e676d3d",
     "semantic_hash": ""
   },
   "src/app/game/player-profile.ts": {
@@ -453,9 +453,9 @@
     "semantic_hash": ""
   },
   "src/app/game/sound-fx.ts": {
-    "mtime": 1795967852.0,
-    "seen": 1796024694.9786494,
-    "ast_hash": "b0078ad5273536ca9cbe8e4702241bb2",
+    "mtime": 1796025766.189203,
+    "seen": 1796026803.6813855,
+    "ast_hash": "c47fcdea6bb89d597294d962a596badc",
     "semantic_hash": ""
   },
   "src/app/game/twelve-billing.spec.ts": {
@@ -477,9 +477,9 @@
     "semantic_hash": ""
   },
   "src/app/messages.ts": {
-    "mtime": 1795967852.0,
-    "seen": 1796024694.9786494,
-    "ast_hash": "7574d6d198753eda6ec320d991748566",
+    "mtime": 1796026445.1980863,
+    "seen": 1796026803.6813855,
+    "ast_hash": "decc2478a33a75cacb77d43f20cc78c8",
     "semantic_hash": ""
   },
   "src/app/runtime-config.spec.ts": {
@@ -606,9 +606,9 @@
     "semantic_hash": ""
   },
   "src/app/game/economy.config.ts": {
-    "mtime": 1795967852.0,
-    "seen": 1796024694.9786494,
-    "ast_hash": "b293007802dbd5df8ef6ae755f5f7f39",
+    "mtime": 1796025761.6850374,
+    "seen": 1796026803.6813855,
+    "ast_hash": "af91ed8e258b051bd6928c617628e9b2",
     "semantic_hash": ""
   },
   "src/app/game/economy.spec.ts": {
@@ -630,9 +630,9 @@
     "semantic_hash": ""
   },
   "src/app/game/store-panel.ts": {
-    "mtime": 1796024550.1980712,
-    "seen": 1796024694.9786494,
-    "ast_hash": "c0f57b608538d2245487304759990b99",
+    "mtime": 1796026118.0141275,
+    "seen": 1796026803.6813855,
+    "ast_hash": "cc4da2026ba249fda3f1d6264544dfdd",
     "semantic_hash": ""
   },
   "src/app/game/store.service.ts": {
@@ -672,9 +672,9 @@
     "semantic_hash": ""
   },
   "src/app/app.html": {
-    "mtime": 1796024384.34195,
-    "seen": 1796024694.9786494,
-    "ast_hash": "438567dbcbb85d5778f5df8aff18824a",
+    "mtime": 1796028051.8070836,
+    "seen": 1796028273.5714934,
+    "ast_hash": "4e328e3ed1a8e896f87ca766f26e0fd4",
     "semantic_hash": ""
   },
   "src/index.html": {
@@ -1077,6 +1077,66 @@
     "mtime": 1796019457.1134765,
     "seen": 1796024694.9786494,
     "ast_hash": "74258da9ce85d9bbe595b2cd0f336097",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/ir/dooz/game/PlayTimerNotifyPlugin.java": {
+    "mtime": 1796025872.35585,
+    "seen": 1796026803.6813855,
+    "ast_hash": "244112cfbf461b2b03f020735603b46d",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/ir/dooz/game/PlayTimerNotifyReceiver.java": {
+    "mtime": 1796025871.0263422,
+    "seen": 1796026803.6813855,
+    "ast_hash": "a96e56b94cb05dda13aeaf2914d6ef27",
+    "semantic_hash": ""
+  },
+  "src/app/game/play-session-summary.ts": {
+    "mtime": 1796025937.8488421,
+    "seen": 1796026803.6813855,
+    "ast_hash": "c5e2a74e7a861ebbeb4d877af2c434b9",
+    "semantic_hash": ""
+  },
+  "src/app/game/play-timer-modal.ts": {
+    "mtime": 1796026372.0046902,
+    "seen": 1796026803.6813855,
+    "ast_hash": "81b14699f3ce3ff1f7b46372130bcbd1",
+    "semantic_hash": ""
+  },
+  "src/app/game/play-timer-notifier.ts": {
+    "mtime": 1796025758.5131354,
+    "seen": 1796026803.6813855,
+    "ast_hash": "48a29fe1bfe987c7284094d605f38523",
+    "semantic_hash": ""
+  },
+  "src/app/game/play-timer-ring.ts": {
+    "mtime": 1796025931.2264142,
+    "seen": 1796026803.6813855,
+    "ast_hash": "6c2a5f4a73b6f45b05835bb36e77ea37",
+    "semantic_hash": ""
+  },
+  "src/app/game/play-timer.config.ts": {
+    "mtime": 1796025757.0603719,
+    "seen": 1796026803.6813855,
+    "ast_hash": "155867718f21673a4ed1d2cd01c02a26",
+    "semantic_hash": ""
+  },
+  "src/app/game/play-timer.service.ts": {
+    "mtime": 1796026521.9661527,
+    "seen": 1796026803.6813855,
+    "ast_hash": "b6ed3dd49d097a2fad1209589a2689a6",
+    "semantic_hash": ""
+  },
+  "src/app/game/play-timer.spec.ts": {
+    "mtime": 1796026523.705762,
+    "seen": 1796026803.6813855,
+    "ast_hash": "c37a2a0b4030b9f037eace44fd528d78",
+    "semantic_hash": ""
+  },
+  "src/app/game/match-extras-sheet.ts": {
+    "mtime": 1796027779.801746,
+    "seen": 1796028273.5714934,
+    "ast_hash": "ec86e71fc774fe27382240ec03d45ac1",
     "semantic_hash": ""
   }
 }
