@@ -893,6 +893,10 @@
                     <span class="pref-label"><app-dooz-icon name="stopwatch" />{{ 'زمان بازی' | t }}</span>
                     <button type="button" class="pref-btn" (click)="openPlayTimerModal()">{{ 'تنظیم زمان' | t }}</button>
                   </div>
+                  <div class="pref-row pref-danger-row">
+                    <span class="pref-label"><app-dooz-icon name="restart" />{{ 'شروع دوباره' | t }}</span>
+                    <button type="button" class="pref-danger-btn" (click)="resetConfirmOpen.set(true)">{{ 'بازنشانی امتیازها' | t }}</button>
+                  </div>
                   <div class="pref-ver">
                     <button type="button" (click)="onVersionSecretTap()">{{ 'دوز · نسخه ۱.۰' | t }}</button>
                   </div>
@@ -1775,6 +1779,40 @@
       </div>
       <div class="ux-sheet-body">
         <app-bot-roster [variant]="gameVariant()" (choose)="selectBot($event)" />
+      </div>
+    </section>
+  }
+
+  <!-- Reset Progress Two-Option Confirmation Modal -->
+  @if (resetConfirmOpen()) {
+    <div class="ux-sheet-backdrop" (click)="resetConfirmOpen.set(false)" aria-hidden="true"></div>
+    <section class="ux-sheet reset-sheet" role="dialog" aria-modal="true" [attr.aria-label]="'بازنشانی امتیازها و پیشرفت' | t">
+      <div class="ux-sheet-handle" aria-hidden="true"></div>
+      <div class="ux-sheet-head">
+        <h2>{{ 'شروع دوباره از اول' | t }}</h2>
+        <button type="button" class="icon-button" (click)="resetConfirmOpen.set(false)" [attr.aria-label]="'بستن' | t"><app-dooz-icon name="close" /></button>
+      </div>
+      <div class="ux-sheet-body space-y-3">
+        <p class="reset-desc">
+          {{ 'انتخاب کن چه بخش‌هایی به حالت اول برگردند. این کار قابل برگشت نیست؛ خرید نسخهٔ ۱۲ تایی همیشه محفوظ می‌ماند.' | t }}
+        </p>
+        <button type="button" class="reset-opt reset-opt-soft" (click)="resetStatsOnly()">
+          <span class="reset-opt-ico"><app-dooz-icon name="restart" /></span>
+          <span>
+            <strong>{{ 'فقط صفر کردن آمار برد و باخت' | t }}</strong>
+            <small>{{ 'تعداد برد، باخت، مساوی و فرم اخیر صفر می‌شود؛ سکه‌ها و آیتم‌ها حفظ می‌شوند.' | t }}</small>
+          </span>
+        </button>
+        <button type="button" class="reset-opt reset-opt-danger" (click)="resetFullProgress()">
+          <span class="reset-opt-ico"><app-dooz-icon name="trash" /></span>
+          <span>
+            <strong>{{ 'شروع کامل از صفر (همه چیز)' | t }}</strong>
+            <small>{{ 'آمار، تمام سکه‌ها، رکورد ربات‌ها، نشان‌ها و آیتم‌های خریده‌شده ریست می‌شوند.' | t }}</small>
+          </span>
+        </button>
+        <button type="button" class="reset-cancel" (click)="resetConfirmOpen.set(false)">
+          {{ 'انصراف' | t }}
+        </button>
       </div>
     </section>
   }

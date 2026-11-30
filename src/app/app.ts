@@ -193,6 +193,7 @@ export class App {
   readonly matchExtrasOpen = signal<boolean>(false);
   readonly appearanceSubTab = signal<'env' | 'piece' | 'board' | 'color'>('env');
   readonly profileSubTab = signal<'stats' | 'badges' | 'edit'>('stats');
+  readonly resetConfirmOpen = signal<boolean>(false);
   readonly navHistory = signal<readonly {
     tab: 'play' | 'store' | 'appearance' | 'stats' | 'daily' | 'history';
     appearanceSubTab: 'env' | 'piece' | 'board' | 'color';
@@ -897,7 +898,7 @@ export class App {
       const openSheet = document.querySelector<HTMLDialogElement>('.choice-panel[open]');
       if (openSheet) { openSheet.close(); return; }
     }
-    if (this.drawerOpen() || this.botSheetOpen() || this.matchExtrasOpen() || this.playTimerModalOpen()) this.closeAllSheets();
+    if (this.drawerOpen() || this.botSheetOpen() || this.matchExtrasOpen() || this.playTimerModalOpen() || this.resetConfirmOpen()) this.closeAllSheets();
     else if (this.storeService.previewItem()) this.storeService.stopPreview();
     else if (this.showHelp()) this.closeHelp();
     else if (this.replayActive()) this.exitReplay();
@@ -1086,6 +1087,26 @@ export class App {
     this.homeTab.set(tab);
   }
 
+  resetStatsOnly(): void {
+    this.soundFx.playClick();
+    this.playerStats.resetStats();
+    this.clearRoundHistory();
+    this.resetConfirmOpen.set(false);
+    this.profileSubTab.set('stats');
+  }
+
+  resetFullProgress(): void {
+    this.soundFx.playClick();
+    this.playerStats.resetStats();
+    this.clearRoundHistory();
+    this.journey.resetAll();
+    this.storeService.resetProgressForUser();
+    this.freshBadges.set([]);
+    this.lastBotReward.set(null);
+    this.resetConfirmOpen.set(false);
+    this.profileSubTab.set('stats');
+  }
+
   goBack(): void {
     const stack = this.navHistory();
     if (!stack.length) {
@@ -1238,6 +1259,7 @@ export class App {
 
   closePlayTimerModal(): void {
     this.playTimerModalOpen.set(false);
+    this.resetConfirmOpen.set(false);
   }
 
   extendSessionFromSummary(minutes: number): void {

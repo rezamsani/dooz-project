@@ -610,6 +610,15 @@ export class StoreService {
     this.coins.qaShiftDailyDateToYesterday();
   }
 
+  resetProgressForUser(): void {
+    this.stopPreview();
+    this.coins.qaResetWallet();
+    const fresh = initialStoreState(this.starterIds);
+    this.state.set(fresh);
+    this.persist(fresh);
+    this.sanitizeEquipped();
+  }
+
   qaResetAll(): void {
     this.twelveBilling.setQaOverride(false);
     this.qaUnlocked.set(false);

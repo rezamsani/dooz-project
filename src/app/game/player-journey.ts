@@ -122,6 +122,13 @@ export class PlayerJourney {
     return this.store.isBotUnlocked(variant, id);
   }
 
+  resetAll(): void {
+    this.lastReward.set(null);
+    const fresh = initial();
+    this.state.set(fresh);
+    this.save();
+  }
+
   selectBot(id: BotId, variant: GameVariant = 'THREE'): boolean {
     if (!this.isUnlocked(id, variant)) return false;
     this.state.update((s) => ({ ...s, selected: id }));

@@ -194,3 +194,18 @@ html,body,.dooz-app{max-width:100%;overflow-x:clip}
   .brand-mark{padding:4px 7px}
   .app-main{padding-inline:12px!important}
 }
+
+/* Reset Progress Trigger & 2-Option Modal */
+.pref-danger-row .pref-label app-dooz-icon{color:var(--danger)}
+.pref-danger-btn{min-height:36px;padding:0 13px;border-radius:999px;background:color-mix(in srgb,var(--danger) 12%,transparent);color:var(--danger);font-size:11.5px;font-weight:800}
+.reset-desc{margin:0;font-size:12px;line-height:1.85;color:var(--muted)}
+.reset-opt{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:11px;width:100%;padding:12px;border-radius:16px;text-align:start;background:var(--surface);border:1.5px solid var(--line);box-shadow:var(--shadow);transition:transform .14s,border-color .15s}
+.reset-opt:active{transform:scale(.98)}
+.reset-opt strong{display:block;font-size:13px;font-weight:850;color:var(--ink)}
+.reset-opt small{display:block;font-size:11px;line-height:1.6;color:var(--muted);margin-top:2px}
+.reset-opt-ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.reset-opt-soft .reset-opt-ico{background:var(--soft);color:var(--accent)}
+.reset-opt-danger{border-color:color-mix(in srgb,var(--danger) 35%,var(--line))}
+.reset-opt-danger strong{color:var(--danger)}
+.reset-opt-danger .reset-opt-ico{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)}
+.reset-cancel{width:100%;min-height:44px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:12.5px;font-weight:800}
