@@ -855,8 +855,15 @@ export class App {
       const onVis = () => {
         this.zone.run(() => this.playTimer.handleAppStateChange(!document.hidden));
       };
+      const onPageHide = () => {
+        this.zone.run(() => this.playTimer.handleAppStateChange(false));
+      };
       document.addEventListener('visibilitychange', onVis);
-      this.destroyRef.onDestroy(() => document.removeEventListener('visibilitychange', onVis));
+      window.addEventListener('pagehide', onPageHide);
+      this.destroyRef.onDestroy(() => {
+        document.removeEventListener('visibilitychange', onVis);
+        window.removeEventListener('pagehide', onPageHide);
+      });
     }
 
     this.destroyRef.onDestroy(() => {

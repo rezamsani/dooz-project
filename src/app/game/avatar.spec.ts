@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { gravatarUrl, hashGravatarEmail, isSafeCustomAvatarDataUrl, normalizeAvatar } from './avatar';
+import { gravatarUrl, hashGravatarEmail, isSafeCustomAvatarDataUrl, normalizeAvatar, PACK_CARTOON_AVATARS, cartoonAvatarUrl } from './avatar';
 import { DeviceStorage } from './device-storage';
 import { PlayerAvatarComponent } from './player-avatar';
 import { PlayerProfile } from './player-profile';
@@ -67,5 +67,21 @@ describe('player avatars', () => {
     profile.useCartoon('sunny');
     expect(profile.customPhoto()).toBeNull();
     expect(storage.getItem('dooz_custom_avatar_v1')).toBeNull();
+  });
+
+  it('renders all 100 pack SVG avatars cleanly with valid XML (no broken template tokens)', () => {
+    expect(PACK_CARTOON_AVATARS.length).toBe(100);
+    const parser = typeof DOMParser !== 'undefined' ? new DOMParser() : null;
+    for (const id of PACK_CARTOON_AVATARS) {
+      const uri = cartoonAvatarUrl(id);
+      expect(uri.startsWith('data:image/svg+xml;charset=utf-8,')).toBe(true);
+      const xml = decodeURIComponent(uri.slice('data:image/svg+xml;charset=utf-8,'.length));
+      expect(xml).not.toContain('${');
+      expect(xml).toContain('</svg>');
+      if (parser) {
+        const doc = parser.parseFromString(xml, 'image/svg+xml');
+        expect(doc.querySelector('parsererror')).toBeNull();
+      }
+    }
   });
 });

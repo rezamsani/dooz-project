@@ -171,7 +171,9 @@ export class StoreService {
     }
     const avatarItem = this.catalog.byAsset('avatar', this.profile.avatar().cartoon);
     if (!avatarItem || !this.isOwned(avatarItem.id)) {
+      const custom = this.profile.customPhoto();
       this.profile.useCartoon('mint');
+      if (custom) this.profile.useCustomPhoto(custom);
     }
   }
 

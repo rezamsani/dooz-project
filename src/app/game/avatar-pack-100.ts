@@ -38,7 +38,7 @@ const SVG_CACHE = new Map<string, string>();
 export function getAvatarPackEntry(id: string): AvatarPackEntry | undefined {
 return PACK_MAP.get(id);
 }
-const LR='${LR}',LJ='${LJ}',FN='${FN}';
+const LR = 'stroke-linecap="round"', LJ = 'stroke-linejoin="round"', FN = 'fill="none"';
 function renderHairBack(hair: string, color: string): string {
 switch (hair) {
 case 'long_blonde':

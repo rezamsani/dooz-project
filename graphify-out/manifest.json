@@ -13,8 +13,8 @@
     "semantic_hash": "7e9f14c2dde6b21cb0cac232abe2848a"
   },
   "android/app/capacitor.build.gradle": {
-    "mtime": 1796028203.9030747,
-    "seen": 1796028273.5714934,
+    "mtime": 1796030612.2413583,
+    "seen": 1796030941.942154,
     "ast_hash": "6810f91dd0198aa0493b0ad4aa11777a",
     "semantic_hash": ""
   },
@@ -85,8 +85,8 @@
     "semantic_hash": "ca5f0fa0ea4c3997363777d8a2b6467b"
   },
   "android/capacitor.settings.gradle": {
-    "mtime": 1796028203.9020722,
-    "seen": 1796028273.5714934,
+    "mtime": 1796030612.2413583,
+    "seen": 1796030941.942154,
     "ast_hash": "0f53464d06f66dbd8e57349dd3dcffa0",
     "semantic_hash": ""
   },
@@ -207,15 +207,15 @@
     "semantic_hash": ""
   },
   "src/app/app.ts": {
-    "mtime": 1796029490.967839,
-    "seen": 1796029759.703136,
-    "ast_hash": "2c39db8af6b825318e133eb7d62bca58",
+    "mtime": 1796030828.8739545,
+    "seen": 1796030941.942154,
+    "ast_hash": "9c094563814e288db15bad81559e9e7f",
     "semantic_hash": ""
   },
   "src/app/game/avatar.spec.ts": {
-    "mtime": 1796029565.037789,
-    "seen": 1796029759.703136,
-    "ast_hash": "a95a1d6dd1f31d07ca88757617500eb6",
+    "mtime": 1796030356.8085432,
+    "seen": 1796030597.9436772,
+    "ast_hash": "9e875f940189e7750a6fbd8d2afe72fd",
     "semantic_hash": ""
   },
   "src/app/game/avatar.ts": {
@@ -636,9 +636,9 @@
     "semantic_hash": ""
   },
   "src/app/game/store.service.ts": {
-    "mtime": 1796029475.1797755,
-    "seen": 1796029759.703136,
-    "ast_hash": "1d29ed44a52d82ba9173162a0a2685c6",
+    "mtime": 1796030827.3584435,
+    "seen": 1796030941.942154,
+    "ast_hash": "d0e7be60b4598a8c7fc8b37e8929f16d",
     "semantic_hash": ""
   },
   "AGENTS.md": {
@@ -1062,9 +1062,9 @@
     "semantic_hash": ""
   },
   "src/app/game/avatar-pack-100.ts": {
-    "mtime": 1796008778.0,
-    "seen": 1796024694.9786494,
-    "ast_hash": "30be94f139083cd8e31c66190510958e",
+    "mtime": 1796030311.1958742,
+    "seen": 1796030597.9436772,
+    "ast_hash": "16b11b1204aec9d279efb1c59c701796",
     "semantic_hash": ""
   },
   "src/app/ui/ad-slot.ts": {
