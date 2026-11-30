@@ -89,12 +89,10 @@ import { StoreService } from './store.service';
     .bar-fill { height: 100%; border-radius: 999px; background: var(--grad); transition: width .3s ease; }
 
     .bots {
-      display: flex; gap: 9px; overflow-x: auto; padding: 2px 2px 6px;
-      scroll-snap-type: x mandatory; scrollbar-width: none;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px;
+      padding: 2px 2px 6px;
     }
-    .bots::-webkit-scrollbar { display: none; }
     .bot-card {
-      flex: 0 0 156px; scroll-snap-align: start;
       display: flex; flex-direction: column; align-items: stretch; gap: 5px;
       min-width: 0; padding: 10px; border: 2px solid transparent; border-radius: 18px;
       text-align: start; background: var(--surface); color: var(--ink); box-shadow: var(--shadow);
