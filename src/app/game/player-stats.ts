@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { CoinService } from './coin.service';
 import { normalizeHex } from './color-palette';
 import { DeviceStorage } from './device-storage';
 import { PlayerRecord, MatchOutcome, emptyRecord, restoreRecord } from './player-score';
@@ -31,6 +32,14 @@ const AI_STARTER_KEY = 'dooz_ai_starter_v1';
 export class PlayerStats {
   private readonly platformId = inject(PLATFORM_ID);
   readonly storage = inject(DeviceStorage);
+  private readonly coins = inject(CoinService);
+
+  private preSandbox: {
+    stats: PersistentStats;
+    boardTheme: BoardTheme;
+    pieceStyle: PieceStyle;
+    environment: EnvironmentTheme;
+  } | null = null;
 
   readonly stats = signal<PersistentStats>(emptyRecord());
   readonly boardTheme = signal<BoardTheme>('navy');
@@ -71,6 +80,24 @@ export class PlayerStats {
       this.loadFromStorage();
       this.applyColorModeClass(this.colorMode());
     }
+    this.coins.registerSandboxParticipant(
+      () => {
+        this.preSandbox = {
+          stats: this.stats(),
+          boardTheme: this.boardTheme(),
+          pieceStyle: this.pieceStyle(),
+          environment: this.environment(),
+        };
+      },
+      () => {
+        if (!this.preSandbox) return;
+        this.stats.set(this.preSandbox.stats);
+        this.boardTheme.set(this.preSandbox.boardTheme);
+        this.pieceStyle.set(this.preSandbox.pieceStyle);
+        this.environment.set(this.preSandbox.environment);
+        this.preSandbox = null;
+      },
+    );
   }
 
   setBoardTheme(theme: BoardTheme): void {
@@ -210,7 +237,7 @@ export class PlayerStats {
   }
 
   private writeStorage(key: string, value: string): void {
-    if (!isPlatformBrowser(this.platformId)) return;
+    if (!isPlatformBrowser(this.platformId) || this.coins.sandboxActive()) return;
     try {
       this.storage.setItem(key, value);
     } catch {
@@ -282,7 +309,7 @@ export class PlayerStats {
   }
 
   private persistStats(stats: PersistentStats): void {
-    if (!isPlatformBrowser(this.platformId)) return;
+    if (!isPlatformBrowser(this.platformId) || this.coins.sandboxActive()) return;
     try {
       this.storage.setItem(STATS_KEY, JSON.stringify(stats));
     } catch {

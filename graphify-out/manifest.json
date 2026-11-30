@@ -207,9 +207,9 @@
     "semantic_hash": ""
   },
   "src/app/app.ts": {
-    "mtime": 1796030828.8739545,
-    "seen": 1796030941.942154,
-    "ast_hash": "9c094563814e288db15bad81559e9e7f",
+    "mtime": 1796031324.8578055,
+    "seen": 1796031391.7323375,
+    "ast_hash": "f2780f687e03317f5e63914f1eb0c610",
     "semantic_hash": ""
   },
   "src/app/game/avatar.spec.ts": {
@@ -399,9 +399,9 @@
     "semantic_hash": ""
   },
   "src/app/game/player-journey.ts": {
-    "mtime": 1796025832.0878212,
-    "seen": 1796026803.6813855,
-    "ast_hash": "06738319ce601ec85187b99a7e676d3d",
+    "mtime": 1796031191.3735907,
+    "seen": 1796031391.7323375,
+    "ast_hash": "0a70b08e75a6a7e9d33dc1c1b0b03bea",
     "semantic_hash": ""
   },
   "src/app/game/player-profile.ts": {
@@ -423,9 +423,9 @@
     "semantic_hash": ""
   },
   "src/app/game/player-stats.ts": {
-    "mtime": 1795967852.0,
-    "seen": 1796024694.9786494,
-    "ast_hash": "4a83c4bb90b2e569945cd844945d2147",
+    "mtime": 1796031184.1928964,
+    "seen": 1796031391.7323375,
+    "ast_hash": "5690969d15ba11914b89ac9f2bfeaf77",
     "semantic_hash": ""
   },
   "src/app/game/profile-panel.ts": {
@@ -600,9 +600,9 @@
     "ast_empty": true
   },
   "src/app/game/coin.service.ts": {
-    "mtime": 1795971850.0,
-    "seen": 1796024694.9786494,
-    "ast_hash": "e1268bfc7c2a632512d46b631fa3b7ad",
+    "mtime": 1796031294.498721,
+    "seen": 1796031391.7323375,
+    "ast_hash": "5637bbdaa0fcfd9cd9b52c1205eab9b0",
     "semantic_hash": ""
   },
   "src/app/game/economy.config.ts": {
@@ -612,9 +612,9 @@
     "semantic_hash": ""
   },
   "src/app/game/economy.spec.ts": {
-    "mtime": 1796024553.1764648,
-    "seen": 1796024694.9786494,
-    "ast_hash": "258380ddf6380b6b8e0a4a3078a04c02",
+    "mtime": 1796031296.908931,
+    "seen": 1796031391.7323375,
+    "ast_hash": "dac7fc5991e89a43f9bf791b5ee6ba1a",
     "semantic_hash": ""
   },
   "src/app/game/item-catalog.ts": {
@@ -636,9 +636,9 @@
     "semantic_hash": ""
   },
   "src/app/game/store.service.ts": {
-    "mtime": 1796030827.3584435,
-    "seen": 1796030941.942154,
-    "ast_hash": "d0e7be60b4598a8c7fc8b37e8929f16d",
+    "mtime": 1796031204.5876586,
+    "seen": 1796031391.7323375,
+    "ast_hash": "61f213d353e9f0cb84f167dbd27b1aea",
     "semantic_hash": ""
   },
   "AGENTS.md": {

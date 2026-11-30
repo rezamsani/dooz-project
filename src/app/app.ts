@@ -2462,15 +2462,19 @@ export class App {
     };
     this.recentRounds.update((list) => {
       const next = [record, ...list].slice(0, 50);
-      this.playerStats.storage.setItem('dooz_recent_rounds_v1', JSON.stringify(next));
+      if (!this.storeService.qaUnlocked()) {
+        this.playerStats.storage.setItem('dooz_recent_rounds_v1', JSON.stringify(next));
+      }
       return next;
     });
-    this.playerStats.storage.appendLog?.('match', `${record.variant}:${record.mode}:${record.winner}`, {
-      moves: record.moves,
-      difficulty: record.difficulty,
-      rule: record.rule,
-      earnedCoins: this.roundCoins(),
-    });
+    if (!this.storeService.qaUnlocked()) {
+      this.playerStats.storage.appendLog?.('match', `${record.variant}:${record.mode}:${record.winner}`, {
+        moves: record.moves,
+        difficulty: record.difficulty,
+        rule: record.rule,
+        earnedCoins: this.roundCoins(),
+      });
+    }
   }
 
   private resetTurnTimer(): void {

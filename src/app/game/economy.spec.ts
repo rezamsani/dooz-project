@@ -285,4 +285,61 @@ describe('Game Economy, Stars, Store & Conditional Locks', () => {
     expect(coins.balance()).toBe(0);
     expect(store.isOwned('board:imperial_palace')).toBe(false);
   });
+
+  it('isolates QA test coins, unlocks, and stats from real persisted user progress on exit or reload', () => {
+    const store = TestBed.inject(StoreService);
+    const coins = TestBed.inject(CoinService);
+    const stats = TestBed.inject(PlayerStats);
+    const billing = TestBed.inject(TwelveBilling);
+
+    // Real user progress before QA mode
+    coins.credit(45, 'real-play');
+    stats.recordMatchOutcome('WIN', 'real-match-1');
+    expect(coins.balance()).toBe(45);
+    expect(stats.stats().wins).toBe(1);
+
+    // Enter QA mode and grant massive test state + equip test cosmetic + record test win
+    expect(store.unlockQa('dooz77')).toBe(true);
+    store.qaUnlockAllForTest();
+    expect(coins.balance()).toBeGreaterThanOrEqual(5045);
+    expect(billing.canPlay()).toBe(true);
+    expect(store.isOwned('board:imperial_palace')).toBe(true);
+    store.equipItem('board:imperial_palace');
+    expect(stats.boardTheme()).toBe('imperial_palace');
+    stats.recordMatchOutcome('WIN', 'qa-test-match');
+    expect(stats.stats().wins).toBe(2);
+
+    // Exiting QA mode restores exact pre-QA balance, cosmetics, unlocks, and stats
+    store.lockQa();
+    expect(store.qaUnlocked()).toBe(false);
+    expect(billing.canPlay()).toBe(false);
+    expect(coins.balance()).toBe(45);
+    expect(store.isOwned('board:imperial_palace')).toBe(false);
+    expect(stats.boardTheme()).toBe('navy');
+    expect(stats.stats().wins).toBe(1);
+
+    // Reloading from storage (simulating abrupt close during QA mode) still keeps ONLY real state
+    store.unlockQa('dooz77');
+    store.qaUnlockAllForTest();
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: DeviceStorage,
+          useValue: {
+            canReadStats: () => true,
+            getItem: (k: string) => mem.get(k) ?? null,
+            setItem: (k: string, v: string) => mem.set(k, v),
+            removeItem: (k: string) => mem.delete(k),
+          },
+        },
+      ],
+    });
+    const reloadedCoins = TestBed.inject(CoinService);
+    const reloadedStore = TestBed.inject(StoreService);
+    const reloadedStats = TestBed.inject(PlayerStats);
+    expect(reloadedCoins.balance()).toBe(45);
+    expect(reloadedStore.isOwned('board:imperial_palace')).toBe(false);
+    expect(reloadedStats.stats().wins).toBe(1);
+  });
 });

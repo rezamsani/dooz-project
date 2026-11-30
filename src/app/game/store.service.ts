@@ -112,6 +112,13 @@ export class StoreService {
   readonly qaPromptOpen = signal<boolean>(false);
   readonly qaSheetOpen = signal<boolean>(false);
 
+  private preSandboxStore: StoreProgressState | null = null;
+  private preSandboxProfile: {
+    cartoon: CartoonAvatar;
+    gravatarHash: string | null;
+    customPhoto: string | null;
+  } | null = null;
+
   readonly collectionProgress = computed(() => {
     const owned = new Set(this.state().ownedIds);
     const items = this.catalog.items;
@@ -495,6 +502,14 @@ export class StoreService {
 
   unlockQa(code: string): boolean {
     if (hashQaPass(code) !== QA_PASS_HASH) return false;
+    if (!this.qaUnlocked()) {
+      this.preSandboxStore = this.state();
+      this.preSandboxProfile = {
+        ...this.profile.avatar(),
+        customPhoto: this.profile.customPhoto(),
+      };
+      this.coins.enterSandbox();
+    }
     this.qaUnlocked.set(true);
     this.qaPromptOpen.set(false);
     this.qaSheetOpen.set(true);
@@ -506,6 +521,19 @@ export class StoreService {
     this.qaPromptOpen.set(false);
     this.qaSheetOpen.set(false);
     this.twelveBilling.setQaOverride(false);
+    this.stopPreview();
+    if (this.preSandboxStore) {
+      this.state.set(this.preSandboxStore);
+      this.preSandboxStore = null;
+    }
+    this.coins.exitSandbox(true);
+    if (this.preSandboxProfile) {
+      const prev = this.preSandboxProfile;
+      this.preSandboxProfile = null;
+      this.profile.useCartoon(prev.cartoon);
+      if (prev.customPhoto) this.profile.useCustomPhoto(prev.customPhoto);
+    }
+    this.sanitizeEquipped();
   }
 
   qaUnlockAllForTest(): void {
@@ -587,6 +615,9 @@ export class StoreService {
     this.qaUnlocked.set(false);
     this.qaPromptOpen.set(false);
     this.qaSheetOpen.set(false);
+    this.preSandboxStore = null;
+    this.preSandboxProfile = null;
+    this.coins.exitSandbox(false);
     this.stopPreview();
     this.coins.qaResetWallet();
     const fresh = initialStoreState(this.starterIds);
@@ -596,7 +627,7 @@ export class StoreService {
   }
 
   private persist(state: StoreProgressState): void {
-    if (!isPlatformBrowser(this.platformId)) return;
+    if (!isPlatformBrowser(this.platformId) || this.qaUnlocked()) return;
     this.storage.setItem(STORE_KEY, JSON.stringify(state));
   }
 }

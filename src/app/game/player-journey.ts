@@ -61,8 +61,20 @@ export class PlayerJourney {
   readonly bot = computed(() => BOTS.find((b) => b.id === this.state().selected) ?? BOTS[0]);
   readonly streak = computed(() => this.streakAt(tehranDay()));
   readonly lastReward = signal<BotWinRewardResult | null>(null);
+  private preSandboxJourney: Journey | null = null;
 
   constructor() {
+    this.coins.registerSandboxParticipant(
+      () => {
+        this.preSandboxJourney = this.state();
+      },
+      () => {
+        if (this.preSandboxJourney) {
+          this.state.set(this.preSandboxJourney);
+          this.preSandboxJourney = null;
+        }
+      },
+    );
     try {
       const raw = JSON.parse(this.storage.getItem(KEY) ?? 'null');
       if (raw && typeof raw === 'object') {
@@ -225,6 +237,7 @@ export class PlayerJourney {
   }
 
   private save(): void {
+    if (this.coins.sandboxActive()) return;
     this.storage.setItem(KEY, JSON.stringify(this.state()));
   }
 }

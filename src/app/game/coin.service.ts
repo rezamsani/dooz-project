@@ -95,7 +95,11 @@ export class CoinService {
 
   readonly wallet = signal<CoinWalletState>(emptyWallet());
   readonly tamperDetected = signal<boolean>(false);
+  readonly sandboxActive = signal<boolean>(false);
   readonly balance = computed(() => this.wallet().balance);
+
+  private preSandboxWallet: CoinWalletState | null = null;
+  private readonly sandboxHooks = new Set<{ onEnter: () => void; onExit: () => void }>();
 
   readonly today = signal<string>(tehranDay());
   readonly canClaimDaily = computed(() => {
@@ -124,6 +128,29 @@ export class CoinService {
         if (day !== this.today()) this.today.set(day);
       }, 60_000);
       inject(DestroyRef).onDestroy(() => clearInterval(timer));
+    }
+  }
+
+  registerSandboxParticipant(onEnter: () => void, onExit: () => void): void {
+    this.sandboxHooks.add({ onEnter, onExit });
+  }
+
+  enterSandbox(): void {
+    if (this.sandboxActive()) return;
+    this.preSandboxWallet = this.wallet();
+    this.sandboxActive.set(true);
+    for (const hook of this.sandboxHooks) hook.onEnter();
+  }
+
+  exitSandbox(restore = true): void {
+    if (!this.sandboxActive()) return;
+    this.sandboxActive.set(false);
+    if (restore && this.preSandboxWallet) {
+      this.wallet.set(this.preSandboxWallet);
+    }
+    this.preSandboxWallet = null;
+    if (restore) {
+      for (const hook of this.sandboxHooks) hook.onExit();
     }
   }
 
@@ -297,7 +324,7 @@ export class CoinService {
   }
 
   private persist(state: CoinWalletState): void {
-    if (!isPlatformBrowser(this.platformId)) return;
+    if (!isPlatformBrowser(this.platformId) || this.sandboxActive()) return;
     this.storage.setItem(WALLET_KEY, JSON.stringify(state));
   }
 }
