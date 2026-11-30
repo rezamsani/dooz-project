@@ -54,6 +54,17 @@ export function gravatarUrl(hash: string | null): string | null {
   return hash && /^[a-f0-9]{64}$/.test(hash) ? `https://www.gravatar.com/avatar/${hash}?s=160&d=404&r=g` : null;
 }
 
+export const MAX_CUSTOM_AVATAR_BYTES = 180_000;
+
+export function isSafeCustomAvatarDataUrl(raw: unknown): raw is string {
+  return (
+    typeof raw === 'string' &&
+    raw.length > 0 &&
+    raw.length <= MAX_CUSTOM_AVATAR_BYTES &&
+    /^data:image\/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(raw)
+  );
+}
+
 // SHA-256 also works on HTTP LAN previews where Web Crypto is unavailable.
 // This identifier is only for avatar lookup, never for password storage.
 export function hashGravatarEmail(email: string): string {

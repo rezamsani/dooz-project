@@ -386,7 +386,7 @@ export class StoreService {
 
   isEquipped(item: StoreItem): boolean {
     if (item.category === 'avatar') {
-      return !this.profile.avatar().gravatarHash && this.profile.avatar().cartoon === item.assetId;
+      return !this.profile.customPhoto() && !this.profile.avatar().gravatarHash && this.profile.avatar().cartoon === item.assetId;
     }
     if (item.category === 'piece') return this.stats.pieceStyle() === item.assetId;
     return this.stats.boardTheme() === item.assetId;

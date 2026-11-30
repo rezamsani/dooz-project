@@ -1604,6 +1604,12 @@ export class App {
     return this.gameMode() === 'AI' && player !== this.humanSymbol() ? this.difficulty() : null;
   }
 
+  customPhotoForPlayer(player: Player): string | null {
+    if (this.isOnlineMode() || this.storeService.trialModeActive()) return null;
+    const isLocalProfilePlayer = this.gameMode() === 'AI' ? player === this.humanSymbol() : player === 'X';
+    return isLocalProfilePlayer ? this.profile.customPhoto() : null;
+  }
+
   async copyRoomCode(): Promise<void> {
     const code = this.isLanMode() ? this.onlineClient.localInvite() : this.onlineRoom()?.code;
     if (!code || !isPlatformBrowser(this.platformId)) return;

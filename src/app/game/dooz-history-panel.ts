@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslatePipe } from '../i18n';
 import { AdSlotComponent } from '../ui/ad-slot';
 import { DoozIcon, DoozIconName } from '../ui/dooz-icon';
@@ -81,10 +81,12 @@ const VARIANT_EVOLUTION: readonly VariantEvolution[] = [
   imports: [TranslatePipe, DoozIcon, AdSlotComponent],
   template: `
     <section class="history-panel animate-panel-in" [attr.aria-label]="'تاریخچهٔ بازی دوز' | t">
-      <button class="back" type="button" (click)="back.emit()">
-        <app-dooz-icon name="arrow" class="rtl:rotate-180" />
-        <span>{{ 'برگشت به بازی' | t }}</span>
-      </button>
+      @if (showBack()) {
+        <button class="back" type="button" (click)="back.emit()">
+          <app-dooz-icon name="arrow" class="rtl:rotate-180" />
+          <span>{{ 'برگشت به بازی' | t }}</span>
+        </button>
+      }
 
       <div class="heading-card">
         <span class="eyebrow">{{ 'از سنگ‌نگاره‌های باستانی تا امروز' | t }}</span>
@@ -223,6 +225,7 @@ const VARIANT_EVOLUTION: readonly VariantEvolution[] = [
   `,
 })
 export class DoozHistoryPanel {
+  readonly showBack = input<boolean>(false);
   readonly back = output<void>();
   readonly playVariant = output<GameVariant>();
 

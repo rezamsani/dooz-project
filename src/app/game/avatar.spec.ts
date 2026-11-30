@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { gravatarUrl, hashGravatarEmail, normalizeAvatar } from './avatar';
+import { gravatarUrl, hashGravatarEmail, isSafeCustomAvatarDataUrl, normalizeAvatar } from './avatar';
 import { DeviceStorage } from './device-storage';
 import { PlayerAvatarComponent } from './player-avatar';
 import { PlayerProfile } from './player-profile';
@@ -43,5 +43,29 @@ describe('player avatars', () => {
     profile.useCartoon('lilac');
     expect(profile.avatar()).toEqual({cartoon:'lilac',gravatarHash:null});
     expect(profile.name()).toBe('بازیکن');
+  });
+
+  it('validates, stores, displays, and clears a custom uploaded avatar photo', () => {
+    const sampleDataUrl = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+    expect(isSafeCustomAvatarDataUrl(sampleDataUrl)).toBe(true);
+    expect(isSafeCustomAvatarDataUrl('data:image/svg+xml;base64,PHN2Zz4=')).toBe(false);
+    expect(isSafeCustomAvatarDataUrl('https://evil.example/a.png')).toBe(false);
+
+    const storage = TestBed.inject(DeviceStorage);
+    const profile = TestBed.inject(PlayerProfile);
+    expect(profile.useCustomPhoto(sampleDataUrl)).toBe(true);
+    expect(profile.customPhoto()).toBe(sampleDataUrl);
+    expect(storage.getItem('dooz_custom_avatar_v1')).toBe(sampleDataUrl);
+
+    const fixture = TestBed.createComponent(PlayerAvatarComponent);
+    fixture.componentRef.setInput('avatar', { cartoon: 'mint', gravatarHash: 'a'.repeat(64) });
+    fixture.componentRef.setInput('customPhoto', profile.customPhoto());
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('img').getAttribute('src')).toBe(sampleDataUrl);
+    expect(fixture.nativeElement.querySelector('.remote')).toBeNull();
+
+    profile.useCartoon('sunny');
+    expect(profile.customPhoto()).toBeNull();
+    expect(storage.getItem('dooz_custom_avatar_v1')).toBeNull();
   });
 });

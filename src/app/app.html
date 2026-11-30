@@ -54,7 +54,7 @@
         }
         @if (gameState() === 'TITLE_MENU') {
           <button class="coin-chip" type="button" (click)="openHomeTab('store')" [attr.aria-label]="'فروشگاه' | t"><app-dooz-icon name="coin" /><span class="tabular-nums">{{ formatNumber(coinService.balance()) }}</span></button>
-          <button class="icon-button avatar-button" type="button" (click)="openHomeTab('stats')" [attr.aria-label]="'پروفایل من' | t"><app-player-avatar [avatar]="profile.avatar()" [label]="'عکس پروفایل شما' | t" /></button>
+          <button class="icon-button avatar-button" type="button" (click)="openHomeTab('stats')" [attr.aria-label]="'پروفایل من' | t"><app-player-avatar [avatar]="profile.avatar()" [customPhoto]="profile.customPhoto()" [label]="'عکس پروفایل شما' | t" /></button>
         } @else {
           <button class="icon-button" type="button" (click)="toggleColorMode()" [attr.aria-label]="playerStats.colorMode() === 'dark' ? ('ظاهر روشن' | t) : ('ظاهر تیره' | t)"><app-dooz-icon [name]="playerStats.colorMode() === 'dark' ? 'day' : 'night'" /></button>
           <button class="icon-button" type="button" (click)="openHelp()" [attr.aria-label]="'راهنمای بازی' | t"><app-dooz-icon name="help" /></button>
@@ -67,7 +67,7 @@
     <div class="drawer-scrim" (click)="drawerOpen.set(false)" aria-hidden="true"></div>
     <aside class="drawer" role="dialog" aria-modal="true" [attr.aria-label]="'منو' | t">
       <div class="drawer-profile">
-        <app-player-avatar class="drawer-avatar" [avatar]="profile.avatar()" [label]="'عکس پروفایل شما' | t" />
+        <app-player-avatar class="drawer-avatar" [avatar]="profile.avatar()" [customPhoto]="profile.customPhoto()" [label]="'عکس پروفایل شما' | t" />
         <div class="drawer-who"><strong>{{ profile.name() || ('پروفایل من' | t) }}</strong><span class="coin-line"><app-dooz-icon name="coin" /><span class="tabular-nums">{{ formatNumber(coinService.balance()) }}</span></span></div>
         <button class="icon-button drawer-close" type="button" (click)="drawerOpen.set(false)" [attr.aria-label]="'بستن' | t"><app-dooz-icon name="close" /></button>
       </div>
@@ -1012,9 +1012,9 @@
 
           @if (!isFullscreenPlay()) {
             <div class="match-players" [attr.aria-label]="'نتایج و نوبت بازیکن‌ها' | t">
-              <div [class.current]="activeTurn() === 'X' && gameState() === 'PLAYING'"><app-player-avatar [avatar]="avatarForPlayer('X')" [robot]="robotForPlayer('X')" [label]="playerXLabel()" /><span><strong>{{ playerXLabel() }}</strong><small>{{ '{0} برد' | t: [formatNumber(displayScores().X)] }} @if (isMorrisVariant()) { {{ '· {0} در دست' | t: [formatNumber(trayXInHand())] }} }</small></span></div>
+              <div [class.current]="activeTurn() === 'X' && gameState() === 'PLAYING'"><app-player-avatar [avatar]="avatarForPlayer('X')" [customPhoto]="customPhotoForPlayer('X')" [robot]="robotForPlayer('X')" [label]="playerXLabel()" /><span><strong>{{ playerXLabel() }}</strong><small>{{ '{0} برد' | t: [formatNumber(displayScores().X)] }} @if (isMorrisVariant()) { {{ '· {0} در دست' | t: [formatNumber(trayXInHand())] }} }</small></span></div>
               <span class="match-versus">{{ '{0} مساوی' | t: [formatNumber(displayScores().draws)] }}</span>
-              <div [class.current]="activeTurn() === 'O' && gameState() === 'PLAYING'"><app-player-avatar [avatar]="avatarForPlayer('O')" [robot]="robotForPlayer('O')" [label]="playerOLabel()" /><span><strong>{{ playerOLabel() }}</strong><small>{{ '{0} برد' | t: [formatNumber(displayScores().O)] }} @if (isMorrisVariant()) { {{ '· {0} در دست' | t: [formatNumber(trayOInHand())] }} }</small></span></div>
+              <div [class.current]="activeTurn() === 'O' && gameState() === 'PLAYING'"><app-player-avatar [avatar]="avatarForPlayer('O')" [customPhoto]="customPhotoForPlayer('O')" [robot]="robotForPlayer('O')" [label]="playerOLabel()" /><span><strong>{{ playerOLabel() }}</strong><small>{{ '{0} برد' | t: [formatNumber(displayScores().O)] }} @if (isMorrisVariant()) { {{ '· {0} در دست' | t: [formatNumber(trayOInHand())] }} }</small></span></div>
             </div>
           }
           <!-- Turn / Result Status Header + Turn Clock + Quick Fullscreen Trigger -->

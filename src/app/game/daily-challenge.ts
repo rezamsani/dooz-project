@@ -1,5 +1,5 @@
 import { I18n, TranslatePipe } from '../i18n';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { DoozBoard } from './dooz-board';
 import { PlayerJourney } from './player-journey';
@@ -18,10 +18,12 @@ import { DoozIcon } from '../ui/dooz-icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="challenge animate-panel-in">
-      <button class="back" type="button" (click)="back.emit()">
-        <app-dooz-icon name="arrow" class="rtl:rotate-180" />
-        <span>{{ 'برگشت به بازی' | t }}</span>
-      </button>
+      @if (showBack()) {
+        <button class="back" type="button" (click)="back.emit()">
+          <app-dooz-icon name="arrow" class="rtl:rotate-180" />
+          <span>{{ 'برگشت به بازی' | t }}</span>
+        </button>
+      }
 
       <div class="challenge-hero">
         <span class="eyebrow">{{ 'دو حرکت، یک فکر تازه' | t }}</span>
@@ -173,6 +175,7 @@ import { DoozIcon } from '../ui/dooz-icon';
 })
 export class DailyChallenge {
   readonly i18n = inject(I18n);
+  readonly showBack = input<boolean>(false);
   readonly back = output<void>();
   readonly journey = inject(PlayerJourney);
   readonly stats = inject(PlayerStats);

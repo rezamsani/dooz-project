@@ -16,7 +16,7 @@ import { PlayerAvatarComponent } from './player-avatar';
       <div class="coin-card">
         <div class="identity">
           <div class="avatar-ring">
-            <app-player-avatar [avatar]="profile.avatar()" [label]="'آواتار شما' | t" />
+            <app-player-avatar [avatar]="profile.avatar()" [customPhoto]="profile.customPhoto()" [label]="'آواتار شما' | t" />
           </div>
           <div class="identity-copy">
             <span>{{ 'کارنامهٔ شخصی' | t }}</span>
