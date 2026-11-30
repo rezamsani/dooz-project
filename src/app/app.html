@@ -594,10 +594,18 @@
               <h1><button type="button" class="appearance-none bg-transparent p-0 text-inherit [font:inherit]" (click)="onStoreHeadingTap()">{{ 'فروشگاه دوز' | t }}</button></h1>
               <p>{{ 'آواتار، مهره و صفحه‌های تازه را باز کن و قبل از خرید امتحان کن.' | t }}</p>
             </div>
-            <app-store-panel (launchTrial)="startTrialPreviewMatch($event)" />
+            @defer (when homeTab() === 'store') {
+              <app-store-panel (launchTrial)="startTrialPreviewMatch($event)" />
+            } @placeholder {
+              <p class="py-6 text-center text-xs text-slate-500">{{ 'در حال بارگذاری فروشگاه…' | t }}</p>
+            }
           </section>
         } @else if (homeTab() === 'daily') {
-          <app-daily-challenge (back)="goBack()" />
+          @defer (when homeTab() === 'daily') {
+            <app-daily-challenge (back)="goBack()" />
+          } @placeholder {
+            <p class="py-6 text-center text-xs text-slate-500">{{ 'در حال بارگذاری معمای روز…' | t }}</p>
+          }
         } @else if (homeTab() === 'history') {
           <app-dooz-history-panel (back)="goBack()" (playVariant)="quickLaunchVariant($event)" />
         } @else if (homeTab() === 'appearance') {
@@ -782,7 +790,11 @@
 
             } @else {
             <!-- Full CSS Color Palette Picker -->
-            <app-color-palette-picker />
+            @defer (when homeTab() === 'appearance') {
+              <app-color-palette-picker />
+            } @placeholder {
+              <div class="h-16"></div>
+            }
             }
           </div>
           </div>
@@ -818,7 +830,11 @@
               <button type="button" role="tab" [class.active]="profileSubTab() === 'edit'" [attr.aria-selected]="profileSubTab() === 'edit'" (click)="profileSubTab.set('edit')">{{ 'ویرایش و آواتار' | t }}</button>
             </div>
             @if (profileSubTab() === 'stats') {
-              <app-player-dashboard />
+              @defer (when homeTab() === 'stats') {
+                <app-player-dashboard />
+              } @placeholder {
+                <p class="py-6 text-center text-xs text-slate-500">{{ 'در حال بارگذاری کارنامه…' | t }}</p>
+              }
               <div class="ad-block mb-4">
                 <app-ad-slot
                   slotId="profile-banner"
@@ -831,10 +847,18 @@
                 />
               </div>
             } @else if (profileSubTab() === 'badges') {
-              <app-journey-panel />
+              @defer (when homeTab() === 'stats') {
+                <app-journey-panel />
+              } @placeholder {
+                <p class="py-6 text-center text-xs text-slate-500">{{ 'در حال بارگذاری نشان‌ها…' | t }}</p>
+              }
             } @else {
               <div class="profile-sheet-card mb-4">
-                <app-profile-panel />
+                @defer (when homeTab() === 'stats') {
+                  <app-profile-panel />
+                } @placeholder {
+                  <p class="py-6 text-center text-xs text-slate-500">{{ 'در حال بارگذاری پروفایل…' | t }}</p>
+                }
               </div>
             }
           </section>
@@ -1179,40 +1203,44 @@
               [class.sm:h-[560px]]="!isFullscreenPlay()"
               [class.lg:h-[620px]]="!isFullscreenPlay()"
             >
-              <app-dooz-3d-stage
-                class="block h-full w-full"
-                [variant]="gameVariant()"
-                [threeBoard]="displayThreeBoard()"
-                [currentTurn]="activeTurn()"
-                [threeWin]="displayThreeWin()"
-                [threeHintIndex]="threeHintIndex()"
-                [expiringIndex]="expiringIndex()"
-                [lastMoveIndex]="displayThreeLastMove()"
-                [showCellNumbers]="false"
-                [morrisState]="displayMorrisState()"
-                [morrisHint]="morrisHintDecision()"
-                [disabled]="isBoardLocked()"
-                [showSideDishes]="showSidePieceTrays()"
-                [showReserve]="isMorrisVariant()"
-                [playerXLabel]="playerXLabel()"
-                [playerOLabel]="playerOLabel()"
-                [xInHand]="trayXInHand()"
-                [oInHand]="trayOInHand()"
-                [xOnBoard]="trayXOnBoard()"
-                [oOnBoard]="trayOOnBoard()"
-                [xOutCount]="trayXOutCount()"
-                [oOutCount]="trayOOutCount()"
-                [environment]="playerStats.environment()"
-                [boardTheme]="activeBoardTheme()"
-                [pieceStyle]="activePieceStyle()"
-                [colorMode]="playerStats.colorMode()"
-                [customXColor]="playerStats.customXColor()"
-                [customOColor]="playerStats.customOColor()"
-                [customBoardColor]="playerStats.customBoardColor()"
-                [cameraPreset]="cameraPreset()"
-                (threeCellSelected)="onCellSelected($event)"
-                (morrisNodeSelected)="onMorrisNodeSelected($event)"
-              />
+              @defer (when is3DView()) {
+                <app-dooz-3d-stage
+                  class="block h-full w-full"
+                  [variant]="gameVariant()"
+                  [threeBoard]="displayThreeBoard()"
+                  [currentTurn]="activeTurn()"
+                  [threeWin]="displayThreeWin()"
+                  [threeHintIndex]="threeHintIndex()"
+                  [expiringIndex]="expiringIndex()"
+                  [lastMoveIndex]="displayThreeLastMove()"
+                  [showCellNumbers]="false"
+                  [morrisState]="displayMorrisState()"
+                  [morrisHint]="morrisHintDecision()"
+                  [disabled]="isBoardLocked()"
+                  [showSideDishes]="showSidePieceTrays()"
+                  [showReserve]="isMorrisVariant()"
+                  [playerXLabel]="playerXLabel()"
+                  [playerOLabel]="playerOLabel()"
+                  [xInHand]="trayXInHand()"
+                  [oInHand]="trayOInHand()"
+                  [xOnBoard]="trayXOnBoard()"
+                  [oOnBoard]="trayOOnBoard()"
+                  [xOutCount]="trayXOutCount()"
+                  [oOutCount]="trayOOutCount()"
+                  [environment]="playerStats.environment()"
+                  [boardTheme]="activeBoardTheme()"
+                  [pieceStyle]="activePieceStyle()"
+                  [colorMode]="playerStats.colorMode()"
+                  [customXColor]="playerStats.customXColor()"
+                  [customOColor]="playerStats.customOColor()"
+                  [customBoardColor]="playerStats.customBoardColor()"
+                  [cameraPreset]="cameraPreset()"
+                  (threeCellSelected)="onCellSelected($event)"
+                  (morrisNodeSelected)="onMorrisNodeSelected($event)"
+                />
+              } @placeholder {
+                <div class="grid h-full w-full place-items-center text-xs font-semibold text-slate-300">{{ 'در حال آماده‌سازی نمای سه‌بعدی…' | t }}</div>
+              }
 
               <!-- Compact Corner Camera Preset Controls (kept clear of board surface) -->
               <div class="camera-picker absolute bottom-2.5 left-2.5 flex items-center gap-0.5 rounded-xl border border-white/15 bg-black/55 p-1 text-[11px] text-slate-100 backdrop-blur-md" role="group" [attr.aria-label]="'زاویهٔ دوربین' | t">
@@ -1504,7 +1532,7 @@
               </span>
             </div>
           }
-          @if(isOnlineMode() && onlineRoom()?.players?.O){<app-rivalry-panel [room]="onlineRoom()" />}
+          @if(isOnlineMode() && onlineRoom()?.players?.O){@defer (when isOnlineMode() && onlineRoom()?.players?.O) {<app-rivalry-panel [room]="onlineRoom()" />}}
           @if (!isFullscreenPlay()) {
             <div class="play-ad-wrap">
               <app-ad-slot
@@ -1787,7 +1815,11 @@
                 </div>
               </div>
 
-              <app-color-palette-picker />
+              @defer (when gameState() !== 'TITLE_MENU') {
+                <app-color-palette-picker />
+              } @placeholder {
+                <div class="h-12"></div>
+              }
             </div>
           </div>
 
