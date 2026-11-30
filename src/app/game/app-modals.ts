@@ -1,0 +1,260 @@
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { TranslatePipe } from '../i18n';
+import { DoozIcon } from '../ui/dooz-icon';
+import { StoreService } from './store.service';
+import { TwelveBilling } from './twelve-billing';
+
+export type QaActionId =
+  | 'unlockEverything'
+  | 'coins500'
+  | 'coins2000'
+  | 'bots3'
+  | 'beat9'
+  | 'beat12'
+  | 'unlockAll'
+  | 'toggle12'
+  | 'nextDay'
+  | 'reset';
+
+@Component({
+  selector: 'app-modals',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [TranslatePipe, ReactiveFormsModule, DoozIcon],
+  template: `
+    <!-- Secret Developer / QA Test Unlock & Control Sheet -->
+    @if (storeService.qaPromptOpen() || (storeService.qaUnlocked() && storeService.qaSheetOpen())) {
+      <div class="ux-sheet-backdrop" (click)="storeService.closeQaPrompt(); storeService.closeQaPanel()" aria-hidden="true"></div>
+      <section class="ux-sheet" role="dialog" aria-modal="true" [attr.aria-label]="'دسترسی تست توسعه‌دهنده' | t">
+        <div class="ux-sheet-handle" aria-hidden="true"></div>
+        <div class="ux-sheet-head">
+          <h2>{{ 'حالت تست توسعه‌دهنده' | t }}</h2>
+          <button type="button" class="icon-button" (click)="storeService.closeQaPrompt(); storeService.closeQaPanel()" [attr.aria-label]="'بستن' | t"><app-dooz-icon name="close" /></button>
+        </div>
+        <div class="ux-sheet-body space-y-3">
+          @if (!storeService.qaUnlocked()) {
+            <form class="space-y-3" (submit)="$event.preventDefault(); submitQaCode.emit()">
+              <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                {{ 'برای دسترسی به مراحل پولی، سکه‌های تست و باز کردن ربات‌ها و آیتم‌ها، رمز تست توسعه‌دهنده را وارد کن.' | t }}
+              </p>
+              <div class="flex gap-2">
+                <input
+                  type="password"
+                  dir="ltr"
+                  autocomplete="off"
+                  [formControl]="qaCodeControl()"
+                  [placeholder]="'کد مخفی تست' | t"
+                  [attr.aria-label]="'کد مخفی تست' | t"
+                  class="min-h-[44px] flex-1 rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 dark:border-white/15 dark:bg-[#0E0E0E] dark:text-white"
+                />
+                <button
+                  type="submit"
+                  class="min-h-[44px] rounded-xl bg-amber-500 px-4 text-xs font-extrabold text-slate-950"
+                >
+                  {{ 'تایید' | t }}
+                </button>
+              </div>
+              @if (qaCodeError()) {
+                <p role="alert" class="text-xs font-bold text-rose-500">{{ qaCodeError()! | t }}</p>
+              }
+            </form>
+          } @else {
+            <p class="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-700 dark:text-amber-300">
+              {{ 'این حالت فقط در حافظهٔ همین نشست فعال است و با خروج یا ریست، حالت عادی کاربر برمی‌گردد.' | t }}
+            </p>
+            <button
+              type="button"
+              (click)="runQaAction.emit('unlockEverything')"
+              class="w-full min-h-[46px] rounded-2xl bg-gradient-to-l from-amber-500 to-orange-500 px-4 text-xs font-black text-slate-950 shadow-sm"
+            >
+              {{ 'باز کردن همه برای تست (۱۲ خانه‌ای + ۵۰۰۰ سکه + کل ربات‌ها و آیتم‌ها)' | t }}
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" (click)="runQaAction.emit('toggle12')" class="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold dark:border-white/15 dark:bg-[#17212b]">
+                {{ twelveBilling.canPlay() ? ('بستن حالت ۱۲ خانه‌ای' | t) : ('باز کردن حالت پولی ۱۲ خانه‌ای' | t) }}
+              </button>
+              <button type="button" (click)="runQaAction.emit('unlockAll')" class="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold dark:border-white/15 dark:bg-[#17212b]">
+                {{ 'باز کردن کل آواتار، مهره و صفحه' | t }}
+              </button>
+              <button type="button" (click)="runQaAction.emit('coins500')" class="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold dark:border-white/15 dark:bg-[#17212b]">
+                {{ '+۵۰۰ سکه تست' | t }}
+              </button>
+              <button type="button" (click)="runQaAction.emit('coins2000')" class="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold dark:border-white/15 dark:bg-[#17212b]">
+                {{ '+۲۰۰۰ سکه تست' | t }}
+              </button>
+              <button type="button" (click)="runQaAction.emit('bots3')" class="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold dark:border-white/15 dark:bg-[#17212b]">
+                {{ 'باز کردن ۱۰ ربات ۳×۳' | t }}
+              </button>
+              <button type="button" (click)="runQaAction.emit('beat9')" class="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold dark:border-white/15 dark:bg-[#17212b]">
+                {{ 'برد کل ربات‌های ۹ تایی' | t }}
+              </button>
+              <button type="button" (click)="runQaAction.emit('beat12')" class="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold dark:border-white/15 dark:bg-[#17212b]">
+                {{ 'برد کل ربات‌های ۱۲ تایی' | t }}
+              </button>
+              <button type="button" (click)="runQaAction.emit('nextDay')" class="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold dark:border-white/15 dark:bg-[#17212b]">
+                {{ 'شبیه‌سازی فردای پاداش روزانه' | t }}
+              </button>
+            </div>
+            @if (qaStatusMessage()) {
+              <p role="status" class="rounded-xl bg-teal-500/15 px-3 py-2 text-center text-xs font-bold text-teal-700 dark:text-teal-300">
+                {{ qaStatusMessage()! | t }}
+              </p>
+            }
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" (click)="runQaAction.emit('reset')" class="min-h-[42px] rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 text-xs font-extrabold text-rose-600 dark:text-rose-300">
+                {{ 'ریست کامل تست' | t }}
+              </button>
+              <button type="button" (click)="storeService.lockQa()" class="min-h-[42px] rounded-xl bg-slate-200 px-3 text-xs font-extrabold text-slate-900 dark:bg-white/10 dark:text-white">
+                {{ 'خروج از حالت تست' | t }}
+              </button>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- Reset Progress Two-Option Confirmation Modal -->
+    @if (resetConfirmOpen()) {
+      <div class="ux-sheet-backdrop" (click)="closeResetConfirm.emit()" aria-hidden="true"></div>
+      <section class="ux-sheet reset-sheet" role="dialog" aria-modal="true" [attr.aria-label]="'بازنشانی امتیازها و پیشرفت' | t">
+        <div class="ux-sheet-handle" aria-hidden="true"></div>
+        <div class="ux-sheet-head">
+          <h2>{{ 'شروع دوباره از اول' | t }}</h2>
+          <button type="button" class="icon-button" (click)="closeResetConfirm.emit()" [attr.aria-label]="'بستن' | t"><app-dooz-icon name="close" /></button>
+        </div>
+        <div class="ux-sheet-body space-y-3">
+          <p class="reset-desc">
+            {{ 'انتخاب کن چه بخش‌هایی به حالت اول برگردند. این کار قابل برگشت نیست؛ خرید نسخهٔ ۱۲ تایی همیشه محفوظ می‌ماند.' | t }}
+          </p>
+          <button type="button" class="reset-opt reset-opt-soft" (click)="resetStatsOnly.emit()">
+            <span class="reset-opt-ico"><app-dooz-icon name="restart" /></span>
+            <span>
+              <strong>{{ 'فقط صفر کردن آمار برد و باخت' | t }}</strong>
+              <small>{{ 'تعداد برد، باخت، مساوی و فرم اخیر صفر می‌شود؛ سکه‌ها و آیتم‌ها حفظ می‌شوند.' | t }}</small>
+            </span>
+          </button>
+          <button type="button" class="reset-opt reset-opt-danger" (click)="resetFullProgress.emit()">
+            <span class="reset-opt-ico"><app-dooz-icon name="trash" /></span>
+            <span>
+              <strong>{{ 'شروع کامل از صفر (همه چیز)' | t }}</strong>
+              <small>{{ 'آمار، تمام سکه‌ها، رکورد ربات‌ها، نشان‌ها و آیتم‌های خریده‌شده ریست می‌شوند.' | t }}</small>
+            </span>
+          </button>
+          <button type="button" class="reset-cancel" (click)="closeResetConfirm.emit()">
+            {{ 'انصراف' | t }}
+          </button>
+        </div>
+      </section>
+    }
+
+    <!-- Help & Rules Dialog -->
+    @if (showHelp()) {
+      <div
+        class="fixed inset-0 z-50 flex items-center justify-center p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="help-dialog-title"
+      >
+        <button
+          type="button"
+          [attr.aria-label]="'بستن پنجره راهنما' | t"
+          (click)="closeHelp.emit()"
+          class="absolute inset-0 bg-black/65 backdrop-blur-xs"
+        ></button>
+        <div
+          class="help-dialog-card animate-panel-in relative z-10 max-h-[88dvh] w-full max-w-lg overflow-y-auto rounded-3xl p-6"
+        >
+          <div class="mb-4 flex items-center justify-between gap-4">
+            <h2 id="help-dialog-title" class="text-xl font-extrabold text-slate-950 dark:text-white">
+              {{ 'راهنمای بازی دوز' | t }}
+            </h2>
+            <button
+              type="button"
+              [attr.aria-label]="'بستن راهنما' | t"
+              (click)="closeHelp.emit()"
+              class="inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
+            >
+              <app-dooz-icon name="close" />
+            </button>
+          </div>
+
+          <div class="divide-y divide-slate-200 text-sm leading-relaxed text-slate-700 dark:divide-white/10 dark:text-slate-300">
+            <div class="py-3.5">
+              <h3 class="mb-1 font-bold text-slate-950 dark:text-white">{{ '۰۱. فضاها، تم تاریک/روشن و مهره‌ها' | t }}</h3>
+              <p>
+                {{ 'می‌توانید از میان ۵ فضای بازی (ساده، روی فرش ایرانی، روی چمن باغ، کنار آبشار و مبل و میز چوبی)، ۴ طرح مهره (یاقوت و فیروزه، خاتم و عاج، گل و سنگ یشم، کلاسیک)، ۴ جنس صفحه و حالت تاریک یا روشن، ظاهر دلخواه خود را حتی در میانه بازی انتخاب کنید.' | t }}
+              </p>
+            </div>
+            <div class="py-3.5">
+              <h3 class="mb-1 font-bold text-slate-950 dark:text-white">{{ '۰۲. دوز ۳ تایی، ۹ تایی و ۱۲ تایی' | t }}</h3>
+              <p>
+                {{ 'در دوز ۹ تایی (بدون خط مورب) و ۱۲ تایی (با خطوط مورب گوشه‌ها)، ابتدا تمام مهره‌ها را به نوبت می‌چینید و با هر دوز یک مهره آزاد حریف را حذف می‌کنید. سپس مهره‌های حلقه‌دار خود را به خانه‌های مجاور جابه‌جا می‌کنید. با فعال بودن «پرش آزاد»، وقتی ۳ مهره برایتان بماند می‌توانید به هر نقطه خالی بپرید.' | t }}
+              </p>
+            </div>
+            <div class="py-3.5">
+              <h3 class="mb-1 font-bold text-slate-950 dark:text-white">{{ '۰۳. بازی آنلاین و امکانات حرفه‌ای' | t }}</h3>
+              <p>
+                {{ 'حالت «آنلاین با دوست» کد و لینک دعوت می‌سازد. می‌توانی ساعت نوبت (۱۵، ۳۰ یا ۶۰ ثانیه) را تنظیم کنی و پس از پایان دست سکه بگیری.' | t }}
+              </p>
+            </div>
+            <div class="py-3.5">
+              <h3 class="mb-1 font-bold text-slate-950 dark:text-white">{{ '۰۴. بازی با وای‌فای (بدون اینترنت)' | t }}</h3>
+              <p>
+                {{ 'در نسخهٔ اندروید دو گوشی را به یک وای‌فای یا هات‌اسپات وصل کنید (VPN را ببندید)، یک گوشی «میزبانی با وای‌فای» را بزند و گوشی دوم دعوت‌نامهٔ IP:PORT/CODE را وارد کند.' | t }}
+              </p>
+            </div>
+            <div class="py-3.5">
+              <h3 class="mb-1 font-bold text-slate-950 dark:text-white">{{ '۰۵. نحوهٔ محاسبهٔ سکه، ستاره و جوایز' | t }}</h3>
+              <p>
+                {{ 'جایزهٔ اولین برد هر ربات در دوز ۹ تایی پایه (۲۰ تا ۲۰۰ سکه)، در ۳ تایی با ضریب ۰٫۳ و در ۱۲ تایی با ضریب ۱٫۵ حساب می‌شود. برد بدون کمک ۳ ستاره (۱۰۰٪ سکه)، با ۱ تا ۲ کمک ۲ ستاره (۷۰٪) و با ۳ کمک یا بیشتر ۱ ستاره (۴۰٪) می‌دهد؛ هر زمان همان ربات را با کمک کمتر ببری، اختلاف سکه به حسابت اضافه می‌شود. علاوه بر این، ورود ۷ روزه (۱۰ تا ۷۰ سکه)، دستاوردها و تبلیغ ۲ برابری (تا ۳ بار در روز) هم سکه می‌دهند.' | t }}
+              </p>
+            </div>
+            <div class="py-3.5">
+              <h3 class="mb-1 font-bold text-slate-950 dark:text-white">{{ '۰۶. میان‌برهای صفحه‌کلید' | t }}</h3>
+              <p>
+                {{ 'در دوز ۳ تایی کلیدهای' | t }} <strong class="text-slate-950 dark:text-white">{{ '۱ تا ۹' | t }}</strong> {{ 'برای انتخاب خانه‌ها، کلید' | t }} <strong class="text-slate-950 dark:text-white">F</strong> {{ 'برای حالت تمام‌صفحه، کلید' | t }} <strong class="text-slate-950 dark:text-white">Esc</strong> {{ 'برای خروج، کلید' | t }} <strong class="text-slate-950 dark:text-white">H</strong> {{ 'برای پیشنهاد حرکت، کلید' | t }} <strong class="text-slate-950 dark:text-white">Z</strong> {{ 'برای بازگشت و کلید' | t }} <strong class="text-slate-950 dark:text-white">R</strong> {{ 'برای شروع مجدد کار می‌کنند.' | t }}
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-2.5">
+            <button
+              type="button"
+              (click)="openHistory.emit()"
+              class="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-800 transition-colors hover:border-teal-500 hover:text-teal-700 dark:border-white/15 dark:text-slate-200 dark:hover:border-teal-400 dark:hover:text-teal-300"
+            >
+              <app-dooz-icon name="arch" class="!h-[18px] !w-[18px] !text-[18px]" />
+              <span>{{ 'تاریخچهٔ دوز' | t }}</span>
+            </button>
+            <button
+              type="button"
+              (click)="closeHelp.emit()"
+              class="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-teal-600 px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-teal-500 dark:bg-teal-400 dark:text-slate-950 dark:hover:bg-teal-300"
+            >
+              <app-dooz-icon name="check" class="!h-[18px] !w-[18px] !text-[18px]" />
+              <span>{{ 'متوجه شدم' | t }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  `,
+})
+export class AppModals {
+  readonly storeService = inject(StoreService);
+  readonly twelveBilling = inject(TwelveBilling);
+
+  readonly showHelp = input.required<boolean>();
+  readonly resetConfirmOpen = input.required<boolean>();
+  readonly qaCodeControl = input.required<FormControl<string>>();
+  readonly qaCodeError = input<string | null>(null);
+  readonly qaStatusMessage = input<string | null>(null);
+
+  readonly submitQaCode = output<void>();
+  readonly runQaAction = output<QaActionId>();
+  readonly closeResetConfirm = output<void>();
+  readonly resetStatsOnly = output<void>();
+  readonly resetFullProgress = output<void>();
+  readonly closeHelp = output<void>();
+  readonly openHistory = output<void>();
+}

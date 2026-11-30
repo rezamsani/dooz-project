@@ -94,6 +94,7 @@ import { RivalryPanel } from './game/rivalry-panel';
 import { BotId, personalityMove, personalityMorris } from './game/bot-personalities';
 import { ThreeLesson, reviewThree, immediateWins } from './game/learning-engine';
 import { PlayerDashboard } from './game/player-dashboard';
+import { AppModals } from './game/app-modals';
 import { MatchExtrasSheet } from './game/match-extras-sheet';
 import { PlaySessionSummary } from './game/play-session-summary';
 import { PlayTimerModal } from './game/play-timer-modal';
@@ -141,7 +142,7 @@ function createPreviewMorrisState(variant: MorrisVariant): MorrisState {
     ProfilePanel,
     PlayerAvatarComponent,
     PlayerDashboard, BotRoster, JourneyPanel, DailyChallenge, DoozHistoryPanel, CoachReview, RivalryPanel, StorePanel,
-    MatchExtrasSheet, PlayTimerRing, PlayTimerModal, PlaySessionSummary,
+    AppModals, MatchExtrasSheet, PlayTimerRing, PlayTimerModal, PlaySessionSummary,
   ],
   templateUrl: './app.html',
   styleUrls: ['./app.css', './visual-refresh.css'],
