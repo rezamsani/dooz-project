@@ -263,27 +263,24 @@ describe('Game Economy, Stars, Store & Conditional Locks', () => {
     expect(store.unlockQa('wrong-code')).toBe(false);
     expect(store.qaUnlocked()).toBe(false);
 
-    expect(store.unlockQa('dooz77')).toBe(true);
+    expect(store.unlockQa('dooz۷۷')).toBe(true);
     expect(store.qaUnlocked()).toBe(true);
     expect(store.qaPromptOpen()).toBe(false);
+    expect(store.qaSheetOpen()).toBe(true);
 
-    store.qaGrantCoins(500);
-    expect(coins.balance()).toBe(500);
-
-    store.qaToggleTwelve(true);
+    store.qaUnlockAllForTest();
+    expect(coins.balance()).toBeGreaterThanOrEqual(5000);
     expect(billing.canPlay()).toBe(true);
-
-    store.qaBeatAllBots('NINE');
     expect(store.hasWonBot('NINE', 'simorgh')).toBe(true);
+    expect(store.hasWonBot('TWELVE', 'simorgh')).toBe(true);
+    expect(store.isOwned('board:imperial_palace')).toBe(true);
 
     store.qaAdvanceDaily();
     expect(coins.canClaimDaily()).toBe(true);
 
-    store.qaUnlockAllItems();
-    expect(store.isOwned('board:imperial_palace')).toBe(true);
-
     store.qaResetAll();
     expect(store.qaUnlocked()).toBe(false);
+    expect(store.qaSheetOpen()).toBe(false);
     expect(billing.canPlay()).toBe(false);
     expect(coins.balance()).toBe(0);
     expect(store.isOwned('board:imperial_palace')).toBe(false);

@@ -38,10 +38,20 @@
           <button class="icon-button" type="button" (click)="goToTitleMenu()" [attr.aria-label]="'بازگشت به منو' | t"><app-dooz-icon name="arrow" class="back-direction" /></button>
         }
       </div>
-      <button class="brand" type="button" (click)="goToTitleMenu(); homeTab.set('play')" [attr.aria-label]="'دوز، صفحهٔ اصلی' | t">
+      <button class="brand" type="button" (click)="onBrandSecretTap()" [attr.aria-label]="'دوز، صفحهٔ اصلی' | t">
         <span class="brand-mark" aria-hidden="true"><app-dooz-icon name="close" /><app-dooz-icon name="circle" /></span><span class="brand-title">{{ 'دوز' | t }}</span>
       </button>
       <div class="header-side header-end">
+        @if (storeService.qaUnlocked()) {
+          <button
+            type="button"
+            (click)="storeService.openQaPanel()"
+            class="inline-flex h-8 items-center gap-1 rounded-full border border-amber-500/60 bg-amber-500/15 px-2.5 text-[11px] font-extrabold text-amber-600 dark:text-amber-300"
+            [attr.aria-label]="'پنل تست توسعه‌دهنده' | t"
+          >
+            {{ 'تست' | t }}
+          </button>
+        }
         @if (gameState() === 'TITLE_MENU') {
           <button class="coin-chip" type="button" (click)="openHomeTab('store')" [attr.aria-label]="'فروشگاه' | t"><app-dooz-icon name="coin" /><span class="tabular-nums">{{ formatNumber(coinService.balance()) }}</span></button>
           <button class="icon-button avatar-button" type="button" (click)="openHomeTab('stats')" [attr.aria-label]="'پروفایل من' | t"><app-player-avatar [avatar]="profile.avatar()" [label]="'عکس پروفایل شما' | t" /></button>
@@ -82,6 +92,15 @@
           subtitle="فضای تبلیغاتی تمیز در پایین منوی کشویی"
           ctaLabel="مشاهده"
         />
+      </div>
+      <div class="px-4 pb-4 text-center">
+        <button
+          type="button"
+          (click)="onVersionSecretTap()"
+          class="text-[11px] font-semibold text-slate-400 dark:text-slate-500"
+        >
+          {{ 'دوز · نسخه ۱.۰' | t }}
+        </button>
       </div>
     </aside>
   }
@@ -1906,6 +1925,97 @@
   </main>
 
 
+
+  <!-- Secret Developer / QA Test Unlock & Control Sheet -->
+  @if (storeService.qaPromptOpen() || (storeService.qaUnlocked() && storeService.qaSheetOpen())) {
+    <div class="ux-sheet-backdrop" (click)="storeService.closeQaPrompt(); storeService.closeQaPanel()" aria-hidden="true"></div>
+    <section class="ux-sheet" role="dialog" aria-modal="true" [attr.aria-label]="'دسترسی تست توسعه‌دهنده' | t">
+      <div class="ux-sheet-handle" aria-hidden="true"></div>
+      <div class="ux-sheet-head">
+        <h2>{{ 'حالت تست توسعه‌دهنده' | t }}</h2>
+        <button type="button" class="icon-button" (click)="storeService.closeQaPrompt(); storeService.closeQaPanel()" [attr.aria-label]="'بستن' | t"><app-dooz-icon name="close" /></button>
+      </div>
+      <div class="ux-sheet-body space-y-3">
+        @if (!storeService.qaUnlocked()) {
+          <form class="space-y-3" (submit)="$event.preventDefault(); submitGlobalQaCode()">
+            <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+              {{ 'برای دسترسی به مراحل پولی، سکه‌های تست و باز کردن ربات‌ها و آیتم‌ها، رمز تست توسعه‌دهنده را وارد کن.' | t }}
+            </p>
+            <div class="flex gap-2">
+              <input
+                type="password"
+                dir="ltr"
+                autocomplete="off"
+                [formControl]="qaCodeControl"
+                [placeholder]="'کد مخفی تست' | t"
+                [attr.aria-label]="'کد مخفی تست' | t"
+                class="min-h-[44px] flex-1 rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 dark:border-white/15 dark:bg-[#0E0E0E] dark:text-white"
+              />
+              <button
+                type="submit"
+                class="min-h-[44px] rounded-xl bg-amber-500 px-4 text-xs font-extrabold text-slate-950"
+              >
+                {{ 'تایید' | t }}
+              </button>
+            </div>
+            @if (qaCodeError()) {
+              <p role="alert" class="text-xs font-bold text-rose-500">{{ qaCodeError()! | t }}</p>
+            }
+          </form>
+        } @else {
+          <p class="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-700 dark:text-amber-300">
+            {{ 'این حالت فقط در حافظهٔ همین نشست فعال است و با خروج یا ریست، حالت عادی کاربر برمی‌گردد.' | t }}
+          </p>
+          <button
+            type="button"
+            (click)="runGlobalQaAction('unlockEverything')"
+            class="w-full min-h-[46px] rounded-2xl bg-gradient-to-l from-amber-500 to-orange-500 px-4 text-xs font-black text-slate-950 shadow-sm"
+          >
+            {{ 'باز کردن همه برای تست (۱۲ خانه‌ای + ۵۰۰۰ سکه + کل ربات‌ها و آیتم‌ها)' | t }}
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" (click)="runGlobalQaAction('toggle12')" class="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold dark:border-white/15 dark:bg-[#17212b]">
+              {{ twelveBilling.canPlay() ? ('بستن حالت ۱۲ خانه‌ای' | t) : ('باز کردن حالت پولی ۱۲ خانه‌ای' | t) }}
+            </button>
+            <button type="button" (click)="runGlobalQaAction('unlockAll')" class="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold dark:border-white/15 dark:bg-[#17212b]">
+              {{ 'باز کردن کل آواتار، مهره و صفحه' | t }}
+            </button>
+            <button type="button" (click)="runGlobalQaAction('coins500')" class="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold dark:border-white/15 dark:bg-[#17212b]">
+              {{ '+۵۰۰ سکه تست' | t }}
+            </button>
+            <button type="button" (click)="runGlobalQaAction('coins2000')" class="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold dark:border-white/15 dark:bg-[#17212b]">
+              {{ '+۲۰۰۰ سکه تست' | t }}
+            </button>
+            <button type="button" (click)="runGlobalQaAction('bots3')" class="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold dark:border-white/15 dark:bg-[#17212b]">
+              {{ 'باز کردن ۱۰ ربات ۳×۳' | t }}
+            </button>
+            <button type="button" (click)="runGlobalQaAction('beat9')" class="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold dark:border-white/15 dark:bg-[#17212b]">
+              {{ 'برد کل ربات‌های ۹ تایی' | t }}
+            </button>
+            <button type="button" (click)="runGlobalQaAction('beat12')" class="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold dark:border-white/15 dark:bg-[#17212b]">
+              {{ 'برد کل ربات‌های ۱۲ تایی' | t }}
+            </button>
+            <button type="button" (click)="runGlobalQaAction('nextDay')" class="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold dark:border-white/15 dark:bg-[#17212b]">
+              {{ 'شبیه‌سازی فردای پاداش روزانه' | t }}
+            </button>
+          </div>
+          @if (qaStatusMessage()) {
+            <p role="status" class="rounded-xl bg-teal-500/15 px-3 py-2 text-center text-xs font-bold text-teal-700 dark:text-teal-300">
+              {{ qaStatusMessage()! | t }}
+            </p>
+          }
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" (click)="runGlobalQaAction('reset')" class="min-h-[42px] rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 text-xs font-extrabold text-rose-600 dark:text-rose-300">
+              {{ 'ریست کامل تست' | t }}
+            </button>
+            <button type="button" (click)="storeService.lockQa()" class="min-h-[42px] rounded-xl bg-slate-200 px-3 text-xs font-extrabold text-slate-900 dark:bg-white/10 dark:text-white">
+              {{ 'خروج از حالت تست' | t }}
+            </button>
+          </div>
+        }
+      </div>
+    </section>
+  }
 
   <!-- Bot Roster Bottom Sheet (Zero-Scroll Home) -->
   @if (botSheetOpen() && gameState() === 'TITLE_MENU') {

@@ -17,7 +17,11 @@ const STORE_SALT = 'dooz-store-v2-integrity-58c2';
 const QA_PASS_HASH = '941cec2f';
 
 function hashQaPass(raw: string): string {
-  const normalized = raw.trim().toLowerCase();
+  const normalized = raw
+    .trim()
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .toLowerCase();
   let hash = 0x811c9dc5;
   for (let i = 0; i < normalized.length; i++) {
     hash ^= normalized.charCodeAt(i);
@@ -106,6 +110,7 @@ export class StoreService {
   readonly trialModeActive = signal<boolean>(false);
   readonly qaUnlocked = signal<boolean>(false);
   readonly qaPromptOpen = signal<boolean>(false);
+  readonly qaSheetOpen = signal<boolean>(false);
 
   readonly collectionProgress = computed(() => {
     const owned = new Set(this.state().ownedIds);
@@ -474,17 +479,41 @@ export class StoreService {
     this.qaPromptOpen.set(false);
   }
 
+  openQaPanel(): void {
+    if (!this.qaUnlocked()) {
+      this.qaPromptOpen.set(true);
+      return;
+    }
+    this.qaSheetOpen.set(true);
+  }
+
+  closeQaPanel(): void {
+    this.qaSheetOpen.set(false);
+  }
+
   unlockQa(code: string): boolean {
     if (hashQaPass(code) !== QA_PASS_HASH) return false;
     this.qaUnlocked.set(true);
     this.qaPromptOpen.set(false);
+    this.qaSheetOpen.set(true);
     return true;
   }
 
   lockQa(): void {
     this.qaUnlocked.set(false);
     this.qaPromptOpen.set(false);
+    this.qaSheetOpen.set(false);
     this.twelveBilling.setQaOverride(false);
+  }
+
+  qaUnlockAllForTest(): void {
+    if (!this.qaUnlocked()) return;
+    this.twelveBilling.setQaOverride(true);
+    this.qaGrantCoins(5000);
+    this.qaBeatAllBots('THREE');
+    this.qaBeatAllBots('NINE');
+    this.qaBeatAllBots('TWELVE');
+    this.qaUnlockAllItems();
   }
 
   qaGrantCoins(amount: number): void {
@@ -555,6 +584,7 @@ export class StoreService {
     this.twelveBilling.setQaOverride(false);
     this.qaUnlocked.set(false);
     this.qaPromptOpen.set(false);
+    this.qaSheetOpen.set(false);
     this.stopPreview();
     this.coins.qaResetWallet();
     const fresh = initialStoreState(this.starterIds);

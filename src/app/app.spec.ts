@@ -288,12 +288,16 @@ describe('App', () => {
     expect(app.gameState()).toBe('TITLE_MENU');
     expect(app.homeTab()).toBe('store');
 
-    // Ctrl+Shift+Q opens QA gate and unlocks TWELVE for QA testing
+    // Ctrl+Shift+Q and 7 brand taps open global QA gate and unlock TWELVE + items + coins
+    for (let i = 0; i < 7; i++) app.onBrandSecretTap();
+    expect(app.storeService.qaPromptOpen()).toBe(true);
+    app.storeService.closeQaPrompt();
     app.onWindowKeyDown(new KeyboardEvent('keydown', { key: 'Q', ctrlKey: true, shiftKey: true }));
     expect(app.storeService.qaPromptOpen()).toBe(true);
     expect(app.storeService.unlockQa('dooz77')).toBe(true);
-    app.storeService.qaToggleTwelve(true);
+    app.runGlobalQaAction('unlockEverything');
     expect(app.twelveBilling.canPlay()).toBe(true);
+    expect(app.coinService.balance()).toBeGreaterThanOrEqual(5000);
     app.storeService.qaResetAll();
   });
 });

@@ -208,6 +208,8 @@ export class App {
     this.drawerOpen.set(false);
     this.botSheetOpen.set(false);
     this.matchExtrasOpen.set(false);
+    this.storeService.closeQaPrompt();
+    this.storeService.closeQaPanel();
   }
   readonly adDoubledUsed = signal<boolean>(false);
   private assistedRound = false;
@@ -229,6 +231,9 @@ export class App {
   readonly playerNameControl = new FormControl<string>('', { nonNullable: true });
   readonly joinCodeControl = new FormControl<string>('', { nonNullable: true });
   readonly lanInviteControl = new FormControl<string>('', { nonNullable: true });
+  readonly qaCodeControl = new FormControl<string>('', { nonNullable: true });
+  readonly qaCodeError = signal<string | null>(null);
+  readonly qaStatusMessage = signal<string | null>(null);
 
   readonly quickEmotes = QUICK_EMOTES;
   readonly environmentThemes = ENVIRONMENT_THEMES;
@@ -1033,6 +1038,100 @@ export class App {
     this.homeTab.set(prev.tab);
   }
 
+  private globalSecretTapCount = 0;
+  private globalSecretTapMs = 0;
+
+  onBrandSecretTap(): void {
+    if (this.gameState() !== 'TITLE_MENU') {
+      this.goToTitleMenu();
+      this.homeTab.set('play');
+      return;
+    }
+    if (this.homeTab() !== 'play') {
+      this.openHomeTab('play');
+    }
+    this.registerSecretTap();
+  }
+
+  onVersionSecretTap(): void {
+    this.registerSecretTap();
+  }
+
+  private registerSecretTap(): void {
+    const now = Date.now();
+    this.globalSecretTapCount = now - this.globalSecretTapMs <= 2400 ? this.globalSecretTapCount + 1 : 1;
+    this.globalSecretTapMs = now;
+    if (this.globalSecretTapCount >= 7) {
+      this.globalSecretTapCount = 0;
+      this.drawerOpen.set(false);
+      this.qaCodeError.set(null);
+      this.qaStatusMessage.set(null);
+      this.qaCodeControl.reset();
+      this.storeService.openQaPanel();
+    }
+  }
+
+  submitGlobalQaCode(): void {
+    const ok = this.storeService.unlockQa(this.qaCodeControl.value);
+    if (!ok) {
+      this.qaCodeError.set('کد تست نادرست است.');
+      return;
+    }
+    this.qaCodeError.set(null);
+    this.qaCodeControl.reset();
+    this.qaStatusMessage.set('حالت تست توسعه‌دهنده فعال شد.');
+  }
+
+  runGlobalQaAction(
+    action: 'unlockEverything' | 'coins500' | 'coins2000' | 'bots3' | 'beat9' | 'beat12' | 'unlockAll' | 'toggle12' | 'nextDay' | 'reset',
+  ): void {
+    this.soundFx.playClick();
+    switch (action) {
+      case 'unlockEverything':
+        this.storeService.qaUnlockAllForTest();
+        this.qaStatusMessage.set('همهٔ بخش‌ها، ۱۲ خانه‌ای، ۵۰۰۰ سکه، ربات‌ها و آیتم‌ها برای تست باز شدند.');
+        break;
+      case 'coins500':
+        this.storeService.qaGrantCoins(500);
+        this.qaStatusMessage.set('+۵۰۰ سکه تست اضافه شد.');
+        break;
+      case 'coins2000':
+        this.storeService.qaGrantCoins(2000);
+        this.qaStatusMessage.set('+۲۰۰۰ سکه تست اضافه شد.');
+        break;
+      case 'bots3':
+        this.storeService.qaUnlockAllThreeBots();
+        this.qaStatusMessage.set('همهٔ ۱۰ ربات ۳×۳ باز شدند.');
+        break;
+      case 'beat9':
+        this.storeService.qaBeatAllBots('NINE');
+        this.qaStatusMessage.set('همهٔ ربات‌های ۹ خانه‌ای شکست‌خورده علامت خوردند.');
+        break;
+      case 'beat12':
+        this.storeService.qaBeatAllBots('TWELVE');
+        this.qaStatusMessage.set('همهٔ ربات‌های ۱۲ خانه‌ای شکست‌خورده علامت خوردند.');
+        break;
+      case 'unlockAll':
+        this.storeService.qaUnlockAllItems();
+        this.qaStatusMessage.set('تمام آواتارها، مهره‌ها و صفحه‌ها باز شدند.');
+        break;
+      case 'toggle12': {
+        const next = !this.twelveBilling.canPlay();
+        this.storeService.qaToggleTwelve(next);
+        this.qaStatusMessage.set(next ? 'حالت پولی ۱۲ خانه‌ای برای تست باز شد.' : 'حالت ۱۲ خانه‌ای به قفل عادی برگشت.');
+        break;
+      }
+      case 'nextDay':
+        this.storeService.qaAdvanceDaily();
+        this.qaStatusMessage.set('تاریخ پاداش روزانه به دیروز منتقل شد؛ اکنون پاداش روز بعد آماده است.');
+        break;
+      case 'reset':
+        this.storeService.qaResetAll();
+        this.qaStatusMessage.set('حالت تست بسته و تمام داده‌های تست بازنشانی شد.');
+        break;
+    }
+  }
+
   onStoreHeadingTap(): void {
     const now = Date.now();
     this.storeTitleTapCount = now - this.storeTitleTapMs <= 1800 ? this.storeTitleTapCount + 1 : 1;
@@ -1667,11 +1766,8 @@ export class App {
 
     if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === 'q') {
       event.preventDefault();
-      if (this.gameState() !== 'TITLE_MENU') {
-        this.goToTitleMenu();
-      }
-      this.openHomeTab('store');
-      this.storeService.openQaPrompt();
+      this.qaCodeError.set(null);
+      this.storeService.openQaPanel();
       return;
     }
 

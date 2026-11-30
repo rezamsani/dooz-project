@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject, output, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { I18n, TranslatePipe } from '../i18n';
 import { AdSlotComponent } from '../ui/ad-slot';
 import { DoozIcon } from '../ui/dooz-icon';
@@ -18,7 +17,7 @@ import { TwelveBilling } from './twelve-billing';
 @Component({
   selector: 'app-store-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, ReactiveFormsModule, DoozIcon, DoozBoard, DoozPieceSvg, AdSlotComponent],
+  imports: [TranslatePipe, DoozIcon, DoozBoard, DoozPieceSvg, AdSlotComponent],
   template: `
     <section class="store-shell" [attr.aria-label]="'فروشگاه دوز' | t">
       <!-- Wallet & Collection Progress Hero Card -->
@@ -78,28 +77,6 @@ import { TwelveBilling } from './twelve-billing';
         (action)="claimStoreAdBonus()"
       />
 
-      @if (store.qaPromptOpen()) {
-        <form class="qa-gate" (submit)="$event.preventDefault(); submitQaCode()">
-          <div class="qa-gate-head">
-            <strong>{{ 'حالت تست توسعه‌دهنده' | t }}</strong>
-            <button type="button" class="clear-btn" (click)="store.closeQaPrompt()">{{ 'بستن' | t }}</button>
-          </div>
-          <div class="qa-gate-row">
-            <input
-              type="password"
-              autocomplete="off"
-              [formControl]="qaCodeControl"
-              [placeholder]="'کد مخفی تست را وارد کن' | t"
-              [attr.aria-label]="'کد مخفی تست' | t"
-            />
-            <button type="submit" class="daily-btn">{{ 'ورود' | t }}</button>
-          </div>
-          @if (qaError()) {
-            <p class="qa-error" role="alert">{{ qaError()! | t }}</p>
-          }
-        </form>
-      }
-
       @if (store.qaUnlocked()) {
         <section class="qa-toolbar" [attr.aria-label]="'ابزار تست توسعه‌دهنده' | t">
           <div class="qa-toolbar-head">
@@ -107,6 +84,7 @@ import { TwelveBilling } from './twelve-billing';
             <button type="button" class="clear-btn" (click)="store.lockQa()">{{ 'خروج از تست' | t }}</button>
           </div>
           <div class="qa-actions">
+            <button type="button" class="qa-btn" (click)="runQaAction('unlockEverything')">{{ 'باز کردن همه برای تست' | t }}</button>
             <button type="button" class="qa-btn" (click)="runQaAction('coins500')">{{ '+۵۰۰ سکه' | t }}</button>
             <button type="button" class="qa-btn" (click)="runQaAction('coins2000')">{{ '+۲۰۰۰ سکه' | t }}</button>
             <button type="button" class="qa-btn" (click)="runQaAction('bots3')">{{ 'باز کردن ۱۰ ربات ۳×۳' | t }}</button>
@@ -351,8 +329,6 @@ export class StorePanel {
   readonly storeAdClaimed = computed(() =>
     this.coins.wallet().claimedRewardedAdRounds.includes(this.storeAdKey()),
   );
-  readonly qaCodeControl = new FormControl<string>('', { nonNullable: true });
-  readonly qaError = signal<string | null>(null);
   private secretTapCount = 0;
   private secretLastTapMs = 0;
   readonly previewBoard = signal<CellValue[]>(['X', 'O', null, null, 'X', null, 'O', null, null]);
@@ -405,26 +381,17 @@ export class StorePanel {
     this.secretLastTapMs = now;
     if (this.secretTapCount >= 7) {
       this.secretTapCount = 0;
-      this.qaError.set(null);
-      this.qaCodeControl.reset();
-      this.store.openQaPrompt();
+      this.store.openQaPanel();
     }
   }
 
-  submitQaCode(): void {
-    const ok = this.store.unlockQa(this.qaCodeControl.value);
-    if (!ok) {
-      this.qaError.set('کد تست نادرست است.');
-      return;
-    }
-    this.qaError.set(null);
-    this.qaCodeControl.reset();
-    this.feedback.set('حالت تست مخفی فعال شد.');
-  }
-
-  runQaAction(action: 'coins500' | 'coins2000' | 'bots3' | 'beat9' | 'beat12' | 'unlockAll' | 'toggle12' | 'nextDay' | 'reset'): void {
+  runQaAction(action: 'unlockEverything' | 'coins500' | 'coins2000' | 'bots3' | 'beat9' | 'beat12' | 'unlockAll' | 'toggle12' | 'nextDay' | 'reset'): void {
     this.sound.playClick();
     switch (action) {
+      case 'unlockEverything':
+        this.store.qaUnlockAllForTest();
+        this.feedback.set('همهٔ بخش‌ها، ۱۲ خانه‌ای، ۵۰۰۰ سکه، ربات‌ها و آیتم‌ها برای تست باز شدند.');
+        break;
       case 'coins500':
         this.store.qaGrantCoins(500);
         this.feedback.set('+۵۰۰ سکه تست اضافه شد.');
