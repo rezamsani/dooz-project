@@ -198,7 +198,7 @@ export class App {
     appearanceSubTab: 'env' | 'piece' | 'board' | 'color';
     profileSubTab: 'stats' | 'badges' | 'edit';
   }[]>([]);
-  readonly canGoBack = computed(() => this.navHistory().length > 0);
+  readonly canGoBack = computed(() => this.navHistory().length > 0 || this.homeTab() !== 'play');
   readonly backTargetLabel = computed(() => {
     const stack = this.navHistory();
     const prev = stack[stack.length - 1];
@@ -1060,7 +1060,9 @@ export class App {
     if (tab !== 'store' && this.storeService.previewItem()) {
       this.storeService.stopPreview();
     }
-    if (recordHistory && current !== tab) {
+    if (tab === 'play') {
+      this.navHistory.set([]);
+    } else if (recordHistory && current !== tab) {
       this.navHistory.update((stack) => [
         ...stack.slice(-19),
         {
