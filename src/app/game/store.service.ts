@@ -36,11 +36,14 @@ export interface BotVariantRecord {
   readonly claimedCoins: number;
 }
 
+const NINE_BASE_UNLOCKED_LEVEL = 4;
+
 export interface StoreProgressState {
   readonly ownedIds: readonly string[];
   readonly unlockedAchievements: readonly string[];
   readonly botRecords: Readonly<Record<GameVariant, Readonly<Record<string, BotVariantRecord>>>>;
   readonly threeUnlockedLevel: number; // 1..10 linear progression in 3x3
+  readonly nineUnlockedLevel: number; // 4..10 (1..4 open, 5..10 step-by-step) in 9-piece
   readonly signature: string;
 }
 
@@ -61,7 +64,7 @@ function fnv1aHex(input: string, seed: number): string {
   return hash.toString(16).padStart(8, '0');
 }
 
-function signStoreState(state: Omit<StoreProgressState, 'signature'>): string {
+function signLegacyStoreState(state: Omit<StoreProgressState, 'signature' | 'nineUnlockedLevel'>): string {
   const payload = JSON.stringify({
     salt: STORE_SALT,
     ownedIds: [...state.ownedIds].sort(),
@@ -70,6 +73,28 @@ function signStoreState(state: Omit<StoreProgressState, 'signature'>): string {
     threeUnlockedLevel: state.threeUnlockedLevel,
   });
   return fnv1aHex(payload, 2166136261) + fnv1aHex(payload + ':s2', 374761393);
+}
+
+function signStoreState(state: Omit<StoreProgressState, 'signature'>): string {
+  const payload = JSON.stringify({
+    salt: STORE_SALT,
+    ownedIds: [...state.ownedIds].sort(),
+    unlockedAchievements: [...state.unlockedAchievements].sort(),
+    botRecords: state.botRecords,
+    threeUnlockedLevel: state.threeUnlockedLevel,
+    nineUnlockedLevel: state.nineUnlockedLevel,
+  });
+  return fnv1aHex(payload, 2166136261) + fnv1aHex(payload + ':s2', 374761393);
+}
+
+function deriveNineLevelFromRecords(records: Readonly<Record<string, BotVariantRecord>>): number {
+  let highest = 0;
+  for (const bot of BOTS) {
+    if (records[bot.id]?.firstWinClaimed) {
+      highest = Math.max(highest, bot.level);
+    }
+  }
+  return Math.max(NINE_BASE_UNLOCKED_LEVEL, Math.min(BOTS.length, highest + 1));
 }
 
 function emptyVariantRecords(): Record<string, BotVariantRecord> {
@@ -86,6 +111,7 @@ function initialStoreState(starters: readonly string[]): StoreProgressState {
       TWELVE: emptyVariantRecords(),
     },
     threeUnlockedLevel: 1,
+    nineUnlockedLevel: NINE_BASE_UNLOCKED_LEVEL,
   };
   return { ...base, signature: signStoreState(base) };
 }
@@ -215,7 +241,7 @@ export class StoreService {
         }
         return out;
       };
-      const candidate: Omit<StoreProgressState, 'signature'> = {
+      const baseWithoutNine = {
         ownedIds: [...storedOwned],
         unlockedAchievements: Array.isArray(raw.unlockedAchievements)
           ? raw.unlockedAchievements.filter((x): x is string => typeof x === 'string')
@@ -229,16 +255,23 @@ export class StoreService {
           ? Math.max(1, Math.min(BOTS.length, raw.threeUnlockedLevel!))
           : 1,
       };
-      const expected = signStoreState(candidate);
+      const hasNineLevel = Number.isSafeInteger(raw.nineUnlockedLevel);
+      const candidate: Omit<StoreProgressState, 'signature'> = {
+        ...baseWithoutNine,
+        nineUnlockedLevel: hasNineLevel
+          ? Math.max(NINE_BASE_UNLOCKED_LEVEL, Math.min(BOTS.length, raw.nineUnlockedLevel!))
+          : deriveNineLevelFromRecords(baseWithoutNine.botRecords.NINE),
+      };
+      const expected = hasNineLevel ? signStoreState(candidate) : signLegacyStoreState(baseWithoutNine);
       if (raw.signature !== expected) {
         const fresh = initialStoreState(this.starterIds);
         this.state.set(fresh);
         this.persist(fresh);
         return;
       }
-      // Merge any newly added starter items after verifying the saved signature
+      // Merge any newly added starter items (or migrated nineUnlockedLevel) after verifying signature
       const mergedOwned = new Set([...storedOwned, ...this.starterIds]);
-      const upgraded = mergedOwned.size !== storedOwned.size;
+      const upgraded = !hasNineLevel || mergedOwned.size !== storedOwned.size;
       const finalBase: Omit<StoreProgressState, 'signature'> = { ...candidate, ownedIds: [...mergedOwned] };
       const finalSigned: StoreProgressState = { ...finalBase, signature: signStoreState(finalBase) };
       this.state.set(finalSigned);
@@ -257,9 +290,10 @@ export class StoreService {
   }
 
   isBotUnlocked(variant: GameVariant, botId: BotId): boolean {
-    if (variant !== 'THREE') return true;
-    const bot = getBotById(botId);
-    return bot.level <= this.state().threeUnlockedLevel;
+    const level = getBotById(botId).level;
+    if (variant === 'THREE') return level <= this.state().threeUnlockedLevel;
+    if (variant === 'NINE') return level <= this.state().nineUnlockedLevel;
+    return true;
   }
 
   hasWonBot(variant: GameVariant, botId: BotId): boolean {
@@ -271,6 +305,7 @@ export class StoreService {
     const prevRecord = this.getBotRecord(variant, botId);
     if (
       (variant === 'THREE' && !this.isBotUnlocked('THREE', botId)) ||
+      (variant === 'NINE' && !this.isBotUnlocked('NINE', botId)) ||
       (variant === 'TWELVE' && !this.twelveBilling.canPlay())
     ) {
       return {
@@ -309,6 +344,9 @@ export class StoreService {
     const nextThreeLevel = variant === 'THREE'
       ? Math.min(BOTS.length, Math.max(prevState.threeUnlockedLevel, bot.level + 1))
       : prevState.threeUnlockedLevel;
+    const nextNineLevel = variant === 'NINE'
+      ? Math.min(BOTS.length, Math.max(prevState.nineUnlockedLevel, bot.level + 1))
+      : prevState.nineUnlockedLevel;
 
     const updatedRecord: BotVariantRecord = {
       firstWinClaimed: true,
@@ -346,6 +384,7 @@ export class StoreService {
         },
       },
       threeUnlockedLevel: nextThreeLevel,
+      nineUnlockedLevel: nextNineLevel,
     };
     const signed: StoreProgressState = { ...nextBase, signature: signStoreState(nextBase) };
     this.state.set(signed);
@@ -414,7 +453,9 @@ export class StoreService {
       return {
         status: 'locked_bot',
         canBuy: false,
-        lockText: cond.variant === 'TWELVE' ? `نیاز به نسخهٔ ۱۲ تایی · ربات ${cond.botIndex} را در ۱۲ خانه‌ای شکست بده` : `ربات ${cond.botIndex} را در ۹ خانه‌ای شکست بده`,
+        lockText: cond.variant === 'TWELVE'
+          ? `نیاز به نسخهٔ ۱۲ تایی · ربات ${cond.botIndex} را در ${modeLabel} شکست بده`
+          : `ربات ${cond.botIndex} را در ${modeLabel} شکست بده`,
       };
     }
     if (cond.type === 'achievement' && !this.isConditionMet(item)) {
@@ -581,6 +622,7 @@ export class StoreService {
         [variant]: nextRecords,
       },
       threeUnlockedLevel: variant === 'THREE' ? BOTS.length : prev.threeUnlockedLevel,
+      nineUnlockedLevel: variant === 'NINE' ? BOTS.length : prev.nineUnlockedLevel,
     };
     const signed: StoreProgressState = { ...nextBase, signature: signStoreState(nextBase) };
     this.state.set(signed);

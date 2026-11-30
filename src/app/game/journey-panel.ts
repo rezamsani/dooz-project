@@ -58,7 +58,7 @@ import { StoreService } from './store.service';
             @if (selected) {
               <span class="bot-state active-state"><app-dooz-icon name="check" />{{ 'انتخاب فعلی' | t }}</span>
             } @else if (!unlocked) {
-              <span class="bot-state locked-state"><app-dooz-icon name="lock" />{{ 'ربات قبلی را در ۳×۳ ببر' | t }}</span>
+              <span class="bot-state locked-state"><app-dooz-icon name="lock" />{{ variant() === 'NINE' ? ('ربات قبلی را در ۹ تایی ببر' | t) : ('ربات قبلی را در ۳×۳ ببر' | t) }}</span>
             } @else {
               <span class="bot-state">{{ 'انتخاب حریف' | t }}</span>
             }

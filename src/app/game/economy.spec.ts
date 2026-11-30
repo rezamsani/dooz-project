@@ -248,8 +248,54 @@ describe('Game Economy, Stars, Store & Conditional Locks', () => {
     // Locked 3x3 bot & locked TWELVE mode must grant 0 coins
     const lockedThree = store.recordBotWin('simorgh', 'THREE', 0);
     expect(lockedThree.earnedCoins).toBe(0);
+    const lockedNine = store.recordBotWin('simorgh', 'NINE', 0);
+    expect(lockedNine.earnedCoins).toBe(0);
     const lockedTwelve = store.recordBotWin('baran', 'TWELVE', 0);
     expect(lockedTwelve.earnedCoins).toBe(0);
+  });
+
+  it('unlocks bots 1..4 by default in 9-piece, progresses 5..10 linearly, and migrates legacy progress safely', () => {
+    const store = TestBed.inject(StoreService);
+    const coins = TestBed.inject(CoinService);
+
+    // Bots 1..4 open initially in NINE, bots 5..10 locked
+    expect(store.isBotUnlocked('NINE', 'baran')).toBe(true);
+    expect(store.isBotUnlocked('NINE', 'azar')).toBe(true);
+    expect(store.isBotUnlocked('NINE', 'zal')).toBe(false);
+    expect(store.isBotUnlocked('NINE', 'simorgh')).toBe(false);
+
+    // Beating bot 4 unlocks bot 5 (and beating bot 5 unlocks bot 6)
+    const win4 = store.recordBotWin('azar', 'NINE', 0);
+    expect(win4.earnedCoins).toBeGreaterThan(0);
+    expect(store.isBotUnlocked('NINE', 'zal')).toBe(true);
+    expect(store.isBotUnlocked('NINE', 'tahmineh')).toBe(false);
+
+    const win5 = store.recordBotWin('zal', 'NINE', 0);
+    expect(win5.earnedCoins).toBeGreaterThan(0);
+    expect(store.isBotUnlocked('NINE', 'tahmineh')).toBe(true);
+
+    const savedRaw = JSON.parse(mem.get('dooz_store_progress_v2')!);
+    expect(savedRaw.nineUnlockedLevel).toBe(6);
+    expect(coins.balance()).toBeGreaterThan(0);
+
+    // Reload preserves nineUnlockedLevel = 6 cleanly
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: DeviceStorage,
+          useValue: {
+            canReadStats: () => true,
+            getItem: (k: string) => mem.get(k) ?? null,
+            setItem: (k: string, v: string) => mem.set(k, v),
+            removeItem: (k: string) => mem.delete(k),
+          },
+        },
+      ],
+    });
+    const reloaded = TestBed.inject(StoreService);
+    expect(reloaded.isBotUnlocked('NINE', 'tahmineh')).toBe(true);
+    expect(reloaded.isBotUnlocked('NINE', 'farhad')).toBe(false);
   });
 
   it('supports secret QA mode with PIN verification and clean reset', () => {

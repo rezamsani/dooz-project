@@ -697,4 +697,5 @@ export const MESSAGES: Readonly<Record<string, readonly [string, string]>> = {
   "پردازش تصویر ممکن نشد؛ تصویر دیگری امتحان کن.": ["Could not process image; try another photo.", "تعذّرت معالجة الصورة؛ جرّب صورة أخرى."],
   "خواندن تصویر با خطا روبه‌رو شد.": ["Failed to read image file.", "تعذّرت قراءة ملف الصورة."],
   "عکس شخصی حذف و آواتار کارتونی جایگزین شد.": ["Personal photo removed; cartoon avatar restored.", "تم حذف الصورة الشخصية واستعادة الصورة الكرتونية."],
+  "ربات قبلی را در ۹ تایی ببر": ["Beat the previous bot in 9-piece", "اهزم الروبوت السابق في ٩ قطع"],
 };
