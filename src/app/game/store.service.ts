@@ -414,7 +414,7 @@ export class StoreService {
       return {
         status: 'locked_bot',
         canBuy: false,
-        lockText: `ربات ${cond.botIndex} را در ${modeLabel} شکست بده`,
+        lockText: cond.variant === 'TWELVE' ? `نیاز به نسخهٔ ۱۲ تایی · ربات ${cond.botIndex} را در ۱۲ خانه‌ای شکست بده` : `ربات ${cond.botIndex} را در ۹ خانه‌ای شکست بده`,
       };
     }
     if (cond.type === 'achievement' && !this.isConditionMet(item)) {

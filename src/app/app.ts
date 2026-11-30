@@ -257,11 +257,15 @@ export class App {
   readonly drawerOpen = signal(false);
   readonly activeBoardTheme = computed<BoardTheme>(() => this.storeService.activeBoardTheme());
   readonly activePieceStyle = computed<PieceStyle>(() => this.storeService.activePieceStyle());
+  private sortCatalogAsc(items: readonly StoreItem[]): StoreItem[] {
+    const order: Record<string, number> = { starter: 0, common: 1, rare: 2, special: 3, milestone: 4 };
+    return [...items].sort((a, b) => (order[a.tier] ?? 9) - (order[b.tier] ?? 9) || a.price - b.price);
+  }
   readonly ownedPieces = computed(() =>
-    this.itemCatalog.byCategory('piece').filter((item) => this.storeService.isOwned(item.id)),
+    this.sortCatalogAsc(this.itemCatalog.byCategory('piece').filter((item) => this.storeService.isOwned(item.id))),
   );
   readonly ownedBoards = computed(() =>
-    this.itemCatalog.byCategory('board').filter((item) => this.storeService.isOwned(item.id)),
+    this.sortCatalogAsc(this.itemCatalog.byCategory('board').filter((item) => this.storeService.isOwned(item.id))),
   );
 
   // Match settings

@@ -64,6 +64,32 @@ import { TwelveBilling } from './twelve-billing';
         </div>
       </div>
 
+      <!-- Clear Coin & Scoring Calculation Guide -->
+      <details class="econ-guide">
+        <summary>
+          <span class="econ-guide-title"><app-dooz-icon name="help" />{{ 'راهنمای محاسبهٔ سکه و ستاره‌ها' | t }}</span>
+          <app-dooz-icon name="chevron" class="econ-chev" />
+        </summary>
+        <div class="econ-guide-body">
+          <div class="econ-row">
+            <strong>{{ 'ضریب نوع بازی' | t }}</strong>
+            <span>{{ '۳ تایی (×۰.۳) · ۹ تایی (×۱) · ۱۲ تایی (×۱.۵)' | t }}</span>
+          </div>
+          <div class="econ-row">
+            <strong>{{ 'ستاره و جریمهٔ کمک' | t }}</strong>
+            <span>{{ '۰ کمک: ۳★ (۱۰۰٪) · ۱–۲ کمک: ۲★ (۷۰٪) · ۳+ کمک: ۱★ (۴۰٪)' | t }}</span>
+          </div>
+          <div class="econ-row">
+            <strong>{{ 'ارتقای ستاره' | t }}</strong>
+            <span>{{ 'اگر همان ربات را بعداً با کمک کمتر ببری، اختلاف سکه اضافه می‌شود.' | t }}</span>
+          </div>
+          <div class="econ-row">
+            <strong>{{ 'درآمد روزانه و تبلیغ' | t }}</strong>
+            <span>{{ 'ورود ۷ روزه (۱۰ تا ۷۰ سکه) · دستاوردها · تبلیغ ۲ برابری (تا ۳ بار در روز)' | t }}</span>
+          </div>
+        </div>
+      </details>
+
       <!-- Rewarded Video Ad Placement in Store -->
       <app-ad-slot
         slotId="store-rewarded-coins"
@@ -347,11 +373,22 @@ export class StorePanel {
 
   readonly visibleItems = computed(() => {
     const items = this.catalog.byCategory(this.tab());
-    if (this.tab() !== 'avatar') return items;
-    const f = this.avatarFilter();
-    if (f === 'all') return items;
-    if (f === 'premium') return items.filter((item) => item.tier !== 'starter');
-    return items.filter((item) => item.themeName === f);
+    const filtered = this.tab() !== 'avatar'
+      ? items
+      : this.avatarFilter() === 'all'
+        ? items
+        : this.avatarFilter() === 'premium'
+          ? items.filter((item) => item.tier !== 'starter')
+          : items.filter((item) => item.themeName === this.avatarFilter());
+    const tierOrder: Record<ItemTier, number> = { starter: 0, common: 1, rare: 2, special: 3, milestone: 4 };
+    return [...filtered].sort((a, b) => {
+      const tDiff = tierOrder[a.tier] - tierOrder[b.tier];
+      if (tDiff !== 0) return tDiff;
+      if (a.price !== b.price) return a.price - b.price;
+      const aBot = a.unlockCondition.type === 'bot' ? (a.unlockCondition.variant === 'TWELVE' ? 100 : 0) + a.unlockCondition.botIndex : 0;
+      const bBot = b.unlockCondition.type === 'bot' ? (b.unlockCondition.variant === 'TWELVE' ? 100 : 0) + b.unlockCondition.botIndex : 0;
+      return aBot - bBot;
+    });
   });
   readonly activePreviewAvatar = computed<CartoonAvatar>(() => {
     const pv = this.store.previewItem();

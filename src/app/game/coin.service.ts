@@ -258,16 +258,25 @@ export class CoinService {
     return reward;
   }
 
+  remainingDailyAdDoubles(): number {
+    const dayPrefix = `dbl:${this.today()}:`;
+    const used = this.wallet().claimedRewardedAdRounds.filter((id) => id.startsWith(dayPrefix)).length;
+    return Math.max(0, ECONOMY_CONFIG.dailyRewardedAdDoubleCap - used);
+  }
+
   claimRewardedAdBonus(roundId: string, baseEarnedCoins: number): number {
     const bonus = Math.floor(baseEarnedCoins * (ECONOMY_CONFIG.rewardedAdMultiplier - 1));
     if (!roundId || bonus <= 0) return 0;
     const prev = this.wallet();
-    if (prev.claimedRewardedAdRounds.includes(roundId)) return 0;
+    const isStoreAd = roundId.startsWith('store-ad-');
+    const storedKey = isStoreAd ? roundId : `dbl:${this.today()}:${roundId}`;
+    if (prev.claimedRewardedAdRounds.includes(roundId) || prev.claimedRewardedAdRounds.includes(storedKey)) return 0;
+    if (!isStoreAd && this.remainingDailyAdDoubles() <= 0) return 0;
     const nextBase: Omit<CoinWalletState, 'signature'> = {
       ...prev,
       balance: prev.balance + bonus,
       totalEarned: prev.totalEarned + bonus,
-      claimedRewardedAdRounds: [...prev.claimedRewardedAdRounds, roundId].slice(-50),
+      claimedRewardedAdRounds: [...prev.claimedRewardedAdRounds, storedKey].slice(-50),
       ledger: [{ id: `ad:${roundId}`, amount: bonus, reason: 'پاداش ۲ برابر تبلیغ', at: Date.now() }, ...prev.ledger].slice(0, 30),
     };
     const signed: CoinWalletState = { ...nextBase, signature: signWalletState(nextBase) };

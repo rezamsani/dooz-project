@@ -10,6 +10,8 @@ export interface EconomyConfigShape {
   readonly modeMultipliers: Readonly<Record<GameVariant, number>>;
   readonly starRates: Readonly<Record<StarRating, number>>;
   readonly tierPrices: Readonly<Record<ItemTier, number>>;
+  readonly specialTierPrices: readonly number[];
+  readonly dailyRewardedAdDoubleCap: number;
   readonly specialUnlockBotIndices: readonly number[]; // 1-based bot numbers (2, 4, 6, 8, 10)
   readonly dailyLoginRewards: readonly number[];
   readonly achievementRewards: Readonly<Record<string, number>>;
@@ -46,6 +48,8 @@ export const ECONOMY_CONFIG: EconomyConfigShape = {
     special: 130,
     milestone: 0,
   },
+  specialTierPrices: [120, 150, 190, 240, 300],
+  dailyRewardedAdDoubleCap: 3,
   specialUnlockBotIndices: [2, 4, 6, 8, 10],
   dailyLoginRewards: [10, 15, 20, 25, 35, 45, 70],
   achievementRewards: {

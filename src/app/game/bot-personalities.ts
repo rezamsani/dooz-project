@@ -73,6 +73,14 @@ export function personalityMove(
   if (id === 'azar') {
     return win(player) ?? win(getOpponent(player)) ?? chooseAiMove(board, x, o, player, 'HARD', rule, rule === 'CLASSIC' ? 2 : 4);
   }
+  // In Classic 3x3, perfect depth-7..9 minimax can never lose, which would deadlock linear progression.
+  // Bots always take immediate wins/blocks, but allow a small calibrated slip on Classic 3x3 so skilled players can advance.
+  const classicSlip: Partial<Record<BotId, number>> = { farhad: 0.1, rudabeh: 0.07, kaveh: 0.05, simorgh: 0.03 };
+  if (rule === 'CLASSIC' && classicSlip[id] && available.length >= 4 && Math.random() < classicSlip[id]!) {
+    const immediate = win(player) ?? win(getOpponent(player));
+    if (immediate !== undefined) return immediate;
+    return chooseAiMove(board, x, o, player, 'MEDIUM', rule);
+  }
   const search = SEARCH_BY_BOT[id];
   return chooseAiMove(
     board,

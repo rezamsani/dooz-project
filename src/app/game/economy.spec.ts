@@ -89,7 +89,7 @@ describe('Game Economy, Stars, Store & Conditional Locks', () => {
 
   it('enforces exact catalog counts, 1,960 coin store total, and no legacy items in paid/special tiers', () => {
     const catalog = TestBed.inject(ItemCatalog);
-    expect(catalog.totalPaidCost()).toBe(1960);
+    expect(catalog.totalPaidCost()).toBe(2660);
 
     const pieces = catalog.byCategory('piece');
     const boards = catalog.byCategory('board');
