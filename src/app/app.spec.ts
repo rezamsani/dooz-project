@@ -20,6 +20,64 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
+  it('waits for confirmation before applying a rewarded-game assist and remembers confirmed opt-out', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    app.setAiStarterMode('HUMAN');
+    app.startGame();
+    fixture.detectChanges();
+
+    const root: HTMLElement = fixture.nativeElement;
+    const dialog = root.querySelector<HTMLDialogElement>('.assist-dialog')!;
+    Object.assign(dialog, {
+      showModal: () => { dialog.open = true; },
+      close: () => { dialog.open = false; },
+    });
+    const warningKey = 'dooz_skip_hint_warning_v1';
+    const undoWarningKey = 'dooz_skip_undo_warning_v1';
+    const storage = TestBed.inject(DeviceStorage);
+    app.requestSmartHint();
+    expect(dialog.open).toBe(true);
+    expect(app.assistCoinChange()).toEqual({ before: 6, after: 4, reduction: 2 });
+    expect(app.threeHintIndex()).toBeNull();
+    app.skipAssistWarning.setValue(true);
+    dialog.querySelector<HTMLButtonElement>('.assist-cancel')!.click();
+    expect(dialog.open).toBe(false);
+    expect(storage.getItem(warningKey)).toBeNull();
+    expect(app.threeHintIndex()).toBeNull();
+
+    app.requestSmartHint();
+    expect(app.skipAssistWarning.value).toBe(false);
+    dialog.querySelector<HTMLButtonElement>('.assist-confirm')!.click();
+    expect(app.threeHintIndex()).not.toBeNull();
+    app.requestSmartHint();
+    expect(app.assistCoinChange()).toEqual({ before: 4, after: 4, reduction: 0 });
+    app.skipAssistWarning.setValue(true);
+    dialog.querySelector<HTMLButtonElement>('.assist-confirm')!.click();
+    expect(storage.getItem(warningKey)).toBe('true');
+
+    vi.useFakeTimers();
+    try {
+      app.onCellSelected(0);
+      vi.advanceTimersByTime(1000);
+      expect(app.moveCount()).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
+    app.undoLastMove();
+    expect(app.pendingAssist()).toBe('undo');
+    expect(dialog.open).toBe(true);
+    expect(app.assistCoinChange()).toEqual({ before: 4, after: 2, reduction: 2 });
+    expect(app.moveCount()).toBe(2);
+    expect(storage.getItem(undoWarningKey)).toBeNull();
+    app.skipAssistWarning.setValue(true);
+    dialog.querySelector<HTMLButtonElement>('.assist-confirm')!.click();
+    expect(app.moveCount()).toBe(0);
+    expect(storage.getItem(undoWarningKey)).toBe('true');
+    app.requestSmartHint();
+    expect(dialog.open).toBe(false);
+  });
+
   it('keeps 12-piece play behind the Android store purchase, including the history shortcut', () => {
     const canPlay = signal(false);
     const prepareOffer = vi.fn();

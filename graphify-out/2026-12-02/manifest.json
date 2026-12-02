@@ -183,9 +183,9 @@
     "semantic_hash": ""
   },
   "src/app/app.css": {
-    "mtime": 1796028726.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "82d1bf621e039139e599421807c1bb7a",
+    "mtime": 1796195615.9698825,
+    "seen": 1796195639.416528,
+    "ast_hash": "1d7c0ee3783199877ca76264358d9da7",
     "semantic_hash": ""
   },
   "src/app/app.routes.server.ts": {
@@ -201,15 +201,15 @@
     "semantic_hash": ""
   },
   "src/app/app.spec.ts": {
-    "mtime": 1796028726.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "236628175625e7f69ecf507ac6cb4325",
+    "mtime": 1796196013.2800908,
+    "seen": 1796196028.804995,
+    "ast_hash": "ba5ba21bbdd5321eb1ae81f7769e476b",
     "semantic_hash": ""
   },
   "src/app/app.ts": {
-    "mtime": 1796046739.9369187,
-    "seen": 1796046849.8148181,
-    "ast_hash": "d939b8ef57d190355db5103200e19bc6",
+    "mtime": 1796196013.9747682,
+    "seen": 1796196028.804995,
+    "ast_hash": "24607af4b58c21c2c3744492c423bdc7",
     "semantic_hash": ""
   },
   "src/app/game/avatar.spec.ts": {
@@ -261,9 +261,9 @@
     "semantic_hash": ""
   },
   "src/app/game/device-storage.ts": {
-    "mtime": 1796028726.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "94f8d9b25c3b03bc198d9586cd024c11",
+    "mtime": 1796195921.0445824,
+    "seen": 1796196028.804995,
+    "ast_hash": "582344af634b7e730781526db54b6fb3",
     "semantic_hash": ""
   },
   "src/app/game/dooz-3d-stage.css": {
@@ -477,9 +477,9 @@
     "semantic_hash": ""
   },
   "src/app/messages.ts": {
-    "mtime": 1796047637.582684,
-    "seen": 1796047809.7276,
-    "ast_hash": "8c937a980820941b58ef3fa3f7766082",
+    "mtime": 1796195947.173643,
+    "seen": 1796196028.804995,
+    "ast_hash": "f7a276d50e282afd558b56feee4113d3",
     "semantic_hash": ""
   },
   "src/app/runtime-config.spec.ts": {
@@ -567,9 +567,9 @@
     "semantic_hash": ""
   },
   "src/styles.css": {
-    "mtime": 1796033182.0,
-    "seen": 1796046849.8153267,
-    "ast_hash": "bc013f69cbebf1cebec5d6be5993d5ed",
+    "mtime": 1796195965.0833235,
+    "seen": 1796196028.804995,
+    "ast_hash": "eef35d5db189bca1cf19eb7704ad8d24",
     "semantic_hash": ""
   },
   "tsconfig.app.json": {
@@ -612,9 +612,9 @@
     "semantic_hash": ""
   },
   "src/app/game/economy.spec.ts": {
-    "mtime": 1796047771.2259476,
-    "seen": 1796047809.7276,
-    "ast_hash": "95fc09bf47ff9101d69eec3bf7d548db",
+    "mtime": 1796195507.3969028,
+    "seen": 1796195639.416528,
+    "ast_hash": "9f37589899dfc307aff2a1d9bd5ad433",
     "semantic_hash": ""
   },
   "src/app/game/item-catalog.ts": {
@@ -630,9 +630,9 @@
     "semantic_hash": ""
   },
   "src/app/game/store-panel.ts": {
-    "mtime": 1796031846.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "7ca0af78ccecef3f10bb7df76bf9139a",
+    "mtime": 1796195613.6830392,
+    "seen": 1796195639.416528,
+    "ast_hash": "dcfe5e9bd928a7f0592666ceab8b0dbb",
     "semantic_hash": ""
   },
   "src/app/game/store.service.ts": {
@@ -672,9 +672,9 @@
     "semantic_hash": ""
   },
   "src/app/app.html": {
-    "mtime": 1796046744.451755,
-    "seen": 1796046849.8153367,
-    "ast_hash": "0d676d16bd4507f6688df82210e7765b",
+    "mtime": 1796195944.7793243,
+    "seen": 1796196028.804995,
+    "ast_hash": "eee311c23e25deaf629846fcf40f1b6f",
     "semantic_hash": ""
   },
   "src/index.html": {
@@ -1134,15 +1134,21 @@
     "semantic_hash": ""
   },
   "src/app/game/match-extras-sheet.ts": {
-    "mtime": 1796028726.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "ec86e71fc774fe27382240ec03d45ac1",
+    "mtime": 1796195442.0974808,
+    "seen": 1796195639.416528,
+    "ast_hash": "f0dc91605da9c32801cec5b3e9a64191",
     "semantic_hash": ""
   },
   "src/app/game/app-modals.ts": {
-    "mtime": 1796046734.528697,
-    "seen": 1796046849.8148181,
-    "ast_hash": "b18e8a3d52201f02fb3774565c483076",
+    "mtime": 1796195945.7062397,
+    "seen": 1796196028.804995,
+    "ast_hash": "560f64e75d0b8f47cbdb3f9eed7fc511",
+    "semantic_hash": ""
+  },
+  "plans/001-game-ux-redesign.md": {
+    "mtime": 1796194574.6673913,
+    "seen": 1796195639.4175262,
+    "ast_hash": "0cdafff0319f3f707dc5b80f2d7bb50d",
     "semantic_hash": ""
   }
 }

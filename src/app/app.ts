@@ -7,6 +7,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   Injector,
   PLATFORM_ID,
   afterNextRender,
@@ -85,7 +86,7 @@ import { BotRoster, JourneyPanel } from './game/journey-panel';
 import { DailyChallenge } from './game/daily-challenge';
 import { CoinService } from './game/coin.service';
 import { ItemCatalog, StoreItem } from './game/item-catalog';
-import { BotWinRewardResult } from './game/reward-calculator';
+import { BotWinRewardResult, calculateBotWinReward } from './game/reward-calculator';
 import { StorePanel } from './game/store-panel';
 import { StoreService } from './game/store.service';
 import { DoozHistoryPanel } from './game/dooz-history-panel';
@@ -128,6 +129,11 @@ function createPreviewMorrisState(variant: MorrisVariant): MorrisState {
 }
 
 type HomeTab = 'play' | 'store' | 'appearance' | 'stats' | 'daily' | 'history' | 'setup' | 'friends' | 'connection' | 'join' | 'settings';
+type AssistAction = 'hint' | 'undo';
+const ASSIST_WARNING_KEYS: Record<AssistAction, string> = {
+  hint: 'dooz_skip_hint_warning_v1',
+  undo: 'dooz_skip_undo_warning_v1',
+};
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -199,6 +205,20 @@ export class App {
   readonly storeReturnItem = signal<string | null>(null);
   readonly profileSubTab = signal<'stats' | 'badges' | 'edit'>('stats');
   readonly resetConfirmOpen = signal<boolean>(false);
+  readonly pendingAssist = signal<AssistAction | null>(null);
+  readonly assistCoinChange = computed(() => {
+    if (!this.pendingAssist()) return { before: 0, after: 0, reduction: 0 };
+    const variant = this.gameVariant();
+    const botId = this.journey.bot().id;
+    const record = this.storeService.getBotRecord(variant, botId);
+    const coinsForWin = (assists: number) =>
+      calculateBotWinReward(botId, variant, assists, record.claimedCoins, record.bestStars).earnedCoins;
+    const before = coinsForWin(this.assistsCount);
+    const after = coinsForWin(this.assistsCount + 1);
+    return { before, after, reduction: before - after };
+  });
+  readonly skipAssistWarning = new FormControl(false, { nonNullable: true });
+  private readonly assistDialog = viewChild<ElementRef<HTMLDialogElement>>('assistDialog');
   readonly navHistory = signal<readonly {
     tab: HomeTab;
     appearanceSubTab: 'env' | 'piece' | 'board' | 'color';
@@ -810,7 +830,7 @@ export class App {
     effect(() => {
       const inStore = this.gameState() === 'TITLE_MENU' && this.homeTab() === 'store';
       const inHelp = this.showHelp();
-      const inModal = this.playTimerModalOpen();
+      const inModal = this.playTimerModalOpen() || this.pendingAssist() !== null;
       untracked(() => {
         if (inStore) this.playTimer.pauseFor('store');
         else this.playTimer.resumeFrom('store');
@@ -901,6 +921,10 @@ export class App {
   }
 
   onNativeBack(): void {
+    if (this.pendingAssist()) {
+      this.closeAssistWarning();
+      return;
+    }
     if (isPlatformBrowser(this.platformId)) {
       const openSheet = document.querySelector<HTMLDialogElement>('.choice-panel[open]');
       if (openSheet) { openSheet.close(); return; }
@@ -1253,6 +1277,7 @@ export class App {
   }
 
   goToTitleMenu(): void {
+    this.closeAssistWarning();
     this.clearAiTimer();
     this.stopTurnTimer();
     this.exitReplay();
@@ -1840,6 +1865,47 @@ export class App {
   // ---------- SMART HINT ----------
 
   requestSmartHint(): void {
+    this.requestAssist('hint');
+  }
+
+  undoLastMove(): void {
+    this.requestAssist('undo');
+  }
+
+  private requestAssist(action: AssistAction): void {
+    if (this.pendingAssist() || !(action === 'hint' ? this.canRequestHint() : this.canUndo())) return;
+    if (this.gameMode() === 'AI' && !this.storeService.trialModeActive()
+      && this.playerStats.storage.getItem(ASSIST_WARNING_KEYS[action]) !== 'true') {
+      const dialog = this.assistDialog()?.nativeElement;
+      if (!dialog) return;
+      this.skipAssistWarning.reset();
+      this.pendingAssist.set(action);
+      dialog.showModal();
+      return;
+    }
+    this.applyAssist(action);
+  }
+
+  closeAssistWarning(): void {
+    this.pendingAssist.set(null);
+    const dialog = this.assistDialog()?.nativeElement;
+    if (dialog?.open) dialog.close();
+  }
+
+  confirmAssist(): void {
+    const action = this.pendingAssist();
+    this.closeAssistWarning();
+    if (!action || !(action === 'hint' ? this.canRequestHint() : this.canUndo())) return;
+    if (this.skipAssistWarning.value) this.playerStats.storage.setItem(ASSIST_WARNING_KEYS[action], 'true');
+    this.applyAssist(action);
+  }
+
+  private applyAssist(action: AssistAction): void {
+    if (action === 'hint') this.showSmartHint();
+    else this.applyUndo();
+  }
+
+  private showSmartHint(): void {
     if (!this.canRequestHint()) return;
     this.assistedRound = true;
     this.assistsCount += 1;
@@ -1989,7 +2055,7 @@ export class App {
     }
   }
 
-  undoLastMove(): void {
+  private applyUndo(): void {
     if (!this.canUndo()) return;
     this.assistedRound = true;
     this.assistsCount += 1;
@@ -2068,6 +2134,7 @@ export class App {
 
   onWindowKeyDown(event: KeyboardEvent): void {
     if (!isPlatformBrowser(this.platformId)) return;
+    if (this.pendingAssist()) return;
     if (document.querySelector('.choice-panel[open]')) return;
 
     if (event.key === 'Escape') {
@@ -2271,6 +2338,7 @@ export class App {
   }
 
   private resetRoundState(starter: Player): void {
+    this.closeAssistWarning();
     this.journeyOnlineRound = '';
     this.assistedRound = false;
     this.assistsCount = 0;
@@ -2552,6 +2620,7 @@ export class App {
         this.stopTurnTimer();
         return;
       }
+      if (this.pendingAssist()) return;
       const next = this.remainingSeconds() - 1;
       this.remainingSeconds.set(Math.max(0, next));
 

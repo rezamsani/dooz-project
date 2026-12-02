@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, input, output, viewChild } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '../i18n';
 import { DoozIcon } from '../ui/dooz-icon';
@@ -115,12 +115,10 @@ export type QaActionId =
 
     <!-- Reset Progress Two-Option Confirmation Modal -->
     @if (resetConfirmOpen()) {
-      <div class="ux-sheet-backdrop" (click)="closeResetConfirm.emit()" aria-hidden="true"></div>
-      <section class="ux-sheet reset-sheet" role="dialog" aria-modal="true" [attr.aria-label]="'بازنشانی امتیازها و پیشرفت' | t">
-        <div class="ux-sheet-handle" aria-hidden="true"></div>
+      <dialog #resetDialog class="game-dialog reset-sheet" [attr.aria-label]="'بازنشانی امتیازها و پیشرفت' | t" (cancel)="$event.preventDefault(); closeResetConfirm.emit()">
         <div class="ux-sheet-head">
           <h2>{{ 'شروع دوباره از اول' | t }}</h2>
-          <button type="button" class="icon-button" (click)="closeResetConfirm.emit()" [attr.aria-label]="'بستن' | t"><app-dooz-icon name="close" /></button>
+          <button type="button" class="icon-button" autofocus (click)="closeResetConfirm.emit()" [attr.aria-label]="'بستن' | t"><app-dooz-icon name="close" /></button>
         </div>
         <div class="ux-sheet-body space-y-3">
           <p class="reset-desc">
@@ -144,7 +142,7 @@ export type QaActionId =
             {{ 'انصراف' | t }}
           </button>
         </div>
-      </section>
+      </dialog>
     }
 
     <!-- Help & Rules Dialog -->
@@ -241,6 +239,16 @@ export type QaActionId =
   `,
 })
 export class AppModals {
+  private readonly resetDialog = viewChild<ElementRef<HTMLDialogElement>>('resetDialog');
+
+  constructor() {
+    effect(onCleanup => {
+      const dialog = this.resetDialog()?.nativeElement;
+      if (!dialog) return;
+      dialog.showModal();
+      onCleanup(() => { if (dialog.open) dialog.close(); });
+    });
+  }
   readonly storeService = inject(StoreService);
   readonly twelveBilling = inject(TwelveBilling);
 
