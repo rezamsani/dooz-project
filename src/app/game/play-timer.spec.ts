@@ -355,4 +355,51 @@ describe('PlayTimerService', () => {
     expect(service.settings().dailyCapMinutes).toBe(60);
     expect(service.remainingSeconds()).toBe(25 * 60 - 15);
   });
+
+  it('applies the new duration to the current match and protects extending or changing the end behavior', () => {
+    service.updateSettings({ enabled: true, durationMinutes: 5, endBehavior: 'SAVE_AND_PAUSE' });
+    service.armForMatch();
+    service.markFirstMove();
+    monoMs += 30_000;
+    expect(service.setParentPin('1234')).toBe(true);
+    expect(service.updateSettings({ endBehavior: 'REMINDER_ONLY' })).toBe(false);
+    expect(service.updateSettings({ backgroundBehavior: 'CONTINUE' })).toBe(false);
+    expect(service.extendMinutes(5)).toBe(false);
+    expect(service.updateSettings({ durationMinutes: 1 }, '۱۲۳۴')).toBe(true);
+    expect(service.remainingSeconds()).toBe(30);
+
+    monoMs += 30_000;
+    service.tick();
+    expect(service.sessionLocked()).toBe(true);
+    service.closeSummaryAndExit();
+    TestBed.resetTestingModule();
+    setup(true);
+    expect(service.sessionLocked()).toBe(true);
+    service.armForMatch();
+    expect(service.status()).toBe('FINISHED');
+    expect(service.extendMinutes(5, '۱۲۳۴')).toBe(true);
+    expect(service.sessionLocked()).toBe(false);
+    expect(service.remainingSeconds()).toBe(300);
+  });
+
+  it('enforces the daily limit on its own and resets availability on the next Tehran day', () => {
+    service.updateSettings({ dailyCapEnabled: true, dailyCapMinutes: 15, endBehavior: 'REMINDER_ONLY' });
+    service.armForMatch();
+    service.markFirstMove();
+    expect(service.remainingSeconds()).toBe(900);
+    monoMs += 900_000;
+    service.tick();
+    expect(service.saveAndExitSignal()).toBe(1);
+    expect(service.dailyCapReached()).toBe(true);
+    service.closeSummaryAndExit();
+    TestBed.resetTestingModule();
+    setup(true);
+    expect(service.dailyCapReached()).toBe(true);
+    service.armForMatch();
+    expect(service.status()).toBe('IDLE');
+    wallMs += 86_400_000;
+    service.armForMatch();
+    expect(service.status()).toBe('ARMED');
+    expect(service.remainingSeconds()).toBe(900);
+  });
 });

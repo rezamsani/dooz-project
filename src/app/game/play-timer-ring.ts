@@ -11,7 +11,7 @@ const RING_C = 2 * Math.PI * RING_R;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslatePipe, DoozIcon],
   template: `
-    @if (timer.settings().enabled && timer.isActiveSession()) {
+    @if (timer.trackingEnabled() && timer.isActiveSession()) {
       <div class="inline-flex items-center gap-1.5">
         @if (!timer.ringHidden()) {
           <button
@@ -40,6 +40,7 @@ const RING_C = 2 * Math.PI * RING_R;
             }
           </button>
           @if (timer.ringShowExact()) {
+            @if (timer.settings().enabled && !timer.hasParentPin()) {
             <button
               type="button"
               (click)="timer.extendMinutes(5)"
@@ -48,6 +49,7 @@ const RING_C = 2 * Math.PI * RING_R;
             >
               {{ '+۵ د' | t }}
             </button>
+            }
             <button
               type="button"
               (click)="openSettings.emit()"

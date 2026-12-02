@@ -24,6 +24,44 @@ import { PlayTimerService } from './play-timer.service';
       </div>
 
       <div class="ux-sheet-body space-y-4">
+        @if (timer.dailyCapReached()) {
+          <p role="alert" class="rounded-xl bg-amber-500/15 px-3 py-2 text-sm font-bold">{{ 'سقف روزانهٔ بازی پر شده است.' | t }}</p>
+        }
+        <!-- Optional Parent PIN Lock -->
+        <div class="space-y-2 rounded-2xl border border-slate-200 bg-white p-3.5 text-xs dark:border-white/10 dark:bg-[#17212b]">
+          <div class="flex items-center justify-between">
+            <strong class="font-bold">{{ 'رمز والدین برای تغییر یا بستن تایمر' | t }}</strong>
+            <span class="text-[11px] font-bold" [class.text-amber-600]="timer.hasParentPin()" [class.text-slate-400]="!timer.hasParentPin()">
+              {{ timer.hasParentPin() ? ('قفل فعال' | t) : ('اختیاری' | t) }}
+            </span>
+          </div>
+          <div class="flex gap-2">
+            <input
+              type="password"
+              dir="ltr"
+              autocomplete="off"
+              [attr.aria-label]="'رمز والدین فعلی' | t"
+              [formControl]="pinControl"
+              [placeholder]="timer.hasParentPin() ? ('رمز والدین فعلی' | t) : ('تعیین رمز ۴ رقمی' | t)"
+              class="min-h-10 flex-1 rounded-xl border border-slate-300 bg-transparent px-3 text-xs dark:border-white/15"
+            />
+            @if (timer.hasParentPin()) {
+              <button type="button" (click)="removePin()" class="min-h-10 rounded-xl bg-rose-500/15 px-3 font-bold text-rose-600 dark:text-rose-300">
+                {{ 'حذف رمز' | t }}
+              </button>
+            } @else {
+              <button type="button" (click)="saveNewPin()" class="min-h-10 rounded-xl bg-teal-600 px-3 font-bold text-white">
+                {{ 'ثبت رمز' | t }}
+              </button>
+            }
+          </div>
+        </div>
+
+        @if (feedback()) {
+          <p role="status" class="rounded-xl bg-teal-500/15 px-3 py-2 text-center text-xs font-bold text-teal-700 dark:text-teal-300">
+            {{ feedback()! | t }}
+          </p>
+        }
         <!-- Enable / Disable Toggle -->
         <div class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-white/10 dark:bg-[#17212b]">
           <div>
@@ -111,21 +149,14 @@ import { PlayTimerService } from './play-timer.service';
             }
           </div>
 
-          @if (inMatch() && timer.isActiveSession()) {
+          @if (inMatch() && timer.isActiveSession() && timer.settings().enabled && !timer.dailyCapReached()) {
             <div class="flex gap-2 pt-1">
               <button
                 type="button"
-                (click)="timer.extendMinutes(5); feedback.set('+۵ دقیقه به جلسه اضافه شد.')"
+                (click)="extendTime()"
                 class="flex-1 min-h-10 rounded-xl bg-emerald-600 px-3 text-xs font-extrabold text-white"
               >
                 {{ '+۵ دقیقه' | t }}
-              </button>
-              <button
-                type="button"
-                (click)="applyDurationInMatch()"
-                class="flex-1 min-h-10 rounded-xl border border-teal-500/40 bg-teal-500/10 px-3 text-xs font-extrabold text-teal-700 dark:text-teal-300"
-              >
-                {{ 'اعمال زمان جدید بدون ریست' | t }}
               </button>
             </div>
           }
@@ -231,40 +262,6 @@ import { PlayTimerService } from './play-timer.service';
           }
         </div>
 
-        <!-- Optional Parent PIN Lock -->
-        <div class="space-y-2 rounded-2xl border border-slate-200 bg-white p-3.5 text-xs dark:border-white/10 dark:bg-[#17212b]">
-          <div class="flex items-center justify-between">
-            <strong class="font-bold">{{ 'رمز والدین برای تغییر یا بستن تایمر' | t }}</strong>
-            <span class="text-[11px] font-bold" [class.text-amber-600]="timer.hasParentPin()" [class.text-slate-400]="!timer.hasParentPin()">
-              {{ timer.hasParentPin() ? ('قفل فعال' | t) : ('اختیاری' | t) }}
-            </span>
-          </div>
-          <div class="flex gap-2">
-            <input
-              type="password"
-              dir="ltr"
-              autocomplete="off"
-              [formControl]="pinControl"
-              [placeholder]="timer.hasParentPin() ? ('رمز والدین فعلی' | t) : ('تعیین رمز ۴ رقمی' | t)"
-              class="min-h-10 flex-1 rounded-xl border border-slate-300 bg-transparent px-3 text-xs dark:border-white/15"
-            />
-            @if (timer.hasParentPin()) {
-              <button type="button" (click)="removePin()" class="min-h-10 rounded-xl bg-rose-500/15 px-3 font-bold text-rose-600 dark:text-rose-300">
-                {{ 'حذف رمز' | t }}
-              </button>
-            } @else {
-              <button type="button" (click)="saveNewPin()" class="min-h-10 rounded-xl bg-teal-600 px-3 font-bold text-white">
-                {{ 'ثبت رمز' | t }}
-              </button>
-            }
-          </div>
-        </div>
-
-        @if (feedback()) {
-          <p role="status" class="rounded-xl bg-teal-500/15 px-3 py-2 text-center text-xs font-bold text-teal-700 dark:text-teal-300">
-            {{ feedback()! | t }}
-          </p>
-        }
       </div>
     </section>
   `,
@@ -300,41 +297,42 @@ export class PlayTimerModal {
     this.feedback.set(this.timer.settings().enabled ? 'زمان بازی فعال شد.' : 'زمان بازی غیرفعال شد.');
   }
 
-  applyDuration(minutes: number): void {
+  applyDuration(minutes: number): boolean {
     const ok = this.timer.updateSettings({ enabled: true, durationMinutes: minutes }, this.pinControl.value);
-    if (!ok) {
-      this.feedback.set('برای تغییر زمان، رمز والدین لازم است.');
-      return;
-    }
-    this.feedback.set(`زمان جلسه روی ${this.n(minutes)} دقیقه تنظیم شد.`);
+    this.feedback.set(ok ? 'زمان جدید بدون ریست بازی اعمال شد.' : 'برای تغییر زمان، رمز والدین لازم است.');
+    return ok;
   }
 
   onSliderInput(event: Event): void {
-    const val = Number((event.target as HTMLInputElement).value);
-    this.applyDuration(val);
+    const slider = event.target as HTMLInputElement;
+    if (!this.applyDuration(Number(slider.value))) slider.value = String(this.timer.settings().durationMinutes);
   }
 
-  applyDurationInMatch(): void {
-    const ok = this.timer.setDurationInMatch(this.timer.settings().durationMinutes, this.pinControl.value);
-    this.feedback.set(ok ? 'زمان جدید بدون ریست بازی اعمال شد.' : 'رمز والدین نادرست است.');
+  extendTime(): void {
+    const ok = this.timer.extendMinutes(5, this.pinControl.value);
+    this.feedback.set(ok ? '+۵ دقیقه به جلسه اضافه شد.' : 'برای تمدید، رمز والدین را وارد کن.');
   }
 
   setEndBehavior(endBehavior: TimerEndBehavior): void {
-    this.timer.updateSettings({ endBehavior });
+    const ok = this.timer.updateSettings({ endBehavior }, this.pinControl.value);
+    this.feedback.set(ok ? null : 'برای تغییر زمان، رمز والدین لازم است.');
   }
 
   setBackgroundBehavior(backgroundBehavior: TimerBackgroundBehavior): void {
-    this.timer.updateSettings({ backgroundBehavior });
+    const ok = this.timer.updateSettings({ backgroundBehavior }, this.pinControl.value);
+    this.feedback.set(ok ? null : 'برای تغییر زمان، رمز والدین لازم است.');
   }
 
   toggleDailyCap(): void {
     const ok = this.timer.updateSettings({ dailyCapEnabled: !this.timer.settings().dailyCapEnabled }, this.pinControl.value);
-    if (!ok) this.feedback.set('برای تغییر سقف روزانه، رمز والدین را وارد کن.');
+    this.feedback.set(ok ? null : 'برای تغییر سقف روزانه، رمز والدین را وارد کن.');
   }
 
   onCapSliderInput(event: Event): void {
-    const val = Number((event.target as HTMLInputElement).value);
-    this.timer.updateSettings({ dailyCapMinutes: val }, this.pinControl.value);
+    const slider = event.target as HTMLInputElement;
+    const ok = this.timer.updateSettings({ dailyCapMinutes: Number(slider.value) }, this.pinControl.value);
+    if (!ok) slider.value = String(this.timer.settings().dailyCapMinutes);
+    this.feedback.set(ok ? null : 'برای تغییر سقف روزانه، رمز والدین را وارد کن.');
   }
 
   saveNewPin(): void {

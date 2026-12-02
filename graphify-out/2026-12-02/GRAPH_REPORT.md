@@ -1,12 +1,12 @@
 # Graph Report - dooz-project  (2026-12-02)
 
 ## Corpus Check
-- 119 files · ~112,974 words
+- 119 files · ~113,221 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 22 file(s) not represented in the graph (top: .xml 12, (none) 4, .properties 2)
 
 ## Summary
-- 1417 nodes · 3510 edges · 86 communities (47 shown, 39 thin omitted)
+- 1417 nodes · 3512 edges · 84 communities (46 shown, 38 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 36 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
@@ -82,11 +82,10 @@
 - player-score.ts
 - app.ts
 - Action
-- dooz-3d-stage.ts
+- MorrisBoard
 - .setParentPin
 - build-mobile.mjs
 - parseLanInvite
-- CoachReview
 - AppModals
 - PlayerDashboard
 
@@ -117,11 +116,11 @@
 ## Import Cycles
 - None detected.
 
-## Communities (86 total, 39 thin omitted)
+## Communities (84 total, 38 thin omitted)
 
 ### Community 0 - "room-coordinator.ts"
-Cohesion: 0.18
-Nodes (23): PlayerAvatar, BoardRule, CellValue, Player, QuickEmoteId, ScoreBoard, TurnTimeLimit, WinResult (+15 more)
+Cohesion: 0.16
+Nodes (24): PlayerAvatar, BoardRule, CellValue, Player, QuickEmoteId, ScoreBoard, TurnTimeLimit, WinResult (+16 more)
 
 ### Community 3 - "NPM Runtime Dependencies"
 Cohesion: 0.07
@@ -204,8 +203,8 @@ Cohesion: 0.20
 Nodes (10): serve, production, proxyConfig, budgets, buildTarget, outputHashing, builder, configurations (+2 more)
 
 ### Community 32 - "morris-engine.ts"
-Cohesion: 0.12
-Nodes (33): createPreviewMorrisState(), reviewMorris(), ADJACENCY_NINE, ADJACENCY_TWELVE, applyDecision(), applyMorrisMove(), applyMorrisPlace(), applyMorrisRemove() (+25 more)
+Cohesion: 0.09
+Nodes (41): personalityMorris(), CoachReview, MorrisLesson, reviewMorris(), ADJACENCY_NINE, ADJACENCY_TWELVE, applyDecision(), applyMorrisMove() (+33 more)
 
 ### Community 34 - "Angular Workspace Root Config"
 Cohesion: 0.22
@@ -292,16 +291,12 @@ Cohesion: 0.29
 Nodes (6): COINS_PER_ROUND, count(), emptyRecord(), MatchResult, PlayerRecord, restoreRecord()
 
 ### Community 76 - "app.ts"
-Cohesion: 0.10
-Nodes (20): AssistAction, HomeTab, BotDefinition, personalityMorris(), CameraPreset, Difficulty, ENVIRONMENT_THEMES, EnvironmentTheme (+12 more)
+Cohesion: 0.09
+Nodes (23): ASSIST_WARNING_KEYS, AssistAction, createPreviewMorrisState(), HomeTab, BotDefinition, BoardTheme, Difficulty, ENVIRONMENT_THEMES (+15 more)
 
 ### Community 77 - "Action"
 Cohesion: 0.50
 Nodes (4): Action, OFFER, PURCHASE, RESTORE
-
-### Community 78 - "dooz-3d-stage.ts"
-Cohesion: 0.15
-Nodes (11): MorrisLesson, MorrisBoard, getMorrisEdges(), MORRIS_NODES, MorrisAiDecision, MorrisEdge, MorrisMill, MorrisNodeCoord (+3 more)
 
 ### Community 80 - "build-mobile.mjs"
 Cohesion: 0.29
@@ -310,22 +305,22 @@ Nodes (4): build, envFile, root, settings
 ## Knowledge Gaps
 - **3 isolated node(s):** `OFFER`, `PURCHASE`, `RESTORE`
   These have ≤1 connection - possible missing edges. (Counts symbols only; 430 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **39 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **38 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `App` connect `App` to `room-coordinator.ts`, `morris-engine.ts`, `.onWindowKeyDown`, `GameVariant`, `dooz-engine.ts`, `online-client.ts`, `PlayerStats`, `app.ts`, `.applyAssist`, `parseLanInvite`, `.onNativeBack`, `.resetRoundState`, `.startGame`, `StoreService`, `.exitReplay`, `Angular SSR Config & Routes`?**
-  _High betweenness centrality (0.104) - this node is a cross-community bridge._
+- **Why does `App` connect `App` to `room-coordinator.ts`, `morris-engine.ts`, `.onWindowKeyDown`, `GameVariant`, `dooz-engine.ts`, `online-client.ts`, `PlayerStats`, `app.ts`, `.applyAssist`, `parseLanInvite`, `.onNativeBack`, `.resetRoundState`, `.startGame`, `StoreService`, `PlayerJourney`, `Angular SSR Config & Routes`?**
+  _High betweenness centrality (0.092) - this node is a cross-community bridge._
 - **What connects `OFFER`, `PURCHASE`, `RESTORE` to the rest of the system?**
   _3 weakly-connected nodes found - possible missing edges._
 - **Should `NPM Runtime Dependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.06736353077816493 - nodes in this community are weakly interconnected._
-- **Why does `@angular/core` connect `@angular/core` to `room-coordinator.ts`, `NPM Runtime Dependencies`, `device-storage.ts`, `play-timer.service.ts`, `play-timer.spec.ts`, `CoinService`, `store.service.ts`, `play-timer-notifier.ts`, `app.ts`, `dooz-3d-stage.ts`, `avatar.ts`, `twelve-billing.ts`, `runtime-config.ts`, `i18n.ts`, `share-card.ts`, `Angular SSR Config & Routes`, `PlayerJourney`?**
-  _High betweenness centrality (0.073) - this node is a cross-community bridge._
+- **Why does `@angular/core` connect `@angular/core` to `room-coordinator.ts`, `morris-engine.ts`, `NPM Runtime Dependencies`, `device-storage.ts`, `play-timer.service.ts`, `play-timer.spec.ts`, `CoinService`, `store.service.ts`, `play-timer-notifier.ts`, `app.ts`, `avatar.ts`, `twelve-billing.ts`, `runtime-config.ts`, `i18n.ts`, `share-card.ts`, `Angular SSR Config & Routes`, `PlayerJourney`?**
+  _High betweenness centrality (0.067) - this node is a cross-community bridge._
 - **Should `device-storage.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.0858974358974359 - nodes in this community are weakly interconnected._
-- **Why does `PlayTimerService` connect `PlayTimerService` to `play-timer.service.ts`, `play-timer.spec.ts`, `app.ts`, `.setParentPin`, `@angular/core`, `i18n.ts`, `.setDurationInMatch`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
+- **Why does `PlayTimerService` connect `PlayTimerService` to `play-timer.service.ts`, `play-timer.spec.ts`, `app.ts`, `.setParentPin`, `@angular/core`, `.setDurationInMatch`?**
+  _High betweenness centrality (0.044) - this node is a cross-community bridge._
 - **Should `dooz-engine.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.145748987854251 - nodes in this community are weakly interconnected._

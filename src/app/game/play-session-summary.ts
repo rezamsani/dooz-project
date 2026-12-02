@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, output, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { I18n, TranslatePipe } from '../i18n';
 import { DoozIcon } from '../ui/dooz-icon';
 import { CoinService } from './coin.service';
@@ -10,7 +11,7 @@ import { StoreService } from './store.service';
 @Component({
   selector: 'app-play-session-summary',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, DoozIcon],
+  imports: [TranslatePipe, DoozIcon, ReactiveFormsModule],
   template: `
     <div class="ux-sheet-backdrop" (click)="exit.emit()" aria-hidden="true"></div>
     <section class="ux-sheet" role="dialog" aria-modal="true" [attr.aria-label]="'خلاصه جلسه بازی' | t">
@@ -91,21 +92,34 @@ import { StoreService } from './store.service';
         }
 
         <!-- Actions -->
+        @if (timer.dailyCapReached()) {
+          <p role="status" class="text-sm font-semibold">{{ 'سقف روزانهٔ بازی پر شده است.' | t }}</p>
+        } @else if (timer.hasParentPin() && timer.settings().enabled) {
+          <label class="grid gap-1 text-sm">
+            {{ 'برای تمدید، رمز والدین را وارد کن.' | t }}
+            <input type="password" inputmode="numeric" dir="ltr" autocomplete="off" [formControl]="pinControl" class="min-h-11 rounded-xl border px-3" />
+          </label>
+          @if (extensionDenied()) {
+            <p role="alert" class="text-sm text-rose-600">{{ 'رمز فعلی نادرست است.' | t }}</p>
+          }
+        }
         <div class="grid grid-cols-3 gap-2 pt-1">
+          @if (!timer.dailyCapReached() && timer.settings().enabled) {
           <button
             type="button"
-            (click)="extend.emit(5)"
+            (click)="extendBy(5)"
             class="min-h-11 rounded-xl bg-teal-600 px-2 text-xs font-extrabold text-white"
           >
             {{ '۵ دقیقهٔ دیگر' | t }}
           </button>
           <button
             type="button"
-            (click)="extend.emit(10)"
+            (click)="extendBy(10)"
             class="min-h-11 rounded-xl border border-teal-500/40 bg-teal-500/10 px-2 text-xs font-extrabold text-teal-700 dark:text-teal-300"
           >
             {{ 'تمدید ۱۰ دقیقه' | t }}
           </button>
+          }
           <button
             type="button"
             (click)="exit.emit()"
@@ -127,8 +141,15 @@ export class PlaySessionSummary {
   readonly config = PLAY_TIMER_CONFIG;
   readonly Math = Math;
 
-  readonly extend = output<number>();
+  readonly extend = output<void>();
+  readonly pinControl = new FormControl('', { nonNullable: true });
+  readonly extensionDenied = signal(false);
   readonly exit = output<void>();
+
+  extendBy(minutes: number): void {
+    if (this.timer.extendMinutes(minutes, this.pinControl.value)) this.extend.emit();
+    else this.extensionDenied.set(true);
+  }
 
   readonly stats = this.timer.sessionStats;
 

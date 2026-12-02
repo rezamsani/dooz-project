@@ -153,6 +153,9 @@ export class PlayTimerService {
   readonly elapsedMs = signal<number>(0);
   readonly disciplinedCount = signal<number>(0);
   readonly weeklyUsage = signal<Readonly<Record<string, number>>>({});
+  private readonly usageDay = signal(tehranDay(new Date(this.clock.wallNow())));
+  readonly sessionLocked = signal(false);
+  readonly trackingEnabled = computed(() => this.settings().enabled || this.settings().dailyCapEnabled);
   readonly sessionStats = signal<SessionSummaryStats>(emptySessionStats());
   readonly savedMatch = signal<SavedMatchSnapshot | null>(null);
 
@@ -177,6 +180,7 @@ export class PlayTimerService {
   private lastEyeCareCycle = 0;
   private lastMessageIdx = -1;
   private lastRecordedUsageSec = 0;
+  private lastCheckpointMs = 0;
   private finishListeners = new Set<() => void>();
   private warningListeners = new Set<(remainingSeconds: number, message: string) => void>();
 
@@ -197,7 +201,7 @@ export class PlayTimerService {
     return s === 'ARMED' || s === 'RUNNING' || s === 'PAUSED' || s === 'WAITING_ROUND_END';
   });
   readonly todayUsedMinutes = computed(() => {
-    const sec = this.weeklyUsage()[tehranDay()] ?? 0;
+    const sec = this.weeklyUsage()[this.usageDay()] ?? 0;
     return Math.floor(sec / 60);
   });
   readonly dailyCapReached = computed(() => {
@@ -207,7 +211,7 @@ export class PlayTimerService {
 
   readonly weeklySeries = computed(() => {
     const usage = this.weeklyUsage();
-    const today = tehranDay();
+    const today = this.usageDay();
     const base = new Date(`${today}T12:00:00Z`);
     const days: { date: string; minutes: number }[] = [];
     for (let offset = 6; offset >= 0; offset--) {
@@ -266,6 +270,7 @@ export class PlayTimerService {
   clearParentPin(currentPin: string): boolean {
     if (!this.verifyParentPin(currentPin)) return false;
     this.settings.update((s) => ({ ...s, parentPinHash: null }));
+    this.sessionLocked.set(false);
     this.persist();
     return true;
   }
@@ -276,6 +281,8 @@ export class PlayTimerService {
       const restricted =
         (partial.enabled !== undefined && partial.enabled !== current.enabled) ||
         (partial.durationMinutes !== undefined && partial.durationMinutes !== current.durationMinutes) ||
+        (partial.endBehavior !== undefined && partial.endBehavior !== current.endBehavior) ||
+        (partial.backgroundBehavior !== undefined && partial.backgroundBehavior !== current.backgroundBehavior) ||
         (partial.dailyCapEnabled !== undefined && partial.dailyCapEnabled !== current.dailyCapEnabled) ||
         (partial.dailyCapMinutes !== undefined && partial.dailyCapMinutes !== current.dailyCapMinutes);
       if (restricted && !this.verifyParentPin(parentPin)) return false;
@@ -297,8 +304,11 @@ export class PlayTimerService {
       this.targetMs.set(ms);
       this.remainingMs.set(ms);
     }
-    if (!next.enabled && this.isActiveSession()) {
+    if (!this.trackingEnabled() && (this.isActiveSession() || this.sessionLocked())) {
       this.stopSession();
+    } else if (this.isActiveSession()) {
+      const target = next.durationMinutes !== current.durationMinutes ? next.durationMinutes * 60_000 : this.targetMs();
+      this.applySessionTarget(target);
     }
     this.persist();
     return true;
@@ -307,8 +317,9 @@ export class PlayTimerService {
   /** Arms timer on entering a match; clock stays idle until the first move is made. */
   armForMatch(): void {
     const cfg = this.settings();
-    if (!cfg.enabled) return;
-    if (this.status() === 'RUNNING' || this.status() === 'PAUSED' || this.status() === 'WAITING_ROUND_END') {
+    this.refreshUsageDay();
+    if (!this.trackingEnabled() || this.dailyCapReached() || this.sessionLocked()) return;
+    if (this.isActiveSession()) {
       return;
     }
     const target = cfg.durationMinutes * 60_000;
@@ -316,6 +327,7 @@ export class PlayTimerService {
     this.continuousPlayMs = 0;
     this.segmentStartMonoMs = null;
     this.lastRecordedUsageSec = 0;
+    this.lastCheckpointMs = 0;
     this.warned60 = false;
     this.warned30 = false;
     this.lastCountdownSec = 0;
@@ -323,7 +335,7 @@ export class PlayTimerService {
     this.pauseReasons.clear();
     this.targetMs.set(target);
     this.elapsedMs.set(0);
-    this.remainingMs.set(target);
+    this.remainingMs.set(this.effectiveRemaining(0));
     this.sessionStats.set(emptySessionStats());
     this.summaryOpen.set(false);
     this.status.set('ARMED');
@@ -333,7 +345,7 @@ export class PlayTimerService {
 
   /** Starts the monotonic timer clock on the player's very first move. */
   markFirstMove(): void {
-    if (!this.settings().enabled) return;
+    if (!this.trackingEnabled()) return;
     if (this.status() !== 'ARMED') return;
     this.segmentStartMonoMs = this.clock.monoNow();
     this.status.set(this.pauseReasons.size > 0 ? 'PAUSED' : 'RUNNING');
@@ -344,34 +356,17 @@ export class PlayTimerService {
   }
 
   /** Extends or changes session duration mid-game without resetting the board. */
-  extendMinutes(deltaMinutes: number): void {
+  extendMinutes(deltaMinutes: number, parentPin = ''): boolean {
+    this.refreshUsageDay();
+    if (!this.verifyParentPin(parentPin) || this.dailyCapReached() || !this.settings().enabled) return false;
     const addMs = Math.round(deltaMinutes) * 60_000;
-    if (addMs <= 0) return;
-    this.captureActiveSegment();
-    const nextTarget = this.targetMs() + addMs;
-    this.targetMs.set(nextTarget);
-    const nextRemaining = Math.max(0, nextTarget - this.accumulatedElapsedMs);
-    this.remainingMs.set(nextRemaining);
-    this.resetThresholdFlagsForRemaining(nextRemaining);
+    if (!Number.isFinite(addMs) || addMs <= 0) return false;
+    this.applySessionTarget(Math.max(this.targetMs(), this.accumulatedElapsedMs) + addMs);
+    this.sessionLocked.set(false);
     this.summaryOpen.set(false);
     if (this.status() === 'FINISHED' || this.status() === 'WAITING_ROUND_END' || this.status() === 'IDLE') {
       this.segmentStartMonoMs = this.pauseReasons.size === 0 ? this.clock.monoNow() : null;
       this.status.set(this.pauseReasons.size === 0 ? 'RUNNING' : 'PAUSED');
-    }
-    this.persist();
-  }
-
-  setDurationInMatch(minutes: number, parentPin = ''): boolean {
-    if (!this.updateSettings({ durationMinutes: minutes }, parentPin)) return false;
-    this.captureActiveSegment();
-    const nextTarget = Math.max(this.accumulatedElapsedMs + 10_000, clampMinutes(minutes) * 60_000);
-    this.targetMs.set(nextTarget);
-    const nextRemaining = Math.max(0, nextTarget - this.accumulatedElapsedMs);
-    this.remainingMs.set(nextRemaining);
-    this.resetThresholdFlagsForRemaining(nextRemaining);
-    if (this.status() === 'WAITING_ROUND_END' && nextRemaining > 0) {
-      this.status.set(this.pauseReasons.size === 0 ? 'RUNNING' : 'PAUSED');
-      if (this.pauseReasons.size === 0) this.segmentStartMonoMs = this.clock.monoNow();
     }
     this.persist();
     return true;
@@ -403,9 +398,10 @@ export class PlayTimerService {
       if (this.settings().backgroundBehavior === 'PAUSE') {
         this.pauseFor('background');
       } else {
+        if (this.status() !== 'RUNNING' || this.backgroundAnchorMonoMs !== null) return;
         this.captureActiveSegment();
         this.backgroundAnchorMonoMs = this.clock.monoNow();
-        const rem = Math.max(0, this.targetMs() - this.accumulatedElapsedMs);
+        const rem = this.effectiveRemaining(this.accumulatedElapsedMs);
         if (rem > 0) {
           void this.notifier.scheduleBackgroundFinish(
             rem,
@@ -434,7 +430,7 @@ export class PlayTimerService {
   }
 
   recordRoundStats(outcome: 'WIN' | 'LOSS' | 'DRAW', coinsEarned: number, threeStars: boolean): void {
-    if (!this.settings().enabled && !this.isActiveSession() && this.status() !== 'FINISHED') return;
+    if (!this.trackingEnabled() && !this.isActiveSession() && this.status() !== 'FINISHED') return;
     this.sessionStats.update((s) => ({
       ...s,
       wins: s.wins + (outcome === 'WIN' ? 1 : 0),
@@ -468,7 +464,7 @@ export class PlayTimerService {
 
   closeSummaryAndExit(): void {
     this.summaryOpen.set(false);
-    this.stopSession();
+    if (!this.sessionLocked()) this.stopSession();
   }
 
   stopSession(): void {
@@ -476,10 +472,15 @@ export class PlayTimerService {
     this.segmentStartMonoMs = null;
     this.backgroundAnchorMonoMs = null;
     this.pauseReasons.clear();
+    this.sessionLocked.set(false);
     this.status.set('IDLE');
     this.bannerMessage.set(null);
     void this.notifier.cancelScheduled();
     this.persist();
+  }
+
+  finishWaitingRound(): void {
+    if (this.status() === 'WAITING_ROUND_END') this.completeSession();
   }
 
   toggleRingDisplay(): void {
@@ -505,17 +506,17 @@ export class PlayTimerService {
 
   /** Evaluates elapsed monotonic time, warning thresholds, eye-care alerts, and session finish. */
   tick(): void {
+    this.refreshUsageDay();
     if (this.status() !== 'RUNNING') return;
 
     const nowMono = this.clock.monoNow();
     const currentSegMs = this.segmentStartMonoMs !== null ? Math.max(0, nowMono - this.segmentStartMonoMs) : 0;
     const totalElapsedMs = this.accumulatedElapsedMs + currentSegMs;
     const totalContinuousMs = this.continuousPlayMs + currentSegMs;
-    const remMs = Math.max(0, this.targetMs() - totalElapsedMs);
-
     this.elapsedMs.set(totalElapsedMs);
-    this.remainingMs.set(remMs);
     this.syncTodayUsage(Math.floor(totalElapsedMs / 1000));
+    const remMs = this.effectiveRemaining(totalElapsedMs);
+    this.remainingMs.set(remMs);
 
     const remSec = Math.ceil(remMs / 1000);
     if (remSec <= PLAY_TIMER_CONFIG.warningSixtySeconds && remSec > PLAY_TIMER_CONFIG.warningThirtySeconds && !this.warned60) {
@@ -538,8 +539,14 @@ export class PlayTimerService {
       }
     }
 
-    if (remMs <= 0) {
+    if (this.dailyCapReached()) {
+      this.saveAndExitSignal.update(n => n + 1);
+      this.completeSession();
+    } else if (remMs <= 0) {
       this.handleTimerExpired();
+    } else if (Math.floor(totalElapsedMs / 15_000) > Math.floor(this.lastCheckpointMs / 15_000)) {
+      this.lastCheckpointMs = totalElapsedMs;
+      this.persist();
     }
   }
 
@@ -586,6 +593,7 @@ export class PlayTimerService {
     this.captureActiveSegment();
     this.segmentStartMonoMs = null;
     this.status.set('FINISHED');
+    this.sessionLocked.set(openSummaryModal && this.hasParentPin() && !this.dailyCapReached());
     this.sessionStats.update((s) => ({
       ...s,
       playedSeconds: Math.round(this.accumulatedElapsedMs / 1000),
@@ -612,16 +620,42 @@ export class PlayTimerService {
     this.continuousPlayMs += delta;
     this.segmentStartMonoMs = null;
     this.elapsedMs.set(this.accumulatedElapsedMs);
-    const rem = Math.max(0, this.targetMs() - this.accumulatedElapsedMs);
-    this.remainingMs.set(rem);
     this.syncTodayUsage(Math.floor(this.accumulatedElapsedMs / 1000));
+    this.remainingMs.set(this.effectiveRemaining(this.accumulatedElapsedMs));
+  }
+
+  private refreshUsageDay(): void {
+    this.usageDay.set(tehranDay(new Date(this.clock.wallNow())));
+  }
+
+  private effectiveRemaining(elapsed: number): number {
+    const cfg = this.settings();
+    const session = cfg.enabled ? this.targetMs() - elapsed : Infinity;
+    const usedSeconds = this.weeklyUsage()[this.usageDay()] ?? 0;
+    const daily = cfg.dailyCapEnabled ? cfg.dailyCapMinutes * 60_000 - usedSeconds * 1000 : Infinity;
+    return Math.max(0, Math.min(session, daily, Number.MAX_SAFE_INTEGER));
+  }
+
+  private applySessionTarget(targetMs: number): void {
+    const running = this.status() === 'RUNNING';
+    this.captureActiveSegment();
+    if (running) this.segmentStartMonoMs = this.clock.monoNow();
+    this.targetMs.set(targetMs);
+    const remaining = this.effectiveRemaining(this.accumulatedElapsedMs);
+    this.remainingMs.set(remaining);
+    this.resetThresholdFlagsForRemaining(remaining);
+    if (this.status() === 'WAITING_ROUND_END' && remaining > 0) {
+      const paused = this.pauseReasons.size > 0;
+      this.status.set(paused ? 'PAUSED' : 'RUNNING');
+      this.segmentStartMonoMs = paused ? null : this.clock.monoNow();
+    }
   }
 
   private syncTodayUsage(totalSec: number): void {
     const deltaSec = totalSec - this.lastRecordedUsageSec;
     if (deltaSec <= 0) return;
     this.lastRecordedUsageSec = totalSec;
-    const day = tehranDay();
+    const day = this.usageDay();
     this.weeklyUsage.update((prev) => {
       const next: Record<string, number> = { ...prev, [day]: (prev[day] ?? 0) + deltaSec };
       const trimmedEntries = Object.entries(next).sort(([a], [b]) => a.localeCompare(b)).slice(-14);
@@ -706,22 +740,41 @@ export class PlayTimerService {
         }
         this.weeklyUsage.set(clean);
       }
-      if (parsed.session && parsed.settings?.enabled) {
+      if (parsed.session && this.trackingEnabled()) {
         const ses = parsed.session;
         const target = Math.max(60_000, ses.targetMs ?? this.settings().durationMinutes * 60_000);
-        let elapsed = Math.max(0, ses.elapsedMs ?? 0);
+        this.targetMs.set(target);
+        const recordedElapsed = Math.max(0, ses.elapsedMs ?? 0);
+        let elapsed = recordedElapsed;
         if (ses.status === 'RUNNING' && this.settings().backgroundBehavior === 'CONTINUE' && typeof ses.savedAtWallMs === 'number') {
-          const offlineWall = Math.max(0, Math.min(target, this.clock.wallNow() - ses.savedAtWallMs));
+          const offlineWall = Math.max(0, Math.min(this.effectiveRemaining(recordedElapsed), this.clock.wallNow() - ses.savedAtWallMs));
           elapsed += offlineWall;
         }
-        this.targetMs.set(target);
-        this.accumulatedElapsedMs = Math.min(target, elapsed);
+        this.accumulatedElapsedMs = elapsed;
+        this.lastRecordedUsageSec = Math.floor(recordedElapsed / 1000);
+        this.lastCheckpointMs = elapsed;
+        this.syncTodayUsage(Math.floor(elapsed / 1000));
         this.continuousPlayMs = Math.max(0, ses.continuousPlayMs ?? 0);
         this.elapsedMs.set(this.accumulatedElapsedMs);
-        this.remainingMs.set(Math.max(0, target - this.accumulatedElapsedMs));
+        this.remainingMs.set(this.effectiveRemaining(elapsed));
         if (ses.stats) this.sessionStats.set(ses.stats);
-        if (ses.status === 'RUNNING' || ses.status === 'PAUSED' || ses.status === 'ARMED') {
-          this.status.set(this.accumulatedElapsedMs >= target ? 'WAITING_ROUND_END' : 'PAUSED');
+        if (ses.status === 'FINISHED') {
+          this.status.set('FINISHED');
+          this.sessionLocked.set(this.hasParentPin());
+        } else if (ses.status === 'ARMED') {
+          this.status.set('ARMED');
+        } else {
+          this.status.set('PAUSED');
+          this.pauseReasons.add('menu');
+          if (ses.status === 'WAITING_ROUND_END' || this.remainingMs() === 0) {
+            if (this.settings().endBehavior === 'REMINDER_ONLY' && !this.dailyCapReached()) {
+              this.status.set('IDLE');
+              this.pauseReasons.delete('menu');
+            } else {
+              this.completeSession();
+              this.summaryOpen.set(false);
+            }
+          }
         }
       } else {
         const target = this.settings().durationMinutes * 60_000;
@@ -755,11 +808,11 @@ export class PlayTimerService {
       disciplinedCount: this.disciplinedCount(),
       weeklyUsage: this.weeklyUsage(),
       session:
-        status !== 'IDLE' && status !== 'FINISHED'
+        (status !== 'IDLE' && status !== 'FINISHED') || this.sessionLocked()
           ? {
               status,
               targetMs: this.targetMs(),
-              elapsedMs: this.accumulatedElapsedMs,
+              elapsedMs: this.elapsedMs(),
               continuousPlayMs: this.continuousPlayMs,
               savedAtWallMs: this.clock.wallNow(),
               stats: this.sessionStats(),

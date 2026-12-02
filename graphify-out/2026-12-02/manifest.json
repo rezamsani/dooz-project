@@ -201,15 +201,15 @@
     "semantic_hash": ""
   },
   "src/app/app.spec.ts": {
-    "mtime": 1796196013.2800908,
-    "seen": 1796196028.804995,
-    "ast_hash": "ba5ba21bbdd5321eb1ae81f7769e476b",
+    "mtime": 1796196330.2552633,
+    "seen": 1796196338.4657621,
+    "ast_hash": "9e60b6fa8c2799c8831bce0a65cbda8b",
     "semantic_hash": ""
   },
   "src/app/app.ts": {
-    "mtime": 1796196013.9747682,
-    "seen": 1796196028.804995,
-    "ast_hash": "24607af4b58c21c2c3744492c423bdc7",
+    "mtime": 1796196167.4671595,
+    "seen": 1796196215.244112,
+    "ast_hash": "c6f0425423176585b355b66f3d2ae33a",
     "semantic_hash": ""
   },
   "src/app/game/avatar.spec.ts": {
@@ -261,9 +261,9 @@
     "semantic_hash": ""
   },
   "src/app/game/device-storage.ts": {
-    "mtime": 1796195921.0445824,
-    "seen": 1796196028.804995,
-    "ast_hash": "582344af634b7e730781526db54b6fb3",
+    "mtime": 1796196168.1567488,
+    "seen": 1796196215.244112,
+    "ast_hash": "1ec73a672895ad61989db79518bdd3f4",
     "semantic_hash": ""
   },
   "src/app/game/dooz-3d-stage.css": {
@@ -477,9 +477,9 @@
     "semantic_hash": ""
   },
   "src/app/messages.ts": {
-    "mtime": 1796195947.173643,
-    "seen": 1796196028.804995,
-    "ast_hash": "f7a276d50e282afd558b56feee4113d3",
+    "mtime": 1796196328.4780507,
+    "seen": 1796196338.4657621,
+    "ast_hash": "fa7f0626b34cd64afed69fc4a9bd12bd",
     "semantic_hash": ""
   },
   "src/app/runtime-config.spec.ts": {
@@ -672,9 +672,9 @@
     "semantic_hash": ""
   },
   "src/app/app.html": {
-    "mtime": 1796195944.7793243,
-    "seen": 1796196028.804995,
-    "ast_hash": "eee311c23e25deaf629846fcf40f1b6f",
+    "mtime": 1796196327.4423273,
+    "seen": 1796196338.4657621,
+    "ast_hash": "a02b8eaa3ed5d930fd3b6119ed6188a7",
     "semantic_hash": ""
   },
   "src/index.html": {

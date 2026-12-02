@@ -3,6 +3,7 @@ import { signal } from '@angular/core';
 import {App} from './app';
 import { DeviceStorage } from './game/device-storage';
 import { OnlineClient } from './game/online-client';
+import { TIMER_CLOCK } from './game/play-timer.service';
 import { RoomSnapshotDto } from './game/online.types';
 import { TwelveBilling, TwelveStoreStatus } from './game/twelve-billing';
 
@@ -18,6 +19,36 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     expect(app).toBeTruthy();
+  });
+
+  it('saves a timed match and requires parent authorization before play can resume', () => {
+    let monoMs = 0;
+    TestBed.overrideProvider(TIMER_CLOCK, { useValue: {
+      monoNow: () => monoMs,
+      wallNow: () => Date.UTC(2026, 11, 2, 10) + monoMs,
+    } });
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    app.playTimer.updateSettings({ enabled: true, durationMinutes: 1, endBehavior: 'SAVE_AND_PAUSE' });
+    app.playTimer.setParentPin('1234');
+    app.setGameMode('LOCAL_2P');
+    app.startGame();
+    app.onCellSelected(0);
+    monoMs = 60_000;
+    app.playTimer.tick();
+    fixture.detectChanges();
+
+    expect(app.gameState()).toBe('TITLE_MENU');
+    expect(app.playTimer.savedMatch()?.threeBoard[0]).toBe('X');
+    app.exitSessionSummary();
+    app.startGame();
+    expect(app.gameState()).toBe('TITLE_MENU');
+    expect(app.playTimer.extendMinutes(5)).toBe(false);
+    expect(app.playTimer.extendMinutes(5, '۱۲۳۴')).toBe(true);
+    app.extendSessionFromSummary();
+    expect(app.gameState()).toBe('PLAYING');
+    expect(app.board()[0]).toBe('X');
+    expect(app.playTimer.remainingSeconds()).toBe(300);
   });
 
   it('waits for confirmation before applying a rewarded-game assist and remembers confirmed opt-out', () => {

@@ -1,5 +1,11 @@
 // Persian source messages with English and Arabic translations. {0}, {1}, … are positional values.
 export const MESSAGES: Readonly<Record<string, readonly [string, string]>> = {
+  "سقف روزانهٔ بازی پر شده است.": ["The daily play limit has been reached.", "تم بلوغ الحد اليومي للعب."],
+  "برای تمدید، رمز والدین را وارد کن.": ["Enter the parent PIN to add time.", "أدخل رمز الوالدين لتمديد الوقت."],
+  "رمز فعلی نادرست است.": ["The current PIN is incorrect.", "الرمز الحالي غير صحيح."],
+  "برای تغییر زمان، رمز والدین لازم است.": ["Enter the parent PIN to change the timer.", "أدخل رمز الوالدين لتغيير المؤقت."],
+  "برای تغییر سقف روزانه، رمز والدین را وارد کن.": ["Enter the parent PIN to change the daily limit.", "أدخل رمز الوالدين لتغيير الحد اليومي."],
+  "زمان جدید بدون ریست بازی اعمال شد.": ["The new time limit is active. Your match continues.", "تم تطبيق الحد الزمني الجديد وستستمر المباراة."],
   "مجموعه": ["Collection", "المجموعة"],
   "وسایل من": ["My items", "مقتنياتي"],
   "با دوست": ["With a friend", "مع صديق"],

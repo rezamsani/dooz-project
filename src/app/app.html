@@ -1721,7 +1721,7 @@
 
   @if (playTimer.summaryOpen()) {
     @defer (when playTimer.summaryOpen()) {
-      <app-play-session-summary (extend)="extendSessionFromSummary($event)" (exit)="exitSessionSummary()" />
+      <app-play-session-summary (extend)="extendSessionFromSummary()" (exit)="exitSessionSummary()" />
     }
   }
 </div>

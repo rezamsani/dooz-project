@@ -848,6 +848,24 @@ export class App {
     });
 
     effect(() => {
+      const playing = this.gameState() === 'PLAYING';
+      const waiting = this.isWaitingForOnlineOpponent();
+      const enabled = this.playTimer.trackingEnabled();
+      if (playing && !waiting && enabled) {
+        untracked(() => {
+          if (this.playTimer.status() === 'IDLE') this.playTimer.armForMatch();
+          if (this.activeMoveCount() > 0) this.playTimer.markFirstMove();
+        });
+      }
+    });
+
+    effect(() => {
+      if (this.gameState() === 'ROUND_SUMMARY' && this.playTimer.status() === 'WAITING_ROUND_END') {
+        untracked(() => this.playTimer.finishWaitingRound());
+      }
+    });
+
+    effect(() => {
       if (this.playTimer.disciplinedAchievedSignal() > 0) {
         untracked(() => {
           if (this.journey.awardDisciplinedBadge()) {
@@ -933,6 +951,7 @@ export class App {
     else if (this.drawerOpen() || this.matchExtrasOpen() || this.playTimerModalOpen() || this.resetConfirmOpen()) this.closeAllSheets();
     else if (this.storeService.previewItem()) this.storeService.stopPreview();
     else if (this.showHelp()) this.closeHelp();
+    else if (this.playTimer.summaryOpen()) this.exitSessionSummary();
     else if (this.replayActive()) this.exitReplay();
     else if (this.isFullscreen()) this.exitFullscreen();
     else if (this.gameState() !== 'TITLE_MENU') this.requestMatchExit();
@@ -1278,6 +1297,7 @@ export class App {
 
   goToTitleMenu(): void {
     this.closeAssistWarning();
+    this.playTimer.finishWaitingRound();
     this.clearAiTimer();
     this.stopTurnTimer();
     this.exitReplay();
@@ -1322,9 +1342,8 @@ export class App {
     this.resetConfirmOpen.set(false);
   }
 
-  extendSessionFromSummary(minutes: number): void {
+  extendSessionFromSummary(): void {
     this.soundFx.playClick();
-    this.playTimer.extendMinutes(minutes);
     if (this.gameState() === 'ROUND_SUMMARY' && !this.isOnlineMode()) {
       this.nextRound();
     } else if (this.gameState() === 'TITLE_MENU' && this.playTimer.savedMatch()) {
@@ -1341,6 +1360,7 @@ export class App {
   }
 
   resumeSavedMatch(): void {
+    if (!this.canStartTimedPlay()) return;
     const snap = this.playTimer.savedMatch();
     if (!snap) return;
     if (!this.requireVariantAccess(snap.variant)) return;
@@ -1408,6 +1428,7 @@ export class App {
     this.playTimer.clearSavedMatch();
     this.playTimer.resumeFrom('menu');
     this.playTimer.armForMatch();
+    this.playTimer.markFirstMove();
     this.gameState.set('PLAYING');
     this.resetTurnTimer();
 
@@ -1474,6 +1495,9 @@ export class App {
   }
 
   startTrialPreviewMatch(item: StoreItem): void {
+    if (!this.canStartTimedPlay()) return;
+    this.playTimer.resumeFrom('menu');
+    this.playTimer.armForMatch();
     this.storeCategory.set(item.category);
     this.storeReturnItem.set(item.id);
     this.storeService.startPreview(item, true);
@@ -1517,7 +1541,7 @@ export class App {
   openHistoryFromHelp(): void {
     this.soundFx.playClick();
     this.showHelp.set(false);
-    this.gameState.set('TITLE_MENU');
+    if (this.gameState() !== 'TITLE_MENU') this.goToTitleMenu();
     this.openHomeTab('history');
   }
 
@@ -1588,6 +1612,7 @@ export class App {
   // ---------- ONLINE MULTIPLAYER ACTIONS ----------
 
   createOnlineRoom(): void {
+    if (!this.canStartTimedPlay()) return;
     if (!this.requireVariantAccess() || !this.playerStats.storage.canReadStats()) return;
     this.soundFx.playClick();
     this.gameMode.set('ONLINE');
@@ -1609,6 +1634,7 @@ export class App {
   }
 
   hostWifiRoom(): void {
+    if (!this.canStartTimedPlay()) return;
     if (!this.requireVariantAccess()) return;
     this.soundFx.playClick();
     this.lastOnlineTurnKey = '';
@@ -1620,6 +1646,7 @@ export class App {
   private lastLanInvite = '';
 
   joinWifiRoom(): void {
+    if (!this.canStartTimedPlay()) return;
     this.soundFx.playClick();
     this.lastOnlineTurnKey = '';
     this.lastOnlineStatus = null;
@@ -1671,6 +1698,7 @@ export class App {
   }
 
   joinOnlineRoom(): void {
+    if (!this.canStartTimedPlay()) return;
     if (this.onlineClient.connectionStatus() === 'CONNECTING') return;
     if (!this.playerStats.storage.canReadStats()) return;
     this.soundFx.playClick();
@@ -1747,6 +1775,7 @@ export class App {
   }
 
   requestOnlineRematch(): void {
+    if (!this.canStartTimedPlay()) return;
     if (!this.isOnlineMode()) return;
     this.soundFx.playClick();
     this.onlineClient.requestRematch();
@@ -1786,7 +1815,20 @@ export class App {
 
   // ---------- OFFLINE MATCH FLOW ----------
 
+  private canStartTimedPlay(): boolean {
+    if (this.playTimer.dailyCapReached()) {
+      this.openPlayTimerModal();
+      return false;
+    }
+    if (this.playTimer.sessionLocked()) {
+      this.playTimer.openSessionSummary();
+      return false;
+    }
+    return true;
+  }
+
   startGame(): void {
+    if (!this.canStartTimedPlay()) return;
     if (!this.requireVariantAccess()) return;
     if (this.storeService.previewItem()) {
       this.storeService.stopPreview();
@@ -1815,6 +1857,7 @@ export class App {
   }
 
   nextRound(): void {
+    if (!this.canStartTimedPlay()) return;
     if (this.storeService.trialModeActive()) {
       this.goToTitleMenu();
       return;
@@ -1842,6 +1885,7 @@ export class App {
   }
 
   restartCurrentRound(): void {
+    if (this.playTimer.status() === 'WAITING_ROUND_END' || !this.canStartTimedPlay()) return;
     if (this.storeService.trialModeActive()) {
       this.goToTitleMenu();
       return;
@@ -2301,10 +2345,9 @@ export class App {
         this.lastOnlineTurnKey = '';
         this.stopTurnTimer();
       } else if (room.status === 'PLAYING' && turnKey !== this.lastOnlineTurnKey) {
-        if (this.playTimer.status() === 'IDLE') {
-          this.playTimer.resumeFrom('menu');
-          this.playTimer.armForMatch();
-        }
+        this.playTimer.resumeFrom('menu');
+        this.playTimer.armForMatch();
+        if (this.activeMoveCount() > 0) this.playTimer.markFirstMove();
         this.lastOnlineTurnKey = turnKey;
         this.resetTurnTimer();
       } else if (room.status === 'WAITING') {
@@ -2414,6 +2457,7 @@ export class App {
     next: MorrisState,
     wasRemoval = false,
   ): void {
+    this.playTimer.markFirstMove();
     this.morrisState.set(next);
     this.morrisReplayFrames.update((frames) => [...frames, next]);
 
@@ -2464,6 +2508,7 @@ export class App {
     );
 
     this.board.set(applied.board);
+    this.playTimer.markFirstMove();
     this.xQueue.set(applied.xQueue);
     this.oQueue.set(applied.oQueue);
     const nextMoveCount = this.moveCount() + 1;
