@@ -15,11 +15,11 @@ import { StoreService } from './store.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <fieldset class="roster">
-      <legend>{{ 'حریف رباتی‌ات را انتخاب کن' | t }}</legend>
+      <legend>{{ 'حریف حماسی‌ات را انتخاب کن' | t }}</legend>
       <div class="roster-progress">
         <div class="progress-head">
           <span class="wallet"><app-dooz-icon name="coin" />{{ 'موجودی سکه' | t }} <b class="tabular-nums">{{ n(coinBalance()) }}</b></span>
-          <span class="beaten-pill tabular-nums">{{ '{0} از {1} ربات در این حالت شکست‌داده شده' | t: [n(beatenCount()), n(bots.length)] }}</span>
+          <span class="beaten-pill tabular-nums">{{ '{0} از {1} حریف در این حالت شکست‌داده شده' | t: [n(beatenCount()), n(bots.length)] }}</span>
         </div>
         <div class="bar-track" aria-hidden="true">
           <div class="bar-fill" [style.width.%]="bots.length ? (beatenCount() / bots.length) * 100 : 0"></div>
@@ -34,7 +34,7 @@ import { StoreService } from './store.service';
           <button type="button" class="bot-card" [class.selected]="selected" [disabled]="!unlocked"
             [attr.aria-pressed]="selected" (click)="choose.emit(bot.id)">
             <div class="card-top">
-              <app-player-avatar [robot]="bot.difficulty" aria-hidden="true" />
+              <app-player-avatar [rivalLevel]="bot.level" aria-hidden="true" />
               <span class="strength">{{ 'سطح {0} از {1}' | t: [n(bot.level), n(bots.length)] }}</span>
             </div>
             <strong>{{ bot.name | t }}</strong>
@@ -58,7 +58,7 @@ import { StoreService } from './store.service';
             @if (selected) {
               <span class="bot-state active-state"><app-dooz-icon name="check" />{{ 'انتخاب فعلی' | t }}</span>
             } @else if (!unlocked) {
-              <span class="bot-state locked-state"><app-dooz-icon name="lock" />{{ variant() === 'NINE' ? ('ربات قبلی را در ۹ تایی ببر' | t) : ('ربات قبلی را در ۳×۳ ببر' | t) }}</span>
+              <span class="bot-state locked-state"><app-dooz-icon name="lock" />{{ variant() === 'NINE' ? ('حریف قبلی را در ۹ تایی ببر' | t) : ('حریف قبلی را در ۳×۳ ببر' | t) }}</span>
             } @else {
               <span class="bot-state">{{ 'انتخاب حریف' | t }}</span>
             }

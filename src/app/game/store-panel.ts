@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, comput
 import { I18n, TranslatePipe } from '../i18n';
 import { AdSlotComponent } from '../ui/ad-slot';
 import { DoozIcon } from '../ui/dooz-icon';
+import { AVATAR_ERA_FILTERS } from './avatar-pack-100';
 import { cartoonAvatarUrl, CartoonAvatar } from './avatar';
 import { CoinService } from './coin.service';
 import { DoozBoard } from './dooz-board';
@@ -81,7 +82,7 @@ import { TwelveBilling } from './twelve-billing';
           </div>
           <div class="econ-row">
             <strong>{{ 'ارتقای ستاره' | t }}</strong>
-            <span>{{ 'اگر همان ربات را بعداً با کمک کمتر ببری، اختلاف سکه اضافه می‌شود.' | t }}</span>
+            <span>{{ 'اگر همان حریف را بعداً با کمک کمتر ببری، اختلاف سکه اضافه می‌شود.' | t }}</span>
           </div>
           <div class="econ-row">
             <strong>{{ 'درآمد روزانه و تبلیغ' | t }}</strong>
@@ -114,9 +115,9 @@ import { TwelveBilling } from './twelve-billing';
             <button type="button" class="qa-btn" (click)="runQaAction('unlockEverything')">{{ 'باز کردن همه برای تست' | t }}</button>
             <button type="button" class="qa-btn" (click)="runQaAction('coins500')">{{ '+۵۰۰ سکه' | t }}</button>
             <button type="button" class="qa-btn" (click)="runQaAction('coins2000')">{{ '+۲۰۰۰ سکه' | t }}</button>
-            <button type="button" class="qa-btn" (click)="runQaAction('bots3')">{{ 'باز کردن ۱۰ ربات ۳×۳' | t }}</button>
-            <button type="button" class="qa-btn" (click)="runQaAction('beat9')">{{ 'برد کل ربات‌های ۹ تایی' | t }}</button>
-            <button type="button" class="qa-btn" (click)="runQaAction('beat12')">{{ 'برد کل ربات‌های ۱۲ تایی' | t }}</button>
+            <button type="button" class="qa-btn" (click)="runQaAction('bots3')">{{ 'باز کردن ۱۰ حریف ۳×۳' | t }}</button>
+            <button type="button" class="qa-btn" (click)="runQaAction('beat9')">{{ 'برد کل حریف‌های ۹ تایی' | t }}</button>
+            <button type="button" class="qa-btn" (click)="runQaAction('beat12')">{{ 'برد کل حریف‌های ۱۲ تایی' | t }}</button>
             <button type="button" class="qa-btn" (click)="runQaAction('unlockAll')">{{ 'باز کردن همه آیتم‌ها' | t }}</button>
             <button type="button" class="qa-btn" (click)="runQaAction('toggle12')">
               {{ twelveBilling.canPlay() ? ('بستن تست ۱۲ تایی' | t) : ('باز کردن تست ۱۲ تایی' | t) }}
@@ -376,10 +377,7 @@ export class StorePanel {
 
   readonly avatarFilters = [
     { id: 'all', label: 'همه' },
-    { id: 'فوتبالیست‌ها', label: 'فوتبالیست‌ها' },
-    { id: 'بازیگران و چهره‌ها', label: 'بازیگران' },
-    { id: 'شخصیت‌های کارتونی', label: 'کارتونی' },
-    { id: 'حیوانات کارتونی', label: 'حیوانات' },
+    ...AVATAR_ERA_FILTERS,
     { id: 'premium', label: 'ویژه و قفل‌دار' },
   ] as const;
   readonly avatarFilter = signal<string>('all');
@@ -442,7 +440,7 @@ export class StorePanel {
     switch (action) {
       case 'unlockEverything':
         this.store.qaUnlockAllForTest();
-        this.feedback.set('همهٔ بخش‌ها، ۱۲ خانه‌ای، ۵۰۰۰ سکه، ربات‌ها و آیتم‌ها برای تست باز شدند.');
+        this.feedback.set('همهٔ بخش‌ها، ۱۲ خانه‌ای، ۵۰۰۰ سکه، حریف‌ها و آیتم‌ها برای تست باز شدند.');
         break;
       case 'coins500':
         this.store.qaGrantCoins(500);
@@ -454,15 +452,15 @@ export class StorePanel {
         break;
       case 'bots3':
         this.store.qaUnlockAllThreeBots();
-        this.feedback.set('همهٔ ۱۰ ربات ۳×۳ باز شدند.');
+        this.feedback.set('همهٔ ۱۰ حریف ۳×۳ باز شدند.');
         break;
       case 'beat9':
         this.store.qaBeatAllBots('NINE');
-        this.feedback.set('همهٔ ربات‌های ۹ خانه‌ای شکست‌خورده علامت خوردند.');
+        this.feedback.set('همهٔ حریف‌های ۹ خانه‌ای شکست‌خورده علامت خوردند.');
         break;
       case 'beat12':
         this.store.qaBeatAllBots('TWELVE');
-        this.feedback.set('همهٔ ربات‌های ۱۲ خانه‌ای شکست‌خورده علامت خوردند.');
+        this.feedback.set('همهٔ حریف‌های ۱۲ خانه‌ای شکست‌خورده علامت خوردند.');
         break;
       case 'unlockAll':
         this.store.qaUnlockAllItems();

@@ -1,14 +1,13 @@
 import { I18n, TranslatePipe } from '../i18n';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AVATAR_ERA_FILTERS } from './avatar-pack-100';
 import { cartoonAvatarUrl } from './avatar';
 import { ItemCatalog } from './item-catalog';
 import { PlayerProfile } from './player-profile';
 import { PlayerAvatarComponent } from './player-avatar';
 import { StoreService } from './store.service';
 import { DoozIcon } from '../ui/dooz-icon';
-
-type AvatarFilter = 'all' | 'فوتبالیست‌ها' | 'بازیگران و چهره‌ها' | 'شخصیت‌های کارتونی' | 'حیوانات کارتونی';
 
 @Component({
   selector: 'app-profile-panel',
@@ -146,14 +145,11 @@ export class ProfilePanel {
   readonly profile = inject(PlayerProfile);
   private readonly store = inject(StoreService);
   private readonly catalog = inject(ItemCatalog);
-  readonly filters: readonly { id: AvatarFilter; label: string }[] = [
+  readonly filters = [
     { id: 'all', label: 'همه' },
-    { id: 'فوتبالیست‌ها', label: 'فوتبالیست‌ها' },
-    { id: 'بازیگران و چهره‌ها', label: 'بازیگران' },
-    { id: 'شخصیت‌های کارتونی', label: 'کارتونی' },
-    { id: 'حیوانات کارتونی', label: 'حیوانات' },
+    ...AVATAR_ERA_FILTERS,
   ];
-  readonly activeFilter = signal<AvatarFilter>('all');
+  readonly activeFilter = signal<string>('all');
   readonly ownedAvatars = computed(() =>
     this.catalog.byCategory('avatar').filter((item) => this.store.isOwned(item.id)),
   );

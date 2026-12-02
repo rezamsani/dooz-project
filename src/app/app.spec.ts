@@ -174,7 +174,7 @@ describe('App', () => {
     cards[1].click();
     fixture.detectChanges();
     expect(root.querySelector('app-bot-roster')).toBeNull();
-    expect(fixture.nativeElement.querySelector('.launch-button').textContent).toContain('سیمینِ سپردار');
+    expect(fixture.nativeElement.querySelector('.launch-button').textContent).toContain('گردآفریدِ سپردار');
   });
 
   it('keeps the guest invitation separate from the Wi-Fi host rules', () => {
@@ -298,9 +298,9 @@ describe('App', () => {
       app.restartCurrentRound();
       for (const index of [0, 1, 2]) { app.onCellSelected(index); vi.advanceTimersByTime(1000); }
       expect(app.roundCoins()).toBe(0);
-      expect(app.lastBotReward()?.feedbackMessage).toBe('این ربات رو قبلاً شکست دادی');
+      expect(app.lastBotReward()?.feedbackMessage).toBe('این حریف را قبلاً شکست داده‌ای');
       fixture.detectChanges();
-      expect(fixture.nativeElement.textContent).toContain('این ربات رو قبلاً شکست دادی');
+      expect(fixture.nativeElement.textContent).toContain('این حریف را قبلاً شکست داده‌ای');
 
       // Loss triggers coach review without granting coins
       app.restartCurrentRound();

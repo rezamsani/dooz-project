@@ -201,33 +201,33 @@
     "semantic_hash": ""
   },
   "src/app/app.spec.ts": {
-    "mtime": 1796196838.2024763,
-    "seen": 1796196866.9738524,
-    "ast_hash": "004393d25c3869a1df67f759d4677975",
+    "mtime": 1796197894.6826296,
+    "seen": 1796198005.4127738,
+    "ast_hash": "f3d29a6e58dc9a29739754358a1ae7ed",
     "semantic_hash": ""
   },
   "src/app/app.ts": {
-    "mtime": 1796196780.5558052,
-    "seen": 1796196866.9738524,
-    "ast_hash": "f270ef12a7a841071c5d28d98e505436",
+    "mtime": 1796197894.6806264,
+    "seen": 1796198005.4127738,
+    "ast_hash": "c42f89c7247302d40b05353f6616150b",
     "semantic_hash": ""
   },
   "src/app/game/avatar.spec.ts": {
-    "mtime": 1796028726.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "9e875f940189e7750a6fbd8d2afe72fd",
+    "mtime": 1796197948.0100765,
+    "seen": 1796198005.4127738,
+    "ast_hash": "bc1fccace3ce730caafd5198d6033ea1",
     "semantic_hash": ""
   },
   "src/app/game/avatar.ts": {
-    "mtime": 1796028726.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "68f4d5a9542231cb9667f149cf8858f5",
+    "mtime": 1796197749.9848447,
+    "seen": 1796198005.4127738,
+    "ast_hash": "70c028f06a1dc178403207bc003c8759",
     "semantic_hash": ""
   },
   "src/app/game/bot-personalities.ts": {
-    "mtime": 1796193700.9051917,
-    "seen": 1796193737.8176618,
-    "ast_hash": "3b785b648acfe715d9b61f90b4924e05",
+    "mtime": 1796197795.3197227,
+    "seen": 1796198005.4127738,
+    "ast_hash": "235d9823bc4abfbffead07e8d2744645",
     "semantic_hash": ""
   },
   "src/app/game/coach-review.ts": {
@@ -309,9 +309,9 @@
     "semantic_hash": ""
   },
   "src/app/game/journey-panel.ts": {
-    "mtime": 1796047682.3095956,
-    "seen": 1796047809.7276,
-    "ast_hash": "b9bd36b51cc57cc23d7214b5bd00508e",
+    "mtime": 1796197795.3197227,
+    "seen": 1796198005.4127738,
+    "ast_hash": "730334194911167c20d3244c7047cf99",
     "semantic_hash": ""
   },
   "src/app/game/lan-session.spec.ts": {
@@ -381,15 +381,15 @@
     "semantic_hash": ""
   },
   "src/app/game/player-avatar.ts": {
-    "mtime": 1796028726.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "9437030ea4bbf53abe0c773d7b3f53c4",
+    "mtime": 1796197750.6469617,
+    "seen": 1796198005.4127738,
+    "ast_hash": "5a1eb4dde5c623b1b6155a5cd1c25301",
     "semantic_hash": ""
   },
   "src/app/game/player-dashboard.ts": {
-    "mtime": 1796028726.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "a714224963dacd9a743bb6dbb5ce8708",
+    "mtime": 1796197894.6934218,
+    "seen": 1796198005.4127738,
+    "ast_hash": "0ddbe28e689c2f6e81405b83448768d2",
     "semantic_hash": ""
   },
   "src/app/game/player-journey.spec.ts": {
@@ -399,9 +399,9 @@
     "semantic_hash": ""
   },
   "src/app/game/player-journey.ts": {
-    "mtime": 1796033182.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "b8fcc3388e41153a07508ab8e523da1a",
+    "mtime": 1796197894.6944215,
+    "seen": 1796198005.4127738,
+    "ast_hash": "f14c1d2cb523edcdd167c808ff849800",
     "semantic_hash": ""
   },
   "src/app/game/player-profile.ts": {
@@ -429,9 +429,9 @@
     "semantic_hash": ""
   },
   "src/app/game/profile-panel.ts": {
-    "mtime": 1796028726.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "b6aee5a932a2446f2c15118ae0e4f7b3",
+    "mtime": 1796197795.3070939,
+    "seen": 1796198005.4127738,
+    "ast_hash": "98ed7c2b0d1990047f8b4db33acf9d6d",
     "semantic_hash": ""
   },
   "src/app/game/rivalry-panel.ts": {
@@ -477,9 +477,9 @@
     "semantic_hash": ""
   },
   "src/app/messages.ts": {
-    "mtime": 1796196781.3254647,
-    "seen": 1796196866.9738524,
-    "ast_hash": "898aa9793bfa26043e1d7d03c2592830",
+    "mtime": 1796197988.666401,
+    "seen": 1796198005.4127738,
+    "ast_hash": "f0c531d7c9db4b4a0c08870a92429dcb",
     "semantic_hash": ""
   },
   "src/app/runtime-config.spec.ts": {
@@ -507,9 +507,9 @@
     "semantic_hash": ""
   },
   "src/app/ui/dooz-icon.ts": {
-    "mtime": 1796028726.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "418e9b8d44b1d7d4d146efab4595771a",
+    "mtime": 1796197823.3772838,
+    "seen": 1796198005.4127738,
+    "ast_hash": "79f3d8e48cdcb64174aef96a7bf1df1a",
     "semantic_hash": ""
   },
   "src/app/visual-refresh.css": {
@@ -612,33 +612,33 @@
     "semantic_hash": ""
   },
   "src/app/game/economy.spec.ts": {
-    "mtime": 1796195507.3969028,
-    "seen": 1796195639.416528,
-    "ast_hash": "9f37589899dfc307aff2a1d9bd5ad433",
+    "mtime": 1796197894.6999047,
+    "seen": 1796198005.4127738,
+    "ast_hash": "e7c69810fb97689e6382a779e30b4523",
     "semantic_hash": ""
   },
   "src/app/game/item-catalog.ts": {
-    "mtime": 1796031846.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "3f6b65bac1d6a3473f68c1bfe7544426",
+    "mtime": 1796197894.6924224,
+    "seen": 1796198005.4127738,
+    "ast_hash": "254a005efb44a17e50d009cde48bc7cd",
     "semantic_hash": ""
   },
   "src/app/game/reward-calculator.ts": {
-    "mtime": 1796028726.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "12339a719f334d9af694d04a8e313249",
+    "mtime": 1796197894.695422,
+    "seen": 1796198005.4127738,
+    "ast_hash": "3728b71fc00527879a5ba5b9674e09d0",
     "semantic_hash": ""
   },
   "src/app/game/store-panel.ts": {
-    "mtime": 1796195613.6830392,
-    "seen": 1796195639.416528,
-    "ast_hash": "dcfe5e9bd928a7f0592666ceab8b0dbb",
+    "mtime": 1796197894.6974216,
+    "seen": 1796198005.4127738,
+    "ast_hash": "157d60455289382d627b3bd882fe8a5e",
     "semantic_hash": ""
   },
   "src/app/game/store.service.ts": {
-    "mtime": 1796047768.9283721,
-    "seen": 1796047809.7276,
-    "ast_hash": "37ba89c1a0a5a3e7adc80501a66e84cd",
+    "mtime": 1796197894.6984255,
+    "seen": 1796198005.4127738,
+    "ast_hash": "4f738eb12ef32dd298532e78d359615c",
     "semantic_hash": ""
   },
   "AGENTS.md": {
@@ -672,9 +672,9 @@
     "semantic_hash": ""
   },
   "src/app/app.html": {
-    "mtime": 1796196697.637921,
-    "seen": 1796196866.9738524,
-    "ast_hash": "6aea44258a62b44f4ec760afa721edba",
+    "mtime": 1796197795.3070939,
+    "seen": 1796198005.4127738,
+    "ast_hash": "b775aeba7d2025ee75fceaa912248b86",
     "semantic_hash": ""
   },
   "src/index.html": {
@@ -1062,9 +1062,9 @@
     "semantic_hash": ""
   },
   "src/app/game/avatar-pack-100.ts": {
-    "mtime": 1796028726.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "16b11b1204aec9d279efb1c59c701796",
+    "mtime": 1796197977.5902355,
+    "seen": 1796198005.4127738,
+    "ast_hash": "61e323be63243b813ab8358bd673a8e5",
     "semantic_hash": ""
   },
   "src/app/ui/ad-slot.ts": {
@@ -1116,9 +1116,9 @@
     "semantic_hash": ""
   },
   "src/app/game/play-timer.config.ts": {
-    "mtime": 1796028726.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "155867718f21673a4ed1d2cd01c02a26",
+    "mtime": 1796197894.7009084,
+    "seen": 1796198005.4127738,
+    "ast_hash": "59df5611572f2cd56c95a54e55f4c9c3",
     "semantic_hash": ""
   },
   "src/app/game/play-timer.service.ts": {
@@ -1140,15 +1140,21 @@
     "semantic_hash": ""
   },
   "src/app/game/app-modals.ts": {
-    "mtime": 1796195945.7062397,
-    "seen": 1796196028.804995,
-    "ast_hash": "560f64e75d0b8f47cbdb3f9eed7fc511",
+    "mtime": 1796197894.6914392,
+    "seen": 1796198005.4127738,
+    "ast_hash": "f6976e9e1326441a307bd1eeab3bdd9f",
     "semantic_hash": ""
   },
   "plans/001-game-ux-redesign.md": {
     "mtime": 1796194574.6673913,
     "seen": 1796195639.4175262,
     "ast_hash": "0cdafff0319f3f707dc5b80f2d7bb50d",
+    "semantic_hash": ""
+  },
+  "src/app/game/iran-portrait.ts": {
+    "mtime": 1796197978.2723248,
+    "seen": 1796198005.4127738,
+    "ast_hash": "385c1de866e58f7cd3d667929af896b1",
     "semantic_hash": ""
   }
 }

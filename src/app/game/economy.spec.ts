@@ -79,7 +79,7 @@ describe('Game Economy, Stars, Store & Conditional Locks', () => {
     const repeat = calc.computeBotWin('simorgh', 'TWELVE', 2, 210, 2);
     expect(repeat.earnedCoins).toBe(0);
     expect(repeat.isRepeatSameOrLower).toBe(true);
-    expect(repeat.feedbackMessage).toBe('این ربات رو قبلاً شکست دادی');
+    expect(repeat.feedbackMessage).toBe('این حریف را قبلاً شکست داده‌ای');
 
     // Repeat win with 0 assists (3 stars): max 300 -> delta = 90 coins
     const upgraded = calc.computeBotWin('simorgh', 'TWELVE', 0, 210, 2);

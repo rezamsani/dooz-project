@@ -12,14 +12,14 @@ import { StoreService } from './store.service';
 const KEY = 'dooz_journey_v1';
 
 export const BADGES = [
-  { id: 'first_win', name: 'اولین پیروزی', detail: 'اولین برد در برابر ربات یا حریف آنلاین', icon: 'flag' },
+  { id: 'first_win', name: 'اولین پیروزی', detail: 'اولین برد در برابر حریف حماسی یا حریف آنلاین', icon: 'flag' },
   { id: 'clean_win', name: 'روی پای خودت', detail: 'برد ۳ ستاره بدون راهنمایی یا برگشت حرکت', icon: 'verified' },
   { id: 'saved_win', name: 'نجات‌دهنده', detail: 'بستن یک تهدید مستقیم و بردن بازی', icon: 'shield' },
   { id: 'beat_simin', name: 'شکستن دفاع', detail: 'برد مقابل سیمین', icon: 'strategy' },
   { id: 'draw_rostam', name: 'هم‌قدِ رستم', detail: 'برد یا مساوی مقابل رستم', icon: 'medal' },
-  { id: 'streak_5', name: 'پنجگانهٔ شکست‌ناپذیر', detail: '۵ برد پیاپی مقابل ربات‌ها', icon: 'flame' },
-  { id: 'win_nine', name: 'استاد حلقه‌ها', detail: 'برد در دوز ۹ تایی مقابل ربات', icon: 'nine' },
-  { id: 'win_twelve', name: 'دوازده‌گام', detail: 'برد در دوز ۱۲ تایی مقابل ربات', icon: 'twelve' },
+  { id: 'streak_5', name: 'پنجگانهٔ شکست‌ناپذیر', detail: '۵ برد پیاپی مقابل حریف‌ها', icon: 'flame' },
+  { id: 'win_nine', name: 'استاد حلقه‌ها', detail: 'برد در دوز ۹ تایی مقابل حریف حماسی', icon: 'nine' },
+  { id: 'win_twelve', name: 'دوازده‌گام', detail: 'برد در دوز ۱۲ تایی مقابل حریف حماسی', icon: 'twelve' },
   { id: 'daily_3', name: 'سه روز فکر تازه', detail: 'حل معمای روز در سه روز پیاپی', icon: 'flame' },
   { id: 'daily_7', name: 'هفتهٔ طلایی', detail: 'حل معمای روز در هفت روز پیاپی', icon: 'sparkle' },
   { id: 'disciplined_play', name: 'بازیکن منضبط', detail: 'رعایت ۵ بار زمان بازی انتخاب‌شده', icon: 'stopwatch' },

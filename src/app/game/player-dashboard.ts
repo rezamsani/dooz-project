@@ -30,7 +30,7 @@ import { PlayerAvatarComponent } from './player-avatar';
             <div class="coin-label"><app-dooz-icon name="coin" />{{ 'موجودی سکه' | t }}</div>
             <strong class="coin-amount tabular-nums">{{ n(coins.balance()) }}</strong>
           </div>
-          <span class="coin-rule">{{ 'پاداش اولین برد ربات‌ها و ستاره‌ها' | t }}</span>
+          <span class="coin-rule">{{ 'پاداش اولین برد حریف‌ها و ستاره‌ها' | t }}</span>
         </div>
       </div>
 

@@ -328,7 +328,7 @@ export class StoreService {
         feedbackMessage:
           variant === 'TWELVE'
             ? 'برای دریافت پاداش ۱۲ تایی، ابتدا این حالت را باز کن.'
-            : 'ابتدا ربات‌های قبلی را شکست بده.',
+            : 'ابتدا حریف‌های قبلی را شکست بده.',
       };
     }
 
@@ -454,8 +454,8 @@ export class StoreService {
         status: 'locked_bot',
         canBuy: false,
         lockText: cond.variant === 'TWELVE'
-          ? `نیاز به نسخهٔ ۱۲ تایی · ربات ${cond.botIndex} را در ${modeLabel} شکست بده`
-          : `ربات ${cond.botIndex} را در ${modeLabel} شکست بده`,
+          ? `نیاز به نسخهٔ ۱۲ تایی · حریف مرحلهٔ ${cond.botIndex} را در ${modeLabel} شکست بده`
+          : `حریف مرحلهٔ ${cond.botIndex} را در ${modeLabel} شکست بده`,
       };
     }
     if (cond.type === 'achievement' && !this.isConditionMet(item)) {

@@ -1,4 +1,5 @@
-import { PACK_AVATAR_IDS, renderAvatarPackDataUri } from './avatar-pack-100';
+import { AVATAR_ERA_LABELS, PACK_AVATAR_IDS, renderAvatarPackDataUri } from './avatar-pack-100';
+import { IranPortrait, iranPortraitUrl } from './iran-portrait';
 
 export const LEGACY_CARTOON_AVATARS = ['mint', 'peach', 'lilac', 'sunny', 'sky', 'rose'] as const;
 export const NEW_SVG_AVATARS = [
@@ -24,18 +25,37 @@ export type CartoonAvatar =
   | typeof NEW_SVG_AVATARS[number]
   | (string & {});
 
-export const AVATAR_ART_DIR = '/avatars/ceramic';
-export const AVATAR_SVG_DIR = '/avatars/svg';
+type BuiltInAvatar = typeof LEGACY_CARTOON_AVATARS[number] | typeof NEW_SVG_AVATARS[number];
 
-export function isSvgAvatar(id: CartoonAvatar): boolean {
-  return id.startsWith('svg_') || id.startsWith('pack_');
+const BUILT_IN_PORTRAITS = {
+  mint: ['نگهبان پارسه', 'ancient', 'achaemenid', 35],
+  peach: ['بانوی پارسه', 'ancient', 'veil', 36],
+  lilac: ['بانوی سمرقند', 'medieval', 'veil', 30],
+  sunny: ['سوار اشکانی', 'ancient', 'parthian', 36],
+  sky: ['سوار ساسانی', 'ancient', 'sasanian', 32],
+  rose: ['بانوی قاجار', 'medieval', 'veil', 41],
+  svg_rookie: ['شاگرد نگارگر', 'medieval', 'turban', 31],
+  svg_sketch: ['نگارگر هرات', 'medieval', 'turban', 34],
+  svg_pixel: ['پهلوان زره‌پوش', 'epic', 'helm', 42],
+  svg_neon: ['نگارگر معاصر', 'modern', 'longhair', 37],
+  svg_samurai: ['سردار ایران باستان', 'ancient', 'helm', 37],
+  svg_frostflame: ['رخشِ آتش‌گون', 'epic', 'horse', 41],
+  svg_cosmos: ['ستاره‌شناس ایرانی', 'medieval', 'turban', 39],
+  svg_falcon: ['سیمرغ زرین', 'epic', 'simurgh', 40],
+} as const satisfies Record<BuiltInAvatar, readonly [string, IranPortrait['era'], IranPortrait['headwear'], number]>;
+
+export function builtInAvatarDetails(id: BuiltInAvatar): { name: string; themeName: string } {
+  const [name, era] = BUILT_IN_PORTRAITS[id];
+  return { name, themeName: AVATAR_ERA_LABELS[era] };
 }
 
 export function cartoonAvatarUrl(id: CartoonAvatar): string {
-  if (id.startsWith('pack_')) {
-    return renderAvatarPackDataUri(id);
-  }
-  return id.startsWith('svg_') ? `${AVATAR_SVG_DIR}/${id}.svg` : `${AVATAR_ART_DIR}/${id}.jpg`;
+  if (id.startsWith('pack_')) return renderAvatarPackDataUri(id) || cartoonAvatarUrl('mint');
+  const portrait = Object.hasOwn(BUILT_IN_PORTRAITS, id)
+    ? BUILT_IN_PORTRAITS[id as BuiltInAvatar]
+    : BUILT_IN_PORTRAITS.mint;
+  const [, era, headwear, variation] = portrait;
+  return iranPortraitUrl({ era, headwear, variation });
 }
 export interface PlayerAvatar {
   cartoon: CartoonAvatar;

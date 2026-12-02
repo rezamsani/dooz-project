@@ -14,11 +14,11 @@ export interface BotDefinition {
 }
 
 export const BOTS = [
-  { id: 'baran', level: 1, name: 'بارانِ برق‌پا', difficulty: 'EASY', style: 'بازیگوش و سریع', nineBaseCoins: ECONOMY_CONFIG.ninePieceBaseCoins[0] },
-  { id: 'simin', level: 2, name: 'سیمینِ سپردار', difficulty: 'EASY', style: 'دفاع ساده و محتاط', nineBaseCoins: ECONOMY_CONFIG.ninePieceBaseCoins[1] },
+  { id: 'baran', level: 1, name: 'بیژنِ جوان', difficulty: 'EASY', style: 'بازیگوش و سریع', nineBaseCoins: ECONOMY_CONFIG.ninePieceBaseCoins[0] },
+  { id: 'simin', level: 2, name: 'گردآفریدِ سپردار', difficulty: 'EASY', style: 'دفاع ساده و محتاط', nineBaseCoins: ECONOMY_CONFIG.ninePieceBaseCoins[1] },
   { id: 'rostam', level: 3, name: 'رستمِ دام‌گذار', difficulty: 'MEDIUM', style: 'بستن تهدید و حمله', nineBaseCoins: ECONOMY_CONFIG.ninePieceBaseCoins[2] },
-  { id: 'azar', level: 4, name: 'آذرِ دودام', difficulty: 'MEDIUM', style: 'دو تهدید هم‌زمان', nineBaseCoins: ECONOMY_CONFIG.ninePieceBaseCoins[3] },
-  { id: 'zal', level: 5, name: 'زالِ هفت‌خوان', difficulty: 'HARD', style: 'تاکتیک چندحرکتی', nineBaseCoins: ECONOMY_CONFIG.ninePieceBaseCoins[4] },
+  { id: 'azar', level: 4, name: 'آرشِ کمانگیر', difficulty: 'MEDIUM', style: 'دو تهدید هم‌زمان', nineBaseCoins: ECONOMY_CONFIG.ninePieceBaseCoins[3] },
+  { id: 'zal', level: 5, name: 'زالِ سپیدموی', difficulty: 'HARD', style: 'تاکتیک چندحرکتی', nineBaseCoins: ECONOMY_CONFIG.ninePieceBaseCoins[4] },
   { id: 'tahmineh', level: 6, name: 'تهمینهٔ تیزبین', difficulty: 'HARD', style: 'تله‌های میانی بازی', nineBaseCoins: ECONOMY_CONFIG.ninePieceBaseCoins[5] },
   { id: 'farhad', level: 7, name: 'فرهادِ سنگ‌تراش', difficulty: 'HARD', style: 'فشار پیوسته و قفل مسیر', nineBaseCoins: ECONOMY_CONFIG.ninePieceBaseCoins[6] },
   { id: 'rudabeh', level: 8, name: 'رودابهٔ راه‌جو', difficulty: 'HARD', style: 'حساب‌شده و کم‌خطا', nineBaseCoins: ECONOMY_CONFIG.ninePieceBaseCoins[7] },

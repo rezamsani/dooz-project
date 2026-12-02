@@ -3,6 +3,7 @@ import { gravatarUrl, hashGravatarEmail, isSafeCustomAvatarDataUrl, normalizeAva
 import { DeviceStorage } from './device-storage';
 import { PlayerAvatarComponent } from './player-avatar';
 import { PlayerProfile } from './player-profile';
+import { AVATAR_PACK_100, epicPortraitUrl } from './avatar-pack-100';
 
 describe('player avatars', () => {
   afterEach(() => TestBed.resetTestingModule());
@@ -26,7 +27,7 @@ describe('player avatars', () => {
     remote.dispatchEvent(new Event('error'));
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.remote')).toBeNull();
-    expect(fixture.nativeElement.querySelector('img').getAttribute('src')).toBe('/avatars/ceramic/peach.jpg');
+    expect(fixture.nativeElement.querySelector('img').getAttribute('src')).toBe(cartoonAvatarUrl('peach'));
     fixture.componentRef.setInput('avatar',{cartoon:'peach',gravatarHash:'b'.repeat(64)});
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.remote').getAttribute('src')).toContain('b'.repeat(64));
@@ -71,6 +72,8 @@ describe('player avatars', () => {
 
   it('renders all 100 pack SVG avatars cleanly with valid XML (no broken template tokens)', () => {
     expect(PACK_CARTOON_AVATARS.length).toBe(100);
+    expect(new Set(AVATAR_PACK_100.map(avatar => avatar.cat)).size).toBe(4);
+    expect(new Set(PACK_CARTOON_AVATARS.map(cartoonAvatarUrl)).size).toBe(100);
     const parser = typeof DOMParser !== 'undefined' ? new DOMParser() : null;
     for (const id of PACK_CARTOON_AVATARS) {
       const uri = cartoonAvatarUrl(id);
@@ -83,5 +86,18 @@ describe('player avatars', () => {
         expect(doc.querySelector('parsererror')).toBeNull();
       }
     }
+  });
+
+  it('uses the specific epic portrait for each rival instead of the player image', () => {
+    const fixture = TestBed.createComponent(PlayerAvatarComponent);
+    const portraits = new Set<string>();
+    for (let level = 1; level <= 10; level++) {
+      fixture.componentRef.setInput('rivalLevel', level);
+      fixture.detectChanges();
+      const url = fixture.nativeElement.querySelector('img').getAttribute('src');
+      expect(url).toBe(epicPortraitUrl(level - 1));
+      portraits.add(url);
+    }
+    expect(portraits.size).toBe(10);
   });
 });

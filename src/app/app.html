@@ -138,7 +138,7 @@
             }
 
             <div class="mode-options entry-options">
-              <button type="button" (click)="openMatchSetup('AI')"><app-dooz-icon name="bot" /><strong>{{ 'با ربات' | t }}</strong></button>
+              <button type="button" (click)="openMatchSetup('AI')"><app-dooz-icon name="epic" /><strong>{{ 'با حریف حماسی' | t }}</strong></button>
               <button type="button" (click)="openHomeTab('friends')"><app-dooz-icon name="friends" /><strong>{{ 'با دوست' | t }}</strong></button>
             </div>
             <button type="button" class="daily-entry daily-home-entry" (click)="openHomeTab('daily')"><app-dooz-icon name="puzzle" /><strong>{{ 'معمای امروز' | t }}</strong></button>
@@ -192,7 +192,7 @@
           </section>
         } @else if (homeTab() === 'setup' || homeTab() === 'join') {
           <section class="home-play">
-            <h1 class="flow-heading">{{ (homeTab() === 'join' ? 'پیوستن به اتاق' : isOnlineMode() ? 'ساخت اتاق' : gameMode() === 'AI' ? 'با ربات' : 'روی یک گوشی') | t }}</h1>
+            <h1 class="flow-heading">{{ (homeTab() === 'join' ? 'پیوستن به اتاق' : isOnlineMode() ? 'ساخت اتاق' : gameMode() === 'AI' ? 'با حریف حماسی' : 'روی یک گوشی') | t }}</h1>
             @if (homeTab() === 'setup') {
             <div class="setup-section">
               <div class="section-label"><h2>{{ 'کدوم دوز؟' | t }}</h2></div>
@@ -228,7 +228,7 @@
             </div>
               @if (gameMode() === 'AI') {
                 <button type="button" class="active-bot-card" (click)="openBotPickerSheet()">
-                  <app-player-avatar [robot]="journey.bot().difficulty" aria-hidden="true" />
+                  <app-player-avatar [rivalLevel]="journey.bot().level" aria-hidden="true" />
                   <span class="active-bot-info">
                     <strong>{{ journey.bot().name | t }}</strong>
                     <small>{{ 'سطح {0} از {1}' | t: [formatNumber(journey.bot().level), formatNumber(10)] }}</small>
@@ -428,7 +428,7 @@
                   <div class="flex items-baseline justify-between gap-2">
                     <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">{{ 'شروع‌کنندهٔ بازی' | t }}</span>
                     <span class="text-[11px] text-slate-500 dark:text-slate-400">
-                      {{ aiStarterMode() === 'HUMAN' ? ('حرکت اول با شما' | t) : aiStarterMode() === 'AI' ? ('حرکت اول با ربات' | t) : ('جابه‌جایی بعد از هر دست' | t) }}
+                      {{ aiStarterMode() === 'HUMAN' ? ('حرکت اول با شما' | t) : aiStarterMode() === 'AI' ? ('حرکت اول با حریف حماسی' | t) : ('جابه‌جایی بعد از هر دست' | t) }}
                     </span>
                   </div>
                   <div class="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1.5 dark:bg-[#0E0E0E]" role="group" [attr.aria-label]="'شروع‌کنندهٔ بازی' | t">
@@ -460,7 +460,7 @@
                       [class.text-slate-500]="aiStarterMode() !== 'AI'"
                       [class.dark:text-slate-400]="aiStarterMode() !== 'AI'"
                     >
-                      {{ 'ربات' | t }}
+                      {{ 'حریف حماسی' | t }}
                     </button>
                     <button
                       type="button"
@@ -1000,9 +1000,9 @@
 
           @if (!isFullscreenPlay()) {
             <div class="match-players" [attr.aria-label]="'نتایج و نوبت بازیکن‌ها' | t">
-              <div [class.current]="activeTurn() === 'X' && gameState() === 'PLAYING'"><app-player-avatar [avatar]="avatarForPlayer('X')" [customPhoto]="customPhotoForPlayer('X')" [robot]="robotForPlayer('X')" [label]="playerXLabel()" /><span><strong>{{ playerXLabel() }}</strong><small>{{ '{0} برد' | t: [formatNumber(displayScores().X)] }} @if (isMorrisVariant()) { {{ '· {0} در دست' | t: [formatNumber(trayXInHand())] }} }</small></span></div>
+              <div [class.current]="activeTurn() === 'X' && gameState() === 'PLAYING'"><app-player-avatar [avatar]="avatarForPlayer('X')" [customPhoto]="customPhotoForPlayer('X')" [rivalLevel]="rivalLevelForPlayer('X')" [label]="playerXLabel()" /><span><strong>{{ playerXLabel() }}</strong><small>{{ '{0} برد' | t: [formatNumber(displayScores().X)] }} @if (isMorrisVariant()) { {{ '· {0} در دست' | t: [formatNumber(trayXInHand())] }} }</small></span></div>
               <span class="match-versus">{{ '{0} مساوی' | t: [formatNumber(displayScores().draws)] }}</span>
-              <div [class.current]="activeTurn() === 'O' && gameState() === 'PLAYING'"><app-player-avatar [avatar]="avatarForPlayer('O')" [customPhoto]="customPhotoForPlayer('O')" [robot]="robotForPlayer('O')" [label]="playerOLabel()" /><span><strong>{{ playerOLabel() }}</strong><small>{{ '{0} برد' | t: [formatNumber(displayScores().O)] }} @if (isMorrisVariant()) { {{ '· {0} در دست' | t: [formatNumber(trayOInHand())] }} }</small></span></div>
+              <div [class.current]="activeTurn() === 'O' && gameState() === 'PLAYING'"><app-player-avatar [avatar]="avatarForPlayer('O')" [customPhoto]="customPhotoForPlayer('O')" [rivalLevel]="rivalLevelForPlayer('O')" [label]="playerOLabel()" /><span><strong>{{ playerOLabel() }}</strong><small>{{ '{0} برد' | t: [formatNumber(displayScores().O)] }} @if (isMorrisVariant()) { {{ '· {0} در دست' | t: [formatNumber(trayOInHand())] }} }</small></span></div>
             </div>
           }
           <!-- Turn / Result Status Header + Turn Clock + Quick Fullscreen Trigger -->
@@ -1681,10 +1681,10 @@
   <!-- Bot Roster Bottom Sheet (Zero-Scroll Home) -->
   @if (botSheetOpen() && gameState() === 'TITLE_MENU') {
     <div class="ux-sheet-backdrop" (click)="closeBotPicker()" aria-hidden="true"></div>
-    <section class="ux-sheet" role="dialog" aria-modal="true" [attr.aria-label]="'حریف رباتی‌ات را انتخاب کن' | t">
+    <section class="ux-sheet" role="dialog" aria-modal="true" [attr.aria-label]="'حریف حماسی‌ات را انتخاب کن' | t">
       <div class="ux-sheet-handle" aria-hidden="true"></div>
       <div class="ux-sheet-head">
-        <h2>{{ 'انتخاب حریف رباتی' | t }}</h2>
+        <h2>{{ 'انتخاب حریف حماسی' | t }}</h2>
         <button type="button" class="icon-button" (click)="closeBotPicker()" [attr.aria-label]="'بستن' | t"><app-dooz-icon name="close" /></button>
       </div>
       <div class="ux-sheet-body">

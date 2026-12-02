@@ -69,7 +69,7 @@ export function calculateBotWinReward(
     ? 'اولین برد ثبت شد!'
     : isStarUpgrade
       ? 'رکورد ستاره ارتقا یافت؛ اختلاف سکه اضافه شد!'
-      : 'این ربات رو قبلاً شکست دادی';
+      : 'این حریف را قبلاً شکست داده‌ای';
 
   return {
     botId,

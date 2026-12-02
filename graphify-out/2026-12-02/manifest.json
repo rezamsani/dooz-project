@@ -201,15 +201,15 @@
     "semantic_hash": ""
   },
   "src/app/app.spec.ts": {
-    "mtime": 1796196330.2552633,
-    "seen": 1796196338.4657621,
-    "ast_hash": "9e60b6fa8c2799c8831bce0a65cbda8b",
+    "mtime": 1796196838.2024763,
+    "seen": 1796196866.9738524,
+    "ast_hash": "004393d25c3869a1df67f759d4677975",
     "semantic_hash": ""
   },
   "src/app/app.ts": {
-    "mtime": 1796196167.4671595,
-    "seen": 1796196215.244112,
-    "ast_hash": "c6f0425423176585b355b66f3d2ae33a",
+    "mtime": 1796196780.5558052,
+    "seen": 1796196866.9738524,
+    "ast_hash": "f270ef12a7a841071c5d28d98e505436",
     "semantic_hash": ""
   },
   "src/app/game/avatar.spec.ts": {
@@ -477,9 +477,9 @@
     "semantic_hash": ""
   },
   "src/app/messages.ts": {
-    "mtime": 1796196328.4780507,
-    "seen": 1796196338.4657621,
-    "ast_hash": "fa7f0626b34cd64afed69fc4a9bd12bd",
+    "mtime": 1796196781.3254647,
+    "seen": 1796196866.9738524,
+    "ast_hash": "898aa9793bfa26043e1d7d03c2592830",
     "semantic_hash": ""
   },
   "src/app/runtime-config.spec.ts": {
@@ -672,9 +672,9 @@
     "semantic_hash": ""
   },
   "src/app/app.html": {
-    "mtime": 1796196327.4423273,
-    "seen": 1796196338.4657621,
-    "ast_hash": "a02b8eaa3ed5d930fd3b6119ed6188a7",
+    "mtime": 1796196697.637921,
+    "seen": 1796196866.9738524,
+    "ast_hash": "6aea44258a62b44f4ec760afa721edba",
     "semantic_hash": ""
   },
   "src/index.html": {
@@ -1092,15 +1092,15 @@
     "semantic_hash": ""
   },
   "src/app/game/play-session-summary.ts": {
-    "mtime": 1796028726.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "c5e2a74e7a861ebbeb4d877af2c434b9",
+    "mtime": 1796196721.0431895,
+    "seen": 1796196866.9738524,
+    "ast_hash": "a0cd5eb514d0d6674b5f5b1eb9a4caca",
     "semantic_hash": ""
   },
   "src/app/game/play-timer-modal.ts": {
-    "mtime": 1796028726.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "81b14699f3ce3ff1f7b46372130bcbd1",
+    "mtime": 1796196765.5823245,
+    "seen": 1796196866.9738524,
+    "ast_hash": "8c8c6e40f069f60f2e1eb99943258b2f",
     "semantic_hash": ""
   },
   "src/app/game/play-timer-notifier.ts": {
@@ -1110,9 +1110,9 @@
     "semantic_hash": ""
   },
   "src/app/game/play-timer-ring.ts": {
-    "mtime": 1796028726.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "6c2a5f4a73b6f45b05835bb36e77ea37",
+    "mtime": 1796196720.0548537,
+    "seen": 1796196866.9738524,
+    "ast_hash": "c4a8a633940ff4975ebfc0955b26d861",
     "semantic_hash": ""
   },
   "src/app/game/play-timer.config.ts": {
@@ -1122,15 +1122,15 @@
     "semantic_hash": ""
   },
   "src/app/game/play-timer.service.ts": {
-    "mtime": 1796028726.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "b6ed3dd49d097a2fad1209589a2689a6",
+    "mtime": 1796196856.6579103,
+    "seen": 1796196866.9738524,
+    "ast_hash": "23dcdd4b30d02384631166524ab57e62",
     "semantic_hash": ""
   },
   "src/app/game/play-timer.spec.ts": {
-    "mtime": 1796028726.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "c37a2a0b4030b9f037eace44fd528d78",
+    "mtime": 1796196805.097965,
+    "seen": 1796196866.9738524,
+    "ast_hash": "e9eac2baf0e9ff15bde6dbab2b5dfdfc",
     "semantic_hash": ""
   },
   "src/app/game/match-extras-sheet.ts": {

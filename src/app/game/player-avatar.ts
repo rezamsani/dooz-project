@@ -1,6 +1,7 @@
 import { I18n } from '../i18n';
 import { inject, ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
-import { AVATAR_ART_DIR, cartoonAvatarUrl, gravatarUrl, isSafeCustomAvatarDataUrl, normalizeAvatar, PlayerAvatar } from './avatar';
+import { cartoonAvatarUrl, gravatarUrl, isSafeCustomAvatarDataUrl, normalizeAvatar, PlayerAvatar } from './avatar';
+import { epicPortraitUrl } from './avatar-pack-100';
 
 @Component({
   selector: 'app-player-avatar',
@@ -25,20 +26,21 @@ export class PlayerAvatarComponent {
   readonly i18n = inject(I18n);
   readonly avatar = input<PlayerAvatar | undefined>(undefined);
   readonly customPhoto = input<string | null>(null);
-  readonly robot = input<'EASY' | 'MEDIUM' | 'HARD' | null>(null);
+  readonly rivalLevel = input<number | null>(null);
   readonly label = input('');
   readonly imageLoaded = output<void>();
   readonly imageUnavailable = output<void>();
   readonly failedUrl = signal<string | null>(null);
   readonly loadedUrl = signal<string | null>(null);
   readonly fallbackUrl = computed(() => {
-    if (this.robot()) return `${AVATAR_ART_DIR}/robot-${this.robot()!.toLowerCase()}.jpg`;
+    const level = this.rivalLevel();
+    if (level !== null) return epicPortraitUrl(level - 1);
     const custom = this.customPhoto();
     if (isSafeCustomAvatarDataUrl(custom)) return custom;
     return cartoonAvatarUrl(normalizeAvatar(this.avatar()).cartoon);
   });
   readonly remoteUrl = computed(() =>
-    this.robot() || isSafeCustomAvatarDataUrl(this.customPhoto())
+    this.rivalLevel() !== null || isSafeCustomAvatarDataUrl(this.customPhoto())
       ? null
       : gravatarUrl(this.avatar()?.gravatarHash ?? null),
   );

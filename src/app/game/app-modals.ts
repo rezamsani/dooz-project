@@ -35,7 +35,7 @@ export type QaActionId =
           @if (!storeService.qaUnlocked()) {
             <form class="space-y-3" (submit)="$event.preventDefault(); submitQaCode.emit()">
               <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                {{ 'برای دسترسی به مراحل پولی، سکه‌های تست و باز کردن ربات‌ها و آیتم‌ها، رمز تست توسعه‌دهنده را وارد کن.' | t }}
+                {{ 'برای دسترسی به مراحل پولی، سکه‌های تست و باز کردن حریف‌ها و آیتم‌ها، رمز تست توسعه‌دهنده را وارد کن.' | t }}
               </p>
               <div class="flex gap-2">
                 <input
@@ -67,7 +67,7 @@ export type QaActionId =
               (click)="runQaAction.emit('unlockEverything')"
               class="w-full min-h-[46px] rounded-2xl bg-gradient-to-l from-amber-500 to-orange-500 px-4 text-xs font-black text-slate-950 shadow-sm"
             >
-              {{ 'باز کردن همه برای تست (۱۲ خانه‌ای + ۵۰۰۰ سکه + کل ربات‌ها و آیتم‌ها)' | t }}
+              {{ 'باز کردن همه برای تست (۱۲ خانه‌ای + ۵۰۰۰ سکه + کل حریف‌ها و آیتم‌ها)' | t }}
             </button>
             <div class="grid grid-cols-2 gap-2">
               <button type="button" (click)="runQaAction.emit('toggle12')" class="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold dark:border-white/15 dark:bg-[#17212b]">
@@ -83,13 +83,13 @@ export type QaActionId =
                 {{ '+۲۰۰۰ سکه تست' | t }}
               </button>
               <button type="button" (click)="runQaAction.emit('bots3')" class="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold dark:border-white/15 dark:bg-[#17212b]">
-                {{ 'باز کردن ۱۰ ربات ۳×۳' | t }}
+                {{ 'باز کردن ۱۰ حریف ۳×۳' | t }}
               </button>
               <button type="button" (click)="runQaAction.emit('beat9')" class="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold dark:border-white/15 dark:bg-[#17212b]">
-                {{ 'برد کل ربات‌های ۹ تایی' | t }}
+                {{ 'برد کل حریف‌های ۹ تایی' | t }}
               </button>
               <button type="button" (click)="runQaAction.emit('beat12')" class="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold dark:border-white/15 dark:bg-[#17212b]">
-                {{ 'برد کل ربات‌های ۱۲ تایی' | t }}
+                {{ 'برد کل حریف‌های ۱۲ تایی' | t }}
               </button>
               <button type="button" (click)="runQaAction.emit('nextDay')" class="min-h-[40px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold dark:border-white/15 dark:bg-[#17212b]">
                 {{ 'شبیه‌سازی فردای پاداش روزانه' | t }}
@@ -135,7 +135,7 @@ export type QaActionId =
             <span class="reset-opt-ico"><app-dooz-icon name="trash" /></span>
             <span>
               <strong>{{ 'شروع کامل از صفر (همه چیز)' | t }}</strong>
-              <small>{{ 'آمار، تمام سکه‌ها، رکورد ربات‌ها، نشان‌ها و آیتم‌های خریده‌شده ریست می‌شوند.' | t }}</small>
+              <small>{{ 'آمار، تمام سکه‌ها، رکورد حریف‌ها، نشان‌ها و آیتم‌های خریده‌شده ریست می‌شوند.' | t }}</small>
             </span>
           </button>
           <button type="button" class="reset-cancel" (click)="closeResetConfirm.emit()">
@@ -204,7 +204,7 @@ export type QaActionId =
             <div class="py-3.5">
               <h3 class="mb-1 font-bold text-slate-950 dark:text-white">{{ '۰۵. نحوهٔ محاسبهٔ سکه، ستاره و جوایز' | t }}</h3>
               <p>
-                {{ 'جایزهٔ اولین برد هر ربات در دوز ۹ تایی پایه (۲۰ تا ۲۰۰ سکه)، در ۳ تایی با ضریب ۰٫۳ و در ۱۲ تایی با ضریب ۱٫۵ حساب می‌شود. برد بدون کمک ۳ ستاره (۱۰۰٪ سکه)، با ۱ تا ۲ کمک ۲ ستاره (۷۰٪) و با ۳ کمک یا بیشتر ۱ ستاره (۴۰٪) می‌دهد؛ هر زمان همان ربات را با کمک کمتر ببری، اختلاف سکه به حسابت اضافه می‌شود. علاوه بر این، ورود ۷ روزه (۱۰ تا ۷۰ سکه)، دستاوردها و تبلیغ ۲ برابری (تا ۳ بار در روز) هم سکه می‌دهند.' | t }}
+                {{ 'جایزهٔ اولین برد هر حریف در دوز ۹ تایی پایه (۲۰ تا ۲۰۰ سکه)، در ۳ تایی با ضریب ۰٫۳ و در ۱۲ تایی با ضریب ۱٫۵ حساب می‌شود. برد بدون کمک ۳ ستاره (۱۰۰٪ سکه)، با ۱ تا ۲ کمک ۲ ستاره (۷۰٪) و با ۳ کمک یا بیشتر ۱ ستاره (۴۰٪) می‌دهد؛ هر زمان همان حریف را با کمک کمتر ببری، اختلاف سکه به حسابت اضافه می‌شود. علاوه بر این، ورود ۷ روزه (۱۰ تا ۷۰ سکه)، دستاوردها و تبلیغ ۲ برابری (تا ۳ بار در روز) هم سکه می‌دهند.' | t }}
               </p>
             </div>
             <div class="py-3.5">

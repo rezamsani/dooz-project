@@ -674,7 +674,7 @@ export class App {
         return winner === this.onlineRole() ? this.i18n.text("شما برنده شدید!") : this.i18n.text("حریف برنده شد");
       }
       if (this.gameMode() === 'AI') {
-        return winner === this.humanSymbol() ? this.i18n.text("شما برنده شدید!") : this.i18n.text("ربات برنده شد");
+        return winner === this.humanSymbol() ? this.i18n.text("شما برنده شدید!") : this.i18n.text("حریف برنده شد");
       }
       return this.i18n.text("بازیکن {0} برنده شد!", [winner]);
     }
@@ -683,9 +683,9 @@ export class App {
     }
     if (this.isAiThinking()) {
       if (this.isMorrisVariant() && this.morrisState().action === 'REMOVE') {
-        return this.i18n.text("ربات دوز کرد — انتخاب مهره برای حذف...");
+        return this.i18n.text("حریف دوز کرد — انتخاب مهره برای حذف...");
       }
-      return this.i18n.text("ربات فکر می‌کند...");
+      return this.i18n.text("حریف فکر می‌کند...");
     }
 
     const turn = this.activeTurn();
@@ -700,14 +700,14 @@ export class App {
     if (this.isMorrisVariant() && this.morrisState().action === 'REMOVE') {
       if (this.gameMode() === 'AI') {
         return turn === this.humanSymbol()
-          ? this.i18n.text("دوز شد! یک مهره ربات را حذف کنید")
-          : this.i18n.text("ربات در حال حذف مهره...");
+          ? this.i18n.text("دوز شد! یک مهرهٔ حریف را حذف کنید")
+          : this.i18n.text("حریف در حال حذف مهره...");
       }
       return this.i18n.text("دوز شد! بازیکن {0} یک مهره حذف کند", [turn]);
     }
 
     if (this.gameMode() === 'AI') {
-      return turn === this.humanSymbol() ? this.i18n.text("نوبت شما ({0})", [turn]) : this.i18n.text("نوبت ربات ({0})", [turn]);
+      return turn === this.humanSymbol() ? this.i18n.text("نوبت شما ({0})", [turn]) : this.i18n.text("نوبت حریف ({0})", [turn]);
     }
     return this.i18n.text("نوبت بازیکن {0}", [turn]);
   });
@@ -717,7 +717,7 @@ export class App {
     if (this.isWaitingForOnlineOpponent()) return 'hourglass';
     const winner = this.activeWinner();
     if (winner) {
-      if (this.gameMode() === 'AI' && winner !== this.humanSymbol()) return 'bot';
+      if (this.gameMode() === 'AI' && winner !== this.humanSymbol()) return 'epic';
       if (this.isOnlineMode() && winner !== this.onlineRole()) return 'finish';
       return 'trophy';
     }
@@ -1242,7 +1242,7 @@ export class App {
     switch (action) {
       case 'unlockEverything':
         this.storeService.qaUnlockAllForTest();
-        this.qaStatusMessage.set('همهٔ بخش‌ها، ۱۲ خانه‌ای، ۵۰۰۰ سکه، ربات‌ها و آیتم‌ها برای تست باز شدند.');
+        this.qaStatusMessage.set('همهٔ بخش‌ها، ۱۲ خانه‌ای، ۵۰۰۰ سکه، حریف‌ها و آیتم‌ها برای تست باز شدند.');
         break;
       case 'coins500':
         this.storeService.qaGrantCoins(500);
@@ -1254,15 +1254,15 @@ export class App {
         break;
       case 'bots3':
         this.storeService.qaUnlockAllThreeBots();
-        this.qaStatusMessage.set('همهٔ ۱۰ ربات ۳×۳ باز شدند.');
+        this.qaStatusMessage.set('همهٔ ۱۰ حریف ۳×۳ باز شدند.');
         break;
       case 'beat9':
         this.storeService.qaBeatAllBots('NINE');
-        this.qaStatusMessage.set('همهٔ ربات‌های ۹ خانه‌ای شکست‌خورده علامت خوردند.');
+        this.qaStatusMessage.set('همهٔ حریف‌های ۹ خانه‌ای شکست‌خورده علامت خوردند.');
         break;
       case 'beat12':
         this.storeService.qaBeatAllBots('TWELVE');
-        this.qaStatusMessage.set('همهٔ ربات‌های ۱۲ خانه‌ای شکست‌خورده علامت خوردند.');
+        this.qaStatusMessage.set('همهٔ حریف‌های ۱۲ خانه‌ای شکست‌خورده علامت خوردند.');
         break;
       case 'unlockAll':
         this.storeService.qaUnlockAllItems();
@@ -1724,8 +1724,8 @@ export class App {
     return {cartoon:'sky',gravatarHash:null};
   }
 
-  robotForPlayer(player: Player): Difficulty | null {
-    return this.gameMode() === 'AI' && player !== this.humanSymbol() ? this.difficulty() : null;
+  rivalLevelForPlayer(player: Player): number | null {
+    return this.gameMode() === 'AI' && player !== this.humanSymbol() ? this.journey.bot().level : null;
   }
 
   customPhotoForPlayer(player: Player): string | null {
