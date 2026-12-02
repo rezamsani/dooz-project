@@ -18,6 +18,44 @@ interface VariantEvolution {
   readonly detail: string;
 }
 
+interface DoozBenefit {
+  readonly title: string;
+  readonly summary: string;
+  readonly icon: DoozIconName;
+  readonly tone: HistoryEra['tone'];
+}
+
+const DOOZ_BENEFITS: readonly DoozBenefit[] = [
+  {
+    title: 'تقویت تمرکز و حافظهٔ کاری',
+    summary:
+      'در دوز بی‌نهایت با حفظ ترتیب ۳ مهرهٔ فعال روی صفحه و در دوز ۹ و ۱۲ تایی، دقت و حافظهٔ کوتاه‌مدت پیوسته تمرین می‌بیند.',
+    icon: 'sparkle',
+    tone: 'amber',
+  },
+  {
+    title: 'پیش‌بینی و تفکر استراتژیک',
+    summary:
+      'ساخت هم‌زمان خط دوز و بستن مسیر حریف، مهارت برنامه‌ریزی چندحرکته و تصمیم‌گیری دقیق را پرورش می‌دهد.',
+    icon: 'strategy',
+    tone: 'blue',
+  },
+  {
+    title: 'هوش فضایی و تشخیص الگو',
+    summary:
+      'شناخت تقاطع‌ها، دوزهای دوتایی و جابه‌جایی مهره‌ها روی شبکهٔ سه‌ردیفه، توان تحلیل فضایی و الگوهای حرکتی را بالا می‌برد.',
+    icon: 'nine',
+    tone: 'violet',
+  },
+  {
+    title: 'رقابت سالم و تعادل زمان',
+    summary:
+      'سرگرمی خانوادگی بی‌دردسر روی یک گوشی یا با وای‌فای بدون اینترنت، همراه با تایمر همراه برای استراحت به‌موقع.',
+    icon: 'stopwatch',
+    tone: 'emerald',
+  },
+];
+
 const HISTORY_ERAS: readonly HistoryEra[] = [
   {
     era: 'حدود ۱۴۰۰ پیش از میلاد',
@@ -109,6 +147,26 @@ const VARIANT_EVOLUTION: readonly VariantEvolution[] = [
           </li>
         }
       </ol>
+
+      <div class="variants-box">
+        <div class="variants-head">
+          <h2>{{ 'فواید ذهنی و فکری بازی دوز' | t }}</h2>
+          <span>{{ 'تمرین تمرکز، هوش فضایی و برنامه‌ریزی' | t }}</span>
+        </div>
+        <ol class="timeline">
+          @for (benefit of benefits; track benefit.title) {
+            <li class="era-card">
+              <div class="era-icon" [class]="'tone-' + benefit.tone" aria-hidden="true">
+                <app-dooz-icon [name]="benefit.icon" />
+              </div>
+              <div class="era-body">
+                <h2>{{ benefit.title | t }}</h2>
+                <p>{{ benefit.summary | t }}</p>
+              </div>
+            </li>
+          }
+        </ol>
+      </div>
 
       <div class="variants-box">
         <div class="variants-head">
@@ -220,5 +278,6 @@ export class DoozHistoryPanel {
   readonly playVariant = output<GameVariant>();
 
   readonly eras = HISTORY_ERAS;
+  readonly benefits = DOOZ_BENEFITS;
   readonly variants = VARIANT_EVOLUTION;
 }

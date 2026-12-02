@@ -614,6 +614,22 @@ describe('App', () => {
     expect(app.playTimer.savedMatch()).not.toBeNull();
     app.discardSavedMatch();
     expect(app.playTimer.savedMatch()).toBeNull();
+  });
 
+  it('shows the mental benefits of Dooz in history and help dialogs', async () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+
+    app.openHomeTab('history');
+    fixture.detectChanges();
+    const historyEl: HTMLElement = fixture.nativeElement.querySelector('app-dooz-history-panel');
+    expect(historyEl.textContent).toContain('فواید ذهنی و فکری بازی دوز');
+    expect(historyEl.textContent).toContain('تقویت تمرکز و حافظهٔ کاری');
+
+    app.openHelp();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('۰۷. فواید بازی دوز');
   });
 });

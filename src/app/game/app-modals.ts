@@ -258,6 +258,12 @@ export type QaActionId =
                 {{ 'در دوز ۳ تایی کلیدهای' | t }} <strong class="text-slate-950 dark:text-white">{{ '۱ تا ۹' | t }}</strong> {{ 'برای انتخاب خانه‌ها، کلید' | t }} <strong class="text-slate-950 dark:text-white">F</strong> {{ 'برای حالت تمام‌صفحه، کلید' | t }} <strong class="text-slate-950 dark:text-white">Esc</strong> {{ 'برای خروج، کلید' | t }} <strong class="text-slate-950 dark:text-white">H</strong> {{ 'برای پیشنهاد حرکت، کلید' | t }} <strong class="text-slate-950 dark:text-white">Z</strong> {{ 'برای بازگشت و کلید' | t }} <strong class="text-slate-950 dark:text-white">R</strong> {{ 'برای شروع مجدد کار می‌کنند.' | t }}
               </p>
             </div>
+            <div class="py-3.5">
+              <h3 class="mb-1 font-bold text-slate-950 dark:text-white">{{ '۰۷. فواید بازی دوز' | t }}</h3>
+              <p>
+                {{ 'بازی دوز علاوه بر سرگرمی سالم خانوادگی، تمرکز، حافظهٔ کاری، پیش‌بینی چندحرکته، تشخیص الگوی فضایی و تصمیم‌گیری راهبردی را در تمام رده‌های سنی تقویت می‌کند؛ خصوصاً در حالت بی‌نهایت ۳×۳ و دوزهای ۹ و ۱۲ خانه‌ای.' | t }}
+              </p>
+            </div>
           </div>
 
           <div class="mt-5 flex flex-wrap items-center justify-between gap-2.5">

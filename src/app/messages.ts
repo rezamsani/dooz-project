@@ -791,4 +791,31 @@ export const MESSAGES: Readonly<Record<string, readonly [string, string]>> = {
   "امروز دریافت شد": ["Claimed today", "تم الاستلام اليوم"],
   "+۲۵ سکه هدیه": ["+25 bonus coins", "+٢٥ عملة إضافية"],
   "{0} سکه به کیف پول اضافه شد.": ["Added {0} coins to your wallet.", "أُضيفت {0} عملة إلى محفظتك."],
+  "فواید ذهنی و فکری بازی دوز": ["Mental & cognitive benefits of Dooz", "الفوائد الذهنية والفكرية للعبة دوز"],
+  "تمرین تمرکز، هوش فضایی و برنامه‌ریزی": ["Focus, spatial thinking & planning", "تدريب التركيز والذكاء المكاني والتخطيط"],
+  "تقویت تمرکز و حافظهٔ کاری": ["Sharpens focus & working memory", "تقوية التركيز والذاكرة العاملة"],
+  "در دوز بی‌نهایت با حفظ ترتیب ۳ مهرهٔ فعال روی صفحه و در دوز ۹ و ۱۲ تایی، دقت و حافظهٔ کوتاه‌مدت پیوسته تمرین می‌بیند.": [
+    "Tracking the 3 active pieces in Infinite 3×3 and planning moves in 9- and 12-piece Dooz continuously trains attention and short-term memory.",
+    "في دوز اللانهائي عبر تتبع ٣ قطع نشطة وفي دوز ٩ و١٢ قطعة، يتم تدريب الدقة والذاكرة قصيرة المدى باستمرار.",
+  ],
+  "پیش‌بینی و تفکر استراتژیک": ["Foresight & strategic thinking", "التوقع والتفكير الاستراتيجي"],
+  "ساخت هم‌زمان خط دوز و بستن مسیر حریف، مهارت برنامه‌ریزی چندحرکته و تصمیم‌گیری دقیق را پرورش می‌دهد.": [
+    "Forming mills while blocking your opponent builds multi-step planning and sharp decision-making.",
+    "إنشاء صف مع إغلاق مسارات الخصم ينمّي مهارة التخطيط لعدة حركات واتخاذ القرار الدقيق.",
+  ],
+  "هوش فضایی و تشخیص الگو": ["Spatial reasoning & pattern recognition", "الذكاء المكاني والتعرف على الأنماط"],
+  "شناخت تقاطع‌ها، دوزهای دوتایی و جابه‌جایی مهره‌ها روی شبکهٔ سه‌ردیفه، توان تحلیل فضایی و الگوهای حرکتی را بالا می‌برد.": [
+    "Reading intersections, double-mill setups, and board geometry boosts spatial analysis and pattern mastery.",
+    "فهم التقاطعات وتشكيل الصفوف المزدوجة وتحريك القطع يرفع القدرة على التحليل المكاني.",
+  ],
+  "رقابت سالم و تعادل زمان": ["Healthy play & time balance", "منافسة صحية وتوازن الوقت"],
+  "سرگرمی خانوادگی بی‌دردسر روی یک گوشی یا با وای‌فای بدون اینترنت، همراه با تایمر همراه برای استراحت به‌موقع.": [
+    "Accessible family fun on one phone or offline Wi-Fi, paired with a mindful play timer for timely breaks.",
+    "ترفيه عائلي مريح على جهاز واحد أو عبر الواي فاي دون إنترنت، مع مؤقت لعب لراحة صحية.",
+  ],
+  "۰۷. فواید بازی دوز": ["07. Benefits of Dooz", "٠٧. فوائد لعبة دوز"],
+  "بازی دوز علاوه بر سرگرمی سالم خانوادگی، تمرکز، حافظهٔ کاری، پیش‌بینی چندحرکته، تشخیص الگوی فضایی و تصمیم‌گیری راهبردی را در تمام رده‌های سنی تقویت می‌کند؛ خصوصاً در حالت بی‌نهایت ۳×۳ و دوزهای ۹ و ۱۲ خانه‌ای.": [
+    "Beyond wholesome family fun, Dooz strengthens focus, working memory, multi-move foresight, spatial pattern recognition, and strategic thinking for all ages—especially in Infinite 3×3 and 9- or 12-piece Morris.",
+    "إلى جانب المتعة العائلية، تقوّي لعبة دوز التركيز والذاكرة العاملة والتخطيط لعدة حركات والذكاء المكاني والتفكير الاستراتيجي لجميع الأعمار، خاصة في ٣×٣ اللانهائي ودوز ٩ و١٢ قطعة.",
+  ],
 };
