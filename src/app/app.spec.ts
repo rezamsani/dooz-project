@@ -66,7 +66,12 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     fixture.detectChanges();
-    const roster: HTMLElement = fixture.nativeElement.querySelector('app-bot-roster');
+    const root: HTMLElement = fixture.nativeElement;
+    root.querySelector<HTMLButtonElement>('.entry-options button')!.click();
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('.active-bot-card')!.click();
+    fixture.detectChanges();
+    const roster = root.querySelector('app-bot-roster')!;
     const cards = roster.querySelectorAll<HTMLButtonElement>('button');
     expect(cards).toHaveLength(10);
     expect(roster.querySelectorAll(':disabled')).toHaveLength(9);
@@ -76,8 +81,31 @@ describe('App', () => {
     expect(cards[1].disabled).toBe(false);
     cards[1].click();
     fixture.detectChanges();
-    expect(cards[1].getAttribute('aria-pressed')).toBe('true');
+    expect(root.querySelector('app-bot-roster')).toBeNull();
     expect(fixture.nativeElement.querySelector('.launch-button').textContent).toContain('سیمینِ سپردار');
+  });
+
+  it('keeps the guest invitation separate from the Wi-Fi host rules', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    Object.defineProperty(app.onlineClient, 'localSupported', { value: true });
+    const root: HTMLElement = fixture.nativeElement;
+    fixture.detectChanges();
+    root.querySelectorAll<HTMLButtonElement>('.entry-options button')[1].click();
+    fixture.detectChanges();
+    root.querySelectorAll<HTMLButtonElement>('.flow-options button')[1].click();
+    fixture.detectChanges();
+    root.querySelectorAll<HTMLButtonElement>('.flow-options button')[1].click();
+    fixture.detectChanges();
+    expect(root.querySelector('.wifi-lobby form')).toBeTruthy();
+    expect(root.querySelector('.variant-options')).toBeNull();
+    expect(root.querySelector('.launch-button')).toBeNull();
+    root.querySelector<HTMLButtonElement>('.back-nav-btn')!.click();
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('.flow-options button')!.click();
+    fixture.detectChanges();
+    expect(root.querySelector('.variant-options')).toBeTruthy();
+    expect(root.querySelector('.wifi-lobby form')).toBeNull();
   });
 
   it('switches the language and board labels during a match without resetting it', async () => {
@@ -107,15 +135,20 @@ describe('App', () => {
     fixture.detectChanges();
   });
 
-  it('closes help before returning to the title menu on Android back', () => {
+  it('closes help before asking to leave an active match on Android back', () => {
     const app = TestBed.createComponent(App).componentInstance;
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
     app.gameState.set('PLAYING');
     app.showHelp.set(true);
     app.onNativeBack();
     expect(app.showHelp()).toBe(false);
     expect(app.gameState()).toBe('PLAYING');
     app.onNativeBack();
+    expect(app.gameState()).toBe('PLAYING');
+    app.onNativeBack();
     expect(app.gameState()).toBe('TITLE_MENU');
+    expect(confirm).toHaveBeenCalledTimes(2);
+    confirm.mockRestore();
   });
 
   it('returns from appearance to play before minimizing on Android back', () => {
@@ -254,9 +287,10 @@ describe('App', () => {
   it('shows the step-by-step Wi-Fi guide in LAN mode', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
-    app.setGameMode('LAN');
+    app.openMatchSetup('LAN');
+    app.openHomeTab('join');
     fixture.detectChanges();
-    const guide: HTMLElement | null = fixture.nativeElement.querySelector('.wifi-guide');
+    const guide: HTMLElement | null = fixture.nativeElement.querySelector('.wifi-guide:has(ol)');
     expect(guide).toBeTruthy();
     expect(guide?.querySelectorAll('li')).toHaveLength(4);
   });

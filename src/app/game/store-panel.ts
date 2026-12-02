@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, computed, inject, input, model, output, signal } from '@angular/core';
 import { I18n, TranslatePipe } from '../i18n';
 import { AdSlotComponent } from '../ui/ad-slot';
 import { DoozIcon } from '../ui/dooz-icon';
@@ -230,6 +230,8 @@ import { TwelveBilling } from './twelve-billing';
           @let access = store.getItemAccess(item);
           <article
             class="item-card"
+            tabindex="-1"
+            [attr.data-item-id]="item.id"
             [class.equipped]="access.status === 'equipped'"
             [class.previewing]="store.previewItem()?.id === item.id"
           >
@@ -339,6 +341,7 @@ import { TwelveBilling } from './twelve-billing';
   styles: `:host{display:block}`,
 })
 export class StorePanel {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly i18n = inject(I18n);
   readonly n = this.i18n.digits;
   readonly catalog = inject(ItemCatalog);
@@ -351,7 +354,17 @@ export class StorePanel {
 
   readonly launchTrial = output<StoreItem>();
 
-  readonly tab = signal<ItemCategory>('piece');
+  readonly tab = model<ItemCategory>('piece');
+  readonly returnItem = input<string | null>(null);
+
+  constructor() {
+    afterNextRender(() => {
+      const itemId = this.returnItem();
+      if (!itemId) return;
+      const cards = this.host.nativeElement.querySelectorAll<HTMLElement>('[data-item-id]');
+      Array.from(cards).find(card => card.dataset['itemId'] === itemId)?.focus();
+    });
+  }
   readonly feedback = signal<string | null>(null);
   readonly storeAdKey = computed(() => `store-ad-${this.coins.today()}`);
   readonly storeAdClaimed = computed(() =>

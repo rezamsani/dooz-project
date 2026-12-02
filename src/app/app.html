@@ -31,17 +31,8 @@
               <app-dooz-icon name="arrow" class="back-direction" />
             </button>
           }
-          <button class="icon-button" type="button" (click)="toggleColorMode()" [attr.aria-label]="playerStats.colorMode() === 'dark' ? ('ظاهر روشن' | t) : ('ظاهر تیره' | t)" [title]="playerStats.colorMode() === 'dark' ? ('ظاهر روشن' | t) : ('ظاهر تیره' | t)">
-            <app-dooz-icon [name]="playerStats.colorMode() === 'dark' ? 'day' : 'night'" />
-          </button>
-          <button class="icon-button" type="button" (click)="openPlayTimerModal()" [attr.aria-label]="'زمان بازی' | t" [title]="'زمان بازی' | t">
-            <app-dooz-icon name="stopwatch" />
-          </button>
-          <button class="icon-button" type="button" (click)="openHelp()" [attr.aria-label]="'راهنمای بازی' | t" [title]="'راهنمای بازی' | t">
-            <app-dooz-icon name="help" />
-          </button>
         } @else {
-          <button class="icon-button" type="button" (click)="goToTitleMenu()" [attr.aria-label]="'بازگشت به منو' | t"><app-dooz-icon name="arrow" class="back-direction" /></button>
+          <button class="icon-button" type="button" (click)="requestMatchExit()" [attr.aria-label]="'بازگشت به منو' | t"><app-dooz-icon name="arrow" class="back-direction" /></button>
         }
       </div>
       <button class="brand" type="button" (click)="onBrandSecretTap()" [attr.aria-label]="'دوز، صفحهٔ اصلی' | t">
@@ -59,8 +50,7 @@
           </button>
         }
         @if (gameState() === 'TITLE_MENU') {
-          <button class="coin-chip" type="button" (click)="openHomeTab('store')" [attr.aria-label]="'فروشگاه' | t"><app-dooz-icon name="coin" /><span class="tabular-nums">{{ formatNumber(coinService.balance()) }}</span></button>
-          <button class="icon-button avatar-button" type="button" (click)="openHomeTab('stats')" [attr.aria-label]="'پروفایل من' | t"><app-player-avatar [avatar]="profile.avatar()" [customPhoto]="profile.customPhoto()" [label]="'عکس پروفایل شما' | t" /></button>
+          <button class="icon-button" type="button" (click)="openHomeTab('settings')" [attr.aria-label]="'تنظیمات' | t"><app-dooz-icon name="settings" /></button>
         } @else {
           <button class="icon-button" type="button" (click)="toggleColorMode()" [attr.aria-label]="playerStats.colorMode() === 'dark' ? ('ظاهر روشن' | t) : ('ظاهر تیره' | t)"><app-dooz-icon [name]="playerStats.colorMode() === 'dark' ? 'day' : 'night'" /></button>
           <button class="icon-button" type="button" (click)="openHelp()" [attr.aria-label]="'راهنمای بازی' | t"><app-dooz-icon name="help" /></button>
@@ -94,20 +84,45 @@
       <div class="home-shell">
         <nav class="home-navigation" [attr.aria-label]="'بخش‌های بازی' | t">
           <button type="button" [class.selected]="homeTab() === 'play'" [attr.aria-current]="homeTab() === 'play' ? 'page' : null" (click)="openHomeTab('play')"><app-dooz-icon name="play" />{{ 'بازی' | t }}</button>
-          <button type="button" [class.selected]="homeTab() === 'store'" [attr.aria-current]="homeTab() === 'store' ? 'page' : null" (click)="openHomeTab('store')"><app-dooz-icon name="coin" />{{ 'فروشگاه' | t }}</button>
-          <button type="button" [class.selected]="homeTab() === 'appearance'" [attr.aria-current]="homeTab() === 'appearance' ? 'page' : null" (click)="openHomeTab('appearance')"><app-dooz-icon name="style" />{{ 'ظاهر' | t }}</button>
+          <button type="button" [class.selected]="(homeTab() === 'appearance' || homeTab() === 'store')" [attr.aria-current]="(homeTab() === 'appearance' || homeTab() === 'store') ? 'page' : null" (click)="openHomeTab('appearance')"><app-dooz-icon name="style" />{{ 'مجموعه' | t }}</button>
           <button type="button" [class.selected]="homeTab() === 'stats'" [attr.aria-current]="homeTab() === 'stats' ? 'page' : null" (click)="openHomeTab('stats')"><app-dooz-icon name="profile" />{{ 'پروفایل' | t }}</button>
         </nav>
+        @if (homeTab() === 'appearance' || homeTab() === 'store') {
+          <nav class="collection-nav" [attr.aria-label]="'مجموعه' | t">
+            <button type="button" [attr.aria-current]="homeTab() === 'appearance' ? 'page' : null" (click)="openHomeTab('appearance')">{{ 'وسایل من' | t }}</button>
+            <button type="button" [attr.aria-current]="homeTab() === 'store' ? 'page' : null" (click)="openHomeTab('store')">{{ 'فروشگاه' | t }}</button>
+          </nav>
+        }
         @if (homeTab() === 'play') {
-          <section class="home-play" [attr.aria-label]="'آماده‌سازی بازی' | t">
-            <div class="welcome">
-              <img class="welcome-art" src="/assets/dooz-table-navy.jpg" width="1200" height="800" alt="" fetchpriority="high" />
-              <div class="welcome-copy"><h1>{{ 'نوبتِ یک' | t }}<br>{{ 'فکر تازه‌ست.' | t }}</h1><p>{{ 'یک هم‌بازی انتخاب کن؛' | t }}<br>{{ 'بقیه‌اش روی صفحه معلوم می‌شه.' | t }}</p></div>
+          <section class="home-play">
+            <h1 class="flow-heading">{{ 'بازی' | t }}</h1>
+            @if (playTimer.savedMatch(); as saved) {
+              <div class="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-emerald-500/35 bg-emerald-500/12 p-3.5">
+                <div class="min-w-0">
+                  <strong class="block text-sm font-extrabold text-emerald-900 dark:text-emerald-200">{{ 'بازی ذخیره‌شده آمادهٔ ادامه است' | t }}</strong>
+                  <span class="block text-xs text-emerald-800/80 dark:text-emerald-300/80">
+                    {{ (saved.variant === 'THREE' ? 'دوز ۳×۳' : saved.variant === 'NINE' ? 'دوز ۹ خانه‌ای' : 'دوز ۱۲ خانه‌ای') | t }}
+                    @if (saved.gameMode === 'AI') { · {{ savedOpponentName(saved.botId) }} }
+                    ·
+                    {{ 'حرکت {0}' | t: [formatNumber(saved.moveCount)] }}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  (click)="resumeSavedMatch()"
+                  class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-extrabold text-white shadow-sm"
+                >
+                  <app-dooz-icon name="play" class="!h-4 !w-4 !text-[16px]" />
+                  <span>{{ 'ادامهٔ بازی' | t }}</span>
+                </button>
+              </div>
+            }
+
+            <div class="mode-options entry-options">
+              <button type="button" (click)="openMatchSetup('AI')"><app-dooz-icon name="bot" /><strong>{{ 'با ربات' | t }}</strong></button>
+              <button type="button" (click)="openHomeTab('friends')"><app-dooz-icon name="friends" /><strong>{{ 'با دوست' | t }}</strong></button>
             </div>
-            <div class="quick-bento-row">
-              <button type="button" class="daily-entry history-compact" (click)="openHomeTab('daily')"><app-dooz-icon name="puzzle" /><span><strong>{{ 'معمای امروز' | t }}</strong><small>{{ 'برد در دو حرکت' | t }}</small></span></button>
-              <button type="button" class="daily-entry history-entry" (click)="openHomeTab('history')"><app-dooz-icon name="arch" /><span><strong>{{ 'تاریخچهٔ دوز' | t }}</strong><small>{{ 'ریشهٔ سه‌هزارساله' | t }}</small></span></button>
-            </div>
+            <button type="button" class="daily-entry daily-home-entry" (click)="openHomeTab('daily')"><app-dooz-icon name="puzzle" /><strong>{{ 'معمای امروز' | t }}</strong></button>
             <div class="ad-block-top">
               <app-ad-slot
                 slotId="home-top-strip"
@@ -119,58 +134,47 @@
                 ctaLabel="مشاهده"
               />
             </div>
-            <div class="setup-section">
-              <div class="section-label"><h2>{{ 'با کی بازی می‌کنی؟' | t }}</h2></div>
-              <div class="mode-options" role="group" [attr.aria-label]="'هم‌بازی' | t">
-                <button type="button" (click)="openBotRoster()" [class.chosen]="gameMode() === 'AI'" [attr.aria-pressed]="gameMode() === 'AI'"><app-dooz-icon name="bot" /><strong>{{ 'با ربات' | t }}</strong><small>{{ 'انتخاب حریف و سختی' | t }}</small></button>
-                <button type="button" (click)="setGameMode('LOCAL_2P')" [class.chosen]="gameMode() === 'LOCAL_2P'" [attr.aria-pressed]="gameMode() === 'LOCAL_2P'"><app-dooz-icon name="friends" /><strong>{{ 'کنار هم' | t }}</strong><small>{{ 'روی یک گوشی' | t }}</small></button>
-                <button type="button" (click)="setGameMode('ONLINE')" [class.chosen]="gameMode() === 'ONLINE'" [attr.aria-pressed]="gameMode() === 'ONLINE'"><app-dooz-icon name="online" /><strong>{{ 'از راه دور' | t }}</strong><small>{{ 'با کد دعوت' | t }}</small></button>
-                <button type="button" (click)="setGameMode('LAN')" [class.chosen]="isLanMode()" [attr.aria-pressed]="isLanMode()"><app-dooz-icon name="wifi" /><strong>{{ 'با وای‌فای' | t }}</strong><small>{{ 'بدون اینترنت' | t }}</small></button>
-              </div>
+            <div class="ad-block">
+              <app-ad-slot
+                slotId="home-play-native"
+                variant="native"
+                badgeText="تبلیغات"
+                networkHint="Native Ad"
+                title="جایگاه تبلیغاتی صفحهٔ اصلی"
+                subtitle="کارت همسان و غیرمزاحم، آمادهٔ اتصال به تپسل، ادیوری یا AdSense"
+                ctaLabel="مشاهده"
+              />
             </div>
-            @if (gameMode() === 'AI') {
-              <div class="mt-2.5 flex items-stretch gap-2">
-                <button type="button" class="active-bot-card !mt-0 flex-1" (click)="openBotPickerSheet()">
-                  <app-player-avatar [robot]="journey.bot().difficulty" aria-hidden="true" />
-                  <span class="active-bot-info">
-                    <strong>{{ journey.bot().name | t }}</strong>
-                    <small>{{ journey.bot().style | t }}</small>
-                  </span>
-                  <span class="active-bot-change">{{ 'تغییر حریف' | t }}</span>
-                </button>
-                <button
-                  type="button"
-                  (click)="openPlayTimerModal()"
-                  [attr.aria-label]="'تنظیم زمان بازی' | t"
-                  [title]="'زمان بازی' | t"
-                  class="flex min-w-[68px] shrink-0 flex-col items-center justify-center gap-1 rounded-2xl border px-2.5 py-2 text-xs font-bold transition-colors"
-                  [class.border-emerald-500/45]="playTimer.settings().enabled"
-                  [class.bg-emerald-500/12]="playTimer.settings().enabled"
-                  [class.text-emerald-700]="playTimer.settings().enabled"
-                  [class.dark:text-emerald-300]="playTimer.settings().enabled"
-                  [class.border-slate-300/80]="!playTimer.settings().enabled"
-                  [class.bg-white/75]="!playTimer.settings().enabled"
-                  [class.text-slate-700]="!playTimer.settings().enabled"
-                  [class.dark:border-white/12]="!playTimer.settings().enabled"
-                  [class.dark:bg-white/5]="!playTimer.settings().enabled"
-                  [class.dark:text-slate-300]="!playTimer.settings().enabled"
-                >
-                  <app-dooz-icon name="stopwatch" class="!h-5 !w-5 !text-[20px]" />
-                  <span class="tabular-nums">{{ playTimer.settings().enabled ? (formatNumber(playTimer.settings().durationMinutes) + ' د') : ('زمان' | t) }}</span>
-                </button>
+
+          </section>
+        } @else if (homeTab() === 'friends') {
+          <section class="home-play">
+            <h1 class="flow-heading">{{ 'با دوست' | t }}</h1>
+            <div class="mode-options flow-options">
+              <button type="button" (click)="openMatchSetup('LOCAL_2P')"><app-dooz-icon name="friends" /><strong>{{ 'روی یک گوشی' | t }}</strong></button>
+              <button type="button" (click)="openMatchSetup('LAN')"><app-dooz-icon name="wifi" /><strong>{{ 'دو گوشی با وای‌فای' | t }}</strong><small>{{ (onlineClient.localSupported ? 'بدون اینترنت' : 'این حالت در برنامهٔ Android در دسترس است.') | t }}</small></button>
+              <button type="button" (click)="openMatchSetup('ONLINE')"><app-dooz-icon name="online" /><strong>{{ 'آنلاین با اینترنت' | t }}</strong></button>
+            </div>
+          </section>
+        } @else if (homeTab() === 'connection') {
+          <section class="home-play">
+            <h1 class="flow-heading">{{ (isLanMode() ? 'دو گوشی با وای‌فای' : 'آنلاین با اینترنت') | t }}</h1>
+            @if (!isLanMode() || onlineClient.localSupported) {
+              @if (isLanMode()) {
+                <p class="flow-description">{{ 'هر دو گوشی را به یک وای‌فای وصل کنید یا یکی را به هات‌اسپات دیگری وصل کنید.' | t }}</p>
+              }
+              <div class="mode-options flow-options">
+                <button type="button" (click)="openHomeTab('setup')"><app-dooz-icon name="friends" /><strong>{{ 'ساخت اتاق' | t }}</strong></button>
+                <button type="button" (click)="openHomeTab('join')"><app-dooz-icon name="login" /><strong>{{ (isLanMode() ? 'پیوستن با دعوت‌نامه' : 'پیوستن با کد اتاق') | t }}</strong></button>
               </div>
             } @else {
-              <div class="mt-2.5 flex justify-end">
-                <button
-                  type="button"
-                  (click)="openPlayTimerModal()"
-                  class="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-300/80 bg-white/75 px-3 py-1.5 text-xs font-bold text-slate-700 dark:border-white/12 dark:bg-white/5 dark:text-slate-200"
-                >
-                  <app-dooz-icon name="stopwatch" class="!h-4 !w-4 !text-[16px]" />
-                  <span>{{ playTimer.settings().enabled ? ('زمان بازی: {0} دقیقه' | t: [formatNumber(playTimer.settings().durationMinutes)]) : ('تنظیم زمان بازی' | t) }}</span>
-                </button>
-              </div>
+              <p class="flow-description">{{ 'این حالت در برنامهٔ Android در دسترس است.' | t }}</p>
             }
+          </section>
+        } @else if (homeTab() === 'setup' || homeTab() === 'join') {
+          <section class="home-play">
+            <h1 class="flow-heading">{{ (homeTab() === 'join' ? 'پیوستن به اتاق' : isOnlineMode() ? 'ساخت اتاق' : gameMode() === 'AI' ? 'با ربات' : 'روی یک گوشی') | t }}</h1>
+            @if (homeTab() === 'setup') {
             <div class="setup-section">
               <div class="section-label"><h2>{{ 'کدوم دوز؟' | t }}</h2></div>
               <div class="variant-options" role="group" [attr.aria-label]="'نوع بازی' | t">
@@ -203,105 +207,18 @@
                 </section>
               }
             </div>
-                        <!-- Online Room Lobby Panel -->
-            @if (isLanMode()) {
-              <section class="wifi-lobby" [attr.aria-label]="'با وای‌فای' | t">
-                <p>{{ 'هر دو گوشی را به یک وای‌فای وصل کنید یا یکی را به هات‌اسپات دیگری وصل کنید.' | t }}</p>
-                @if (onlineClient.localSupported) {
-                  @if (onlineClient.localStatus(); as net) {
-                    <div class="wifi-state" [class.wifi-state-warn]="net.vpnActive || !net.ready" [class.wifi-state-ok]="!net.vpnActive && net.ready">
-                      <span>
-                        @if (net.vpnActive) {
-                          {{ 'VPN روشن است؛ برای اتصال وای‌فای خاموشش کنید.' | t }}
-                        } @else if (net.ready) {
-                          {{ 'شبکه محلی آماده است ({0})' | t: [net.address ?? ''] }}
-                        } @else {
-                          {{ 'وای‌فای یا هات‌اسپات متصل نیست.' | t }}
-                        }
-                      </span>
-                      @if (net.vpnActive) {
-                        <button type="button" class="wifi-shortcut" (click)="openWifiDeviceSettings('vpn')">{{ 'تنظیمات VPN' | t }}</button>
-                      }
-                    </div>
-                  }
-                  <div class="wifi-shortcuts">
-                    <button type="button" class="wifi-shortcut" (click)="openWifiDeviceSettings('wifi')">{{ 'تنظیمات وای‌فای' | t }}</button>
-                    <button type="button" class="wifi-shortcut" (click)="openWifiDeviceSettings('hotspot')">{{ 'تنظیمات هات‌اسپات' | t }}</button>
-                    <button type="button" class="wifi-shortcut" (click)="refreshWifiStatus()">{{ 'بررسی مجدد' | t }}</button>
-                  </div>
-                  <label>{{ 'نام نمایشی شما' | t }}<input [formControl]="playerNameControl" maxlength="18" autocomplete="nickname" /></label>
-                  <form (submit)="$event.preventDefault(); joinWifiRoom()">
-                    <label>{{ 'دعوت‌نامهٔ میزبان' | t }}<input dir="ltr" [formControl]="lanInviteControl" placeholder="192.168.1.10:45678/ABCDE" maxlength="48" autocapitalize="characters" autocomplete="off" spellcheck="false" /></label>
-                    <div class="wifi-shortcuts">
-                      <button type="submit" class="wifi-join" [disabled]="onlineClient.connectionStatus() === 'CONNECTING'">{{ 'پیوستن با دعوت‌نامه' | t }}</button>
-                      <button type="button" class="wifi-join" [disabled]="onlineClient.connectionStatus() === 'CONNECTING'" (click)="pasteAndJoinWifiRoom()">{{ 'جای‌گذاری و پیوستن' | t }}</button>
-                    </div>
-                  </form>
-                  @if (onlineClient.connectionStatus() === 'CONNECTING') {
-                    <p role="status">{{ 'در حال آماده‌سازی اتصال وای‌فای…' | t }}</p>
-                  }
-                } @else {
-                  <p>{{ 'این حالت در برنامهٔ Android در دسترس است.' | t }}</p>
-                }
-                @if (onlineClient.errorMessage(); as error) { <p class="wifi-error" role="alert">{{ error | t }}</p> }
-                <details class="wifi-guide">
-                  <summary><span>{{ 'راهنمای گام‌به‌گام بازی با وای‌فای' | t }}</span><app-dooz-icon name="chevron" aria-hidden="true" /></summary>
-                  <ol>
-                    <li>{{ 'یکی از گوشی‌ها هات‌اسپات را روشن کند و گوشی دوم با وای‌فای وصل شود، یا هر دو به یک وای‌فای مشترک وصل شوند (بدون نیاز به اینترنت).' | t }}</li>
-                    <li>{{ 'روی هر دو گوشی VPN را خاموش کنید و اگر اندروید دربارهٔ نبود اینترنت پرسید، گزینهٔ ماندن روی شبکه را بزنید.' | t }}</li>
-                    <li>{{ 'گوشی میزبان تنظیمات را انتخاب کرده و «میزبانی با وای‌فای» را بزند تا دعوت‌نامهٔ IP:PORT/CODE ساخته شود.' | t }}</li>
-                    <li>{{ 'گوشی مهمان دعوت‌نامه را وارد کرده و «پیوستن با دعوت‌نامه» (یا «جای‌گذاری و پیوستن») را بزند؛ هنگام قطعی هم با «اتصال دوباره به میزبان» برگردد.' | t }}</li>
-                  </ol>
-                </details>
-              </section>
-            } @else if (gameMode() === 'ONLINE') {
-              <div class="space-y-4 border-t border-slate-900/10 pt-4 dark:border-white/10">
-                <div class="choice-field"><span>{{ 'نوع اتاق' | t }}</span><app-choice-sheet icon="online" [label]="'نوع اتاق' | t" [options]="roomOptions()" [value]="targetWins() === 3 ? '3' : '0'" (changed)="targetWins.set($event === '3' ? 3 : 0)" /></div>
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <label class="block space-y-1.5">
-                    <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">{{ 'نام نمایشی شما' | t }}</span>
-                    <input
-                      type="text"
-                      [formControl]="playerNameControl"
-                      maxlength="18"
-                      [placeholder]="'مثلاً: رضا' | t"
-                      class="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none dark:border-white/15 dark:bg-[#0E0E0E] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-teal-400"
-                    />
-                  </label>
-                  <label class="block space-y-1.5">
-                    <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">{{ 'ورود با کد اتاق ۵ رقمی' | t }}</span>
-                    <div class="flex gap-2">
-                      <input
-                        type="text"
-                        dir="ltr"
-                        [formControl]="joinCodeControl"
-                        maxlength="5"
-                        placeholder="K7M4P"
-                        class="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 font-mono text-sm uppercase tracking-widest text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none dark:border-white/15 dark:bg-[#0E0E0E] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-teal-400"
-                      />
-                      <button
-                        type="button"
-                        (click)="joinOnlineRoom()"
-                        class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-teal-600/40 bg-teal-600/10 px-4 text-sm font-bold text-teal-800 transition-colors hover:bg-teal-600/20 dark:border-teal-400/50 dark:bg-teal-500/15 dark:text-teal-200 dark:hover:bg-teal-500/25"
-                      >
-                        <app-dooz-icon name="login" class="!h-[18px] !w-[18px] !text-[18px]" />
-                        <span>{{ 'ورود' | t }}</span>
-                      </button>
-                    </div>
-                  </label>
-                </div>
-
-                @if (onlineClient.errorMessage(); as roomErr) {
-                  <p role="alert" class="text-xs font-medium text-rose-600 dark:text-rose-300">
-                    {{ (roomErr | t) }}
-                  </p>
-                }
-              </div>
-            }
-
-
+              @if (gameMode() === 'AI') {
+                <button type="button" class="active-bot-card" (click)="openBotPickerSheet()">
+                  <app-player-avatar [robot]="journey.bot().difficulty" aria-hidden="true" />
+                  <span class="active-bot-info">
+                    <strong>{{ journey.bot().name | t }}</strong>
+                    <small>{{ 'سطح {0} از {1}' | t: [formatNumber(journey.bot().level), formatNumber(10)] }}</small>
+                  </span>
+                  <span class="active-bot-change">{{ 'تغییر حریف' | t }}</span>
+                </button>
+              }
                         <details class="advanced-settings">
-              <summary><span>{{ 'تنظیمات بیشتر بازی' | t }}</span><app-dooz-icon name="chevron" aria-hidden="true" /></summary>
+              <summary><span>{{ 'قوانین این مسابقه' | t }}</span><small>{{ (isMorrisVariant() ? (allowFlying() ? 'پرواز مجاز' : 'بدون پرواز') : (boardRule() === 'INFINITE' ? 'بی‌نهایت' : 'کلاسیک')) | t }} · {{ turnTimeLimit() ? ('{0} ثانیه برای هر نوبت' | t: [formatNumber(turnTimeLimit())]) : ('بدون محدودیت نوبت' | t) }}</small></summary>
               <div class="advanced-content space-y-5">
             <!-- Variant-specific rule toggle -->
             @if (gameVariant() === 'THREE') {
@@ -449,41 +366,9 @@
                 </div>
               </div>
 
-              <!-- Light / Dark Mode Switcher -->
-              <div class="space-y-2.5">
-                <div class="text-sm font-semibold text-slate-800 dark:text-slate-200">{{ 'روشنایی ظاهر' | t }}</div>
-                <div class="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1.5 dark:bg-[#0E0E0E]">
-                  <button
-                    type="button"
-                    (click)="setColorMode('light')"
-                    class="flex min-h-[38px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-semibold transition-colors"
-                    [class.bg-white]="playerStats.colorMode() === 'light'"
-                    [class.text-amber-700]="playerStats.colorMode() === 'light'"
-                    [class.shadow-xs]="playerStats.colorMode() === 'light'"
-                    [class.text-slate-500]="playerStats.colorMode() !== 'light'"
-                    [class.dark:text-slate-400]="playerStats.colorMode() !== 'light'"
-                  >
-                    <app-dooz-icon name="day" class="!h-[16px] !w-[16px] !text-[16px]" />
-                    <span>{{ 'تم روشن' | t }}</span>
-                  </button>
-                  <button
-                    type="button"
-                    (click)="setColorMode('dark')"
-                    class="flex min-h-[38px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-semibold transition-colors"
-                    [class.dark:bg-[#2A2A2A]]="playerStats.colorMode() === 'dark'"
-                    [class.dark:text-teal-300]="playerStats.colorMode() === 'dark'"
-                    [class.shadow-xs]="playerStats.colorMode() === 'dark'"
-                    [class.text-slate-500]="playerStats.colorMode() !== 'dark'"
-                    [class.dark:text-slate-400]="playerStats.colorMode() !== 'dark'"
-                  >
-                    <app-dooz-icon name="night" class="!h-[16px] !w-[16px] !text-[16px]" />
-                    <span>{{ 'تم تاریک' | t }}</span>
-                  </button>
-                </div>
-              </div>
             </div>
 
-            <!-- AI Options -->
+              <!-- AI Options -->
             @if (gameMode() === 'AI') {
               <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div class="space-y-2.5">
@@ -581,43 +466,118 @@
               </div>
             </details>
 
-            <div class="ad-block">
-              <app-ad-slot
-                slotId="home-play-native"
-                variant="native"
-                badgeText="تبلیغات"
-                networkHint="Native Ad"
-                title="جایگاه تبلیغاتی صفحهٔ اصلی"
-                subtitle="کارت همسان و غیرمزاحم، آمادهٔ اتصال به تپسل، ادیوری یا AdSense"
-                ctaLabel="مشاهده"
-              />
-            </div>
-
-            @if (playTimer.savedMatch(); as saved) {
-              <div class="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-emerald-500/35 bg-emerald-500/12 p-3.5">
-                <div class="min-w-0">
-                  <strong class="block text-sm font-extrabold text-emerald-900 dark:text-emerald-200">{{ 'بازی ذخیره‌شده آمادهٔ ادامه است' | t }}</strong>
-                  <span class="block text-xs text-emerald-800/80 dark:text-emerald-300/80">
-                    {{ (saved.variant === 'THREE' ? 'دوز ۳×۳' : saved.variant === 'NINE' ? 'دوز ۹ خانه‌ای' : 'دوز ۱۲ خانه‌ای') | t }}
-                    ·
-                    {{ 'حرکت {0}' | t: [formatNumber(saved.moveCount)] }}
-                  </span>
+            }
+            @if (isLanMode()) {
+              <section class="wifi-lobby" [attr.aria-label]="'با وای‌فای' | t">
+                <p>{{ 'هر دو گوشی را به یک وای‌فای وصل کنید یا یکی را به هات‌اسپات دیگری وصل کنید.' | t }}</p>
+                @if (onlineClient.localSupported) {
+                  @if (onlineClient.localStatus(); as net) {
+                    <div class="wifi-state" [class.wifi-state-warn]="net.vpnActive || !net.ready" [class.wifi-state-ok]="!net.vpnActive && net.ready">
+                      <span>
+                        @if (net.vpnActive) {
+                          {{ 'VPN روشن است؛ برای اتصال وای‌فای خاموشش کنید.' | t }}
+                        } @else if (net.ready) {
+                          {{ 'شبکه محلی آماده است ({0})' | t: [net.address ?? ''] }}
+                        } @else {
+                          {{ 'وای‌فای یا هات‌اسپات متصل نیست.' | t }}
+                        }
+                      </span>
+                      @if (net.vpnActive) {
+                        <button type="button" class="wifi-shortcut" (click)="openWifiDeviceSettings('vpn')">{{ 'تنظیمات VPN' | t }}</button>
+                      }
+                    </div>
+                  }
+                  <details class="wifi-guide" [open]="!!onlineClient.errorMessage() || onlineClient.localStatus()?.ready === false">
+                    <summary>{{ 'کمک به اتصال' | t }}</summary>
+                  <div class="wifi-shortcuts">
+                    <button type="button" class="wifi-shortcut" (click)="openWifiDeviceSettings('wifi')">{{ 'تنظیمات وای‌فای' | t }}</button>
+                    <button type="button" class="wifi-shortcut" (click)="openWifiDeviceSettings('hotspot')">{{ 'تنظیمات هات‌اسپات' | t }}</button>
+                    <button type="button" class="wifi-shortcut" (click)="refreshWifiStatus()">{{ 'بررسی مجدد' | t }}</button>
+                  </div>
+                  </details>
+                  <label>{{ 'نام نمایشی شما' | t }}<input [formControl]="playerNameControl" maxlength="18" autocomplete="nickname" /></label>
+                  @if (homeTab() === 'join') {
+                  <form (submit)="$event.preventDefault(); joinWifiRoom()">
+                    <label>{{ 'دعوت‌نامهٔ میزبان' | t }}<input dir="ltr" [formControl]="lanInviteControl" placeholder="192.168.1.10:45678/ABCDE" maxlength="48" autocapitalize="characters" autocomplete="off" spellcheck="false" /></label>
+                    <div class="wifi-shortcuts">
+                      <button type="submit" class="wifi-join" [disabled]="onlineClient.connectionStatus() === 'CONNECTING'">{{ 'پیوستن با دعوت‌نامه' | t }}</button>
+                      <button type="button" class="wifi-join" [disabled]="onlineClient.connectionStatus() === 'CONNECTING'" (click)="pasteAndJoinWifiRoom()">{{ 'جای‌گذاری و پیوستن' | t }}</button>
+                    </div>
+                  </form>
+                  }
+                  @if (onlineClient.connectionStatus() === 'CONNECTING') {
+                    <p role="status">{{ 'در حال آماده‌سازی اتصال وای‌فای…' | t }}</p>
+                  }
+                } @else {
+                  <p>{{ 'این حالت در برنامهٔ Android در دسترس است.' | t }}</p>
+                }
+                @if (onlineClient.errorMessage(); as error) { <p class="wifi-error" role="alert">{{ error | t }}</p> }
+                <details class="wifi-guide">
+                  <summary><span>{{ 'راهنمای گام‌به‌گام بازی با وای‌فای' | t }}</span><app-dooz-icon name="chevron" aria-hidden="true" /></summary>
+                  <ol>
+                    <li>{{ 'یکی از گوشی‌ها هات‌اسپات را روشن کند و گوشی دوم با وای‌فای وصل شود، یا هر دو به یک وای‌فای مشترک وصل شوند (بدون نیاز به اینترنت).' | t }}</li>
+                    <li>{{ 'روی هر دو گوشی VPN را خاموش کنید و اگر اندروید دربارهٔ نبود اینترنت پرسید، گزینهٔ ماندن روی شبکه را بزنید.' | t }}</li>
+                    <li>{{ 'گوشی میزبان تنظیمات را انتخاب کرده و «میزبانی با وای‌فای» را بزند تا دعوت‌نامهٔ IP:PORT/CODE ساخته شود.' | t }}</li>
+                    <li>{{ 'گوشی مهمان دعوت‌نامه را وارد کرده و «پیوستن با دعوت‌نامه» (یا «جای‌گذاری و پیوستن») را بزند؛ هنگام قطعی هم با «اتصال دوباره به میزبان» برگردد.' | t }}</li>
+                  </ol>
+                </details>
+              </section>
+            } @else if (gameMode() === 'ONLINE') {
+              <div class="space-y-4 border-t border-slate-900/10 pt-4 dark:border-white/10">
+                @if (homeTab() === 'setup') {
+                <div class="choice-field"><span>{{ 'نوع اتاق' | t }}</span><app-choice-sheet icon="online" [label]="'نوع اتاق' | t" [options]="roomOptions()" [value]="targetWins() === 3 ? '3' : '0'" (changed)="targetWins.set($event === '3' ? 3 : 0)" /></div>
+                }
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <label class="block space-y-1.5">
+                    <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">{{ 'نام نمایشی شما' | t }}</span>
+                    <input
+                      type="text"
+                      [formControl]="playerNameControl"
+                      maxlength="18"
+                      [placeholder]="'مثلاً: رضا' | t"
+                      class="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none dark:border-white/15 dark:bg-[#0E0E0E] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-teal-400"
+                    />
+                  </label>
+                  @if (homeTab() === 'join') {
+                  <div class="block space-y-1.5">
+                    <label for="join-room-code" class="text-xs font-semibold text-slate-700 dark:text-slate-300">{{ 'ورود با کد اتاق ۵ رقمی' | t }}</label>
+                    <div class="flex gap-2">
+                      <input
+                        type="text"
+                        dir="ltr"
+                        id="join-room-code" [formControl]="joinCodeControl" (keydown.enter)="joinOnlineRoom()"
+                        maxlength="5"
+                        placeholder="K7M4P"
+                        class="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 font-mono text-sm uppercase tracking-widest text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none dark:border-white/15 dark:bg-[#0E0E0E] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-teal-400"
+                      />
+                      <button
+                        type="button"
+                        (click)="joinOnlineRoom()" [disabled]="onlineClient.connectionStatus() === 'CONNECTING'"
+                        class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-teal-600/40 bg-teal-600/10 px-4 text-sm font-bold text-teal-800 transition-colors hover:bg-teal-600/20 dark:border-teal-400/50 dark:bg-teal-500/15 dark:text-teal-200 dark:hover:bg-teal-500/25"
+                      >
+                        <app-dooz-icon name="login" class="!h-[18px] !w-[18px] !text-[18px]" />
+                        <span>{{ 'ورود' | t }}</span>
+                      </button>
+                    </div>
+                  </div>
+                  }
                 </div>
-                <button
-                  type="button"
-                  (click)="resumeSavedMatch()"
-                  class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-extrabold text-white shadow-sm"
-                >
-                  <app-dooz-icon name="play" class="!h-4 !w-4 !text-[16px]" />
-                  <span>{{ 'ادامهٔ بازی' | t }}</span>
-                </button>
+
+                @if (onlineClient.errorMessage(); as roomErr) {
+                  <p role="alert" class="text-xs font-medium text-rose-600 dark:text-rose-300">
+                    {{ (roomErr | t) }}
+                  </p>
+                }
               </div>
             }
 
+
+            @if (homeTab() === 'setup') {
             <div class="launch-area">
-              <button class="launch-button disabled:opacity-60" type="button" (click)="startGame()" [disabled]="(gameVariant() === 'TWELVE' && !twelveBilling.canPlay()) || (isLanMode() && (!onlineClient.localSupported || onlineClient.connectionStatus() === 'CONNECTING'))"><span>{{ isLanMode() ? ('میزبانی با وای‌فای' | t) : isOnlineMode() ? ('ساخت اتاق و دعوت دوست' | t) : gameMode() === 'AI' ? botMatchLabel() : ('بزن بریم' | t) }}</span><app-dooz-icon name="arrow" /></button>
+              <button class="launch-button disabled:opacity-60" type="button" (click)="startGame()" [disabled]="(gameVariant() === 'TWELVE' && !twelveBilling.canPlay()) || (isLanMode() && !onlineClient.localSupported) || (isOnlineMode() && onlineClient.connectionStatus() === 'CONNECTING')"><span>{{ isLanMode() ? ('میزبانی با وای‌فای' | t) : isOnlineMode() ? ('ساخت اتاق و دعوت دوست' | t) : gameMode() === 'AI' ? botMatchLabel() : ('شروع بازی' | t) }}</span><app-dooz-icon name="arrow" /></button>
               @if (!isLanMode()) { <p>{{ isOnlineMode() ? ('برای بازی آنلاین به اینترنت نیاز داری' | t) : ('بدون اینترنت هم می‌تونی بازی کنی' | t) }}</p> }
             </div>
+            }
           </section>
         } @else if (homeTab() === 'store') {
           <section class="home-store animate-panel-in" [attr.aria-label]="'فروشگاه سکه و آیتم‌ها' | t">
@@ -627,10 +587,31 @@
               <p>{{ 'آواتار، مهره و صفحه‌های تازه را باز کن و قبل از خرید امتحان کن.' | t }}</p>
             </div>
             @defer (when homeTab() === 'store') {
-              <app-store-panel (launchTrial)="startTrialPreviewMatch($event)" />
+              <app-store-panel [(tab)]="storeCategory" [returnItem]="storeReturnItem()" (launchTrial)="startTrialPreviewMatch($event)" />
             } @placeholder {
               <p class="py-6 text-center text-xs text-slate-500">{{ 'در حال بارگذاری فروشگاه…' | t }}</p>
             }
+          </section>
+        } @else if (homeTab() === 'settings') {
+          <section class="home-play">
+            <h1 class="flow-heading">{{ 'تنظیمات' | t }}</h1>
+            <div class="profile-app-prefs">
+                  <div class="pref-row">
+                    <span class="pref-label"><app-dooz-icon name="online" />{{ 'زبان برنامه' | t }}</span>
+                    <app-choice-sheet class="language-picker" [compact]="true" [label]="'زبان' | t" [value]="i18n.language()" [options]="languages" (changed)="i18n.setLanguage($event)" />
+                  </div>
+                  <div class="pref-row">
+                    <span class="pref-label"><app-dooz-icon name="stopwatch" />{{ 'محدودیت زمان بازی' | t }}</span>
+                    <button type="button" class="pref-btn" (click)="openPlayTimerModal()">{{ 'تنظیم زمان' | t }}</button>
+                  </div>
+              <div class="pref-row"><span>{{ 'ظاهر' | t }}</span><button type="button" class="pref-btn" (click)="toggleColorMode()">{{ (playerStats.colorMode() === 'dark' ? 'ظاهر روشن' : 'ظاهر تیره') | t }}</button></div>
+              <div class="pref-row"><span>{{ 'صدا' | t }}</span><button type="button" class="pref-btn" (click)="soundFx.toggleMute()" [attr.aria-pressed]="!soundFx.muted()">{{ (soundFx.muted() ? 'صدا خاموش' : 'صدا روشن') | t }}</button></div>
+            <div class="choice-field"><span>{{ 'صدای مهره‌ها' | t }}</span><app-choice-sheet [label]="'صدای مهره‌ها' | t" [options]="soundOptions()" [value]="soundFx.style()" (changed)="updateSoundStyle($event)" /></div>
+              <div class="pref-row"><button type="button" class="pref-btn" (click)="openHelp()">{{ 'راهنمای بازی' | t }}</button><button type="button" class="pref-btn" (click)="openHomeTab('history')">{{ 'تاریخچهٔ دوز' | t }}</button></div>
+                  <div class="pref-ver">
+                    <button type="button" (click)="onVersionSecretTap()">{{ 'دوز · نسخه ۱.۰' | t }}</button>
+                  </div>
+            </div>
           </section>
         } @else if (homeTab() === 'daily') {
           @defer (when homeTab() === 'daily') {
@@ -642,11 +623,11 @@
           <app-dooz-history-panel (back)="goBack()" (playVariant)="quickLaunchVariant($event)" />
         } @else if (homeTab() === 'appearance') {
           <section class="home-appearance animate-panel-in" [attr.aria-label]="'تنظیمات ظاهر' | t">
-            <div class="page-heading"><span class="eyebrow">{{ 'به سلیقهٔ خودت' | t }}</span><h1>{{ 'میز بازی تو' | t }}</h1><p>{{ 'محیط، صفحه و مهره‌ها رو انتخاب کن.' | t }}</p></div>
+            <div class="page-heading"><h1>{{ 'وسایل من' | t }}</h1></div>
+            <button type="button" class="pref-btn avatar-link" (click)="openHomeTab('stats'); profileSubTab.set('edit')">{{ 'ویرایش و آواتار' | t }}</button>
                     <details open class="appearance-panel lg:col-span-5">
           <summary><span>{{ 'شخصی‌سازی صفحه و مهره‌ها' | t }}</span><app-dooz-icon name="chevron" aria-hidden="true" /></summary>
           <div class="appearance-content space-y-5">
-            <div class="choice-field"><span>{{ 'صدای مهره‌ها' | t }}</span><app-choice-sheet [label]="'صدای مهره‌ها' | t" [options]="soundOptions()" [value]="soundFx.style()" (changed)="updateSoundStyle($event)" /></div>
           <!-- Interactive Live Board Preview -->
           <div class="mx-auto max-w-[230px]">
             @if (gameVariant() === 'THREE') {
@@ -762,7 +743,7 @@
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">{{ 'طرح مهره‌های بازشده' | t }}</div>
-                <button type="button" (click)="openHomeTab('store')" class="text-[11px] font-bold text-teal-600 underline dark:text-teal-300">{{ 'فروشگاه مهره‌ها' | t }}</button>
+                <button type="button" (click)="browseStore('piece')" class="text-[11px] font-bold text-teal-600 underline dark:text-teal-300">{{ 'فروشگاه مهره‌ها' | t }}</button>
               </div>
               <div class="grid grid-cols-2 gap-1.5">
                 @for (piece of ownedPieces(); track piece.id) {
@@ -797,7 +778,7 @@
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">{{ 'صفحه‌های بازشده' | t }}</div>
-                <button type="button" (click)="openHomeTab('store')" class="text-[11px] font-bold text-teal-600 underline dark:text-teal-300">{{ 'فروشگاه صفحه‌ها' | t }}</button>
+                <button type="button" (click)="browseStore('board')" class="text-[11px] font-bold text-teal-600 underline dark:text-teal-300">{{ 'فروشگاه صفحه‌ها' | t }}</button>
               </div>
               <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100 p-1.5 dark:bg-[#0E0E0E]">
                 @for (boardItem of ownedBoards(); track boardItem.id) {
@@ -846,8 +827,11 @@
         } @else {
           <section class="home-stats animate-panel-in" [attr.aria-label]="'پروفایل و آمار بازیکن' | t">
             <div class="page-heading">
-              <span class="eyebrow">{{ 'هر دست، یک تجربه' | t }}</span>
               <h1>{{ 'پروفایل تو' | t }}</h1>
+              <div class="profile-identity">
+                <app-player-avatar [avatar]="profile.avatar()" [customPhoto]="profile.customPhoto()" [label]="'عکس پروفایل شما' | t" />
+                <strong>{{ profile.name() || ('بازیکن' | t) }}</strong>
+              </div>
             </div>
             <div class="ux-subtabs ux-subtabs-3 mb-3" role="tablist" [attr.aria-label]="'بخش‌های پروفایل' | t">
               <button type="button" role="tab" [class.active]="profileSubTab() === 'stats'" [attr.aria-selected]="profileSubTab() === 'stats'" (click)="profileSubTab.set('stats')">{{ 'کارنامه' | t }}</button>
@@ -871,6 +855,27 @@
                   ctaLabel="مشاهده"
                 />
               </div>
+              <details class="advanced-settings">
+                <summary>{{ 'دست‌های اخیر' | t }}</summary>
+                <div class="advanced-content">
+                  @if (recentRounds().length) {
+                    <ul class="profile-round-list">
+                      @for (round of recentRounds(); track round.id) {
+                        <li><strong>{{ getRoundResultText(round) }}</strong><span>{{ getRoundMetaText(round) }}</span></li>
+                      }
+                    </ul>
+                    <button type="button" class="pref-danger-btn" (click)="requestHistoryClear()">{{ 'پاک کردن' | t }}</button>
+                  } @else {
+                    <p>{{ 'هنوز هیچ دستی به پایان نرسیده است.' | t }}</p>
+                  }
+                </div>
+              </details>
+              <div class="profile-app-prefs">
+                  <div class="pref-row pref-danger-row">
+                    <span class="pref-label"><app-dooz-icon name="restart" />{{ 'شروع دوباره' | t }}</span>
+                    <button type="button" class="pref-danger-btn" (click)="resetConfirmOpen.set(true)">{{ 'بازنشانی امتیازها' | t }}</button>
+                  </div>
+              </div>
             } @else if (profileSubTab() === 'badges') {
               @defer (when homeTab() === 'stats') {
                 <app-journey-panel />
@@ -884,23 +889,6 @@
                 } @placeholder {
                   <p class="py-6 text-center text-xs text-slate-500">{{ 'در حال بارگذاری پروفایل…' | t }}</p>
                 }
-                <div class="profile-app-prefs">
-                  <div class="pref-row">
-                    <span class="pref-label"><app-dooz-icon name="online" />{{ 'زبان برنامه' | t }}</span>
-                    <app-choice-sheet class="language-picker" [compact]="true" [label]="'زبان' | t" [value]="i18n.language()" [options]="languages" (changed)="i18n.setLanguage($event)" />
-                  </div>
-                  <div class="pref-row">
-                    <span class="pref-label"><app-dooz-icon name="stopwatch" />{{ 'زمان بازی' | t }}</span>
-                    <button type="button" class="pref-btn" (click)="openPlayTimerModal()">{{ 'تنظیم زمان' | t }}</button>
-                  </div>
-                  <div class="pref-row pref-danger-row">
-                    <span class="pref-label"><app-dooz-icon name="restart" />{{ 'شروع دوباره' | t }}</span>
-                    <button type="button" class="pref-danger-btn" (click)="resetConfirmOpen.set(true)">{{ 'بازنشانی امتیازها' | t }}</button>
-                  </div>
-                  <div class="pref-ver">
-                    <button type="button" (click)="onVersionSecretTap()">{{ 'دوز · نسخه ۱.۰' | t }}</button>
-                  </div>
-                </div>
               </div>
             }
           </section>
@@ -955,7 +943,7 @@
                   </button>
                   <button
                     type="button"
-                    (click)="restartCurrentRound()"
+                    (click)="requestRoundRestart()"
                     [title]="'شروع مجدد (R)' | t"
                     [attr.aria-label]="'شروع مجدد' | t"
                     class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-300 bg-slate-100 text-slate-800 transition-colors hover:bg-slate-200 dark:border-white/10 dark:bg-[#202020] dark:text-slate-100 dark:hover:bg-[#2E2E2E]"
@@ -1071,30 +1059,6 @@
                 </div>
               }
 
-              <!-- 2D / 3D View Mode Toggle -->
-              <button
-                type="button"
-                (click)="toggleViewMode()"
-                [title]="is3DView() ? ('تغییر به نمای دوبعدی' | t) : ('تغییر به نمای سه‌بعدی' | t)"
-                [attr.aria-label]="is3DView() ? ('تغییر به نمای دوبعدی' | t) : ('تغییر به نمای سه‌بعدی' | t)"
-                class="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-100 px-3 text-xs font-bold text-slate-700 transition-colors hover:border-teal-500 hover:text-teal-700 dark:border-white/15 dark:bg-[#0E0E0E] dark:text-slate-200 dark:hover:border-teal-400 dark:hover:text-teal-300"
-              >
-                <app-dooz-icon [name]="is3DView() ? 'cube' : 'grid'" class="!h-[18px] !w-[18px] !text-[18px]" />
-                <span>{{ is3DView() ? ('سه‌بعدی' | t) : ('دوبعدی' | t) }}</span>
-              </button>
-
-              <!-- 1-Click Fullscreen Toggle beside Board Status -->
-              @if (!isFullscreenPlay()) {
-                <button
-                  type="button"
-                  (click)="toggleFullscreen()"
-                  [title]="'بازی در حالت تمام‌صفحه (کلید F)' | t"
-                  [attr.aria-label]="'بازی در حالت تمام‌صفحه' | t"
-                  class="fullscreen-control inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 bg-slate-100 text-slate-700 transition-colors hover:border-teal-500 hover:text-teal-700 dark:border-white/15 dark:bg-[#0E0E0E] dark:text-slate-200 dark:hover:border-teal-400 dark:hover:text-teal-300"
-                >
-                  <app-dooz-icon name="fullscreen" class="!h-[20px] !w-[20px] !text-[20px]" />
-                </button>
-              }
             </div>
           </div>
 
@@ -1439,16 +1403,31 @@
             </div>
           }
 
-          @if (!isFullscreenPlay()) {
+          @if (!isFullscreenPlay() && !replayActive()) {
             <div class="match-toolbar" [attr.aria-label]="'ابزار بازی' | t">
-              @if (!isOnlineMode()) {
+              @if (!isOnlineMode() && gameState() === 'PLAYING') {
                 <button type="button" (click)="undoLastMove()" [disabled]="!canUndo()"><app-dooz-icon name="undo" /><span>{{ 'برگشت' | t }}</span></button>
                 <button type="button" (click)="requestSmartHint()" [disabled]="!canRequestHint()"><app-dooz-icon name="hint" /><span>{{ 'راهنمایی' | t }}</span></button>
               }
-              <button type="button" (click)="soundFx.toggleMute()" [attr.aria-pressed]="soundFx.muted()"><app-dooz-icon [name]="soundFx.muted() ? 'mute' : 'sound'" /><span>{{ soundFx.muted() ? ('صدا خاموش' | t) : ('صدا روشن' | t) }}</span></button>
-              <button type="button" (click)="matchExtrasOpen.set(true)"><app-dooz-icon name="settings" /><span>{{ 'جزئیات' | t }}</span></button>
+              <button type="button" (click)="matchExtrasOpen.set(true)"><app-dooz-icon name="settings" /><span>{{ 'گزینه‌های بازی' | t }}</span></button>
               <button type="button" (click)="openHelp()"><app-dooz-icon name="help" /><span>{{ 'قوانین' | t }}</span></button>
             </div>
+            @if (isOnlineMode() && lanReady()) {
+              <details class="match-reactions advanced-settings">
+                <summary>{{ 'واکنش‌های سریع' | t }}</summary>
+                <div class="advanced-content flex flex-wrap gap-2">
+                  @for (em of quickEmotes; track em.id) {
+                    <button type="button" class="reaction-button inline-flex min-h-11 items-center gap-2 rounded-xl border px-2 py-1 text-xs font-semibold" (click)="sendQuickEmote(em.id)">
+                      <app-dooz-icon [name]="em.icon" aria-hidden="true" class="reaction-mark" [attr.data-reaction]="em.id" />
+                      <span>{{ em.label | t }}</span>
+                    </button>
+                  }
+                </div>
+              </details>
+            }
+            @if (gameMode() === 'AI' && gameState() === 'PLAYING' && (canRequestHint() || canUndo())) {
+              <p class="flow-description">{{ 'استفاده از راهنمایی یا برگشت می‌تواند تعداد ستاره‌ها را کم کند.' | t }}</p>
+            }
           }
           <!-- Step-by-Step Replay Controls -->
           @if (replayActive()) {
@@ -1585,16 +1564,21 @@
 
                 <button
                   type="button"
-                  (click)="goToTitleMenu()"
+                  (click)="requestMatchExit()"
                   class="inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/5"
                 >
-                  <app-dooz-icon name="settings" class="!h-[18px] !w-[18px] !text-[18px]" />
-                  <span>{{ 'تنظیمات' | t }}</span>
+                  <app-dooz-icon name="arrow" class="back-direction" />
+                  <span>{{ 'بازگشت به منو' | t }}</span>
                 </button>
               </div>
             </div>
             @for(badge of badgeCatalog;track badge.id){@if(freshBadges().includes(badge.id)){<p class="text-sm text-teal-700 dark:text-teal-300" role="status">{{ 'نشان تازه: {0}' | t: [(badge.name | t)] }}</p>}}
-            @if(gameMode()==='AI' && !isDraw() && (timeoutWinner() ?? winResult()?.winner ?? morrisState().winner)!==humanSymbol()) {<app-coach-review [three]="threeLesson()" [morris]="morrisLesson()" />}
+            @if (threeLesson() || morrisLesson()) {
+              <details class="advanced-settings match-disclosure">
+                <summary>{{ 'مرور مربی' | t }}</summary>
+                <app-coach-review [three]="threeLesson()" [morris]="morrisLesson()" />
+              </details>
+            }
             @if (!isFullscreenPlay()) {
               <div class="play-ad-wrap">
                 <app-ad-slot
@@ -1652,22 +1636,23 @@
               [canHint]="canRequestHint()"
               [canUndo]="canUndo()"
               [isFullscreen]="isFullscreen()"
+              [is3D]="is3DView()"
+              (toggleView)="toggleViewMode(); matchExtrasOpen.set(false)"
               [recentRounds]="recentRounds()"
               [ownedPieces]="ownedPieces()"
               [ownedBoards]="ownedBoards()"
               (closed)="matchExtrasOpen.set(false)"
-              (sendEmote)="sendQuickEmote($event)"
               (offerDraw)="offerOnlineDraw()"
               (resign)="resignOnlineMatch()"
               (hint)="requestSmartHint()"
               (undo)="undoLastMove()"
-              (restart)="restartCurrentRound()"
+              (restart)="requestRoundRestart()"
               (toggleFullscreen)="toggleFullscreen()"
-              (leaveRoom)="goToTitleMenu()"
+              (leaveRoom)="requestMatchExit()"
               (setEnvironment)="setEnvironment($event)"
               (setPieceStyle)="setPieceStyle($event)"
               (setBoardTheme)="setBoardTheme($event)"
-              (clearHistory)="clearRoundHistory()"
+              (clearHistory)="requestHistoryClear()"
             />
           }
         }
@@ -1679,12 +1664,12 @@
 
   <!-- Bot Roster Bottom Sheet (Zero-Scroll Home) -->
   @if (botSheetOpen() && gameState() === 'TITLE_MENU') {
-    <div class="ux-sheet-backdrop" (click)="botSheetOpen.set(false)" aria-hidden="true"></div>
+    <div class="ux-sheet-backdrop" (click)="closeBotPicker()" aria-hidden="true"></div>
     <section class="ux-sheet" role="dialog" aria-modal="true" [attr.aria-label]="'حریف رباتی‌ات را انتخاب کن' | t">
       <div class="ux-sheet-handle" aria-hidden="true"></div>
       <div class="ux-sheet-head">
         <h2>{{ 'انتخاب حریف رباتی' | t }}</h2>
-        <button type="button" class="icon-button" (click)="botSheetOpen.set(false)" [attr.aria-label]="'بستن' | t"><app-dooz-icon name="close" /></button>
+        <button type="button" class="icon-button" (click)="closeBotPicker()" [attr.aria-label]="'بستن' | t"><app-dooz-icon name="close" /></button>
       </div>
       <div class="ux-sheet-body">
         <app-bot-roster [variant]="gameVariant()" (choose)="selectBot($event)" />

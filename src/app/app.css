@@ -1,1 +1,124 @@
 /* Base app styles moved to src/styles.css before visual-refresh to preserve cascade order and component style budgets */
+
+/* The home destinations and the shorter match setup screens share the same surface. */
+.home-shell .home-navigation {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.home-shell .home-navigation button,
+.home-shell .ux-subtabs button,
+.home-shell .pref-btn,
+.home-shell .pref-danger-btn,
+.home-shell .variant-options button,
+.home-shell .advanced-content button,
+.match-toolbar button {
+  min-height: 44px;
+}
+
+.flow-heading {
+  margin-block: 0 16px;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  font-weight: 850;
+}
+
+.flow-description {
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.65;
+  margin-block: 4px 12px;
+}
+
+.home-play .entry-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: 0 12px;
+}
+
+.home-play .flow-options {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.home-play .flow-options button {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
+  justify-items: start;
+  min-height: 60px;
+  text-align: start;
+  column-gap: 10px;
+}
+
+.flow-options small {
+  grid-column: 2;
+}
+
+.daily-home-entry {
+  width: 100%;
+  min-height: 48px;
+  margin-block-end: 12px;
+}
+
+.collection-nav {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  margin-block-end: 14px;
+  border-radius: 16px;
+  background: var(--track);
+}
+
+.collection-nav button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 12px;
+  font-weight: 750;
+}
+
+.collection-nav [aria-current="page"] {
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.advanced-settings summary small {
+  text-align: end;
+  font-size: .75rem;
+  color: var(--muted);
+}
+
+.match-reactions,
+.match-disclosure {
+  width: min(100%, 440px);
+}
+
+.avatar-link {
+  margin-block-end: 12px;
+}
+
+.profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-block: 8px;
+}
+
+.profile-identity app-player-avatar {
+  width: 44px;
+  height: 44px;
+}
+
+.profile-round-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 8px;
+  border-block-end: 1px solid var(--line);
+}
+
+@media (min-width: 900px) {
+  .home-shell .home-navigation {
+    position: sticky;
+    inset-block: 64px auto;
+    z-index: 20;
+    width: 100%;
+    margin-block-end: 16px;
+  }
+}

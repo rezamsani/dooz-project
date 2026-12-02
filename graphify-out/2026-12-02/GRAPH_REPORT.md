@@ -1,7 +1,7 @@
 # Graph Report - dooz-project  (2026-12-02)
 
 ## Corpus Check
-- 119 files · ~109,830 words
+- 119 files · ~109,986 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 22 file(s) not represented in the graph (top: .xml 12, (none) 4, .properties 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `27073625`
+- Built from commit: `aa78832f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -325,13 +325,13 @@ Nodes (11): MorrisLesson, CameraPreset, STAGE_ENV_CONFIG, StageEnvironmentConfig
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `@angular/core` connect `@angular/core` to `app.ts`, `NPM Runtime Dependencies`, `device-storage.ts`, `online-client.ts`, `play-timer.spec.ts`, `store.service.ts`, `play-timer-notifier.ts`, `store.service.ts`, `dooz-3d-stage.ts`, `Avatar System & Gravatar`, `runtime-config.ts`, `twelve-billing.ts`, `dooz-3d-stage.ts`, `item-catalog.ts`, `DoozIconName`, `Angular SSR Config & Routes`?**
-  _High betweenness centrality (0.087) - this node is a cross-community bridge._
+  _High betweenness centrality (0.097) - this node is a cross-community bridge._
 - **What connects `OFFER`, `PURCHASE`, `RESTORE` to the rest of the system?**
   _3 weakly-connected nodes found - possible missing edges._
 - **Should `app.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.12626262626262627 - nodes in this community are weakly interconnected._
 - **Why does `App` connect `App` to `app.ts`, `morris-engine.ts`, `.onWindowKeyDown`, `BotId`, `online-client.ts`, `store.service.ts`, `RoundRecord`, `twelve-billing.ts`, `.startGame`, `.resetRoundState`, `StoreItem`, `Angular SSR Config & Routes`?**
-  _High betweenness centrality (0.074) - this node is a cross-community bridge._
+  _High betweenness centrality (0.069) - this node is a cross-community bridge._
 - **Should `NPM Runtime Dependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.06533776301218161 - nodes in this community are weakly interconnected._
 - **Why does `PlayTimerService` connect `PlayTimerService` to `app.ts`, `store.service.ts`, `play-timer.spec.ts`, `@angular/core`?**

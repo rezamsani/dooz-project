@@ -126,13 +126,13 @@ describe('Game Economy, Stars, Store & Conditional Locks', () => {
     store.recordBotWin('simin', 'THREE', 0);
     expect(store.getItemAccess(specialPiece).status).toBe('locked_bot');
 
-    // Beating bot 2 in 9-piece unlocks buying it for 130 coins
+    // Beating bot 2 in 9-piece unlocks buying the item at the configured price.
     store.recordBotWin('simin', 'NINE', 0);
     expect(store.getItemAccess(specialPiece).status).toBe('locked_price');
     const beforeSpend = coins.balance();
     const bought = store.buyItem(specialPiece.id);
     expect(bought.ok).toBe(true);
-    expect(coins.balance()).toBe(beforeSpend - 130);
+    expect(coins.balance()).toBe(beforeSpend - ECONOMY_CONFIG.specialTierPrices[0]);
     expect(store.isEquipped(specialPiece)).toBe(true);
   });
 

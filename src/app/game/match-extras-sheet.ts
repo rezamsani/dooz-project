@@ -10,8 +10,6 @@ import {
   EnvironmentTheme,
   PieceStyle,
   Player,
-  QUICK_EMOTES,
-  QuickEmoteId,
   RoundRecord,
   ScoreBoard,
 } from './dooz.types';
@@ -85,21 +83,6 @@ import { SoundFx } from './sound-fx';
               <span class="text-xs text-slate-500 dark:text-slate-400">
                 {{ r.players.O?.connected && r.players.X?.connected ? ('هر دو بازیکن متصل' | t) : ('در انتظار اتصال' | t) }}
               </span>
-            </div>
-            <div class="space-y-2">
-              <div class="text-xs font-medium text-slate-500 dark:text-slate-400">{{ 'واکنش‌های سریع' | t }}</div>
-              <div class="flex flex-wrap gap-1.5">
-                @for (em of quickEmotes; track em.id) {
-                  <button
-                    type="button"
-                    (click)="sendEmote.emit(em.id)"
-                    class="reaction-button inline-flex min-h-11 items-center gap-2 rounded-xl border px-2 py-1 text-xs font-semibold"
-                  >
-                    <app-dooz-icon [name]="em.icon" aria-hidden="true" class="reaction-mark" [attr.data-reaction]="em.id" />
-                    <span>{{ (em.label | t) }}</span>
-                  </button>
-                }
-              </div>
             </div>
             @if (r.status === 'PLAYING') {
               <div class="grid grid-cols-2 gap-2.5 pt-1">
@@ -179,6 +162,10 @@ import { SoundFx } from './sound-fx';
               <span>{{ soundFx.muted() ? ('صدا خاموش' | t) : ('صدا روشن' | t) }}</span>
             </button>
 
+            <button type="button" (click)="toggleView.emit()" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 px-3 text-sm font-semibold dark:border-white/15">
+              <app-dooz-icon [name]="is3D() ? 'grid' : 'cube'" />
+              {{ (is3D() ? 'تغییر به نمای دوبعدی' : 'تغییر به نمای سه‌بعدی') | t }}
+            </button>
             <button
               type="button"
               (click)="toggleFullscreen.emit()"
@@ -354,7 +341,6 @@ export class MatchExtrasSheet {
   readonly soundFx = inject(SoundFx);
   readonly coinService = inject(CoinService);
   readonly environmentThemes = ENVIRONMENT_THEMES;
-  readonly quickEmotes = QUICK_EMOTES;
 
   readonly playing = input.required<boolean>();
   readonly waitingOpponent = input.required<boolean>();
@@ -377,7 +363,8 @@ export class MatchExtrasSheet {
   readonly ownedBoards = input.required<readonly StoreItem[]>();
 
   readonly closed = output<void>();
-  readonly sendEmote = output<QuickEmoteId>();
+  readonly is3D = input(false);
+  readonly toggleView = output<void>();
   readonly offerDraw = output<void>();
   readonly resign = output<void>();
   readonly hint = output<void>();

@@ -91,7 +91,7 @@ import { StoreService } from './game/store.service';
 import { DoozHistoryPanel } from './game/dooz-history-panel';
 import { CoachReview, MorrisLesson, reviewMorris } from './game/coach-review';
 import { RivalryPanel } from './game/rivalry-panel';
-import { BotId, personalityMove, personalityMorris } from './game/bot-personalities';
+import { BotId, getBotById, personalityMove, personalityMorris } from './game/bot-personalities';
 import { ThreeLesson, reviewThree, immediateWins } from './game/learning-engine';
 import { PlayerDashboard } from './game/player-dashboard';
 import { AppModals } from './game/app-modals';
@@ -126,6 +126,8 @@ function createPreviewMorrisState(variant: MorrisVariant): MorrisState {
   }
   return base;
 }
+
+type HomeTab = 'play' | 'store' | 'appearance' | 'stats' | 'daily' | 'history' | 'setup' | 'friends' | 'connection' | 'join' | 'settings';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -193,10 +195,12 @@ export class App {
   readonly botSheetOpen = signal<boolean>(false);
   readonly matchExtrasOpen = signal<boolean>(false);
   readonly appearanceSubTab = signal<'env' | 'piece' | 'board' | 'color'>('env');
+  readonly storeCategory = signal<StoreItem['category']>('piece');
+  readonly storeReturnItem = signal<string | null>(null);
   readonly profileSubTab = signal<'stats' | 'badges' | 'edit'>('stats');
   readonly resetConfirmOpen = signal<boolean>(false);
   readonly navHistory = signal<readonly {
-    tab: 'play' | 'store' | 'appearance' | 'stats' | 'daily' | 'history';
+    tab: HomeTab;
     appearanceSubTab: 'env' | 'piece' | 'board' | 'color';
     profileSubTab: 'stats' | 'badges' | 'edit';
   }[]>([]);
@@ -205,7 +209,7 @@ export class App {
     const stack = this.navHistory();
     const prev = stack[stack.length - 1];
     if (!prev) return this.i18n.text('بازگشت');
-    const names: Record<typeof prev.tab, string> = {
+    const names: Partial<Record<HomeTab, string>> = {
       play: 'بازگشت به بازی',
       store: 'بازگشت به فروشگاه',
       appearance: 'بازگشت به ظاهر',
@@ -213,7 +217,7 @@ export class App {
       daily: 'بازگشت به معمای روز',
       history: 'بازگشت به تاریخچه',
     };
-    return this.i18n.text(names[prev.tab]);
+    return this.i18n.text(names[prev.tab] ?? 'بازگشت');
   });
 
   closeAllSheets(): void {
@@ -221,6 +225,7 @@ export class App {
     this.botSheetOpen.set(false);
     this.matchExtrasOpen.set(false);
     this.playTimerModalOpen.set(false);
+    this.resetConfirmOpen.set(false);
     this.storeService.closeQaPrompt();
     this.storeService.closeQaPanel();
   }
@@ -255,7 +260,7 @@ export class App {
 
   // Game state machine
   readonly gameState = signal<GameState>('TITLE_MENU');
-  readonly homeTab = signal<'play' | 'store' | 'appearance' | 'stats' | 'daily' | 'history'>('play');
+  readonly homeTab = signal<HomeTab>('play');
   readonly drawerOpen = signal(false);
   readonly activeBoardTheme = computed<BoardTheme>(() => this.storeService.activeBoardTheme());
   readonly activePieceStyle = computed<PieceStyle>(() => this.storeService.activePieceStyle());
@@ -702,7 +707,7 @@ export class App {
     return this.activeTurn() === 'X' ? 'close' : 'circle';
   });
 
-  readonly botMatchLabel = computed(() => this.i18n.text('بازی با {0}', [this.i18n.text(this.journey.bot().name)]));
+  readonly botMatchLabel = computed(() => this.i18n.text('شروع با {0}', [this.i18n.text(this.journey.bot().name)]));
 
   readonly variantTitle = computed<string>(() => {
     switch (this.gameVariant()) {
@@ -854,8 +859,9 @@ export class App {
       const params = new URLSearchParams(window.location.search);
       if (params.has('puzzle')) this.homeTab.set('daily');
       const invitedCode = params.get('room');
-      if (invitedCode && /^[A-Za-z2-9]{5}$/.test(invitedCode.trim())) {
+      if (!params.has('puzzle') && invitedCode && /^[A-Za-z2-9]{5}$/.test(invitedCode.trim())) {
         this.gameMode.set('ONLINE');
+        this.homeTab.set('join');
         this.joinCodeControl.setValue(invitedCode.trim().toUpperCase());
       }
       const onVis = () => {
@@ -899,12 +905,13 @@ export class App {
       const openSheet = document.querySelector<HTMLDialogElement>('.choice-panel[open]');
       if (openSheet) { openSheet.close(); return; }
     }
-    if (this.drawerOpen() || this.botSheetOpen() || this.matchExtrasOpen() || this.playTimerModalOpen() || this.resetConfirmOpen()) this.closeAllSheets();
+    if (this.botSheetOpen()) this.closeBotPicker();
+    else if (this.drawerOpen() || this.matchExtrasOpen() || this.playTimerModalOpen() || this.resetConfirmOpen()) this.closeAllSheets();
     else if (this.storeService.previewItem()) this.storeService.stopPreview();
     else if (this.showHelp()) this.closeHelp();
     else if (this.replayActive()) this.exitReplay();
     else if (this.isFullscreen()) this.exitFullscreen();
-    else if (this.gameState() !== 'TITLE_MENU') this.goToTitleMenu();
+    else if (this.gameState() !== 'TITLE_MENU') this.requestMatchExit();
     else if (this.canGoBack()) this.goBack();
     else if (this.homeTab() !== 'play') this.openHomeTab('play', false);
     else void NativeApp.minimizeApp();
@@ -920,7 +927,7 @@ export class App {
   private requireVariantAccess(variant = this.gameVariant()): boolean {
     if (variant !== 'TWELVE' || this.twelveBilling.canPlay()) return true;
     this.gameVariant.set('TWELVE');
-    this.homeTab.set('play');
+    this.homeTab.set('setup');
     this.twelveBilling.prepareOffer();
     return false;
   }
@@ -936,13 +943,9 @@ export class App {
     }
   }
 
-  openBotRoster(): void {
-    const alreadyAi = this.gameMode() === 'AI';
-    this.setGameMode('AI');
-    if (alreadyAi) {
-      this.botSheetOpen.set(true);
-      afterNextRender(() => this.botRoster()?.focusSelection(), { injector: this.injector });
-    }
+  openMatchSetup(mode: GameMode): void {
+    this.setGameMode(mode);
+    this.openHomeTab(mode === 'AI' || mode === 'LOCAL_2P' ? 'setup' : 'connection');
   }
 
   openBotPickerSheet(): void {
@@ -954,8 +957,17 @@ export class App {
   selectBot(id: BotId): void {
     if (this.gameState() === 'TITLE_MENU' && this.journey.selectBot(id, this.gameVariant())) {
       this.soundFx.playClick();
-      this.botSheetOpen.set(false);
+      this.closeBotPicker();
     }
+  }
+
+  closeBotPicker(): void {
+    this.botSheetOpen.set(false);
+    afterNextRender(() => document.querySelector<HTMLButtonElement>('.active-bot-card')?.focus(), { injector: this.injector });
+  }
+
+  savedOpponentName(id: BotId): string {
+    return this.i18n.text(getBotById(id).name);
   }
 
   setBoardRule(rule: BoardRule): void {
@@ -1068,8 +1080,10 @@ export class App {
   private storeTitleTapCount = 0;
   private storeTitleTapMs = 0;
 
-  openHomeTab(tab: 'play' | 'store' | 'appearance' | 'stats' | 'daily' | 'history', recordHistory = true): void {
+  openHomeTab(tab: HomeTab, recordHistory = true): void {
     const current = this.homeTab();
+    if (current !== tab && this.onlineClient.connectionStatus() === 'CONNECTING') this.onlineClient.disconnect();
+    if (tab !== 'store') this.storeReturnItem.set(null);
     if (tab !== 'store' && this.storeService.previewItem()) {
       this.storeService.stopPreview();
     }
@@ -1086,6 +1100,11 @@ export class App {
       ]);
     }
     this.homeTab.set(tab);
+  }
+
+  browseStore(category: StoreItem['category']): void {
+    this.storeCategory.set(category);
+    this.openHomeTab('store');
   }
 
   resetStatsOnly(): void {
@@ -1118,6 +1137,7 @@ export class App {
       return;
     }
     const prev = stack[stack.length - 1];
+    if (this.onlineClient.connectionStatus() === 'CONNECTING') this.onlineClient.disconnect();
     this.navHistory.set(stack.slice(0, -1));
     this.soundFx.playClick();
     if (prev.tab !== 'store' && this.storeService.previewItem()) {
@@ -1133,7 +1153,7 @@ export class App {
 
   onBrandSecretTap(): void {
     if (this.gameState() !== 'TITLE_MENU') {
-      this.goToTitleMenu();
+      this.requestMatchExit();
       this.homeTab.set('play');
       return;
     }
@@ -1250,7 +1270,21 @@ export class App {
       this.playTimer.pauseFor('menu');
     }
     this.gameState.set('TITLE_MENU');
-    this.homeTab.set(wasTrial ? 'store' : 'play');
+    if (wasTrial) this.homeTab.set('store');
+    else this.openHomeTab('play');
+  }
+
+  requestMatchExit(): void {
+    if (this.gameState() !== 'PLAYING' || this.isWaitingForOnlineOpponent()
+      || window.confirm(this.i18n.text('از مسابقهٔ در حال اجرا خارج می‌شوی؟'))) this.goToTitleMenu();
+  }
+
+  requestRoundRestart(): void {
+    if (window.confirm(this.i18n.text('این دست از ابتدا شروع شود؟'))) this.restartCurrentRound();
+  }
+
+  requestHistoryClear(): void {
+    if (window.confirm(this.i18n.text('سابقهٔ دست‌ها و امتیاز این مسابقه پاک شود؟'))) this.clearRoundHistory();
   }
 
   openPlayTimerModal(): void {
@@ -1415,6 +1449,8 @@ export class App {
   }
 
   startTrialPreviewMatch(item: StoreItem): void {
+    this.storeCategory.set(item.category);
+    this.storeReturnItem.set(item.id);
     this.storeService.startPreview(item, true);
     this.gameMode.set('AI');
     this.gameVariant.set('THREE');
@@ -1578,7 +1614,7 @@ export class App {
       this.lanInviteControl.setValue(this.lastLanInvite);
     }
     this.gameState.set('TITLE_MENU');
-    this.homeTab.set('play');
+    this.homeTab.set('join');
     this.joinWifiRoom();
   }
 
@@ -1610,6 +1646,7 @@ export class App {
   }
 
   joinOnlineRoom(): void {
+    if (this.onlineClient.connectionStatus() === 'CONNECTING') return;
     if (!this.playerStats.storage.canReadStats()) return;
     this.soundFx.playClick();
     const code = this.joinCodeControl.value.trim().toUpperCase();
@@ -1667,6 +1704,7 @@ export class App {
 
   resignOnlineMatch(): void {
     if (!this.isOnlineMode()) return;
+    if (!window.confirm(this.i18n.text('از این دست انصراف می‌دهی؟'))) return;
     this.soundFx.playClick();
     this.onlineClient.resign();
   }
@@ -2032,6 +2070,15 @@ export class App {
     if (!isPlatformBrowser(this.platformId)) return;
     if (document.querySelector('.choice-panel[open]')) return;
 
+    if (event.key === 'Escape') {
+      if (this.gameState() !== 'TITLE_MENU' || this.canGoBack() || this.showHelp()
+        || this.botSheetOpen() || this.playTimerModalOpen() || this.resetConfirmOpen()) {
+        event.preventDefault();
+        this.onNativeBack();
+      }
+      return;
+    }
+
     // Let form controls handle their own keys.
     const target = event.target as HTMLElement | null;
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
@@ -2043,21 +2090,6 @@ export class App {
       this.qaCodeError.set(null);
       this.storeService.openQaPanel();
       return;
-    }
-
-    if (event.key === 'Escape') {
-      if (this.showHelp()) {
-        this.closeHelp();
-        return;
-      }
-      if (this.replayActive()) {
-        this.exitReplay();
-        return;
-      }
-      if (this.isFullscreen()) {
-        this.exitFullscreen();
-        return;
-      }
     }
 
     if (this.showHelp() || this.replayActive()) return;
@@ -2076,7 +2108,7 @@ export class App {
         if (this.gameState() === 'ROUND_SUMMARY') {
           this.nextRound();
         } else {
-          this.restartCurrentRound();
+          this.requestRoundRestart();
         }
         return;
       }
