@@ -352,7 +352,7 @@ describe('App', () => {
     expect(app.gameState()).toBe('TITLE_MENU');
   });
 
-  it('updates the appearance preview when switching between pictured and gradient environments', () => {
+  it('applies every environment image and gradient to the appearance preview', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     app.openHomeTab('appearance');
@@ -360,19 +360,18 @@ describe('App', () => {
 
     const root: HTMLElement = fixture.nativeElement;
     const preview = root.querySelector<HTMLElement>('.appearance-scene')!;
-    root.querySelector('.environment-grid img[src="/environments/carpet.svg"]')!
-      .closest('button')!.click();
-    fixture.detectChanges();
+    const expectedStyle = root.ownerDocument.createElement('div').style;
+    for (const [index, environment] of app.environmentThemes.entries()) {
+      expectedStyle.background = environment.fallbackGradient;
+      const option = root.querySelectorAll<HTMLButtonElement>('.environment-grid button')[index];
+      option.click();
+      fixture.detectChanges();
 
-    expect(preview.querySelector('img')?.getAttribute('src')).toBe('/environments/carpet.svg');
-    expect(app.activeBoardTheme()).toBe('navy');
-
-    root.querySelector<HTMLButtonElement>('.environment-grid button[aria-label*="کنار آبشار"]')!.click();
-    fixture.detectChanges();
-
-    expect(app.playerStats.environment()).toBe('waterfall');
-    expect(preview.querySelector('img')).toBeNull();
-    expect(preview.style.background).toContain('#a8d8d8');
+      expect(app.playerStats.environment()).toBe(environment.id);
+      expect(option.getAttribute('aria-pressed')).toBe('true');
+      expect(preview.querySelector('img')?.getAttribute('src') ?? null).toBe(environment.imagePath);
+      expect(preview.style.background).toBe(expectedStyle.background);
+    }
   });
 
   it('opens the history of Dooz panel from help and returns on back', () => {

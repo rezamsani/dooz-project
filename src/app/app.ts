@@ -207,6 +207,12 @@ export class App {
   readonly botSheetOpen = signal<boolean>(false);
   readonly matchExtrasOpen = signal<boolean>(false);
   readonly appearanceSubTab = signal<'env' | 'piece' | 'board' | 'color'>('env');
+  protected readonly appearanceCategories = [
+    { id: 'env', label: 'محیط', icon: 'leaf' },
+    { id: 'piece', label: 'مهره', icon: 'diamond' },
+    { id: 'board', label: 'صفحه', icon: 'grid' },
+    { id: 'color', label: 'رنگ آزاد', icon: 'style' },
+  ] as const;
   readonly storeCategory = signal<StoreItem['category']>('piece');
   readonly storeReturnItem = signal<string | null>(null);
   readonly profileSubTab = signal<'stats' | 'badges' | 'edit'>('stats');

@@ -197,6 +197,7 @@ import { SoundFx } from './sound-fx';
                     (click)="setEnvironment.emit(env.id)"
                     [attr.title]="(env.label | t)"
                     [attr.aria-label]="('تغییر محیط به {0}' | t: [(env.label | t)])"
+                    [attr.aria-pressed]="playerStats.environment() === env.id"
                     class="relative h-10 overflow-hidden rounded-lg border-2 transition-all"
                     [class.border-teal-600]="playerStats.environment() === env.id"
                     [class.dark:border-teal-400]="playerStats.environment() === env.id"
@@ -207,8 +208,8 @@ import { SoundFx } from './sound-fx';
                     @if (env.imagePath) {
                       <img [src]="env.imagePath" [alt]="(env.label | t)" referrerpolicy="no-referrer" class="h-full w-full object-cover" />
                     } @else {
-                      <span class="flex h-full w-full items-center justify-center bg-slate-200 text-slate-700 dark:bg-[#242424] dark:text-teal-300">
-                        <app-dooz-icon [name]="env.icon" class="!h-[16px] !w-[16px] !text-[16px]" />
+                      <span class="grid h-full w-full place-items-center text-white">
+                        <app-dooz-icon [name]="env.icon" class="!h-6 !w-6 rounded-full bg-black/50 p-1" />
                       </span>
                     }
                   </button>

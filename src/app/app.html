@@ -30,7 +30,7 @@
   <!-- Atmospheric Environment Backdrop Layer -->
   @if (gameState() !== 'TITLE_MENU' && !is3DView() && playerStats.activeEnvironmentOption(); as activeEnv) {
     <div
-      class="pointer-events-none fixed inset-0 -z-10 overflow-hidden transition-opacity duration-500"
+      class="match-environment pointer-events-none fixed inset-0 -z-10 overflow-hidden transition-opacity duration-500"
       aria-hidden="true"
     >
       @if (activeEnv.id !== 'simple') {
@@ -663,6 +663,15 @@
                     <details open class="appearance-panel lg:col-span-5">
           <summary><span>{{ 'شخصی‌سازی صفحه و مهره‌ها' | t }}</span><app-dooz-icon name="chevron" aria-hidden="true" /></summary>
           <div class="appearance-content space-y-5">
+          <div class="appearance-tabs" role="tablist" [attr.aria-label]="'بخش‌های شخصی‌سازی' | t">
+            @for (category of appearanceCategories; track category.id) {
+              <button type="button" role="tab" [attr.aria-selected]="appearanceSubTab() === category.id"
+                (click)="appearanceSubTab.set(category.id)">
+                <app-dooz-icon [name]="category.icon" />
+                <span>{{ category.label | t }}</span>
+              </button>
+            }
+          </div>
           @let previewEnvironment = playerStats.activeEnvironmentOption();
           <div class="appearance-scene relative isolate grid place-items-center overflow-hidden rounded-2xl p-3"
             [style.background]="previewEnvironment.fallbackGradient">
@@ -714,15 +723,7 @@
             </div>
           </div>
 
-          <!-- Visual Theme Studio with 4 Zero-Scroll Sub-Tabs -->
-          <div class="ux-subtabs ux-subtabs-4" role="tablist" [attr.aria-label]="'بخش‌های شخصی‌سازی' | t">
-            <button type="button" role="tab" [class.active]="appearanceSubTab() === 'env'" [attr.aria-selected]="appearanceSubTab() === 'env'" (click)="appearanceSubTab.set('env')">{{ 'محیط' | t }}</button>
-            <button type="button" role="tab" [class.active]="appearanceSubTab() === 'piece'" [attr.aria-selected]="appearanceSubTab() === 'piece'" (click)="appearanceSubTab.set('piece')">{{ 'مهره' | t }}</button>
-            <button type="button" role="tab" [class.active]="appearanceSubTab() === 'board'" [attr.aria-selected]="appearanceSubTab() === 'board'" (click)="appearanceSubTab.set('board')">{{ 'صفحه' | t }}</button>
-            <button type="button" role="tab" [class.active]="appearanceSubTab() === 'color'" [attr.aria-selected]="appearanceSubTab() === 'color'" (click)="appearanceSubTab.set('color')">{{ 'رنگ آزاد' | t }}</button>
-          </div>
-
-          <div class="space-y-4 rounded-2xl border border-slate-900/10 bg-white/90 p-4 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#171717]/88">
+          <div class="appearance-controls space-y-4 rounded-2xl border border-slate-900/10 bg-white/90 p-4 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#171717]/88">
             @if (appearanceSubTab() === 'env') {
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
@@ -734,7 +735,6 @@
               </span>
             </div>
 
-            <!-- 5 Environment Cards with Live Thumbnails -->
             <div class="environment-grid grid gap-2">
               @for (env of environmentThemes; track env.id) {
                 <button

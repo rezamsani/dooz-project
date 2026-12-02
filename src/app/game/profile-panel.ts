@@ -35,13 +35,13 @@ import { DoozIcon } from '../ui/dooz-icon';
       </form>
 
       <fieldset>
-        <legend>{{ 'انتخاب آواتار کارتونی' | t }}</legend>
+        <legend>{{ 'انتخاب آواتار' | t }}</legend>
         <div class="avatar-options">
           @for (item of ownedAvatars(); track item.id; let index = $index) {
             @let isSelected = profile.avatar().cartoon === item.assetId && !profile.avatar().gravatarHash && !profile.customPhoto();
             <button type="button" [class.selected]="isSelected"
               [attr.aria-pressed]="isSelected"
-              [attr.aria-label]="'انتخاب آواتار کارتونی {0}' | t: [n(index + 1)]"
+              [attr.aria-label]="'آواتار {0}' | t: [n(index + 1)]"
               (click)="selectOwnedAvatar(item.id)">
               <span class="avatar-preview">
                 <img [src]="cartoonUrl(item.assetId)" alt="" width="240" height="240" loading="lazy" />
@@ -188,7 +188,7 @@ export class ProfilePanel {
   readonly uploadingPhoto = signal<boolean>(false);
   selectOwnedAvatar(itemId: string): void {
     if (this.store.equipItem(itemId)) {
-      this.feedback.set('آواتار کارتونی انتخاب شد.');
+      this.feedback.set('آواتار انتخاب شد.');
     }
   }
   saveName(): void { this.profile.setName(this.nameControl.value); this.nameControl.setValue(this.profile.name()); this.feedback.set('نام بازیکن ذخیره شد.'); }
