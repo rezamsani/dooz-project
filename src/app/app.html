@@ -112,11 +112,11 @@
       <div class="home-shell">
         <nav class="home-navigation" [attr.aria-label]="'بخش‌های بازی' | t">
           <button type="button" [class.selected]="homeTab() === 'play'" [attr.aria-current]="homeTab() === 'play' ? 'page' : null" (click)="openHomeTab('play')"><app-dooz-icon name="play" />{{ 'بازی' | t }}</button>
-          <button type="button" [class.selected]="(homeTab() === 'appearance' || homeTab() === 'store')" [attr.aria-current]="(homeTab() === 'appearance' || homeTab() === 'store') ? 'page' : null" (click)="openHomeTab('appearance')"><app-dooz-icon name="style" />{{ 'مجموعه' | t }}</button>
+          <button type="button" [class.selected]="(homeTab() === 'appearance' || homeTab() === 'store')" [attr.aria-current]="(homeTab() === 'appearance' || homeTab() === 'store') ? 'page' : null" (click)="openHomeTab('appearance')"><app-dooz-icon name="style" />{{ 'شخصی‌سازی' | t }}</button>
           <button type="button" [class.selected]="homeTab() === 'stats'" [attr.aria-current]="homeTab() === 'stats' ? 'page' : null" (click)="openHomeTab('stats')"><app-dooz-icon name="profile" />{{ 'پروفایل' | t }}</button>
         </nav>
         @if (homeTab() === 'appearance' || homeTab() === 'store') {
-          <nav class="collection-nav" [attr.aria-label]="'مجموعه' | t">
+          <nav class="collection-nav" [attr.aria-label]="'شخصی‌سازی' | t">
             <button type="button" [attr.aria-current]="homeTab() === 'appearance' ? 'page' : null" (click)="openHomeTab('appearance')">{{ 'وسایل من' | t }}</button>
             <button type="button" [attr.aria-current]="homeTab() === 'store' ? 'page' : null" (click)="openHomeTab('store')">{{ 'فروشگاه' | t }}</button>
           </nav>
@@ -160,7 +160,7 @@
             <div class="entry-options">
               <button type="button" class="game-entry game-entry-epic" (click)="openMatchSetup('AI')">
                 <span class="game-entry-icon"><app-dooz-icon name="epic" /></span>
-                <strong>{{ 'با حریف حماسی' | t }}</strong>
+                <strong>{{ 'با حریف هوشمند' | t }}</strong>
                 <app-dooz-icon class="game-entry-arrow leading-arrow" name="arrow" />
               </button>
               <button type="button" class="game-entry game-entry-friends" (click)="openHomeTab('friends')">
@@ -178,6 +178,9 @@
               <strong>{{ 'معمای امروز' | t }}</strong>
               <app-dooz-icon class="leading-arrow" name="arrow" />
             </button>
+            <figure class="home-table-showcase" aria-hidden="true">
+              <img src="/assets/dooz-table.jpg" width="1200" height="800" alt="" loading="lazy" />
+            </figure>
 
           </section>
         } @else if (homeTab() === 'friends') {
@@ -206,7 +209,7 @@
           </section>
         } @else if (homeTab() === 'setup' || homeTab() === 'join') {
           <section class="home-play">
-            <h1 class="flow-heading">{{ (homeTab() === 'join' ? 'پیوستن به اتاق' : isOnlineMode() ? 'ساخت اتاق' : gameMode() === 'AI' ? 'با حریف حماسی' : 'روی یک گوشی') | t }}</h1>
+            <h1 class="flow-heading">{{ (homeTab() === 'join' ? 'پیوستن به اتاق' : isOnlineMode() ? 'ساخت اتاق' : gameMode() === 'AI' ? 'با حریف هوشمند' : 'روی یک گوشی') | t }}</h1>
             @if (homeTab() === 'setup') {
             <div class="setup-section">
               <div class="section-label"><h2>{{ 'کدوم دوز؟' | t }}</h2></div>
@@ -442,7 +445,7 @@
                   <div class="flex items-baseline justify-between gap-2">
                     <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">{{ 'شروع‌کنندهٔ بازی' | t }}</span>
                     <span class="text-[11px] text-slate-500 dark:text-slate-400">
-                      {{ aiStarterMode() === 'HUMAN' ? ('حرکت اول با شما' | t) : aiStarterMode() === 'AI' ? ('حرکت اول با حریف حماسی' | t) : ('جابه‌جایی بعد از هر دست' | t) }}
+                      {{ aiStarterMode() === 'HUMAN' ? ('حرکت اول با شما' | t) : aiStarterMode() === 'AI' ? ('حرکت اول با حریف هوشمند' | t) : ('جابه‌جایی بعد از هر دست' | t) }}
                     </span>
                   </div>
                   <div class="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1.5 dark:bg-[#0E0E0E]" role="group" [attr.aria-label]="'شروع‌کنندهٔ بازی' | t">
@@ -474,7 +477,7 @@
                       [class.text-slate-500]="aiStarterMode() !== 'AI'"
                       [class.dark:text-slate-400]="aiStarterMode() !== 'AI'"
                     >
-                      {{ 'حریف حماسی' | t }}
+                      {{ 'حریف هوشمند' | t }}
                     </button>
                     <button
                       type="button"
@@ -1695,10 +1698,10 @@
   <!-- Bot Roster Bottom Sheet (Home & Round Summary) -->
   @if (botSheetOpen() && gameState() !== 'PLAYING') {
     <div class="ux-sheet-backdrop" (click)="closeBotPicker()" aria-hidden="true"></div>
-    <section class="ux-sheet" role="dialog" aria-modal="true" [attr.aria-label]="'حریف حماسی‌ات را انتخاب کن' | t">
+    <section class="ux-sheet" role="dialog" aria-modal="true" [attr.aria-label]="'انتخاب حریف هوشمند' | t">
       <div class="ux-sheet-handle" aria-hidden="true"></div>
       <div class="ux-sheet-head">
-        <h2>{{ 'انتخاب حریف حماسی' | t }}</h2>
+        <h2>{{ 'انتخاب حریف هوشمند' | t }}</h2>
         <button type="button" class="icon-button" (click)="closeBotPicker()" [attr.aria-label]="'بستن' | t"><app-dooz-icon name="close" /></button>
       </div>
       <div class="ux-sheet-body">
