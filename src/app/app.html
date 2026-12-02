@@ -663,7 +663,7 @@
                     <details open class="appearance-panel lg:col-span-5">
           <summary><span>{{ 'شخصی‌سازی صفحه و مهره‌ها' | t }}</span><app-dooz-icon name="chevron" aria-hidden="true" /></summary>
           <div class="appearance-content space-y-5">
-          <div class="appearance-tabs" role="tablist" [attr.aria-label]="'بخش‌های شخصی‌سازی' | t">
+          <div class="section-tabs appearance-tabs" role="tablist" [attr.aria-label]="'بخش‌های شخصی‌سازی' | t">
             @for (category of appearanceCategories; track category.id) {
               <button type="button" role="tab" [attr.aria-selected]="appearanceSubTab() === category.id"
                 (click)="appearanceSubTab.set(category.id)">
@@ -866,10 +866,14 @@
                 <strong>{{ profile.name() || ('بازیکن' | t) }}</strong>
               </div>
             </div>
-            <div class="ux-subtabs ux-subtabs-3 mb-3" role="tablist" [attr.aria-label]="'بخش‌های پروفایل' | t">
-              <button type="button" role="tab" [class.active]="profileSubTab() === 'stats'" [attr.aria-selected]="profileSubTab() === 'stats'" (click)="profileSubTab.set('stats')">{{ 'کارنامه' | t }}</button>
-              <button type="button" role="tab" [class.active]="profileSubTab() === 'badges'" [attr.aria-selected]="profileSubTab() === 'badges'" (click)="profileSubTab.set('badges')">{{ 'نشان‌ها' | t }}</button>
-              <button type="button" role="tab" [class.active]="profileSubTab() === 'edit'" [attr.aria-selected]="profileSubTab() === 'edit'" (click)="profileSubTab.set('edit')">{{ 'ویرایش و آواتار' | t }}</button>
+            <div class="section-tabs profile-tabs mb-3" role="tablist" [attr.aria-label]="'بخش‌های پروفایل' | t">
+              @for (category of profileCategories; track category.id) {
+                <button type="button" role="tab" [attr.aria-selected]="profileSubTab() === category.id"
+                  (click)="profileSubTab.set(category.id)">
+                  <app-dooz-icon [name]="category.icon" />
+                  <span>{{ category.label | t }}</span>
+                </button>
+              }
             </div>
             @if (profileSubTab() === 'stats') {
               @defer (when homeTab() === 'stats') {

@@ -216,6 +216,11 @@ export class App {
   readonly storeCategory = signal<StoreItem['category']>('piece');
   readonly storeReturnItem = signal<string | null>(null);
   readonly profileSubTab = signal<'stats' | 'badges' | 'edit'>('stats');
+  protected readonly profileCategories = [
+    { id: 'stats', label: 'کارنامه', icon: 'history' },
+    { id: 'badges', label: 'نشان‌ها', icon: 'medal' },
+    { id: 'edit', label: 'ویرایش و آواتار', icon: 'profile' },
+  ] as const;
   readonly resetConfirmOpen = signal<boolean>(false);
   readonly matchExitConfirmOpen = signal<boolean>(false);
   readonly canSaveMatchOnExit = computed(() =>
