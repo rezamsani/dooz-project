@@ -1341,7 +1341,7 @@ export class App {
   }
 
   requestMatchExit(): void {
-    if (this.gameState() !== 'PLAYING' || this.isWaitingForOnlineOpponent()) {
+    if (this.gameState() !== 'PLAYING' || this.isWaitingForOnlineOpponent() || this.activeMoveCount() === 0) {
       this.goToTitleMenu();
       return;
     }

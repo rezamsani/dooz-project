@@ -229,6 +229,18 @@ html,body,.dooz-app{max-width:100%;overflow-x:clip}
 }
 
 @media (orientation: landscape) and (max-height: 540px) {
+  .dooz-app {
+    --match-max-width: 60rem;
+    --match-column-gap: 12px;
+    --match-edge: max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    --board-size: min(
+      53vw,
+      max(45vw, calc(100vw - 315px)),
+      500px,
+      calc(100dvh - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))
+    );
+  }
+
   .mobile-header {
     padding-block: calc(3px + env(safe-area-inset-top, 0px)) 3px;
     padding-inline: max(12px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
@@ -236,7 +248,29 @@ html,body,.dooz-app{max-width:100%;overflow-x:clip}
 
   .app-main {
     padding-block: 8px max(12px, env(safe-area-inset-bottom, 0px));
-    padding-inline: max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    padding-inline: var(--match-edge);
+  }
+
+  .has-match-header .app-main {
+    padding-block-start: calc(8px + env(safe-area-inset-top, 0px));
+  }
+
+  .has-match-header .mobile-header {
+    position: absolute;
+    inset-block-start: calc(6px + env(safe-area-inset-top, 0px));
+    inset-inline-end: max(var(--match-edge), calc((100% - var(--match-max-width)) / 2));
+    width: calc(min(100% - var(--match-edge) - var(--match-edge), var(--match-max-width)) - var(--board-size) - var(--match-column-gap));
+    padding: 0 6px;
+    border-radius: 14px;
+  }
+
+  .has-match-header .match-overview {
+    padding-block-start: 44px;
+  }
+
+  .match-board-area .play-arena-row :is(app-dooz-board, app-morris-board) > div {
+    max-width: none;
+    padding: clamp(6px, 2.5vmin, 12px);
   }
 
   .ux-sheet {
@@ -281,6 +315,7 @@ html,body,.dooz-app{max-width:100%;overflow-x:clip}
 
   .piece-hud-player {
     gap: 4px;
+    padding-block: 5px;
   }
 
   .piece-hud-player .hud-pill {
@@ -300,6 +335,7 @@ html,body,.dooz-app{max-width:100%;overflow-x:clip}
     min-width: 0;
     min-height: 44px;
     padding-inline: 3px;
+    line-height: 1.2;
     text-align: center;
   }
 }

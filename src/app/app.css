@@ -202,8 +202,7 @@
   }
 
   .play-layout {
-    --board-size: min(45vw, 420px, calc(100dvh - 72px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
-    max-width: 60rem;
+    max-width: var(--match-max-width);
     margin-block: 0;
   }
 
@@ -215,7 +214,7 @@
       "board actions";
     grid-template-rows: auto 1fr;
     align-items: start;
-    gap: 8px 14px;
+    gap: 6px var(--match-column-gap);
   }
 
   .match-overview,
@@ -227,7 +226,7 @@
     gap: 8px;
   }
 
-  .match-overview { grid-area: overview; }
+  .match-overview { grid-area: overview; gap: 6px; }
   .match-actions { grid-area: actions; }
 
   .match-actions > *,
@@ -241,7 +240,7 @@
     display: block;
     min-width: 0;
     position: sticky;
-    inset-block-start: calc(56px + env(safe-area-inset-top, 0px));
+    inset-block-start: calc(8px + env(safe-area-inset-top, 0px));
   }
 
   .match-board-area app-piece-tray {

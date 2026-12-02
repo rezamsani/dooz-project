@@ -249,7 +249,9 @@ describe('App', () => {
 
   it('closes help before asking to leave an active match on Android back', () => {
     const app = TestBed.createComponent(App).componentInstance;
-    app.gameState.set('PLAYING');
+    app.setGameMode('LOCAL_2P');
+    app.startGame();
+    app.onCellSelected(0);
     app.showHelp.set(true);
     app.onNativeBack();
     expect(app.showHelp()).toBe(false);
@@ -266,6 +268,24 @@ describe('App', () => {
     app.discardAndExitMatch();
     expect(app.matchExitConfirmOpen()).toBe(false);
     expect(app.gameState()).toBe('TITLE_MENU');
+  });
+
+  it.each(['THREE', 'NINE'] as const)('only confirms exit once the %s board has a move', variant => {
+    const app = TestBed.createComponent(App).componentInstance;
+    app.setGameMode('LOCAL_2P');
+    app.setGameVariant(variant);
+    app.startGame();
+    app.requestMatchExit();
+    expect(app.gameState()).toBe('TITLE_MENU');
+    expect(app.matchExitConfirmOpen()).toBe(false);
+
+    app.startGame();
+    if (variant === 'THREE') app.onCellSelected(0);
+    else app.onMorrisNodeSelected(0);
+    expect(app.activeMoveCount()).toBe(1);
+    app.requestMatchExit();
+    expect(app.gameState()).toBe('PLAYING');
+    expect(app.matchExitConfirmOpen()).toBe(true);
   });
 
   it('returns from appearance to play before minimizing on Android back', () => {
@@ -526,7 +546,9 @@ describe('App', () => {
 
     // Trial preview mode cannot save match snapshot
     const specialPiece = app.itemCatalog.byId('piece:imperial_gold')!;
+    app.setAiStarterMode('HUMAN');
     app.startTrialPreviewMatch(specialPiece);
+    app.onCellSelected(0);
     expect(app.canSaveMatchOnExit()).toBe(false);
     app.requestMatchExit();
     expect(app.matchExitConfirmOpen()).toBe(true);

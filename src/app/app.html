@@ -1,4 +1,6 @@
-<div class="dooz-app relative flex min-h-dvh flex-col text-slate-900 transition-colors duration-300 dark:text-slate-100" [class.environment-live]="gameState() !== 'TITLE_MENU' && !is3DView() && playerStats.environment() !== 'simple'">
+<div class="dooz-app relative flex min-h-dvh flex-col text-slate-900 transition-colors duration-300 dark:text-slate-100"
+  [class.has-match-header]="gameState() !== 'TITLE_MENU' && !isFullscreenPlay()"
+  [class.environment-live]="gameState() !== 'TITLE_MENU' && !is3DView() && playerStats.environment() !== 'simple'">
   <dialog #assistDialog class="game-dialog assist-dialog" aria-labelledby="assist-dialog-title" aria-describedby="assist-dialog-description" (cancel)="$event.preventDefault(); closeAssistWarning()">
     <h2 id="assist-dialog-title">{{ (pendingAssist() === 'undo' ? 'برگشت حرکت' : 'راهنمایی') | t }}</h2>
     @let coinChange = assistCoinChange();
