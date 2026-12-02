@@ -162,28 +162,6 @@
               <button type="button" (click)="openHomeTab('friends')"><app-dooz-icon name="friends" /><strong>{{ 'با دوست' | t }}</strong></button>
             </div>
             <button type="button" class="daily-entry daily-home-entry" (click)="openHomeTab('daily')"><app-dooz-icon name="puzzle" /><strong>{{ 'معمای امروز' | t }}</strong></button>
-            <div class="ad-block-top">
-              <app-ad-slot
-                slotId="home-top-strip"
-                variant="compact"
-                badgeText="تبلیغات"
-                networkHint="Top Strip"
-                title="پیشنهاد ویژهٔ صفحهٔ اول"
-                subtitle="جایگاه تبلیغاتی باریک و غیرمزاحم در بالای صفحه"
-                ctaLabel="مشاهده"
-              />
-            </div>
-            <div class="ad-block">
-              <app-ad-slot
-                slotId="home-play-native"
-                variant="native"
-                badgeText="تبلیغات"
-                networkHint="Native Ad"
-                title="جایگاه تبلیغاتی صفحهٔ اصلی"
-                subtitle="کارت همسان و غیرمزاحم، آمادهٔ اتصال به تپسل، ادیوری یا AdSense"
-                ctaLabel="مشاهده"
-              />
-            </div>
 
           </section>
         } @else if (homeTab() === 'friends') {
@@ -852,17 +830,6 @@
           </div>
         </details>
 
-            <div class="ad-block">
-              <app-ad-slot
-                slotId="appearance-inline"
-                variant="compact"
-                badgeText="تبلیغات"
-                networkHint="Inline Strip"
-                title="فضای تبلیغاتی بخش شخصی‌سازی"
-                subtitle="نوار تبلیغاتی سبک با کمترین اشغال فضا"
-                ctaLabel="باز کردن"
-              />
-            </div>
           </section>
         } @else {
           <section class="home-stats animate-panel-in" [attr.aria-label]="'پروفایل و آمار بازیکن' | t">
@@ -884,17 +851,6 @@
               } @placeholder {
                 <p class="py-6 text-center text-xs text-slate-500">{{ 'در حال بارگذاری کارنامه…' | t }}</p>
               }
-              <div class="ad-block mb-4">
-                <app-ad-slot
-                  slotId="profile-banner"
-                  variant="banner"
-                  badgeText="تبلیغات"
-                  networkHint="Banner 320×50"
-                  title="جایگاه بنر استاندارد صفحهٔ پروفایل"
-                  subtitle="هماهنگ با تم روشن و تاریک، بدون مزاحمت برای آمار بازیکن"
-                  ctaLabel="مشاهده"
-                />
-              </div>
               <details class="advanced-settings">
                 <summary>{{ 'دست‌های اخیر' | t }}</summary>
                 <div class="advanced-content">
@@ -1564,14 +1520,18 @@
                       {{ reward.feedbackMessage | t }}
                     </span>
                   </div>
-                  @if (reward.earnedCoins > 0 && !adDoubledUsed()) {
+                  @if (ads.hasRewarded() && reward.earnedCoins > 0 && !adDoubledUsed() && coinService.remainingDailyAdDoubles() > 0) {
                     <button
                       type="button"
+                      [disabled]="ads.isShowingRewarded()"
                       (click)="doubleRoundCoinsViaAd()"
-                      class="rewarded-ad-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-extrabold transition-transform hover:scale-105"
+                      class="rewarded-ad-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-extrabold transition-transform hover:scale-105 disabled:opacity-60"
                     >
-                      {{ '۲ برابر کن (تبلیغ)' | t }}
+                      {{ (ads.isShowingRewarded() ? 'در حال باز کردن تبلیغ…' : '۲ برابر کن (تبلیغ)') | t }}
                     </button>
+                  }
+                  @if (roundAdFeedback(); as message) {
+                    <p class="text-xs" role="status">{{ message | t }}</p>
                   }
                 </div>
               }
@@ -1621,19 +1581,6 @@
                 <app-coach-review [three]="threeLesson()" [morris]="morrisLesson()" />
               </details>
             }
-            @if (!isFullscreenPlay()) {
-              <div class="play-ad-wrap">
-                <app-ad-slot
-                  slotId="round-summary-native"
-                  variant="native"
-                  badgeText="تبلیغات پایان دست"
-                  networkHint="Post-Match Native"
-                  title="پیشنهاد ویژه بین دو دست بازی"
-                  subtitle="نمایش اصولی در وقفهٔ طبیعی پایان هر دست بدون مزاحمت هنگام بازی"
-                  ctaLabel="مشاهده"
-                />
-              </div>
-            }
           } @else if (!isMorrisVariant() && boardRule() === 'INFINITE') {
             <div class="flex w-full max-w-[440px] items-center justify-between gap-3 rounded-xl border border-slate-900/10 bg-white/85 px-3.5 py-2 text-xs text-slate-600 backdrop-blur-md dark:border-white/10 dark:bg-[#171717]/85 dark:text-slate-300">
               <span>{{ 'حالت بی‌نهایت: حداکثر ۳ مهره هم‌زمان روی صفحه' | t }}</span>
@@ -1643,19 +1590,6 @@
             </div>
           }
           @if(isOnlineMode() && onlineRoom()?.players?.O){@defer (when isOnlineMode() && onlineRoom()?.players?.O) {<app-rivalry-panel [room]="onlineRoom()" />}}
-          @if (!isFullscreenPlay()) {
-            <div class="play-ad-wrap">
-              <app-ad-slot
-                slotId="match-bottom-banner"
-                variant="banner"
-                badgeText="تبلیغات"
-                networkHint="Banner 320×50"
-                title="فضای بنر استاندارد صفحهٔ بازی"
-                subtitle="جایگاه ایمن زیر ابزار بازی، بدون تداخل با صفحهٔ دوز"
-                ctaLabel="مشاهده"
-              />
-            </div>
-          }
         </div>
         </div>
 

@@ -9,12 +9,11 @@ import { bestClassicMoves, canForceWin, dailyPuzzle, tehranDay } from './learnin
 import { checkWinner } from './dooz-engine';
 import { CellValue } from './dooz.types';
 import { ShareCard, challengeCode } from './share-card';
-import { AdSlotComponent } from '../ui/ad-slot';
 import { DoozIcon } from '../ui/dooz-icon';
 
 @Component({
   selector: 'app-daily-challenge',
-  imports: [TranslatePipe, DoozBoard, ReactiveFormsModule, DoozIcon, AdSlotComponent],
+  imports: [TranslatePipe, DoozBoard, ReactiveFormsModule, DoozIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="challenge animate-panel-in">
@@ -81,15 +80,6 @@ import { DoozIcon } from '../ui/dooz-icon';
 
       <p class="note">{{ 'معما هر روز در نیمه‌شب به وقت ایران عوض می‌شود.' | t }}</p>
 
-      <app-ad-slot
-        slotId="daily-puzzle-banner"
-        variant="banner"
-        badgeText="تبلیغات"
-        networkHint="Banner 320×50"
-        title="جایگاه تبلیغاتی معمای روزانه"
-        subtitle="نمایش تمیز و غیرمزاحم زیر صفحهٔ معما"
-        ctaLabel="مشاهده"
-      />
     </section>
   `,
   styles: `

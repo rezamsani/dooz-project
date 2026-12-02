@@ -448,6 +448,12 @@ export class PlayTimerService {
     }
   }
 
+  recordBonusCoins(amount: number): void {
+    if (amount <= 0 || (!this.trackingEnabled() && !this.isActiveSession() && this.status() !== 'FINISHED')) return;
+    this.sessionStats.update((stats) => ({ ...stats, coinsEarned: stats.coinsEarned + amount }));
+    this.persist();
+  }
+
   recordUnlockedItemInSession(itemId: string): void {
     if (!this.isActiveSession()) return;
     this.sessionStats.update((s) =>

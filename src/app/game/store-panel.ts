@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, computed, inject, input, model, output, signal } from '@angular/core';
 import { I18n, TranslatePipe } from '../i18n';
 import { AdSlotComponent } from '../ui/ad-slot';
+import { AdiveryAds } from './adivery-ads';
 import { DoozIcon } from '../ui/dooz-icon';
 import { AVATAR_ERA_FILTERS } from './avatar-pack-100';
 import { cartoonAvatarUrl, CartoonAvatar } from './avatar';
@@ -91,19 +92,22 @@ import { TwelveBilling } from './twelve-billing';
         </div>
       </details>
 
-      <!-- Rewarded Video Ad Placement in Store -->
-      <app-ad-slot
-        slotId="store-rewarded-coins"
-        variant="rewarded"
-        badgeText="تبلیغ جایزه‌دار"
-        networkHint="Rewarded Ad"
-        title="سکه رایگان با تماشای تبلیغ کوتاه"
-        subtitle="یک ویدیوی کوتاه ببین و بدون نیاز به پرداخت، سکه هدیه بگیر."
-        [ctaLabel]="storeAdClaimed() ? 'امروز دریافت شد' : '+۲۵ سکه هدیه'"
-        [disabled]="storeAdClaimed()"
-        [dismissible]="false"
-        (action)="claimStoreAdBonus()"
-      />
+      @if (ads.hasRewarded()) {
+        <app-ad-slot
+          slotId="store-rewarded-coins"
+          variant="rewarded"
+          badgeText="تبلیغ جایزه‌دار"
+          title="سکه هدیه با تماشای تبلیغ"
+          subtitle="با تماشای کامل تبلیغ، روزی یک بار ۲۵ سکه بگیر."
+          [ctaLabel]="storeAdClaimed() ? 'امروز دریافت شد' : ads.isShowingRewarded() ? 'در حال باز کردن تبلیغ…' : '+۲۵ سکه هدیه'"
+          [disabled]="storeAdClaimed() || ads.isShowingRewarded()"
+          [dismissible]="false"
+          (action)="claimStoreAdBonus()"
+        />
+        @if (adFeedback(); as message) {
+          <p class="store-feedback" role="status">{{ message }}</p>
+        }
+      }
 
       @if (store.qaUnlocked()) {
         <section class="qa-toolbar" [attr.aria-label]="'ابزار تست توسعه‌دهنده' | t">
@@ -327,16 +331,6 @@ import { TwelveBilling } from './twelve-billing';
         }
       </div>
 
-      <!-- Native Sponsored Ad Placement at bottom of Store -->
-      <app-ad-slot
-        slotId="store-footer-native"
-        variant="native"
-        badgeText="پیشنهاد ویژه تبلیغاتی"
-        networkHint="Native Ad"
-        title="جایگاه تبلیغ همسان فروشگاه"
-        subtitle="نمایش پیشنهادها و اسپانسرهای مرتبط با طراحی هماهنگ با فروشگاه دوز"
-        ctaLabel="اطلاعات بیشتر"
-      />
     </section>
   `,
   styles: `:host{display:block}`,
@@ -347,6 +341,7 @@ export class StorePanel {
   readonly n = this.i18n.digits;
   readonly catalog = inject(ItemCatalog);
   readonly coins = inject(CoinService);
+  readonly ads = inject(AdiveryAds);
   readonly store = inject(StoreService);
   readonly stats = inject(PlayerStats);
   readonly twelveBilling = inject(TwelveBilling);
@@ -367,6 +362,7 @@ export class StorePanel {
     });
   }
   readonly feedback = signal<string | null>(null);
+  readonly adFeedback = signal<string | null>(null);
   readonly storeAdKey = computed(() => `store-ad-${this.coins.today()}`);
   readonly storeAdClaimed = computed(() =>
     this.coins.wallet().claimedRewardedAdRounds.includes(this.storeAdKey()),
@@ -414,14 +410,26 @@ export class StorePanel {
     return pv?.category === 'board' ? (pv.assetId as BoardTheme) : this.store.activeBoardTheme();
   });
 
-  claimStoreAdBonus(): void {
-    if (this.storeAdClaimed()) return;
-    const bonus = this.coins.claimRewardedAdBonus(this.storeAdKey(), 25);
-    if (bonus > 0) {
-      this.sound.playCoinReward();
-      this.feedback.set(`+${this.n(bonus)} سکه هدیهٔ تبلیغ به کیف‌پول اضافه شد!`);
-    } else {
-      this.feedback.set('پاداش تبلیغ امروز قبلاً دریافت شده است.');
+  async claimStoreAdBonus(): Promise<void> {
+    if (!this.ads.hasRewarded() || this.ads.isShowingRewarded() || this.storeAdClaimed()) return;
+    const claimId = this.storeAdKey();
+    this.adFeedback.set(null);
+    this.playTimer.pauseFor('ad');
+    try {
+      const status = await this.ads.showRewarded();
+      if (status !== 'rewarded') {
+        this.adFeedback.set(this.i18n.text(status === 'dismissed'
+          ? 'برای دریافت سکه، تماشای تبلیغ را کامل کنید.'
+          : 'تبلیغ فعلاً در دسترس نیست. دوباره امتحان کنید.'));
+        return;
+      }
+      const bonus = this.coins.claimRewardedAdBonus(claimId, 25);
+      if (bonus > 0) {
+        this.sound.playCoinReward();
+        this.adFeedback.set(this.i18n.text('{0} سکه به کیف پول اضافه شد.', [this.n(bonus)]));
+      }
+    } finally {
+      this.playTimer.resumeFrom('ad');
     }
   }
 

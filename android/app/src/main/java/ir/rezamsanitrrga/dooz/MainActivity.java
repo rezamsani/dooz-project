@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(LanTransportPlugin.class);
         registerPlugin(DoozBillingPlugin.class);
+        registerPlugin(DoozAdsPlugin.class);
         registerPlugin(PlayTimerNotifyPlugin.class);
         super.onCreate(savedInstanceState);
     }

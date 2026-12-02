@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslatePipe } from '../i18n';
-import { AdSlotComponent } from '../ui/ad-slot';
 import { DoozIcon, DoozIconName } from '../ui/dooz-icon';
 import { GameVariant } from './dooz.types';
 
@@ -78,7 +77,7 @@ const VARIANT_EVOLUTION: readonly VariantEvolution[] = [
 @Component({
   selector: 'app-dooz-history-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, DoozIcon, AdSlotComponent],
+  imports: [TranslatePipe, DoozIcon],
   template: `
     <section class="history-panel animate-panel-in" [attr.aria-label]="'تاریخچهٔ بازی دوز' | t">
       @if (showBack()) {
@@ -130,15 +129,6 @@ const VARIANT_EVOLUTION: readonly VariantEvolution[] = [
         </div>
       </div>
 
-      <app-ad-slot
-        slotId="history-bottom-banner"
-        variant="banner"
-        badgeText="تبلیغات"
-        networkHint="Banner 320×50"
-        title="فضای تبلیغاتی بخش تاریخچه"
-        subtitle="بنر سبک و غیرمزاحم در انتهای مطالعهٔ تاریخچهٔ بازی"
-        ctaLabel="مشاهده"
-      />
     </section>
   `,
   styles: `

@@ -1,7 +1,7 @@
 import { I18n, TranslatePipe } from './i18n';
 import { ChoiceOption, ChoiceSheet } from './ui/choice-sheet';
 import { DoozIcon, DoozIconName } from './ui/dooz-icon';
-import { AdSlotComponent } from './ui/ad-slot';
+import { AdiveryAds } from './game/adivery-ads';
 import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -140,7 +140,7 @@ const ASSIST_WARNING_KEYS: Record<AssistAction, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-root',
   imports: [
-    ChoiceSheet, DoozIcon, AdSlotComponent,
+    ChoiceSheet, DoozIcon,
     TranslatePipe,
     ReactiveFormsModule,
     DoozBoard,
@@ -195,6 +195,8 @@ export class App {
   readonly journey = inject(PlayerJourney);
   readonly twelveBilling = inject(TwelveBilling);
   readonly playTimer = inject(PlayTimerService);
+  readonly ads = inject(AdiveryAds);
+  readonly roundAdFeedback = signal<string | null>(null);
   readonly playTimerModalOpen = signal<boolean>(false);
   readonly badgeCatalog = BADGES;
   readonly freshBadges = signal<string[]>([]);
@@ -852,6 +854,15 @@ export class App {
         if (inModal) this.playTimer.pauseFor('modal');
         else this.playTimer.resumeFrom('modal');
       });
+    });
+
+    effect(() => {
+      if (!this.ads.hasBanner()) return;
+      const visible = this.gameState() === 'TITLE_MENU' && this.homeTab() === 'play' &&
+        !this.canGoBack() && !this.drawerOpen() && !this.botSheetOpen() && !this.showHelp() &&
+        !this.playTimerModalOpen() && !this.playTimer.summaryOpen() &&
+        !this.storeService.qaPromptOpen() && !this.storeService.qaSheetOpen();
+      this.ads.setBannerVisible(visible);
     });
 
     effect(() => {
@@ -1570,16 +1581,29 @@ export class App {
     this.resetRoundState(starter);
   }
 
-  doubleRoundCoinsViaAd(): void {
+  async doubleRoundCoinsViaAd(): Promise<void> {
     const reward = this.lastBotReward();
-    if (!reward || reward.earnedCoins <= 0 || this.adDoubledUsed()) return;
+    const roundId = this.offlineMatchId;
+    if (!roundId || !reward || reward.earnedCoins <= 0 || this.adDoubledUsed() ||
+        !this.ads.hasRewarded() || this.ads.isShowingRewarded() || this.coinService.remainingDailyAdDoubles() <= 0) return;
+    this.roundAdFeedback.set(null);
     this.playTimer.pauseFor('ad');
     try {
-      const bonus = this.coinService.claimRewardedAdBonus(this.offlineMatchId, reward.earnedCoins);
+      const status = await this.ads.showRewarded();
+      if (status !== 'rewarded') {
+        if (this.offlineMatchId === roundId) {
+          this.roundAdFeedback.set(status === 'dismissed'
+            ? 'برای دریافت سکه، تماشای تبلیغ را کامل کنید.'
+            : 'تبلیغ فعلاً در دسترس نیست. دوباره امتحان کنید.');
+        }
+        return;
+      }
+      const bonus = this.coinService.claimRewardedAdBonus(roundId, reward.earnedCoins);
       if (bonus > 0) {
+        this.playTimer.recordBonusCoins(bonus);
+        if (this.offlineMatchId !== roundId) return;
         this.adDoubledUsed.set(true);
         this.roundCoins.update((c) => c + bonus);
-        this.playTimer.recordRoundStats('DRAW', bonus, false);
         this.soundFx.playCoinReward();
         this.pauseTimerForCoinReward();
       }
@@ -2452,6 +2476,7 @@ export class App {
     this.assistsCount = 0;
     this.lastBotReward.set(null);
     this.adDoubledUsed.set(false);
+    this.roundAdFeedback.set(null);
     this.freshBadges.set([]); this.threeLesson.set(null); this.morrisLesson.set(null);
     this.offlineMatchId=`offline:${Date.now()}:${Math.random().toString(36).slice(2)}:${this.roundCounter}`;
     this.clearAiTimer();

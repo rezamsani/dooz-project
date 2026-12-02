@@ -6,6 +6,8 @@ import { OnlineClient } from './game/online-client';
 import { TIMER_CLOCK } from './game/play-timer.service';
 import { RoomSnapshotDto } from './game/online.types';
 import { TwelveBilling, TwelveStoreStatus } from './game/twelve-billing';
+import { AdiveryAds, RewardedAdStatus } from './game/adivery-ads';
+import { StorePanel } from './game/store-panel';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -19,6 +21,60 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     expect(app).toBeTruthy();
+  });
+
+  it('only credits the round bonus after the ad provider confirms the reward', async () => {
+    const showRewarded = vi.fn<() => Promise<RewardedAdStatus>>()
+      .mockResolvedValueOnce('dismissed').mockResolvedValueOnce('rewarded');
+    TestBed.overrideProvider(AdiveryAds, { useValue: {
+      hasRewarded: () => true, hasBanner: () => false, isShowingRewarded: () => false, showRewarded,
+    } });
+    vi.useFakeTimers();
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    try {
+      const { componentInstance: app } = TestBed.createComponent(App);
+      app.startGame();
+      for (const index of [0, 1, 2]) {
+        app.onCellSelected(index);
+        vi.advanceTimersByTime(1000);
+      }
+      const balance = app.coinService.balance();
+      const roundCoins = app.roundCoins();
+      expect(roundCoins).toBeGreaterThan(0);
+
+      await app.doubleRoundCoinsViaAd();
+      expect(app.coinService.balance()).toBe(balance);
+      expect(app.adDoubledUsed()).toBe(false);
+
+      await app.doubleRoundCoinsViaAd();
+      await app.doubleRoundCoinsViaAd();
+      expect(app.coinService.balance()).toBe(balance + roundCoins);
+      expect(app.roundCoins()).toBe(2 * roundCoins);
+      expect(showRewarded).toHaveBeenCalledTimes(2);
+    } finally {
+      random.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
+  it('only credits the store ad reward once per day after a completed ad', async () => {
+    const showRewarded = vi.fn<() => Promise<RewardedAdStatus>>()
+      .mockResolvedValueOnce('unavailable').mockResolvedValueOnce('rewarded');
+    TestBed.overrideProvider(AdiveryAds, { useValue: {
+      hasRewarded: () => true, isShowingRewarded: () => false, showRewarded,
+    } });
+    const { componentInstance: store } = TestBed.createComponent(StorePanel);
+    const balance = store.coins.balance();
+
+    await store.claimStoreAdBonus();
+    expect(store.coins.balance()).toBe(balance);
+    expect(store.storeAdClaimed()).toBe(false);
+
+    await store.claimStoreAdBonus();
+    await store.claimStoreAdBonus();
+    expect(store.coins.balance()).toBe(balance + 25);
+    expect(store.storeAdClaimed()).toBe(true);
+    expect(showRewarded).toHaveBeenCalledTimes(2);
   });
 
   it('shows the online availability announcement and keeps the friend menu open', () => {

@@ -2,14 +2,16 @@ apply plugin: 'com.android.application'
 
 def settingsFile = rootProject.file('../appsettings.json')
 def billing = [:]
+def adivery = [:]
 if (settingsFile.exists()) {
     try {
         def settings = new groovy.json.JsonSlurper().parseText(settingsFile.getText('UTF-8').replaceFirst('^\uFEFF', ''))
         if (!(settings instanceof Map)) throw new IllegalArgumentException()
         billing = settings.android?.billing ?: [:]
-        if (!(billing instanceof Map)) throw new IllegalArgumentException()
+        adivery = settings.android?.adivery ?: [:]
+        if (!(billing instanceof Map) || !(adivery instanceof Map)) throw new IllegalArgumentException()
     } catch (Exception ignored) {
-        throw new GradleException('Read the Android billing settings from a valid appsettings.json file.')
+        throw new GradleException('Read the Android settings from a valid appsettings.json file.')
     }
 }
 
@@ -24,6 +26,14 @@ def billingKey = { String store, String name ->
 }
 def myketKey = billingKey('myket', 'DOOZ_MYKET_BILLING_PUBLIC_KEY')
 def bazaarKey = billingKey('bazaar', 'DOOZ_BAZAAR_BILLING_PUBLIC_KEY')
+def adiveryId = { String field, String name ->
+    def id = providers.gradleProperty(name).orElse(providers.environmentVariable(name)).getOrNull()
+    id = id == null ? (adivery[field] ?: '') : id
+    if (!(id instanceof String) || (id.trim() && !(id.trim() ==~ /[A-Za-z0-9_-]+/))) {
+        throw new GradleException("android.adivery.${field} must be an Adivery identifier")
+    }
+    return '"' + id.trim() + '"'
+}
 def productId = billing.productId ?: 'dooz_twelve_unlock'
 if (!(productId instanceof String) || !(productId ==~ /[a-z0-9_.]+/)) {
     throw new GradleException('android.billing.productId must contain only lowercase letters, digits, underscores or periods')
@@ -39,6 +49,9 @@ android {
         versionCode 1
         versionName "1.0"
         buildConfigField 'String', 'BILLING_PRODUCT_ID', '"' + productId + '"'
+        buildConfigField 'String', 'ADIVERY_APP_ID', adiveryId('appId', 'DOOZ_ADIVERY_APP_ID')
+        buildConfigField 'String', 'ADIVERY_REWARDED_ID', adiveryId('rewardedPlacementId', 'DOOZ_ADIVERY_REWARDED_PLACEMENT_ID')
+        buildConfigField 'String', 'ADIVERY_BANNER_ID', adiveryId('bannerPlacementId', 'DOOZ_ADIVERY_BANNER_PLACEMENT_ID')
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -99,6 +112,7 @@ repositories {
 }
 
 dependencies {
+    implementation 'com.adivery:sdk:4.10.0'
     myketImplementation 'ir.myket:billing:2.2'
     bazaarImplementation 'ir.myket:billing:2.2'
     implementation fileTree(include: ['*.jar'], dir: 'libs')
