@@ -93,7 +93,7 @@ import { StoreService } from './game/store.service';
 import { DoozHistoryPanel } from './game/dooz-history-panel';
 import { CoachReview, MorrisLesson, reviewMorris } from './game/coach-review';
 import { RivalryPanel } from './game/rivalry-panel';
-import { BotId, getBotById, personalityMove, personalityMorris } from './game/bot-personalities';
+import { BOTS, BotId, getBotById, personalityMove, personalityMorris } from './game/bot-personalities';
 import { ThreeLesson, reviewThree, immediateWins } from './game/learning-engine';
 import { PlayerDashboard } from './game/player-dashboard';
 import { AppModals } from './game/app-modals';
@@ -493,6 +493,22 @@ export class App {
   });
 
   readonly aiSymbol = computed<Player>(() => getOpponent(this.humanSymbol()));
+  readonly nextBotCandidate = computed<typeof BOTS[number] | null>(() => {
+    const current = this.journey.bot();
+    return BOTS.find((b) => b.level === current.level + 1) ?? null;
+  });
+  readonly canPlayNextBot = computed<boolean>(() => {
+    if (this.gameState() !== 'ROUND_SUMMARY' || this.gameMode() !== 'AI' || this.isOnlineMode()) {
+      return false;
+    }
+    const next = this.nextBotCandidate();
+    return Boolean(
+      next &&
+      this.activeWinner() === this.humanSymbol() &&
+      !this.activeIsDraw() &&
+      this.journey.isUnlocked(next.id, this.gameVariant()),
+    );
+  });
 
   readonly isBoardLocked = computed<boolean>(() => {
     if (this.replayActive()) return true;
@@ -1032,10 +1048,39 @@ export class App {
   }
 
   selectBot(id: BotId): void {
-    if (this.gameState() === 'TITLE_MENU' && this.journey.selectBot(id, this.gameVariant())) {
-      this.soundFx.playClick();
-      this.closeBotPicker();
+    if (this.gameState() === 'TITLE_MENU') {
+      if (this.journey.selectBot(id, this.gameVariant())) {
+        this.soundFx.playClick();
+        this.closeBotPicker();
+      }
+      return;
     }
+    if (this.gameState() === 'ROUND_SUMMARY' && this.gameMode() === 'AI' && this.launchAiOpponentFromSummary(id)) {
+      this.botSheetOpen.set(false);
+    }
+  }
+
+  playNextBot(): void {
+    if (!this.canPlayNextBot()) return;
+    const next = this.nextBotCandidate();
+    if (!next) return;
+    this.launchAiOpponentFromSummary(next.id);
+  }
+
+  private launchAiOpponentFromSummary(botId: BotId): boolean {
+    if (!this.canStartTimedPlay()) return false;
+    const variant = this.gameVariant();
+    if (!this.requireVariantAccess(variant)) return false;
+    if (!this.journey.selectBot(botId, variant)) return false;
+    this.soundFx.playClick();
+    this.scores.set({ X: 0, O: 0, draws: 0 });
+    this.playTimer.clearSavedMatch();
+    this.playTimer.resumeFrom('menu');
+    this.playTimer.armForMatch();
+    const starter = this.resolveAiStarter(false);
+    this.startingPlayer.set(starter);
+    this.resetRoundState(starter);
+    return true;
   }
 
   closeBotPicker(): void {

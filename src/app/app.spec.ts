@@ -632,4 +632,62 @@ describe('App', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('۰۷. فواید بازی دوز');
   });
+
+  it('launches the next unlocked bot or switches bots directly from AI round summary', () => {
+    vi.useFakeTimers();
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    try {
+      const fixture = TestBed.createComponent(App);
+      const app = fixture.componentInstance;
+
+      app.setGameMode('AI');
+      app.setGameVariant('THREE');
+      app.setAiStarterMode('HUMAN');
+      app.startGame();
+      expect(app.journey.bot().id).toBe('baran');
+
+      // Play a real win against baran
+      for (const index of [0, 1, 2]) {
+        app.onCellSelected(index);
+        vi.advanceTimersByTime(1000);
+      }
+      fixture.detectChanges();
+
+      expect(app.gameState()).toBe('ROUND_SUMMARY');
+      expect(app.canPlayNextBot()).toBe(true);
+      expect(app.nextBotCandidate()?.id).toBe('simin');
+      const nextBtn = fixture.nativeElement.querySelector('.next-bot-btn') as HTMLButtonElement | null;
+      expect(nextBtn?.textContent).toContain('گردآفریدِ سپردار');
+
+      // Clicking next bot launches a new match directly against simin with reset round score
+      nextBtn!.click();
+      fixture.detectChanges();
+      expect(app.gameState()).toBe('PLAYING');
+      expect(app.journey.bot().id).toBe('simin');
+      expect(app.scores()).toEqual({ X: 0, O: 0, draws: 0 });
+
+      // Losing to simin should not show the next-bot button, though picker button stays available
+      (app as unknown as {
+        finishOfflineRound: (w: { winner: 'O'; cells: [number, number, number]; geometry: { x1: number; y1: number; x2: number; y2: number } }, p: 'O', d: boolean, m: number) => void;
+      }).finishOfflineRound({ winner: 'O', cells: [6, 7, 8], geometry: { x1: 0, y1: 0, x2: 0, y2: 0 } }, 'O', false, 6);
+      fixture.detectChanges();
+      expect(app.gameState()).toBe('ROUND_SUMMARY');
+      expect(app.canPlayNextBot()).toBe(false);
+      expect(fixture.nativeElement.querySelector('.next-bot-btn')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.pick-bot-summary-btn')).toBeTruthy();
+
+      // Selecting baran via picker from ROUND_SUMMARY launches match immediately
+      app.openBotPickerSheet();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('app-bot-roster')).toBeTruthy();
+      app.selectBot('baran');
+      fixture.detectChanges();
+      expect(app.botSheetOpen()).toBe(false);
+      expect(app.gameState()).toBe('PLAYING');
+      expect(app.journey.bot().id).toBe('baran');
+    } finally {
+      random.mockRestore();
+      vi.useRealTimers();
+    }
+  });
 });

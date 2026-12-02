@@ -818,4 +818,5 @@ export const MESSAGES: Readonly<Record<string, readonly [string, string]>> = {
     "Beyond wholesome family fun, Dooz strengthens focus, working memory, multi-move foresight, spatial pattern recognition, and strategic thinking for all ages—especially in Infinite 3×3 and 9- or 12-piece Morris.",
     "إلى جانب المتعة العائلية، تقوّي لعبة دوز التركيز والذاكرة العاملة والتخطيط لعدة حركات والذكاء المكاني والتفكير الاستراتيجي لجميع الأعمار، خاصة في ٣×٣ اللانهائي ودوز ٩ و١٢ قطعة.",
   ],
+  "حریف بعدی: {0}": ["Next rival: {0}", "الخصم التالي: {0}"],
 };

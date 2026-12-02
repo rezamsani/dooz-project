@@ -1563,11 +1563,24 @@
               }
 
               <div class="flex flex-wrap items-center gap-2">
+                @if (canPlayNextBot() && nextBotCandidate(); as nextBot) {
+                  <button
+                    type="button"
+                    (click)="playNextBot()"
+                    class="next-bot-btn inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-xl bg-teal-600 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-teal-500 dark:bg-teal-400 dark:text-slate-950 dark:hover:bg-teal-300"
+                  >
+                    <app-dooz-icon name="epic" class="!h-[18px] !w-[18px] !text-[18px]" />
+                    <span>{{ 'حریف بعدی: {0}' | t: [(nextBot.name | t)] }}</span>
+                  </button>
+                }
+
                 <button
                   type="button"
                   [disabled]="isOnlineMode() && (hasVotedRematch() || !!onlineRoom()?.series?.winner)"
                   (click)="nextRound()"
-                  class="inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-xl bg-teal-600 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-teal-500 disabled:opacity-60 dark:bg-teal-400 dark:text-slate-950 dark:hover:bg-teal-300"
+                  [class]="canPlayNextBot()
+                    ? 'inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-teal-500/40 bg-teal-50 px-3.5 py-2 text-sm font-bold text-teal-800 transition-colors hover:bg-teal-100 disabled:opacity-60 dark:border-teal-400/35 dark:bg-teal-500/10 dark:text-teal-200 dark:hover:bg-teal-500/20'
+                    : 'inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-xl bg-teal-600 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-teal-500 disabled:opacity-60 dark:bg-teal-400 dark:text-slate-950 dark:hover:bg-teal-300'"
                 >
                   <app-dooz-icon name="replay" class="!h-[18px] !w-[18px] !text-[18px]" />
                   <span>
@@ -1578,6 +1591,17 @@
                     }
                   </span>
                 </button>
+
+                @if (gameMode() === 'AI' && !isOnlineMode()) {
+                  <button
+                    type="button"
+                    (click)="openBotPickerSheet()"
+                    class="pick-bot-summary-btn inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-amber-500/40 bg-amber-50 px-3.5 py-2 text-sm font-semibold text-amber-800 transition-colors hover:bg-amber-100 dark:border-amber-400/35 dark:bg-amber-500/10 dark:text-amber-200 dark:hover:bg-amber-500/20"
+                  >
+                    <app-dooz-icon name="epic" class="!h-[18px] !w-[18px] !text-[18px]" />
+                    <span>{{ 'تغییر حریف' | t }}</span>
+                  </button>
+                }
 
                 @if (canReplay()) {
                   <button
@@ -1665,8 +1689,8 @@
     }
   }
 
-  <!-- Bot Roster Bottom Sheet (Zero-Scroll Home) -->
-  @if (botSheetOpen() && gameState() === 'TITLE_MENU') {
+  <!-- Bot Roster Bottom Sheet (Home & Round Summary) -->
+  @if (botSheetOpen() && gameState() !== 'PLAYING') {
     <div class="ux-sheet-backdrop" (click)="closeBotPicker()" aria-hidden="true"></div>
     <section class="ux-sheet" role="dialog" aria-modal="true" [attr.aria-label]="'حریف حماسی‌ات را انتخاب کن' | t">
       <div class="ux-sheet-handle" aria-hidden="true"></div>

@@ -13,8 +13,8 @@
     "semantic_hash": ""
   },
   "android/app/capacitor.build.gradle": {
-    "mtime": 1796214239.9138396,
-    "seen": 1796214539.102349,
+    "mtime": 1796216845.2485838,
+    "seen": 1796216845.720609,
     "ast_hash": "6810f91dd0198aa0493b0ad4aa11777a",
     "semantic_hash": ""
   },
@@ -37,8 +37,8 @@
     "semantic_hash": "ca5f0fa0ea4c3997363777d8a2b6467b"
   },
   "android/capacitor.settings.gradle": {
-    "mtime": 1796214239.912844,
-    "seen": 1796214539.102349,
+    "mtime": 1796216845.247586,
+    "seen": 1796216845.720609,
     "ast_hash": "0f53464d06f66dbd8e57349dd3dcffa0",
     "semantic_hash": ""
   },
@@ -152,15 +152,15 @@
     "semantic_hash": ""
   },
   "src/app/app.spec.ts": {
-    "mtime": 1796216109.8969388,
-    "seen": 1796216161.1443825,
-    "ast_hash": "d366c430b13e305a45ac77ed99e2eaa8",
+    "mtime": 1796216782.916641,
+    "seen": 1796216845.720609,
+    "ast_hash": "603297644489bc484ed0a4bb9ceed2c5",
     "semantic_hash": ""
   },
   "src/app/app.ts": {
-    "mtime": 1796214901.4643896,
-    "seen": 1796214946.1311133,
-    "ast_hash": "5395f1835267a118e8943ab16d0b1ffc",
+    "mtime": 1796216777.5003781,
+    "seen": 1796216845.720609,
+    "ast_hash": "67a40f229bcf483482823ec81ba12f12",
     "semantic_hash": ""
   },
   "src/app/game/avatar.spec.ts": {
@@ -428,9 +428,9 @@
     "semantic_hash": ""
   },
   "src/app/messages.ts": {
-    "mtime": 1796216106.0387757,
-    "seen": 1796216161.1443825,
-    "ast_hash": "5a52d0985cf70968af9e194d4a4db150",
+    "mtime": 1796216583.1681159,
+    "seen": 1796216670.6637971,
+    "ast_hash": "bc815f9283cc26c38762903c8d4bec27",
     "semantic_hash": ""
   },
   "src/app/runtime-config.spec.ts": {
@@ -623,9 +623,9 @@
     "semantic_hash": ""
   },
   "src/app/app.html": {
-    "mtime": 1796215094.4538097,
-    "seen": 1796215110.5968716,
-    "ast_hash": "a9a367049e3aeadb2652852219e1eca9",
+    "mtime": 1796216561.3385043,
+    "seen": 1796216670.6637971,
+    "ast_hash": "dae7ce3596992e7b476f58dcd1a46c9d",
     "semantic_hash": ""
   },
   "src/index.html": {

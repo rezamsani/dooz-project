@@ -152,9 +152,9 @@
     "semantic_hash": ""
   },
   "src/app/app.spec.ts": {
-    "mtime": 1796215092.437126,
-    "seen": 1796215110.5968716,
-    "ast_hash": "cc5417e37b9cd78da2d8625c09f1e32c",
+    "mtime": 1796216109.8969388,
+    "seen": 1796216161.1443825,
+    "ast_hash": "d366c430b13e305a45ac77ed99e2eaa8",
     "semantic_hash": ""
   },
   "src/app/app.ts": {
@@ -242,9 +242,9 @@
     "semantic_hash": ""
   },
   "src/app/game/dooz-history-panel.ts": {
-    "mtime": 1796213372.2745986,
-    "seen": 1796213471.195319,
-    "ast_hash": "e573dced81707439a493d744980aeda7",
+    "mtime": 1796216125.1118844,
+    "seen": 1796216161.1443825,
+    "ast_hash": "ff4217c1917f5ef480741c7e2835ff2c",
     "semantic_hash": ""
   },
   "src/app/game/dooz-piece-svg.ts": {
@@ -428,9 +428,9 @@
     "semantic_hash": ""
   },
   "src/app/messages.ts": {
-    "mtime": 1796214870.8058262,
-    "seen": 1796214946.1311133,
-    "ast_hash": "2a964da0bfbda3eb113f404681f48843",
+    "mtime": 1796216106.0387757,
+    "seen": 1796216161.1443825,
+    "ast_hash": "5a52d0985cf70968af9e194d4a4db150",
     "semantic_hash": ""
   },
   "src/app/runtime-config.spec.ts": {
@@ -599,9 +599,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796210389.4718354,
-    "seen": 1796210435.4461448,
-    "ast_hash": "678b92a9bcd53a3e4b9aa10a909c6a06",
+    "mtime": 1796216019.088441,
+    "seen": 1796216161.1443825,
+    "ast_hash": "e112c0e7ea49b28a362499ff877b2c3d",
     "semantic_hash": ""
   },
   "docs/ECONOMY_AND_REDESIGN_SPEC.md": {
@@ -1079,9 +1079,9 @@
     "semantic_hash": ""
   },
   "src/app/game/app-modals.ts": {
-    "mtime": 1796208138.6488268,
-    "seen": 1796208224.8686845,
-    "ast_hash": "9a1cdb01d369533d1cc399efa7cdf35e",
+    "mtime": 1796216006.25101,
+    "seen": 1796216161.1443825,
+    "ast_hash": "83319685d696d2b58885effb305fe294",
     "semantic_hash": ""
   },
   "plans/001-game-ux-redesign.md": {
@@ -1190,6 +1190,12 @@
     "mtime": 1796213195.464636,
     "seen": 1796213471.195319,
     "ast_hash": "c277db52ef955699ee18ad7d9790d154",
+    "semantic_hash": ""
+  },
+  "docs/BAZAAR_SEO.md": {
+    "mtime": 1796216012.3457606,
+    "seen": 1796216161.1443825,
+    "ast_hash": "41d8fb4f31f25b2e40fc96a59753955e",
     "semantic_hash": ""
   }
 }
