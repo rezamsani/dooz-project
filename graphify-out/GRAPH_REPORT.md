@@ -1,7 +1,7 @@
 # Graph Report - dooz-project  (2026-12-02)
 
 ## Corpus Check
-- 124 files · ~116,892 words
+- 124 files · ~116,996 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 22 file(s) not represented in the graph (top: .xml 12, (none) 4, .properties 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `916a9337`
+- Built from commit: `4e384fb2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -321,17 +321,17 @@ Nodes (3): config, @capacitor/cli@^8.0.0, @capacitor/cli
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `App` connect `App` to `bot-personalities.ts`, `online-client.ts`, `GameVariant`, `avatar.ts`, `RoundRecord`, `StoreService`, `.onWindowKeyDown`, `app.spec.ts`, `.resetRoundState`, `app.ts`, `.startGame`, `.onNativeBack`, `Angular SSR Config & Routes`?**
-  _High betweenness centrality (0.116) - this node is a cross-community bridge._
+- **Why does `@angular/core` connect `@angular/core` to `NPM Runtime Dependencies`, `device-storage.ts`, `online-client.ts`, `play-timer.service.ts`, `@angular/common`, `avatar.ts`, `play-timer.spec.ts`, `app.config.ts`, `app.spec.ts`, `SoundFx WebAudio Synthesizer`, `app.ts`, `item-catalog.ts`, `dooz.types.ts`, `dooz-history-panel.ts`, `Angular SSR Config & Routes`?**
+  _High betweenness centrality (0.072) - this node is a cross-community bridge._
 - **What connects `OFFER`, `PURCHASE`, `RESTORE` to the rest of the system?**
   _3 weakly-connected nodes found - possible missing edges._
 - **Should `bot-personalities.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06233062330623306 - nodes in this community are weakly interconnected._
-- **Why does `@angular/core` connect `@angular/core` to `NPM Runtime Dependencies`, `device-storage.ts`, `online-client.ts`, `play-timer.service.ts`, `@angular/common`, `avatar.ts`, `play-timer.spec.ts`, `app.config.ts`, `app.spec.ts`, `SoundFx WebAudio Synthesizer`, `app.ts`, `item-catalog.ts`, `dooz.types.ts`, `dooz-history-panel.ts`, `Angular SSR Config & Routes`?**
-  _High betweenness centrality (0.074) - this node is a cross-community bridge._
+- **Why does `App` connect `App` to `bot-personalities.ts`, `online-client.ts`, `GameVariant`, `avatar.ts`, `RoundRecord`, `StoreService`, `.onWindowKeyDown`, `app.spec.ts`, `.resetRoundState`, `app.ts`, `.startGame`, `.onNativeBack`, `Angular SSR Config & Routes`?**
+  _High betweenness centrality (0.062) - this node is a cross-community bridge._
 - **Should `NPM Runtime Dependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.06533776301218161 - nodes in this community are weakly interconnected._
-- **Why does `SoundFx` connect `SoundFx WebAudio Synthesizer` to `dooz.types.ts`, `play-timer.service.ts`, `@angular/core`, `app.ts`?**
-  _High betweenness centrality (0.031) - this node is a cross-community bridge._
+- **Why does `PlayTimerService` connect `PlayTimerService` to `play-timer.service.ts`, `play-timer.spec.ts`, `.verifyParentPin`, `@angular/core`, `app.ts`, `dooz.types.ts`?**
+  _High betweenness centrality (0.053) - this node is a cross-community bridge._
 - **Should `GameVariant` be split into smaller, more focused modules?**
   _Cohesion score 0.08562367864693446 - nodes in this community are weakly interconnected._

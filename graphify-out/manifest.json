@@ -13,8 +13,8 @@
     "semantic_hash": ""
   },
   "android/app/capacitor.build.gradle": {
-    "mtime": 1796211511.4476435,
-    "seen": 1796211680.606717,
+    "mtime": 1796213610.743154,
+    "seen": 1796214191.195033,
     "ast_hash": "6810f91dd0198aa0493b0ad4aa11777a",
     "semantic_hash": ""
   },
@@ -37,8 +37,8 @@
     "semantic_hash": "ca5f0fa0ea4c3997363777d8a2b6467b"
   },
   "android/capacitor.settings.gradle": {
-    "mtime": 1796211511.4456387,
-    "seen": 1796211680.606717,
+    "mtime": 1796213610.7421534,
+    "seen": 1796214191.195033,
     "ast_hash": "0f53464d06f66dbd8e57349dd3dcffa0",
     "semantic_hash": ""
   },
@@ -218,15 +218,15 @@
     "semantic_hash": ""
   },
   "src/app/game/dooz-3d-stage.css": {
-    "mtime": 1796212260.84885,
-    "seen": 1796212287.8575819,
-    "ast_hash": "8c645f029a5cec103feb33ba08b94158",
+    "mtime": 1796214158.9605424,
+    "seen": 1796214191.195033,
+    "ast_hash": "f9d1b48031e6af35fa698db09f7fcacb",
     "semantic_hash": ""
   },
   "src/app/game/dooz-3d-stage.ts": {
-    "mtime": 1796212260.1992147,
-    "seen": 1796212287.8575819,
-    "ast_hash": "6793f3a62cea2958429f2d50716e8f3d",
+    "mtime": 1796214157.593372,
+    "seen": 1796214191.195033,
+    "ast_hash": "9167da45e7fc03a0e6c468e721fdb3a7",
     "semantic_hash": ""
   },
   "src/app/game/dooz-board.ts": {
@@ -248,9 +248,9 @@
     "semantic_hash": ""
   },
   "src/app/game/dooz-piece-svg.ts": {
-    "mtime": 1796028726.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "d2ced7e04a12c3b1e8c9218e57c24fb0",
+    "mtime": 1796214159.8734527,
+    "seen": 1796214191.195033,
+    "ast_hash": "a27aa709bbaa49463ae0637241b6bc1b",
     "semantic_hash": ""
   },
   "src/app/game/dooz.types.ts": {

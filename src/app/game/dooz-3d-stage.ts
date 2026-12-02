@@ -189,9 +189,15 @@ const STAGE_ENV_CONFIG: Record<EnvironmentTheme, StageEnvironmentConfig> = {
             <div
               class="board-slab relative w-full min-w-0 flex-1 rounded-2xl"
               [attr.data-material]="boardTheme()"
+              [style.--light-angle]="lightAngle()"
+              [style.--piece-shadow-x]="pieceShadowOffset()"
             >
               <div class="board-contact" aria-hidden="true"></div>
-              <div class="board-edge" aria-hidden="true"></div>
+              @for (depth of slabLayers; track depth) {
+                <div class="board-edge" aria-hidden="true"
+                  [class.inlay]="depth === 4"
+                  [style.transform]="'translateZ(-' + depth + 'px)'"></div>
+              }
               @if (variant() === 'THREE') {
                 <app-dooz-board
                   class="board-surface block w-full"
@@ -316,13 +322,16 @@ export class Dooz3DStage {
 
   // Interactive drag-orbit offsets
   private readonly dragPitchDelta = signal<number>(0);
-  private readonly dragRollDelta = signal<number>(0);
+  private readonly dragYawDelta = signal<number>(0);
+  readonly slabLayers = [12, 10, 8, 6, 4, 2];
+  readonly lightAngle = computed(() => (135 - this.dragYawDelta()) + 'deg');
+  readonly pieceShadowOffset = computed(() => (-this.dragYawDelta() * 0.18) + 'px');
   readonly isDragging = signal<boolean>(false);
 
   private pointerDownX = 0;
   private pointerDownY = 0;
   private startPitch = 0;
-  private startRoll = 0;
+  private startYaw = 0;
   private activePointerId: number | null = null;
 
   constructor() {
@@ -330,7 +339,7 @@ export class Dooz3DStage {
       this.cameraPreset();
       this.environment();
       this.dragPitchDelta.set(0);
-      this.dragRollDelta.set(0);
+      this.dragYawDelta.set(0);
     });
   }
 
@@ -345,7 +354,7 @@ export class Dooz3DStage {
   );
 
   readonly hasCustomOrbit = computed<boolean>(
-    () => Math.abs(this.dragPitchDelta()) > 1 || Math.abs(this.dragRollDelta()) > 1,
+    () => Math.abs(this.dragPitchDelta()) > 1 || Math.abs(this.dragYawDelta()) > 1,
   );
 
   private readonly activePose = computed(() => {
@@ -375,20 +384,20 @@ export class Dooz3DStage {
     }
 
     const pitch = Math.max(0, Math.min(50, basePitch + this.dragPitchDelta()));
-    const roll = Math.max(-28, Math.min(28, baseRoll + this.dragRollDelta()));
+    const yaw = this.dragYawDelta();
 
-    return { pitch, roll, offsetX, offsetY, scale };
+    return { pitch, roll: baseRoll, yaw, offsetX, offsetY, scale };
   });
 
   readonly tabletopTransform = computed<string>(() => {
-    const { pitch, roll, offsetX, offsetY, scale } = this.activePose();
-    return `translate3d(${offsetX}%, ${offsetY}%, 0) scale(${scale}) rotateX(${pitch}deg) rotateZ(${roll}deg)`;
+    const { pitch, roll, yaw, offsetX, offsetY, scale } = this.activePose();
+    return `translate3d(${offsetX}%, ${offsetY}%, 0) scale(${scale}) rotateX(${pitch}deg) rotateY(${yaw}deg) rotateZ(${roll}deg)`;
   });
 
   readonly backdropTransform = computed<string>(() => {
-    const roll = this.dragRollDelta();
+    const yaw = this.dragYawDelta();
     const pitch = this.dragPitchDelta();
-    const tx = (-roll * 0.18).toFixed(2);
+    const tx = (-yaw * 0.10).toFixed(2);
     const ty = (-pitch * 0.15).toFixed(2);
     return `scale(1.10) translate3d(${tx}%, ${ty}%, 0)`;
   });
@@ -412,7 +421,7 @@ export class Dooz3DStage {
     this.pointerDownX = event.clientX;
     this.pointerDownY = event.clientY;
     this.startPitch = this.dragPitchDelta();
-    this.startRoll = this.dragRollDelta();
+    this.startYaw = this.dragYawDelta();
   }
 
   onStagePointerMove(event: PointerEvent): void {
@@ -424,7 +433,7 @@ export class Dooz3DStage {
     }
     if (!this.isDragging()) return;
 
-    this.dragRollDelta.set(Math.max(-10, Math.min(10, this.startRoll + dx * 0.10)));
+    this.dragYawDelta.set(Math.max(-24, Math.min(24, this.startYaw + dx * 0.15)));
     this.dragPitchDelta.set(Math.max(-28, Math.min(18, this.startPitch - dy * 0.14)));
   }
 
@@ -436,6 +445,6 @@ export class Dooz3DStage {
 
   resetOrbit(): void {
     this.dragPitchDelta.set(0);
-    this.dragRollDelta.set(0);
+    this.dragYawDelta.set(0);
   }
 }

@@ -112,6 +112,7 @@ let nextPieceSvgUid = 1;
     <!-- Grounded Directional Cast Shadow (long oblique shadow in 3D mode) -->
     @if (threeD()) {
       <svg:ellipse
+        [style.translate]="'var(--piece-shadow-x, 0px) 0'"
         cx="58"
         cy="61"
         rx="41"

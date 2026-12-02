@@ -158,9 +158,9 @@
     "semantic_hash": ""
   },
   "src/app/app.ts": {
-    "mtime": 1796213373.3964605,
-    "seen": 1796213471.195319,
-    "ast_hash": "0059cdb58453fcfd64cea2ce4244b773",
+    "mtime": 1796213542.2083292,
+    "seen": 1796213566.4690564,
+    "ast_hash": "a87de0aaeaff1f8dbc01daacc9104425",
     "semantic_hash": ""
   },
   "src/app/game/avatar.spec.ts": {
@@ -1181,9 +1181,9 @@
     "semantic_hash": ""
   },
   "android/app/src/main/java/ir/rezamsanitrrga/dooz/DoozAdsPlugin.java": {
-    "mtime": 1796213194.8472462,
-    "seen": 1796213471.195319,
-    "ast_hash": "73c3a684a6961d11d2d2e9f61393e602",
+    "mtime": 1796213541.529318,
+    "seen": 1796213566.4690564,
+    "ast_hash": "d6ff88a16b17e5d39d53e7b7e3c1abbf",
     "semantic_hash": ""
   },
   "src/app/game/adivery-ads.ts": {

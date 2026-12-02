@@ -4,7 +4,7 @@
     repeating-linear-gradient(90deg, rgba(255, 220, 175, 0.025) 0 2px, transparent 2px 46px),
     radial-gradient(ellipse at 42% 32%, #4a3525 0%, #261b13 52%, #110d0a 90%) !important;
 }
-.scene.studio-light {
+.scene.studio.studio-light {
   background:
     repeating-linear-gradient(90deg, rgba(120, 80, 40, 0.03) 0 2px, transparent 2px 46px),
     radial-gradient(ellipse at 42% 32%, #f4ede2 0%, #d4c4ae 52%, #9a856e 100%) !important;
@@ -22,14 +22,14 @@
   --surface-finish: linear-gradient(145deg, rgb(255 248 229 / .13), transparent 45%, rgb(0 0 0 / .11));
   --edge-finish: linear-gradient(rgb(255 255 255 / .18), transparent 30%, rgb(0 0 0 / .46));
 }
-.board-slab[data-material='walnut'] {
+.board-slab:is([data-material='walnut'],[data-material='wood_stone'],[data-material='bamboo_garden']) {
   --surface-finish: linear-gradient(145deg, rgb(246 185 112 / .19), transparent 52%, rgb(0 0 0 / .18)),
     repeating-linear-gradient(4deg, transparent 0 8px, rgb(238 174 95 / .055) 9px, transparent 12px);
 }
-.board-slab[data-material='tile'] {
+.board-slab:is([data-material='tile'],[data-material='turquoise_tile'],[data-material='imperial_palace']) {
   --surface-finish: linear-gradient(145deg, rgb(171 239 229 / .21), transparent 54%, rgb(0 17 26 / .21));
 }
-.board-slab[data-material='glass'] {
+.board-slab:is([data-material='glass'],[data-material='aurora_glass'],[data-material='ice_flame_arena']) {
   --edge-finish: linear-gradient(rgb(255 255 255 / .54), transparent 32%, rgb(4 30 38 / .67));
   --surface-finish: linear-gradient(145deg, rgb(255 255 255 / .29), transparent 36%, rgb(191 239 236 / .09) 75%);
 }
@@ -42,15 +42,24 @@
   background: var(--contact-tint);
 }
 .board-edge {
-  inset: auto 4px 4px;
-  height: 17px;
-  border-radius: 4px 4px 9px 9px;
+  inset: 0 1px;
+  border-radius: 16px;
   background: var(--edge-finish), var(--slab-edge);
-  border-top: 1px solid rgb(255 236 194 / .26);
-  transform-origin: center bottom;
-  transform: rotateX(90deg);
+  box-shadow: inset 1px 0 1px rgb(255 255 255 / .26), inset -2px -2px 3px rgb(0 0 0 / .42);
 }
+.board-edge.inlay { background: linear-gradient(var(--light-angle), #e2c992, #756144 46%, #b39a69); }
 .board-surface { position: relative; }
+.board-surface::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 14px;
+  pointer-events: none;
+  border: 1px solid transparent;
+  border-top-color: rgb(255 246 216 / .45);
+  border-bottom-color: rgb(0 0 0 / .3);
+  background: linear-gradient(var(--light-angle), rgb(255 251 227 / .12), transparent 34%, transparent 76%, rgb(0 0 0 / .07));
+}
 
 @container (max-width: 520px) {
   .scene-tray { display: none; }
