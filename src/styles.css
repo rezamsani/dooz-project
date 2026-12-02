@@ -698,6 +698,113 @@ html,body,.dooz-app{max-width:100%;overflow-x:clip}
   }
 }
 
+.home-play .advanced-settings {
+  padding: 0;
+  overflow: hidden;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 26%, var(--line));
+  border-radius: 18px;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.home-play .advanced-settings:hover,
+.home-play .advanced-settings[open] {
+  border-color: var(--accent);
+}
+
+.home-play .advanced-settings > summary {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  min-height: 62px;
+  padding: 10px 12px;
+  text-align: start;
+  transition: background .15s ease;
+}
+
+.home-play .advanced-settings > summary:hover {
+  background: color-mix(in srgb, var(--soft) 45%, var(--surface));
+}
+
+.rules-summary-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--soft);
+  color: var(--accent);
+}
+
+.rules-summary-icon app-dooz-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+.home-play .advanced-settings[open] > summary .rules-summary-icon app-dooz-icon {
+  transform: none;
+}
+
+.rules-summary-copy {
+  min-width: 0;
+  text-align: start;
+}
+
+.rules-summary-copy strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 850;
+  color: var(--ink);
+  line-height: 1.35;
+  text-align: start;
+}
+
+.rules-summary-copy small {
+  display: block;
+  margin-top: 2px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rules-summary-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.rules-summary-chev {
+  width: 15px;
+  height: 15px;
+  font-size: 15px;
+  color: var(--accent);
+  transition: transform .2s ease;
+}
+
+.home-play .advanced-settings[open] > summary .rules-summary-chev {
+  transform: rotate(180deg);
+}
+
+.home-play .advanced-settings[open] > summary {
+  border-bottom: 1px solid var(--line);
+}
+
+.home-play .advanced-settings .advanced-content {
+  padding: 14px 14px 16px;
+}
+
 .home-shell .environment-grid button > div {
   height: auto;
   aspect-ratio: 2.3;

@@ -72,7 +72,7 @@
   color: var(--accent);
 }
 
-.advanced-settings summary small {
+.advanced-settings summary > small {
   text-align: end;
   font-size: .75rem;
   color: var(--muted);

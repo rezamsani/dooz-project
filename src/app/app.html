@@ -253,8 +253,20 @@
                   <span class="active-bot-change">{{ 'تغییر حریف' | t }}</span>
                 </button>
               }
-                        <details class="advanced-settings">
-              <summary><span>{{ 'قوانین این مسابقه' | t }}</span><small>{{ (isMorrisVariant() ? (allowFlying() ? 'پرواز مجاز' : 'بدون پرواز') : (boardRule() === 'INFINITE' ? 'بی‌نهایت' : 'کلاسیک')) | t }} · {{ turnTimeLimit() ? ('{0} ثانیه برای هر نوبت' | t: [formatNumber(turnTimeLimit())]) : ('بدون محدودیت نوبت' | t) }}</small></summary>
+            <details class="advanced-settings">
+              <summary>
+                <span class="rules-summary-icon" aria-hidden="true">
+                  <app-dooz-icon name="settings" />
+                </span>
+                <span class="rules-summary-copy">
+                  <strong>{{ 'قوانین این مسابقه' | t }}</strong>
+                  <small>{{ (isMorrisVariant() ? (allowFlying() ? 'پرواز مجاز' : 'بدون پرواز') : (boardRule() === 'INFINITE' ? 'بی‌نهایت' : 'کلاسیک')) | t }} · {{ turnTimeLimit() ? ('{0} ثانیه برای هر نوبت' | t: [formatNumber(turnTimeLimit())]) : ('بدون محدودیت نوبت' | t) }}</small>
+                </span>
+                <span class="rules-summary-action" aria-hidden="true">
+                  <span>{{ 'تنظیمات' | t }}</span>
+                  <app-dooz-icon class="rules-summary-chev" name="chevron" />
+                </span>
+              </summary>
               <div class="advanced-content space-y-5">
             <!-- Variant-specific rule toggle -->
             @if (gameVariant() === 'THREE') {
