@@ -315,15 +315,15 @@
     "semantic_hash": ""
   },
   "src/app/game/lan-session.spec.ts": {
-    "mtime": 1796028726.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "e641c70ae0fa0287daa941a4dd7fb4f0",
+    "mtime": 1796194138.1447763,
+    "seen": 1796194175.3876073,
+    "ast_hash": "68e064425df78eaba4a603420b0204f3",
     "semantic_hash": ""
   },
   "src/app/game/lan-session.ts": {
-    "mtime": 1796028726.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "1a545a9cf30ae1fd48390bbd707292d0",
+    "mtime": 1796194153.8648725,
+    "seen": 1796194175.3876073,
+    "ast_hash": "cefdcdb9a5338536c11ac25d35f0a278",
     "semantic_hash": ""
   },
   "src/app/game/learning-engine.spec.ts": {

@@ -1,17 +1,17 @@
-# Graph Report - dooz-project  (2026-11-30)
+# Graph Report - dooz-project  (2026-12-02)
 
 ## Corpus Check
-- 119 files · ~109,925 words
+- 119 files · ~109,830 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 22 file(s) not represented in the graph (top: .xml 12, (none) 4, .properties 2)
 
 ## Summary
-- 1402 nodes · 3484 edges · 84 communities (49 shown, 35 thin omitted)
+- 1402 nodes · 3475 edges · 84 communities (49 shown, 35 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 36 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2b3640e5`
+- Built from commit: `27073625`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -94,18 +94,16 @@
 ## God Nodes (most connected - your core abstractions)
 1. `App` - 115 edges
 2. `@angular/core` - 54 edges
-3. `StoreService` - 43 edges
-4. `PlayTimerService` - 43 edges
+3. `PlayTimerService` - 43 edges
+4. `StoreService` - 43 edges
 5. `Player` - 40 edges
 6. `PlayerStats` - 38 edges
 7. `DeviceStorage` - 34 edges
 8. `OnlineClient` - 34 edges
 9. `GameVariant` - 33 edges
-10. `getOpponent()` - 30 edges
+10. `RoomCoordinator` - 29 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `StoreProgressState` --references--> `GameVariant`  [EXTRACTED]
-  src/app/game/store.service.ts → src/app/game/dooz.types.ts
 - `MorrisSearchPosition` --references--> `MorrisState`  [EXTRACTED]
   src/app/game/morris-engine.ts → src/app/game/morris.types.ts
 - `VariantEvolution` --references--> `GameVariant`  [EXTRACTED]
@@ -114,6 +112,8 @@
   src/app/game/dooz-engine.ts → src/app/game/dooz.types.ts
 - `EconomyConfigShape` --references--> `GameVariant`  [EXTRACTED]
   src/app/game/economy.config.ts → src/app/game/dooz.types.ts
+- `StoreProgressState` --references--> `GameVariant`  [EXTRACTED]
+  src/app/game/store.service.ts → src/app/game/dooz.types.ts
 
 ## Import Cycles
 - None detected.
@@ -205,7 +205,7 @@ Cohesion: 0.20
 Nodes (10): serve, production, proxyConfig, budgets, buildTarget, outputHashing, builder, configurations (+2 more)
 
 ### Community 32 - "morris-engine.ts"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (37): createPreviewMorrisState(), personalityMorris(), reviewMorris(), getOpponent(), ADJACENCY_NINE, ADJACENCY_TWELVE, applyDecision(), applyMorrisMove() (+29 more)
 
 ### Community 34 - "Angular Workspace Root Config"
@@ -324,17 +324,17 @@ Nodes (11): MorrisLesson, CameraPreset, STAGE_ENV_CONFIG, StageEnvironmentConfig
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `App` connect `App` to `app.ts`, `morris-engine.ts`, `.onWindowKeyDown`, `BotId`, `online-client.ts`, `store.service.ts`, `RoundRecord`, `twelve-billing.ts`, `.startGame`, `.resetRoundState`, `StoreItem`, `Angular SSR Config & Routes`?**
-  _High betweenness centrality (0.085) - this node is a cross-community bridge._
+- **Why does `@angular/core` connect `@angular/core` to `app.ts`, `NPM Runtime Dependencies`, `device-storage.ts`, `online-client.ts`, `play-timer.spec.ts`, `store.service.ts`, `play-timer-notifier.ts`, `store.service.ts`, `dooz-3d-stage.ts`, `Avatar System & Gravatar`, `runtime-config.ts`, `twelve-billing.ts`, `dooz-3d-stage.ts`, `item-catalog.ts`, `DoozIconName`, `Angular SSR Config & Routes`?**
+  _High betweenness centrality (0.087) - this node is a cross-community bridge._
 - **What connects `OFFER`, `PURCHASE`, `RESTORE` to the rest of the system?**
   _3 weakly-connected nodes found - possible missing edges._
 - **Should `app.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.12626262626262627 - nodes in this community are weakly interconnected._
-- **Why does `@angular/core` connect `@angular/core` to `app.ts`, `NPM Runtime Dependencies`, `device-storage.ts`, `online-client.ts`, `play-timer.spec.ts`, `store.service.ts`, `play-timer-notifier.ts`, `store.service.ts`, `dooz-3d-stage.ts`, `Avatar System & Gravatar`, `runtime-config.ts`, `twelve-billing.ts`, `dooz-3d-stage.ts`, `item-catalog.ts`, `DoozIconName`, `Angular SSR Config & Routes`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+- **Why does `App` connect `App` to `app.ts`, `morris-engine.ts`, `.onWindowKeyDown`, `BotId`, `online-client.ts`, `store.service.ts`, `RoundRecord`, `twelve-billing.ts`, `.startGame`, `.resetRoundState`, `StoreItem`, `Angular SSR Config & Routes`?**
+  _High betweenness centrality (0.074) - this node is a cross-community bridge._
 - **Should `NPM Runtime Dependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.06533776301218161 - nodes in this community are weakly interconnected._
 - **Why does `PlayTimerService` connect `PlayTimerService` to `app.ts`, `store.service.ts`, `play-timer.spec.ts`, `@angular/core`?**
-  _High betweenness centrality (0.045) - this node is a cross-community bridge._
+  _High betweenness centrality (0.047) - this node is a cross-community bridge._
 - **Should `device-storage.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.05649350649350649 - nodes in this community are weakly interconnected._

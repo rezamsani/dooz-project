@@ -60,8 +60,9 @@ describe('local host and guest', () => {
     const hostEvents: ServerWsMessage[] = [], guestEvents: ServerWsMessage[] = [];
     const onDropped = vi.fn();
     const host = new LanSession(message => hostEvents.push(message), onDropped, first);
-    const guest = new LanSession(message => guestEvents.push(message), () => {}, second);
-    return { host, guest, hostEvents, guestEvents, onDropped, second };
+    const guestDropped = vi.fn();
+    const guest = new LanSession(message => guestEvents.push(message), guestDropped, second);
+    return { host, guest, hostEvents, guestEvents, onDropped, guestDropped, second };
   }
 
   it('joins with a private invite, synchronizes moves and restores a disconnected guest', async () => {
@@ -74,10 +75,10 @@ describe('local host and guest', () => {
     await guest.join(invite, join);
     expect(snapshot(guestEvents).players.O?.name).toBe('مهمان');
     expect(snapshot(guestEvents).status).toBe('PLAYING');
-    guest.send({type:'room:move_three',index:0});
+    await guest.send({type:'room:move_three',index:0});
     expect(snapshot(hostEvents).threeMoveCount).toBe(0);
-    host.send({type:'room:move_three',index:0});
-    guest.send({type:'room:move_three',index:4});
+    await host.send({type:'room:move_three',index:0});
+    await guest.send({type:'room:move_three',index:4});
     expect(snapshot(hostEvents)).toEqual(snapshot(guestEvents));
     expect(snapshot(hostEvents).threeBoard[4]).toBe('O');
 
@@ -90,9 +91,29 @@ describe('local host and guest', () => {
     expect(room.threeMoveCount).toBe(2);
     expect(room.rivalry).toBeUndefined();
 
-    for(const [session,index] of [[host,1],[guest,3],[host,2]] as const) session.send({type:'room:move_three',index});
+    for(const [session,index] of [[host,1],[guest,3],[host,2]] as const) await session.send({type:'room:move_three',index});
     expect(snapshot(guestEvents).winner).toBe('X');
     expect(snapshot(hostEvents).scores.X).toBe(1);
+    await guest.close();
+    await host.close();
+  });
+
+  it('reports a failed guest write once and resumes from the host board on retry', async () => {
+    const { host, guest, hostEvents, guestEvents, guestDropped, second } = pairedSessions();
+    await host.host(setup(), () => {});
+    const { code } = snapshot(hostEvents);
+    const invite = { address: '192.168.43.1', port: 45000, code };
+    const join = { type: 'room:join', code, playerName: 'Guest' } as const;
+    await guest.join(invite, join);
+    await host.send({ type: 'room:move_three', index: 0 });
+    const writes = vi.spyOn(second, 'send').mockRejectedValueOnce(new Error('connection closed'));
+    await Promise.all([guest.send({ type: 'room:move_three', index: 1 }), guest.send({ type: 'room:move_three', index: 2 })]);
+    expect(writes).toHaveBeenCalledTimes(1);
+    expect(guestDropped).toHaveBeenCalledExactlyOnceWith(false);
+    await guest.join(invite, join);
+    expect(snapshot(guestEvents).threeMoveCount).toBe(1);
+    await guest.send({ type: 'room:move_three', index: 4 });
+    expect(snapshot(hostEvents).threeBoard[4]).toBe('O');
     await guest.close();
     await host.close();
   });
@@ -102,10 +123,10 @@ describe('local host and guest', () => {
     await host.host(setup('NINE'), () => {});
     const {code} = snapshot(hostEvents);
     await guest.join({address:'192.168.43.1',port:45000,code},{type:'room:join',code,playerName:'Guest'});
-    host.send({type:'room:morris_place',nodeId:0});
-    guest.send({type:'room:morris_place',nodeId:0});
+    await host.send({type:'room:morris_place',nodeId:0});
+    await guest.send({type:'room:morris_place',nodeId:0});
     expect(snapshot(guestEvents).morrisState?.moveCount).toBe(1);
-    guest.send({type:'room:morris_place',nodeId:1});
+    await guest.send({type:'room:morris_place',nodeId:1});
     expect(snapshot(guestEvents).morrisState?.board.slice(0,2)).toEqual(['X','O']);
     await guest.close();
     await host.close();

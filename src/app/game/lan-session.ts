@@ -103,7 +103,7 @@ export class LanSession {
     this.hostPeer = { send: msg => this.receive(msg) };
     this.coordinator.connect(this.hostPeer);
     endpointReady(endpoint);
-    this.send(command);
+    await this.send(command);
   }
 
   async join(invite: LocalInvite, command: Extract<ClientWsMessage, { type: 'room:join' }>): Promise<void> {
@@ -114,11 +114,14 @@ export class LanSession {
     this.guestId = id;
     this.activeInvite = `${invite.address}:${invite.port}/${invite.code}`;
     const token = this.lastGuestIdentity?.invite === this.activeInvite ? this.lastGuestIdentity.token : undefined;
-    this.send({ type: 'session:hello', token });
-    this.send(command);
+    await this.send({ type: 'session:hello', token });
+    this.ensureCurrent(revision);
+    await this.send(command);
+    this.ensureCurrent(revision);
+    if (this.guestId !== id) throw new Error('Local connection closed');
   }
 
-  send(message: ClientWsMessage): void {
+  async send(message: ClientWsMessage): Promise<void> {
     const text = JSON.stringify(message);
     if (this.coordinator && this.hostPeer) {
       this.coordinator.receive(this.hostPeer, text);
@@ -129,7 +132,13 @@ export class LanSession {
         .then(() => (rev === this.revision && this.guestId === targetId
           ? this.native.send({ id: targetId, message: text })
           : undefined))
-        .catch(() => {});
+        .catch(() => {
+          if (rev === this.revision && this.guestId === targetId) {
+            this.guestId = null;
+            this.disconnected(false);
+          }
+        });
+      await this.sendQueue;
     }
   }
 
@@ -139,6 +148,7 @@ export class LanSession {
     this.hostPeer = null;
     this.guestPeer = null;
     this.guestId = null;
+    this.sendQueue = Promise.resolve();
     const handles = this.handles;
     this.handles = [];
     await Promise.allSettled([...handles.map(handle => handle.remove()), this.native.stop()]);
