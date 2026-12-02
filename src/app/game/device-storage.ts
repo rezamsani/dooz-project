@@ -31,6 +31,7 @@ const GROUP_KEYS: Record<StorageFileGroup, readonly string[]> = {
     'dooz_custom_board_color_v1',
     'dooz_sound_muted',
     'dooz_sound_style_v1',
+    'dooz_music_track_v1',
     'dooz_ai_starter_v1',
     'dooz_play_timer_v1',
     'dooz_skip_hint_warning_v1',

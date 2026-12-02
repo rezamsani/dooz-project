@@ -625,7 +625,8 @@
                   </div>
               <div class="pref-row"><span>{{ 'ظاهر' | t }}</span><button type="button" class="pref-btn" (click)="toggleColorMode()">{{ (playerStats.colorMode() === 'dark' ? 'ظاهر روشن' : 'ظاهر تیره') | t }}</button></div>
               <div class="pref-row"><span>{{ 'صدا' | t }}</span><button type="button" class="pref-btn" (click)="soundFx.toggleMute()" [attr.aria-pressed]="!soundFx.muted()">{{ (soundFx.muted() ? 'صدا خاموش' : 'صدا روشن') | t }}</button></div>
-            <div class="choice-field"><span>{{ 'صدای مهره‌ها' | t }}</span><app-choice-sheet [label]="'صدای مهره‌ها' | t" [options]="soundOptions()" [value]="soundFx.style()" (changed)="updateSoundStyle($event)" /></div>
+              <div class="choice-field"><span>{{ 'صدای مهره‌ها' | t }}</span><app-choice-sheet [label]="'صدای مهره‌ها' | t" [options]="soundOptions()" [value]="soundFx.style()" (changed)="soundFx.setStyle($event)" /></div>
+              <div class="choice-field"><span>{{ 'موسیقی پس‌زمینه' | t }}</span><app-choice-sheet [label]="'موسیقی پس‌زمینه' | t" [options]="musicOptions()" [value]="soundFx.music()" (changed)="soundFx.setMusic($event)" /></div>
               <div class="pref-row"><button type="button" class="pref-btn" (click)="openHelp()">{{ 'راهنمای بازی' | t }}</button><button type="button" class="pref-btn" (click)="openHomeTab('history')">{{ 'تاریخچهٔ دوز' | t }}</button></div>
                   <div class="pref-ver">
                     <button type="button" (click)="onVersionSecretTap()">{{ 'دوز · نسخه ۱.۰' | t }}</button>

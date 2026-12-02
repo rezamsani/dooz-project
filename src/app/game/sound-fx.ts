@@ -1,200 +1,235 @@
 import { isPlatformBrowser } from '@angular/common';
-import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
+import { PIECE_SOUNDS, PieceSound, renderImpact } from './audio-materials';
 import { DeviceStorage } from './device-storage';
+
+const STYLE_KEY = 'dooz_sound_style_v1';
+const MUTE_KEY = 'dooz_sound_muted';
+const MUSIC_KEY = 'dooz_music_track_v1';
+const MUSIC_PATHS = {
+  courtyard: '/audio/courtyard.wav',
+  'night-garden': '/audio/night-garden.wav',
+} as const;
+type MusicTrack = keyof typeof MUSIC_PATHS;
+type Note = readonly [frequency: number, at: number, level: number];
 
 @Injectable({ providedIn: 'root' })
 export class SoundFx {
   private readonly platformId = inject(PLATFORM_ID);
-  private readonly storage=inject(DeviceStorage);
+  private readonly storage = inject(DeviceStorage);
+  private readonly destroyRef = inject(DestroyRef);
   private audioCtx: AudioContext | null = null;
+  private master: GainNode | null = null;
+  private resumePending = false;
+  private appActive = true;
+  private variation = 0;
+  private readonly samples = new Map<string, AudioBuffer>();
+  private readonly tracks = new Map<MusicTrack, Promise<AudioBuffer>>();
+  private musicSource: AudioBufferSourceNode | null = null;
+  private musicGain: GainNode | null = null;
+  private musicRequest = 0;
+  private musicPending = false;
+  private musicOffset = 0;
+  private musicStartedAt = 0;
 
-  readonly muted = signal<boolean>(false);
-  readonly style=signal<'wood'|'soft'|'santur'>('wood');
+  readonly muted = signal(false);
+  readonly style = signal<PieceSound>('wood');
+  readonly music = signal<MusicTrack | 'off'>('off');
 
   constructor() {
-    if (isPlatformBrowser(this.platformId)) {
-      try {
-        const stored = this.storage.getItem('dooz_sound_muted');
-        const style=this.storage.getItem('dooz_sound_style_v1');
-        if(style==='soft'||style==='santur')this.style.set(style);
-        if (stored === 'true') {
-          this.muted.set(true);
-        }
-      } catch {
-        // Ignore storage restrictions
-      }
-    }
+    if (!isPlatformBrowser(this.platformId)) return;
+    this.muted.set(this.storage.getItem(MUTE_KEY) === 'true');
+    const style = this.storage.getItem(STYLE_KEY);
+    if (style && Object.hasOwn(PIECE_SOUNDS, style)) this.style.set(style as PieceSound);
+    const music = this.storage.getItem(MUSIC_KEY);
+    if (music && Object.hasOwn(MUSIC_PATHS, music)) this.music.set(music as MusicTrack);
+    this.destroyRef.onDestroy(() => {
+      this.stopMusic();
+      if (this.audioCtx) void this.audioCtx.close().catch(() => undefined);
+    });
   }
 
   toggleMute(): void {
     const next = !this.muted();
     this.muted.set(next);
-    if (isPlatformBrowser(this.platformId)) {
-      try {
-        this.storage.setItem('dooz_sound_muted', String(next));
-      } catch {
-        // Ignore storage restrictions
-      }
+    this.storage.setItem(MUTE_KEY, String(next));
+    this.updateMasterGain();
+    if (next) this.stopMusic();
+    else this.playClick();
+  }
+
+  setStyle(value: string): void {
+    if (!Object.hasOwn(PIECE_SOUNDS, value)) return;
+    this.style.set(value as PieceSound);
+    this.storage.setItem(STYLE_KEY, value);
+    this.playMoveX();
+  }
+
+  setMusic(value: string): void {
+    if (value !== 'off' && !Object.hasOwn(MUSIC_PATHS, value)) return;
+    if (this.music() !== value) {
+      this.stopMusic();
+      this.musicOffset = 0;
+      this.music.set(value as MusicTrack | 'off');
+      this.storage.setItem(MUSIC_KEY, value);
     }
-    if (!next) {
-      this.playClick();
-    }
+    this.unlockMusic();
+  }
+
+  unlockMusic(): void {
+    if (this.music() !== 'off') this.getContext();
+  }
+
+  setAppActive(active: boolean): void {
+    this.appActive = active;
+    this.updateMasterGain();
+    if (!active || document.hidden) this.stopMusic();
+    else if (this.audioCtx) this.unlockMusic();
+  }
+
+  private isAudible(): boolean {
+    return this.appActive && !this.muted() && !document.hidden;
+  }
+
+  private updateMasterGain(): void {
+    if (!this.master || !this.audioCtx) return;
+    this.master.gain.setTargetAtTime(this.isAudible() ? .85 : 0, this.audioCtx.currentTime, .02);
   }
 
   private getContext(): AudioContext | null {
-    if (!isPlatformBrowser(this.platformId) || this.muted()) {
-      return null;
-    }
+    if (!isPlatformBrowser(this.platformId) || !this.isAudible()) return null;
     if (!this.audioCtx) {
-      const AudioContextCtor =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (AudioContextCtor) {
-        this.audioCtx = new AudioContextCtor();
-      }
+      const Context = window.AudioContext
+        || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Context) return null;
+      const context = new Context();
+      const master = context.createGain();
+      const compressor = context.createDynamicsCompressor();
+      master.gain.value = .85;
+      compressor.threshold.value = -12;
+      compressor.ratio.value = 6;
+      compressor.attack.value = .003;
+      compressor.release.value = .14;
+      master.connect(compressor).connect(context.destination);
+      this.audioCtx = context;
+      this.master = master;
     }
-    if (this.audioCtx && this.audioCtx.state === 'suspended') {
-      void this.audioCtx.resume();
+    if (this.audioCtx.state === 'running') {
+      this.startMusic(this.audioCtx);
+    } else if (this.audioCtx.state !== 'closed' && !this.resumePending) {
+      this.resumePending = true;
+      const context = this.audioCtx;
+      void context.resume().then(() => this.startMusic(context))
+        .catch(() => undefined).finally(() => { this.resumePending = false; });
     }
     return this.audioCtx;
   }
 
-  private playTone(
-    freq: number,
-    durationSec: number,
-    type: OscillatorType,
-    volume: number,
-    delaySec = 0,
-    endFreq?: number,
-  ): void {
-    const ctx = this.getContext();
-    if (!ctx) return;
-
-    const now = ctx.currentTime + delaySec;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
-    if (endFreq !== undefined) {
-      osc.frequency.exponentialRampToValueAtTime(endFreq, now + durationSec);
+  private startMusic(context: AudioContext): void {
+    const track = this.music();
+    if (track === 'off' || this.musicPending || this.musicSource || !this.isAudible() || context.state !== 'running') return;
+    this.musicPending = true;
+    const request = ++this.musicRequest;
+    let loading = this.tracks.get(track);
+    if (!loading) {
+      loading = fetch(MUSIC_PATHS[track]).then(response => {
+        if (!response.ok) throw new Error('Music could not be loaded');
+        return response.arrayBuffer();
+      }).then(data => context.decodeAudioData(data));
+      this.tracks.set(track, loading);
     }
-
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(volume, now + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + durationSec + 0.02);
+    void loading.then(buffer => {
+      if (request !== this.musicRequest || !this.isAudible() || context.state !== 'running') return;
+      const source = context.createBufferSource();
+      const gain = context.createGain();
+      const at = context.currentTime;
+      source.buffer = buffer;
+      source.loop = true;
+      gain.gain.setValueAtTime(0, at);
+      gain.gain.linearRampToValueAtTime(.14, at + .45);
+      source.connect(gain).connect(this.master!);
+      source.start(at, this.musicOffset % buffer.duration);
+      this.musicSource = source;
+      this.musicGain = gain;
+      this.musicStartedAt = at;
+    }).catch(() => {
+      this.tracks.delete(track);
+    }).finally(() => {
+      if (request === this.musicRequest) this.musicPending = false;
+    });
   }
 
-  /**
-   * Synthesizes a short physical wood-on-wood / stone tabletop clack sound.
-   */
-  private playTabletopKnock(resonanceHz: number, volume: number): void {
-    const ctx = this.getContext();
-    if (!ctx) return;
+  private stopMusic(): void {
+    this.musicRequest++;
+    this.musicPending = false;
+    const source = this.musicSource;
+    const context = this.audioCtx;
+    if (!source || !context) return;
+    const at = context.currentTime;
+    this.musicOffset += Math.max(0, at - this.musicStartedAt);
+    const gain = this.musicGain;
+    gain?.gain.setTargetAtTime(0, at, .02);
+    source.onended = () => { source.disconnect(); gain?.disconnect(); };
+    source.stop(at + .09);
+    this.musicSource = null;
+    this.musicGain = null;
+  }
 
-    const now = ctx.currentTime;
-
-    // 1. Short crisp percussive impact burst (filtered noise)
-    const bufferSize = Math.floor(ctx.sampleRate * 0.032);
-    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.22));
+  private strike(style: PieceSound, rate: number, volume: number, delay = 0, variation = 1): void {
+    const context = this.getContext();
+    if (!context || !this.master) return;
+    const key = style + ':' + variation;
+    let sample = this.samples.get(key);
+    if (!sample) {
+      sample = renderImpact(context, style, variation);
+      this.samples.set(key, sample);
     }
-
-    const noise = ctx.createBufferSource();
-    noise.buffer = noiseBuffer;
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(resonanceHz * 2.2, now);
-    filter.Q.setValueAtTime(2.6, now);
-
-    const noiseGain = ctx.createGain();
-    noiseGain.gain.setValueAtTime(volume * 0.85, now);
-    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
-
-    noise.connect(filter);
-    filter.connect(noiseGain);
-    noiseGain.connect(ctx.destination);
-    noise.start(now);
-
-    // 2. Warm hollow wooden board body resonance
-    this.playTone(resonanceHz, 0.065, 'triangle', volume, 0, resonanceHz * 0.62);
+    const source = context.createBufferSource();
+    const gain = context.createGain();
+    const at = context.currentTime + delay;
+    source.buffer = sample;
+    source.playbackRate.value = rate;
+    gain.gain.value = volume;
+    source.connect(gain).connect(this.master);
+    source.onended = () => { source.disconnect(); gain.disconnect(); };
+    source.start(at);
   }
 
-  playMoveX(): void {
-    if(this.style()==='soft'){this.playTone(450,.04,'sine',.055);return;}
-    if(this.style()==='santur'){this.playTone(587.33,.16,'triangle',.1);this.playTone(1174.66,.09,'sine',.025);return;}
-    this.playTabletopKnock(420, 0.2);
+  private playMove(rate: number): void {
+    const variation = this.variation++ % 3;
+    this.strike(this.style(), rate, .32 + .035 * variation, 0, variation);
   }
 
-  playMoveO(): void {
-    if(this.style()==='soft'){this.playTone(340,.04,'sine',.055);return;}
-    if(this.style()==='santur'){this.playTone(440,.16,'triangle',.1);this.playTone(880,.09,'sine',.025);return;}
-    this.playTabletopKnock(310, 0.2);
+  private motif(notes: readonly Note[], material: PieceSound = 'santur'): void {
+    for (const [frequency, delay, level] of notes) this.strike(material, frequency / 220, level, delay);
   }
+
+  playMoveX(): void { this.playMove(1.05); }
+  playMoveO(): void { this.playMove(.88); }
 
   playMill(): void {
-    this.playTabletopKnock(480, 0.16);
-    this.playTone(587.33, 0.14, 'triangle', 0.14, 0.03);
-    this.playTone(880, 0.22, 'triangle', 0.15, 0.11);
+    this.strike(this.style(), 1.04, .31);
+    this.motif([[330, .045, .18], [440, .13, .2]]);
   }
 
   playCapture(): void {
-    this.playTabletopKnock(250, 0.22);
-    this.playTone(290, 0.11, 'triangle', 0.09, 0.04, 175);
+    this.strike(this.style(), .78, .35, 0, 0);
+    this.strike('soft', .8, .14, .025);
   }
 
-  playWin(): void {
-    this.playTone(523.25, 0.16, 'triangle', 0.15, 0);
-    this.playTone(659.25, 0.16, 'triangle', 0.15, 0.09);
-    this.playTone(783.99, 0.34, 'triangle', 0.17, 0.18);
-  }
-
-  playDraw(): void {
-    this.playTone(330, 0.13, 'sine', 0.12, 0);
-    this.playTone(277.18, 0.22, 'sine', 0.12, 0.12);
-  }
-
-  playUndo(): void {
-    this.playTone(390, 0.08, 'sine', 0.1, 0, 290);
-  }
-
-  playClick(): void {
-    this.playTone(520, 0.045, 'sine', 0.07);
-  }
-
-  playTick(): void {
-    this.playTone(720, 0.03, 'sine', 0.055);
-  }
-
-  playTimerChime(): void {
-    this.playTone(587.33, 0.11, 'sine', 0.08, 0);
-    this.playTone(880, 0.16, 'sine', 0.08, 0.09);
-  }
-
-  playHint(): void {
-    this.playTone(620, 0.08, 'sine', 0.09, 0, 780);
-  }
+  playWin(): void { this.motif([[330, 0, .22], [392, .115, .23], [440, .24, .26], [660, .38, .20]]); }
+  playDraw(): void { this.motif([[330, 0, .17], [294, .115, .15]]); }
+  playUndo(): void { this.strike('wood', .76, .13); this.strike('soft', .7, .09, .052); }
+  playClick(): void { this.strike('bone', 1.12, .10); }
+  playTick(): void { this.strike('bone', 1.48, .14); }
+  playTimerChime(): void { this.motif([[440, 0, .22], [587, .18, .24], [440, .38, .18]]); }
+  playHint(): void { this.motif([[392, 0, .15], [523, .074, .16]]); }
 
   playCoinReward(): void {
-    this.playTone(880, 0.09, 'triangle', 0.14, 0);
-    this.playTone(1174.66, 0.11, 'triangle', 0.15, 0.07);
-    this.playTone(1567.98, 0.22, 'sine', 0.14, 0.14);
+    this.strike('metal', 1.53, .16);
+    this.strike('metal', 1.78, .12, .073);
+    this.strike('metal', 2.03, .10, .135);
   }
 
-  playUnlock(): void {
-    this.playTone(587.33, 0.1, 'triangle', 0.13, 0);
-    this.playTone(783.99, 0.12, 'triangle', 0.14, 0.07);
-    this.playTone(1046.5, 0.26, 'triangle', 0.16, 0.15);
-  }
-
-  setStyle(style:'wood'|'soft'|'santur'):void{this.style.set(style);this.storage.setItem('dooz_sound_style_v1',style);this.playMoveX();}
+  playUnlock(): void { this.motif([[294, 0, .17], [392, .105, .21], [523, .235, .24]]); }
 }

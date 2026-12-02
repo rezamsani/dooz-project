@@ -2,6 +2,12 @@ import { AVATAR_PACK_100 } from './game/avatar-pack-100';
 
 // Persian source messages with English and Arabic translations. {0}, {1}, … are positional values.
 export const MESSAGES: Readonly<Record<string, readonly [string, string]>> = {
+  "سفال لعاب‌دار": ["Glazed ceramic", "خزف مزجّج"],
+  "فلز چکش‌خورده": ["Hammered metal", "معدن مطروق"],
+  "استخوان و عاج": ["Bone and ivory", "عظم وعاج"],
+  "موسیقی پس‌زمینه": ["Background music", "موسيقى الخلفية"],
+  "حیاط فیروزه‌ای": ["Turquoise courtyard", "الفناء الفيروزي"],
+  "باغ شب": ["Night garden", "حديقة الليل"],
   ...Object.fromEntries(AVATAR_PACK_100.map(({ name, englishName }) => [name, [englishName, name] as const])),
   "حماسه و شاهنامه": ["Epic and Shahnameh", "الملاحم والشاهنامه"],
   "انتخاب حریف حماسی": ["Choose an epic rival", "اختر خصمًا ملحميًا"],

@@ -75,6 +75,7 @@ import { PieceTray } from './game/piece-tray';
 import { PlayerStats } from './game/player-stats';
 import { TwelveBilling } from './game/twelve-billing';
 import { SoundFx } from './game/sound-fx';
+import { PIECE_SOUNDS } from './game/audio-materials';
 import { App as NativeApp } from '@capacitor/app';
 import { RuntimeConfig } from './runtime-config';
 import { PlayerProfile } from './game/player-profile';
@@ -167,10 +168,13 @@ export class App {
     {value: 'en', label: 'English', short: 'EN', lang: 'en'},
     {value: 'ar', label: 'العربية', short: 'AR', lang: 'ar'},
   ];
-  readonly soundOptions = computed<readonly ChoiceOption[]>(() => [
-    {value: 'wood', label: this.i18n.text('چوبی')},
-    {value: 'soft', label: this.i18n.text('آرام')},
-    {value: 'santur', label: this.i18n.text('طنین سنتور')},
+  readonly soundOptions = computed<readonly ChoiceOption[]>(() =>
+    Object.entries(PIECE_SOUNDS).map(([value, name]) => ({ value, label: this.i18n.text(name) })),
+  );
+  readonly musicOptions = computed<readonly ChoiceOption[]>(() => [
+    { value: 'off', label: this.i18n.text('خاموش') },
+    { value: 'courtyard', label: this.i18n.text('حیاط فیروزه‌ای') },
+    { value: 'night-garden', label: this.i18n.text('باغ شب') },
   ]);
   readonly roomOptions = computed<readonly ChoiceOption[]>(() => [
     {value: '0', label: this.i18n.text('بازی آزاد با دوست')},
@@ -816,6 +820,7 @@ export class App {
         NativeApp.addListener('appStateChange', ({ isActive }) => {
           this.zone.run(() => {
             this.playTimer.handleAppStateChange(isActive);
+            this.soundFx.setAppActive(isActive);
             if (isActive && this.isLanMode()) {
               void this.onlineClient.refreshLocalStatus();
             }
@@ -903,16 +908,28 @@ export class App {
         this.joinCodeControl.setValue(invitedCode.trim().toUpperCase());
       }
       const onVis = () => {
+        this.soundFx.setAppActive(!document.hidden);
         this.zone.run(() => this.playTimer.handleAppStateChange(!document.hidden));
       };
       const onPageHide = () => {
+        this.soundFx.setAppActive(false);
         this.zone.run(() => this.playTimer.handleAppStateChange(false));
       };
+      const onPageShow = () => this.soundFx.setAppActive(!document.hidden);
+      const unlockMusic = () => this.soundFx.unlockMusic();
       document.addEventListener('visibilitychange', onVis);
       window.addEventListener('pagehide', onPageHide);
+      window.addEventListener('pageshow', onPageShow);
+      this.zone.runOutsideAngular(() => {
+        document.addEventListener('pointerup', unlockMusic, { capture: true });
+        document.addEventListener('keydown', unlockMusic, { capture: true });
+      });
       this.destroyRef.onDestroy(() => {
         document.removeEventListener('visibilitychange', onVis);
         window.removeEventListener('pagehide', onPageHide);
+        window.removeEventListener('pageshow', onPageShow);
+        document.removeEventListener('pointerup', unlockMusic, true);
+        document.removeEventListener('keydown', unlockMusic, true);
       });
     }
 
@@ -1061,10 +1078,6 @@ export class App {
         this.playerStats.setBoardTheme(preset.recommendedBoard);
       }
     }
-  }
-
-  updateSoundStyle(value: string): void {
-    if (value === 'wood' || value === 'soft' || value === 'santur') this.soundFx.setStyle(value);
   }
 
   setPieceStyle(style: PieceStyle): void {
@@ -2295,13 +2308,18 @@ export class App {
       if (room.status === 'PLAYING' && room.morrisState.moveCount > prevMorris.moveCount) {
         if (room.morrisState.action === 'REMOVE') {
           this.soundFx.playMill();
-        } else {
+        } else if (room.morrisState.currentTurn === 'O') {
           this.soundFx.playMoveX();
+        } else {
+          this.soundFx.playMoveO();
         }
+      } else if (room.status === 'PLAYING' && prevMorris.action === 'REMOVE' && room.morrisState.action !== 'REMOVE') {
+        this.soundFx.playCapture();
       }
     } else if (room.variant === 'THREE') {
       if (room.status === 'PLAYING' && room.threeMoveCount > this.moveCount()) {
-        this.soundFx.playMoveX();
+        if (room.threeTurn === 'O') this.soundFx.playMoveX();
+        else this.soundFx.playMoveO();
       }
       this.board.set([...room.threeBoard]);
       this.xQueue.set([...room.threeXQueue]);

@@ -207,9 +207,9 @@
     "semantic_hash": ""
   },
   "src/app/app.ts": {
-    "mtime": 1796197894.6806264,
-    "seen": 1796198005.4127738,
-    "ast_hash": "c42f89c7247302d40b05353f6616150b",
+    "mtime": 1796198443.4705694,
+    "seen": 1796198522.3162105,
+    "ast_hash": "a1fb69cf3168a9a7225d6a03c1333d1c",
     "semantic_hash": ""
   },
   "src/app/game/avatar.spec.ts": {
@@ -261,9 +261,9 @@
     "semantic_hash": ""
   },
   "src/app/game/device-storage.ts": {
-    "mtime": 1796196168.1567488,
-    "seen": 1796196215.244112,
-    "ast_hash": "1ec73a672895ad61989db79518bdd3f4",
+    "mtime": 1796198445.3065314,
+    "seen": 1796198522.3162105,
+    "ast_hash": "9738374aa7500c3b063748e1d4ab3bb1",
     "semantic_hash": ""
   },
   "src/app/game/dooz-3d-stage.css": {
@@ -453,9 +453,9 @@
     "semantic_hash": ""
   },
   "src/app/game/sound-fx.ts": {
-    "mtime": 1796028726.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "c47fcdea6bb89d597294d962a596badc",
+    "mtime": 1796198499.3690484,
+    "seen": 1796198522.3162105,
+    "ast_hash": "535a34fe171d6af9d283fecf6b60d7e8",
     "semantic_hash": ""
   },
   "src/app/game/twelve-billing.spec.ts": {
@@ -477,9 +477,9 @@
     "semantic_hash": ""
   },
   "src/app/messages.ts": {
-    "mtime": 1796197988.666401,
-    "seen": 1796198005.4127738,
-    "ast_hash": "f0c531d7c9db4b4a0c08870a92429dcb",
+    "mtime": 1796198511.619987,
+    "seen": 1796198522.3162105,
+    "ast_hash": "391022b8ac021408ed6bf6d82d7caeef",
     "semantic_hash": ""
   },
   "src/app/runtime-config.spec.ts": {
@@ -672,9 +672,9 @@
     "semantic_hash": ""
   },
   "src/app/app.html": {
-    "mtime": 1796197795.3070939,
-    "seen": 1796198005.4127738,
-    "ast_hash": "b775aeba7d2025ee75fceaa912248b86",
+    "mtime": 1796198444.5388174,
+    "seen": 1796198522.3162105,
+    "ast_hash": "5690a0c951cda4c4f4d779402344bb58",
     "semantic_hash": ""
   },
   "src/index.html": {
@@ -1155,6 +1155,30 @@
     "mtime": 1796197978.2723248,
     "seen": 1796198005.4127738,
     "ast_hash": "385c1de866e58f7cd3d667929af896b1",
+    "semantic_hash": ""
+  },
+  "scripts/render-game-music.mjs": {
+    "mtime": 1796198315.0348234,
+    "seen": 1796198522.3162105,
+    "ast_hash": "ff6fe93d87f0e7bff607d3ad88380d2d",
+    "semantic_hash": ""
+  },
+  "src/app/game/audio-materials.ts": {
+    "mtime": 1796198345.039075,
+    "seen": 1796198522.3162105,
+    "ast_hash": "ec205f4b62c22ecde7fbb75ace1f15e7",
+    "semantic_hash": ""
+  },
+  "public/audio/courtyard.wav": {
+    "mtime": 1796198316.22308,
+    "seen": 1796198522.3162105,
+    "ast_hash": "3d8809dacc63232ae9628b9e672ba991",
+    "semantic_hash": ""
+  },
+  "public/audio/night-garden.wav": {
+    "mtime": 1796198316.526286,
+    "seen": 1796198522.3162105,
+    "ast_hash": "f32d816aeaa770ecd5acebd4b0874e15",
     "semantic_hash": ""
   }
 }
