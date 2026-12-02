@@ -4,9 +4,9 @@
     @let coinChange = assistCoinChange();
     <p id="assist-dialog-description">
       @if (coinChange.reduction > 0) {
-        {{ 'اگر این دست را ببری، پاداش برد از {0} به {1} سکه می‌رسد. این یعنی {2} سکه کمتر.' | t: [formatNumber(coinChange.before), formatNumber(coinChange.after), formatNumber(coinChange.reduction)] }}
+        {{ 'با تأیید، {0} سکه از پاداش برد کم می‌شود. پاداش برد از {1} به {2} سکه می‌رسد.' | t: [formatNumber(coinChange.reduction), formatNumber(coinChange.before), formatNumber(coinChange.after)] }}
       } @else {
-        {{ 'این بار ۰ سکه کم می‌شود. پاداش این برد {0} سکه می‌ماند.' | t: [formatNumber(coinChange.before)] }}
+        {{ '{0} سکه از پاداش برد کم می‌شود. پاداش برد همان {1} سکه می‌ماند.' | t: [formatNumber(coinChange.reduction), formatNumber(coinChange.before)] }}
       }
     </p>
     <label class="assist-opt-out">

@@ -39,6 +39,9 @@ describe('App', () => {
     app.requestSmartHint();
     expect(dialog.open).toBe(true);
     expect(app.assistCoinChange()).toEqual({ before: 6, after: 4, reduction: 2 });
+    fixture.detectChanges();
+    expect(dialog.querySelector('#assist-dialog-description')?.textContent?.trim())
+      .toBe('با تأیید، ۲ سکه از پاداش برد کم می‌شود. پاداش برد از ۶ به ۴ سکه می‌رسد.');
     expect(app.threeHintIndex()).toBeNull();
     app.skipAssistWarning.setValue(true);
     dialog.querySelector<HTMLButtonElement>('.assist-cancel')!.click();
