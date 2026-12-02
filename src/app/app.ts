@@ -196,6 +196,7 @@ export class App {
   readonly twelveBilling = inject(TwelveBilling);
   readonly playTimer = inject(PlayTimerService);
   readonly ads = inject(AdiveryAds);
+  readonly startupComplete = signal(!isPlatformBrowser(this.platformId) || !document.getElementById('startup-screen'));
   readonly roundAdFeedback = signal<string | null>(null);
   readonly playTimerModalOpen = signal<boolean>(false);
   readonly badgeCatalog = BADGES;
@@ -849,7 +850,7 @@ export class App {
     if (this.runtimeConfig.isNative && isPlatformBrowser(this.platformId)) {
       this.registerNativeListener(
         NativeApp.addListener('backButton', () => {
-          this.zone.run(() => this.onNativeBack());
+          if (this.startupComplete()) this.zone.run(() => this.onNativeBack());
         }),
       );
       this.registerNativeListener(
@@ -884,7 +885,7 @@ export class App {
 
     effect(() => {
       if (!this.ads.hasBanner()) return;
-      const visible = this.gameState() === 'TITLE_MENU' && this.homeTab() === 'play' &&
+      const visible = this.startupComplete() && this.gameState() === 'TITLE_MENU' && this.homeTab() === 'play' &&
         !this.canGoBack() && !this.drawerOpen() && !this.botSheetOpen() && !this.showHelp() &&
         !this.playTimerModalOpen() && !this.playTimer.summaryOpen() &&
         !this.storeService.qaPromptOpen() && !this.storeService.qaSheetOpen();

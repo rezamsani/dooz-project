@@ -22,6 +22,18 @@
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=7" />
   </head>
   <body class="bg-[#eef1f5] text-slate-900 antialiased transition-colors duration-300 dark:bg-[#0e1621] dark:text-slate-100">
-    <app-root></app-root>
+    <section id="startup-screen" class="startup-screen" dir="rtl" aria-labelledby="startup-title">
+      <div class="startup-card">
+        <div class="startup-copy">
+          <h1 id="startup-title">نوبت یه فکر تازه‌ست</h1>
+          <div class="startup-progress" role="progressbar" aria-labelledby="startup-status">
+            <span></span>
+          </div>
+          <p id="startup-status" role="status">داریم بازی رو آماده می‌کنیم…</p>
+        </div>
+        <img src="/assets/dooz-table.jpg" alt="" class="startup-art" fetchpriority="high" />
+      </div>
+    </section>
+    <app-root inert></app-root>
   </body>
 </html>

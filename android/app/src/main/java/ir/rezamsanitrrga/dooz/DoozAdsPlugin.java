@@ -23,11 +23,17 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 @CapacitorPlugin(name = "DoozAds")
 public class DoozAdsPlugin extends Plugin {
+    private static final String APP_OPEN_ID = BuildConfig.ADIVERY_APP_OPEN_ID;
     private static final String REWARDED_ID = BuildConfig.ADIVERY_REWARDED_ID;
     private static final String BANNER_ID = BuildConfig.ADIVERY_BANNER_ID;
     private static boolean configured;
     private final Handler main = new Handler(Looper.getMainLooper());
+    private final Runnable startupTimeout = this::finishStartup;
     private final Runnable rewardTimeout = () -> resolveReward("unavailable");
+    private boolean startupListening;
+    private boolean startupAttempted;
+    private boolean startupShowing;
+    private PluginCall startupCall;
     private boolean listening;
     private boolean rewardShowing;
     private PluginCall rewardCall;
@@ -38,11 +44,13 @@ public class DoozAdsPlugin extends Plugin {
 
     @Override
     public void load() {
-        if (BuildConfig.ADIVERY_APP_ID.isEmpty() || (REWARDED_ID.isEmpty() && BANNER_ID.isEmpty())) return;
+        if (BuildConfig.ADIVERY_APP_ID.isEmpty() ||
+            (APP_OPEN_ID.isEmpty() && REWARDED_ID.isEmpty() && BANNER_ID.isEmpty())) return;
         if (!configured) {
             Adivery.configure(getActivity().getApplication(), BuildConfig.ADIVERY_APP_ID);
             configured = true;
         }
+        if (!APP_OPEN_ID.isEmpty()) prepareStartupPlacement();
         if (REWARDED_ID.isEmpty()) return;
         Adivery.addPlacementListener(REWARDED_ID, new AdiveryListener() {
             @Override
@@ -57,6 +65,65 @@ public class DoozAdsPlugin extends Plugin {
         });
         listening = true;
         Adivery.prepareRewardedAd(getActivity(), REWARDED_ID);
+    }
+
+    private void prepareStartupPlacement() {
+        Adivery.addPlacementListener(APP_OPEN_ID, new AdiveryListener() {
+            @Override
+            public void onAppOpenAdLoaded(@NonNull String placementId) {
+                if (APP_OPEN_ID.equals(placementId)) main.post(DoozAdsPlugin.this::showStartupIfReady);
+            }
+
+            @Override
+            public void onAppOpenAdClosed(@NonNull String placementId) {
+                if (APP_OPEN_ID.equals(placementId)) main.post(DoozAdsPlugin.this::finishStartup);
+            }
+        });
+        startupListening = true;
+        try {
+            Adivery.prepareAppOpenAd(getActivity(), APP_OPEN_ID);
+        } catch (RuntimeException error) {
+            Adivery.removePlacementListener(APP_OPEN_ID);
+            startupListening = false;
+        }
+    }
+
+    @PluginMethod
+    public void showStartup(PluginCall call) {
+        main.post(() -> {
+            if (!startupListening || startupAttempted || getActivity().isFinishing()) {
+                call.resolve();
+                return;
+            }
+            startupAttempted = true;
+            startupCall = call;
+            main.postDelayed(startupTimeout, 2_500);
+            showStartupIfReady();
+        });
+    }
+
+    private void showStartupIfReady() {
+        if (startupCall == null || startupShowing || !Adivery.isLoaded(APP_OPEN_ID)) return;
+        if (getActivity().isFinishing() || getActivity().isDestroyed()) {
+            finishStartup();
+            return;
+        }
+        startupShowing = true;
+        main.removeCallbacks(startupTimeout);
+        main.postDelayed(startupTimeout, 120_000);
+        try {
+            Adivery.showAppOpenAd(getActivity(), APP_OPEN_ID);
+        } catch (RuntimeException error) {
+            finishStartup();
+        }
+    }
+
+    private void finishStartup() {
+        main.removeCallbacks(startupTimeout);
+        startupShowing = false;
+        PluginCall call = startupCall;
+        startupCall = null;
+        if (call != null) call.resolve();
     }
 
     @PluginMethod
@@ -189,6 +256,9 @@ public class DoozAdsPlugin extends Plugin {
     @Override
     protected void handleOnDestroy() {
         main.removeCallbacksAndMessages(null);
+        if (startupListening) Adivery.removePlacementListener(APP_OPEN_ID);
+        startupListening = false;
+        finishStartup();
         if (listening) Adivery.removePlacementListener(REWARDED_ID);
         listening = false;
         resolveReward("unavailable");
