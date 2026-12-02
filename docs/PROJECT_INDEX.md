@@ -75,7 +75,7 @@
 - `online.serverUrl` / `online.mobileServerUrl` / `online.publicWebUrl`
 - `server.port` / `server.dataDirectory` (پیش‌فرض `.data`)
 - `development.webPort` (3000) / `development.onlinePort` (4201)
-- `android.billing.productId` (پیش‌فرض `dooz_twelve_unlock`) + کلیدهای عمومی `myket`/`bazaar`
+- `android.billing.productId` (پیش‌فرض `dooz_twelve_unlock`) + کلید عمومی `bazaar`
 
 Override های محیطی: `PORT`, `DOOZ_DATA_DIR`, `DOOZ_ONLINE_PORT`, `DOOZ_ONLINE_URL`, `DOOZ_PUBLIC_WEB_URL`.
 
@@ -217,16 +217,16 @@ dooz_online_session_v1      dooz_sound_muted            dooz_sound_style_v1
 | `.../LanTransportPlugin.java` | سوکت TCP محلی، heartbeat، host/join/send/drop/stop |
 | `.../LanFrames.java` | فریم‌بندی length-prefixed UTF-8 (حداکثر ۱۲۸KB) |
 | `.../LanAddresses.java` | تشخیص IP خصوصی، اولویت Wi-Fi، تطبیق subnet |
-| `app/src/store/java/.../DoozBillingPlugin.java` | خرید مایکت/بازار + تأیید امضای RSA |
+| `app/src/store/java/.../DoozBillingPlugin.java` | خرید بازار (AIDL) + تأیید امضای RSA |
 | `app/src/standalone/java/.../DoozBillingPlugin.java` | نسخهٔ بدون فروشگاه (همیشه unowned) |
-| `app/build.gradle` | flavors: `standalone`, `myket`, `bazaar`؛ خواندن billing از `appsettings.json` |
+| `app/build.gradle` | flavors: `standalone`, `bazaar`؛ خواندن billing از `appsettings.json` |
 | `app/src/main/AndroidManifest.xml` | مجوزها/پیکربندی |
 | `capacitor.config.ts` (ریشه) | شناسه و webDir |
 
 ساخت فروشگاهی:
 ```powershell
 cd android
-.\gradlew.bat :app:assembleMyketRelease :app:assembleBazaarRelease
+.\gradlew.bat :app:assembleBazaarRelease
 .\gradlew.bat :app:assembleStandaloneDebug
 ```
 
@@ -305,7 +305,7 @@ cd android
 ```
 a8a5de3 fix(lan): make Wi-Fi multiplayer work without internet
 1511174 add config
-a15e788 feat(billing): add Myket and Bazaar purchases for 12-piece Dooz
+a15e788 feat(billing): add store purchases for 12-piece Dooz (updated later to Bazaar-only)
 eb66b9d feat(game): expand the bot roster and improve opponent selection
 83086b3 feat(game): replace Elo ratings with coin-based progression
 ```

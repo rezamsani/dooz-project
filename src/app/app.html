@@ -223,7 +223,7 @@
                   <h3 class="flex items-center gap-2 text-sm font-bold"><app-dooz-icon name="lock" />{{ 'باز کردن دوز ۱۲ تایی' | t }}</h3>
                   <p class="my-2 text-sm">{{ 'یک‌بار بخر و دوز ۱۲ تایی را آفلاین و آنلاین بازی کن.' | t }}</p>
                   @if (twelveBilling.storefrontRequired()) {
-                    <p class="mt-2 text-sm">{{ 'برای خرید و بازی، نسخهٔ Android دوز را از مایکت یا بازار نصب کن.' | t }}</p>
+                    <p class="mt-2 text-sm">{{ 'برای خرید و بازی، نسخهٔ Android دوز را از بازار نصب کن.' | t }}</p>
                   } @else if (twelveBilling.status()?.configured) {
                     <div class="mt-3 flex flex-wrap gap-2">
                       <button type="button" class="min-h-11 rounded-xl bg-amber-400 px-3 py-2 text-sm font-bold text-slate-950 disabled:opacity-60" [disabled]="!!twelveBilling.busy()" (click)="twelveBilling.purchase()">

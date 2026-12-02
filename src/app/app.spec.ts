@@ -224,7 +224,7 @@ describe('App', () => {
     fixture.detectChanges();
     expect(app.gameState()).toBe('TITLE_MENU');
     expect(fixture.nativeElement.querySelector('.launch-button').disabled).toBe(true);
-    expect(fixture.nativeElement.textContent).toContain('از مایکت یا بازار نصب کن.');
+    expect(fixture.nativeElement.textContent).toContain('از بازار نصب کن.');
     app.setGameVariant('NINE');
     app.startGame();
     expect(app.gameState()).toBe('PLAYING');

@@ -16,7 +16,7 @@ test('serves only public settings and allows Android to use its own server URL',
   const settings = {
     online: { serverUrl: 'http://web.example', mobileServerUrl: 'https://mobile.example', publicWebUrl: 'https://invite.example' },
     server: { dataDirectory: 'private-data' },
-    android: { billing: { myket: { publicKey: 'sample-key' }, bazaar: { apiToken: 'sample-token' } } },
+    android: { billing: { bazaar: { apiToken: 'sample-token' } } },
   };
   writeFileSync(settingsFile, '\uFEFF' + JSON.stringify(settings));
   const server = fork(fileURLToPath(new URL('../out-tsc/online-server/dev-online-server.js', import.meta.url)), [], {

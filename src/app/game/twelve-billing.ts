@@ -3,7 +3,7 @@ import { Injectable, InjectionToken, PLATFORM_ID, computed, inject, signal } fro
 import { Capacitor, registerPlugin } from '@capacitor/core';
 
 export interface TwelveStoreStatus {
-  store: 'standalone' | 'myket' | 'bazaar';
+  store: 'standalone' | 'bazaar';
   configured: boolean;
   owned: boolean;
   price?: string;
@@ -33,7 +33,7 @@ export class TwelveBilling {
   readonly price = signal<string | null>(null);
   readonly qaOverride = signal<boolean>(false);
   readonly canPlay = computed(() => this.qaOverride() || (!!this.native && !!this.status()?.owned));
-  readonly storeName = computed(() => this.status()?.store === 'myket' ? 'مایکت' : this.status()?.store === 'bazaar' ? 'بازار' : 'فروشگاه');
+  readonly storeName = computed(() => this.status()?.store === 'bazaar' ? 'بازار' : 'فروشگاه');
   readonly ready = this.native ? this.loadStatus(this.native) : Promise.resolve();
 
   readonly storefrontRequired = computed(() => !this.qaOverride() && (!this.native || this.status()?.store === 'standalone'));

@@ -9,7 +9,7 @@ const native = {
 };
 
 describe('12-piece store billing', () => {
-  const locked = { store: 'myket', configured: true, owned: false } as const;
+  const locked = { store: 'bazaar', configured: true, owned: false } as const;
   const owned = { ...locked, owned: true };
 
   beforeEach(() => {

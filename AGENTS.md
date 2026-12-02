@@ -31,7 +31,7 @@ This repository includes a local **Graphify** AST knowledge graph at [`graphify-
 
 ## 2. Scope & Noise-Filter Rules
 
-- **Active codebase**: `src/` (Angular SPA + SSR/Express + WS server), `scripts/` (dev/mobile/test runners), `android/app/src/` (Capacitor Java plugins for TCP LAN & Myket/Bazaar billing), root config files.
+- **Active codebase**: `src/` (Angular SPA + SSR/Express + WS server), `scripts/` (dev/mobile/test runners), `android/app/src/` (Capacitor Java plugins for TCP LAN & Bazaar billing), root config files.
 - **Do NOT scan or edit unless explicitly asked**:
   - `flutter/` — secondary/legacy Flutter copy; excluded in `.graphifyignore`.
   - Generated/runtime directories: `node_modules/`, `dist/`, `out-tsc/`, `.angular/`, `.data/`, `android/app/build/`, `android/.gradle/`, `graphify-out/cache/`.
@@ -57,7 +57,7 @@ flowchart LR
   subgraph Android["Android Native (Capacitor 8)"]
     MAIN["MainActivity.java"]
     LANT["LanTransportPlugin.java<br/>(TCP + LanFrames + LanAddresses)"]
-    BILLP["DoozBillingPlugin.java<br/>(store: myket/bazaar | standalone)"]
+    BILLP["DoozBillingPlugin.java<br/>(store: bazaar | standalone)"]
     MAIN --> LANT & BILLP
   end
 
@@ -248,14 +248,14 @@ sequenceDiagram
 | Post-game Coach Review | `coach-review.ts` | `learning-engine.ts` (`reviewThree`), `morris-engine.ts` (`reviewMorris`) | `learning-engine.spec.ts` |
 | Persistent settings / stats / coins | `device-storage.ts`, `player-stats.ts`, `player-score.ts` | Register new keys in `KEYS` in `device-storage.ts` | `device-storage.spec.ts`, `player-score.spec.ts` |
 | Translations (`fa` / `en` / `ar`) & RTL | `src/app/i18n.ts`, `src/app/messages.ts` | Keys in templates are literal Persian strings (`{{ 'متن' \| t }}`) | `app.spec.ts` |
-| Android LAN / Myket & Bazaar Billing | `android/app/src/.../ir/rezamsanitrrga/dooz/*.java`, `android/app/build.gradle` | `lan-session.ts`, `twelve-billing.ts`, `appsettings.json` | `npm run android:sync` + Gradle |
+| Android LAN / Bazaar Billing | `android/app/src/.../ir/rezamsanitrrga/dooz/*.java`, `android/app/build.gradle` | `lan-session.ts`, `twelve-billing.ts`, `appsettings.json` | `npm run android:sync` + Gradle |
 | Ports, URLs, SSR, source ZIP export | `src/project-settings.cjs`, `src/server.ts`, `src/server-zip.ts` | `appsettings.example.json`, `proxy.conf.cjs`, `runtime-config.ts` | `runtime-config.spec.ts` |
 
 ---
 
 ## 8. Critical Invariants & Gotchas
 
-1. **`TwelveBilling.canPlay` gating (`twelve-billing.ts`)**: `TWELVE` requires `NATIVE_TWELVE_BILLING` on Android with an RSA-verified purchase (`myket`/`bazaar` Gradle flavors). Web and `standalone` Android builds keep `TWELVE` locked.
+1. **`TwelveBilling.canPlay` gating (`twelve-billing.ts`)**: `TWELVE` requires `NATIVE_TWELVE_BILLING` on Android with an RSA-verified purchase (`bazaar` Gradle flavor). Web and `standalone` Android builds keep `TWELVE` locked.
 2. **Source ZIP allowlist (`server-zip.ts`)**: `/api/download-project` only archives files explicitly listed in `ALLOWED_ROOT_FILES` and `ALLOWED_DIRS` (`src`, `public`, `scripts`).
 3. **Dual compilation boundary for Online Server**: `tsconfig.online.json` compiles `src/server*.ts`, `src/dev-online-server.ts`, and `src/app/game/room-coordinator.ts` to `out-tsc/online-server/`. Changes to those files require restarting `serve:online` / `npm start`.
 4. **`appsettings.json` is gitignored**: Copy `appsettings.example.json` for local overrides. Env overrides: `PORT`, `DOOZ_DATA_DIR`, `DOOZ_ONLINE_PORT`, `DOOZ_ONLINE_URL`, `DOOZ_PUBLIC_WEB_URL`.
@@ -277,5 +277,5 @@ sequenceDiagram
 | Lint | `npm run lint` | `ng lint` (`eslint.config.js`) |
 | Production web build | `npm run build` | Angular SSR + browser bundle |
 | Mobile build + Android sync | `npm run android:sync` | Runs `scripts/build-mobile.mjs` (writes `runtime-config.json`) + `cap sync android` |
-| Android store APKs | `.\gradlew.bat :app:assembleMyketRelease :app:assembleBazaarRelease` | Run inside `android/` (debug standalone: `:app:assembleStandaloneDebug`) |
+| Android store APK | `.\gradlew.bat :app:assembleBazaarRelease` | Run inside `android/` (debug standalone: `:app:assembleStandaloneDebug`) |
 | Graphify incremental update | `graphify update .` | Re-indexes changed code files locally via tree-sitter (no LLM needed) |
