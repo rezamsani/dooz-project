@@ -21,6 +21,26 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
+  it('shows the online availability announcement and keeps the friend menu open', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    app.openHomeTab('friends');
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const dialog = root.querySelector<HTMLDialogElement>('.online-info-dialog')!;
+    Object.assign(dialog, {
+      showModal: () => { dialog.open = true; },
+      close: () => { dialog.open = false; },
+    });
+    root.querySelector<HTMLButtonElement>('.flow-options button[aria-haspopup="dialog"]')!.click();
+    expect(dialog.open).toBe(true);
+    expect(dialog.textContent).toContain('در بخش نظرات بازی به ما بگو');
+    expect(app.homeTab()).toBe('friends');
+    app.onNativeBack();
+    expect(dialog.open).toBe(false);
+    expect(app.homeTab()).toBe('friends');
+  });
+
   it('saves a timed match and requires parent authorization before play can resume', () => {
     let monoMs = 0;
     TestBed.overrideProvider(TIMER_CLOCK, { useValue: {

@@ -39,6 +39,7 @@ export const MESSAGES: Readonly<Record<string, readonly [string, string]>> = {
   "با دوست": ["With a friend", "مع صديق"],
   "دو گوشی با وای‌فای": ["Two phones over Wi-Fi", "هاتفان عبر واي فاي"],
   "آنلاین با اینترنت": ["Online over the internet", "عبر الإنترنت"],
+  "بازی آنلاین با اینترنت هنوز فعال نیست. اگر دوست داری این حالت به دوز اضافه شود، در بخش نظرات بازی به ما بگو. برای فعال‌سازی آن، میزان استقبال بازیکنان را در نظر می‌گیریم.": ["Online play is not available yet. If you’d like to see it in Dooz, let us know in the game’s reviews. Player interest will help us decide whether to enable it.", "اللعب عبر الإنترنت غير متاح بعد. إذا كنت ترغب في إضافته إلى دوز، أخبرنا في تقييمات اللعبة. سنأخذ اهتمام اللاعبين في الحسبان عند اتخاذ قرار تفعيله."],
   "ساخت اتاق": ["Create a room", "إنشاء غرفة"],
   "پیوستن به اتاق": ["Join a room", "الانضمام إلى غرفة"],
   "پیوستن با کد اتاق": ["Join with a room code", "الانضمام برمز الغرفة"],

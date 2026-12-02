@@ -327,16 +327,16 @@ Nodes (3): nextMessage(), output, tracks
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `App` connect `App` to `app.ts`, `parseLanInvite`, `play-timer.service.ts`, `online-client.ts`, `store.service.ts`, `PlayerStats`, `RoundRecord`, `.onWindowKeyDown`, `.startGame`, `.resetRoundState`, `StoreItem`, `dooz.types.ts`, `.onNativeBack`, `Angular SSR Config & Routes`?**
-  _High betweenness centrality (0.096) - this node is a cross-community bridge._
+  _High betweenness centrality (0.100) - this node is a cross-community bridge._
 - **What connects `OFFER`, `RESTORE`, `PURCHASE` to the rest of the system?**
   _3 weakly-connected nodes found - possible missing edges._
 - **Should `app.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.052378156194950086 - nodes in this community are weakly interconnected._
 - **Why does `@angular/core` connect `@angular/core` to `dooz-history-panel.ts`, `app.ts`, `NPM Runtime Dependencies`, `play-timer.service.ts`, `device-storage.ts`, `store.service.ts`, `NPM DevDependencies & Tooling`, `item-catalog.ts`, `ItemCatalog`, `avatar.ts`, `twelve-billing.ts`, `app.config.ts`, `SoundFx WebAudio Synthesizer`, `StoreItem`, `player-stats.ts`, `Angular SSR Config & Routes`, `dooz.types.ts`?**
-  _High betweenness centrality (0.095) - this node is a cross-community bridge._
+  _High betweenness centrality (0.080) - this node is a cross-community bridge._
 - **Should `NPM Runtime Dependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.058823529411764705 - nodes in this community are weakly interconnected._
-- **Why does `SoundFx` connect `SoundFx WebAudio Synthesizer` to `app.ts`, `@angular/core`, `StoreItem`, `play-timer.service.ts`?**
-  _High betweenness centrality (0.064) - this node is a cross-community bridge._
+- **Why does `PlayerStats` connect `PlayerStats` to `app.ts`, `device-storage.ts`, `store.service.ts`, `@angular/core`, `StoreItem`, `player-stats.ts`, `dooz.types.ts`?**
+  _High betweenness centrality (0.039) - this node is a cross-community bridge._
 - **Should `device-storage.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.1341991341991342 - nodes in this community are weakly interconnected._

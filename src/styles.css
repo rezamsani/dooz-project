@@ -228,16 +228,19 @@ html,body,.dooz-app{max-width:100%;overflow-x:clip}
   background: rgb(0 0 0 / 56%);
 }
 
-.assist-dialog {
+.assist-dialog,
+.online-info-dialog {
   padding: 20px;
 }
 
-.assist-dialog h2 {
+.assist-dialog h2,
+.online-info-dialog h2 {
   font-size: 1.125rem;
   font-weight: 800;
 }
 
-.assist-dialog p {
+.assist-dialog p,
+.online-info-dialog p {
   margin-block: 8px 12px;
   line-height: 1.7;
 }

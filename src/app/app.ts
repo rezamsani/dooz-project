@@ -969,7 +969,7 @@ export class App {
       return;
     }
     if (isPlatformBrowser(this.platformId)) {
-      const openSheet = document.querySelector<HTMLDialogElement>('.choice-panel[open]');
+      const openSheet = document.querySelector<HTMLDialogElement>('.choice-panel[open], .online-info-dialog[open]');
       if (openSheet) { openSheet.close(); return; }
     }
     if (this.botSheetOpen()) this.closeBotPicker();
@@ -2239,7 +2239,7 @@ export class App {
   onWindowKeyDown(event: KeyboardEvent): void {
     if (!isPlatformBrowser(this.platformId)) return;
     if (this.pendingAssist()) return;
-    if (document.querySelector('.choice-panel[open]')) return;
+    if (document.querySelector('.choice-panel[open], .online-info-dialog[open]')) return;
 
     if (event.key === 'Escape') {
       if (this.gameState() !== 'TITLE_MENU' || this.canGoBack() || this.showHelp()

@@ -18,6 +18,13 @@
       <button type="button" class="assist-confirm" (click)="confirmAssist()">{{ (pendingAssist() === 'undo' ? 'حرکت را برگردان' : 'راهنمایی را نشان بده') | t }}</button>
     </div>
   </dialog>
+  <dialog #onlineAvailabilityDialog class="game-dialog online-info-dialog" aria-labelledby="online-info-title" aria-describedby="online-info-description">
+    <h2 id="online-info-title">{{ 'آنلاین با اینترنت' | t }}</h2>
+    <p id="online-info-description">{{ 'بازی آنلاین با اینترنت هنوز فعال نیست. اگر دوست داری این حالت به دوز اضافه شود، در بخش نظرات بازی به ما بگو. برای فعال‌سازی آن، میزان استقبال بازیکنان را در نظر می‌گیریم.' | t }}</p>
+    <div class="assist-dialog-actions">
+      <button type="button" class="assist-confirm" autofocus (click)="onlineAvailabilityDialog.close()">{{ 'متوجه شدم' | t }}</button>
+    </div>
+  </dialog>
   <!-- Atmospheric Environment Backdrop Layer -->
   @if (gameState() !== 'TITLE_MENU' && !is3DView() && playerStats.activeEnvironmentOption(); as activeEnv) {
     <div
@@ -183,7 +190,7 @@
             <div class="mode-options flow-options">
               <button type="button" (click)="openMatchSetup('LOCAL_2P')"><app-dooz-icon name="friends" /><strong>{{ 'روی یک گوشی' | t }}</strong></button>
               <button type="button" (click)="openMatchSetup('LAN')"><app-dooz-icon name="wifi" /><strong>{{ 'دو گوشی با وای‌فای' | t }}</strong><small>{{ (onlineClient.localSupported ? 'بدون اینترنت' : 'این حالت در برنامهٔ Android در دسترس است.') | t }}</small></button>
-              <button type="button" (click)="openMatchSetup('ONLINE')"><app-dooz-icon name="online" /><strong>{{ 'آنلاین با اینترنت' | t }}</strong></button>
+              <button type="button" aria-haspopup="dialog" (click)="soundFx.playClick(); onlineAvailabilityDialog.showModal()"><app-dooz-icon name="online" /><strong>{{ 'آنلاین با اینترنت' | t }}</strong></button>
             </div>
           </section>
         } @else if (homeTab() === 'connection') {
