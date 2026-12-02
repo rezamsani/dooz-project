@@ -663,49 +663,55 @@
                     <details open class="appearance-panel lg:col-span-5">
           <summary><span>{{ 'شخصی‌سازی صفحه و مهره‌ها' | t }}</span><app-dooz-icon name="chevron" aria-hidden="true" /></summary>
           <div class="appearance-content space-y-5">
-          <!-- Interactive Live Board Preview -->
-          <div class="mx-auto max-w-[230px]">
-            @if (gameVariant() === 'THREE') {
-              <app-dooz-board
-                [board]="previewBoard"
-                [currentTurn]="'X'"
-                [winResult]="previewWin"
-                [theme]="playerStats.boardTheme()"
-                [pieceStyle]="playerStats.pieceStyle()"
-                [colorMode]="playerStats.colorMode()"
-                [customXColor]="playerStats.customXColor()"
-                [customOColor]="playerStats.customOColor()"
-                [customBoardColor]="playerStats.customBoardColor()"
-                [disabled]="true"
-                [showCellNumbers]="false"
-              />
-            } @else if (gameVariant() === 'NINE') {
-              @defer (when homeTab() === 'appearance') {
-                <app-morris-board
-                  [state]="previewMorrisNine"
-                  [theme]="playerStats.boardTheme()"
-                  [pieceStyle]="playerStats.pieceStyle()"
-                  [colorMode]="playerStats.colorMode()"
-                  [customXColor]="playerStats.customXColor()"
-                  [customOColor]="playerStats.customOColor()"
-                  [customBoardColor]="playerStats.customBoardColor()"
-                  [disabled]="true"
-                />
-              }
-            } @else {
-              @defer (when homeTab() === 'appearance') {
-                <app-morris-board
-                  [state]="previewMorrisTwelve"
-                  [theme]="playerStats.boardTheme()"
-                  [pieceStyle]="playerStats.pieceStyle()"
-                  [colorMode]="playerStats.colorMode()"
-                  [customXColor]="playerStats.customXColor()"
-                  [customOColor]="playerStats.customOColor()"
-                  [customBoardColor]="playerStats.customBoardColor()"
-                  [disabled]="true"
-                />
-              }
+          @let previewEnvironment = playerStats.activeEnvironmentOption();
+          <div class="appearance-scene relative isolate grid place-items-center overflow-hidden rounded-2xl p-3"
+            [style.background]="previewEnvironment.fallbackGradient">
+            @if (previewEnvironment.imagePath; as image) {
+              <img [src]="image" alt="" class="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover" />
             }
+            <div class="w-full max-w-[230px]">
+              @if (gameVariant() === 'THREE') {
+                <app-dooz-board
+                  [board]="previewBoard"
+                  [currentTurn]="'X'"
+                  [winResult]="previewWin"
+                  [theme]="activeBoardTheme()"
+                  [pieceStyle]="activePieceStyle()"
+                  [colorMode]="playerStats.colorMode()"
+                  [customXColor]="playerStats.customXColor()"
+                  [customOColor]="playerStats.customOColor()"
+                  [customBoardColor]="playerStats.customBoardColor()"
+                  [disabled]="true"
+                  [showCellNumbers]="false"
+                />
+              } @else if (gameVariant() === 'NINE') {
+                @defer (when homeTab() === 'appearance') {
+                  <app-morris-board
+                    [state]="previewMorrisNine"
+                    [theme]="activeBoardTheme()"
+                    [pieceStyle]="activePieceStyle()"
+                    [colorMode]="playerStats.colorMode()"
+                    [customXColor]="playerStats.customXColor()"
+                    [customOColor]="playerStats.customOColor()"
+                    [customBoardColor]="playerStats.customBoardColor()"
+                    [disabled]="true"
+                  />
+                }
+              } @else {
+                @defer (when homeTab() === 'appearance') {
+                  <app-morris-board
+                    [state]="previewMorrisTwelve"
+                    [theme]="activeBoardTheme()"
+                    [pieceStyle]="activePieceStyle()"
+                    [colorMode]="playerStats.colorMode()"
+                    [customXColor]="playerStats.customXColor()"
+                    [customOColor]="playerStats.customOColor()"
+                    [customBoardColor]="playerStats.customBoardColor()"
+                    [disabled]="true"
+                  />
+                }
+              }
+            </div>
           </div>
 
           <!-- Visual Theme Studio with 4 Zero-Scroll Sub-Tabs -->

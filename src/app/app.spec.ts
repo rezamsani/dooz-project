@@ -352,6 +352,29 @@ describe('App', () => {
     expect(app.gameState()).toBe('TITLE_MENU');
   });
 
+  it('updates the appearance preview when switching between pictured and gradient environments', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    app.openHomeTab('appearance');
+    fixture.detectChanges();
+
+    const root: HTMLElement = fixture.nativeElement;
+    const preview = root.querySelector<HTMLElement>('.appearance-scene')!;
+    root.querySelector('.environment-grid img[src="/environments/carpet.svg"]')!
+      .closest('button')!.click();
+    fixture.detectChanges();
+
+    expect(preview.querySelector('img')?.getAttribute('src')).toBe('/environments/carpet.svg');
+    expect(app.activeBoardTheme()).toBe('navy');
+
+    root.querySelector<HTMLButtonElement>('.environment-grid button[aria-label*="کنار آبشار"]')!.click();
+    fixture.detectChanges();
+
+    expect(app.playerStats.environment()).toBe('waterfall');
+    expect(preview.querySelector('img')).toBeNull();
+    expect(preview.style.background).toContain('#a8d8d8');
+  });
+
   it('opens the history of Dooz panel from help and returns on back', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;

@@ -152,9 +152,9 @@
     "semantic_hash": ""
   },
   "src/app/app.spec.ts": {
-    "mtime": 1796214876.7969174,
-    "seen": 1796214946.1311133,
-    "ast_hash": "2aca3078386c83e0e65312e88fbf621a",
+    "mtime": 1796215092.437126,
+    "seen": 1796215110.5968716,
+    "ast_hash": "cc5417e37b9cd78da2d8625c09f1e32c",
     "semantic_hash": ""
   },
   "src/app/app.ts": {
@@ -623,9 +623,9 @@
     "semantic_hash": ""
   },
   "src/app/app.html": {
-    "mtime": 1796214870.1541555,
-    "seen": 1796214946.1311133,
-    "ast_hash": "840f55c9ebfaa22ddc818a32df5609c6",
+    "mtime": 1796215094.4538097,
+    "seen": 1796215110.5968716,
+    "ast_hash": "a9a367049e3aeadb2652852219e1eca9",
     "semantic_hash": ""
   },
   "src/index.html": {
