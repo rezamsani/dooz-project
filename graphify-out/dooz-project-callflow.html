@@ -60,7 +60,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
 <div class="container">
 
 <h1>dooz-project — Complete Call Flow &amp; Architecture Documentation</h1>
-<p class="subtitle">Generated from graphify knowledge graph: 1402 nodes, 3484 edges, 84 communities. Commit: 2b3640e</p>
+<p class="subtitle">Generated from graphify knowledge graph: 1402 nodes, 3475 edges, 84 communities. Commit: 2707362</p>
 
 <div class="nav">
     <a href="#overview">Architecture Overview</a>
@@ -98,7 +98,7 @@ flowchart LR
     class APP_APPTS_CLEARROUNDHISTORY_3B96CC29 module;
     APP_GAME_DOOZTYPESTS_5509437E("App Game Dooztypests<br/><small>45 nodes</small>")
     class APP_GAME_DOOZTYPESTS_5509437E module;
-    APP_GAME_MORRIS_672913EA("App Game Morris<br/><small>43 nodes</small>")
+    APP_GAME_MORRIS_672913EA("App Game Morris<br/><small>44 nodes</small>")
     class APP_GAME_MORRIS_672913EA module;
     APP_GAME_PLAY_B8EAE726("App Game Play<br/><small>43 nodes</small>")
     class APP_GAME_PLAY_B8EAE726 module;
@@ -116,14 +116,14 @@ flowchart LR
     class APP_GAME_LAN_21BDEB35 module;
     APP_GAME_ONLINE_34F38BB0("App Game Online<br/><small>25 nodes</small>")
     class APP_GAME_ONLINE_34F38BB0 module;
-    OTHER_D0941E68("Other<br/><small>398 nodes</small>")
+    OTHER_D0941E68("Other<br/><small>397 nodes</small>")
     class OTHER_D0941E68 module;
     APP_GAME_DOOZTYPESTS_5509437E -->|imports x54| OTHER_D0941E68
     BUILD_GRAPH_321CBB04 -->|imports x48| OTHER_D0941E68
     APP_GAME_PLAYER_9B0C5FBB -->|imports x47| OTHER_D0941E68
     OTHER_D0941E68 -->|references x47| APP_GAME_DOOZTYPESTS_5509437E
     APP_GAME_PLAYER_9B0C5FBB -->|imports x46| BUILD_GRAPH_321CBB04
-    APP_APPTS_CLEARROUNDHISTORY_3B96CC29 -->|method x45| OTHER_D0941E68
+    APP_APPTS_CLEARROUNDHISTORY_3B96CC29 -->|method x44| OTHER_D0941E68
     OTHER_D0941E68 -->|imports x41| BUILD_GRAPH_321CBB04
     APP_GAME_DOOZTYPESTS_5509437E -->|imports x31| BUILD_GRAPH_321CBB04
     OUTPUTS_DOCS_ED82387C -->|imports x25| BUILD_GRAPH_321CBB04
@@ -146,7 +146,7 @@ flowchart LR
     <h4>Architecture Layers</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>Layer</th><th>Nodes</th><th>Communities</th></tr>
-      <tr><td>Extraction Pipeline</td><td>168</td><td><code>6, 9, 71, 14, 13, 16, 22, 45, 77</code></td></tr><tr><td>Graph Build</td><td>353</td><td><code>4, 55, 3, 7, 18, 29, 23, 24, 26, 19, 27, 48, 31, 34, 35, 36, 37, 43, 46, 51, 61, 62, 63</code></td></tr><tr><td>Outputs &amp; Docs</td><td>76</td><td><code>15, 57</code></td></tr><tr><td>App Appts Clearroundhistory</td><td>55</td><td><code>8</code></td></tr><tr><td>App Game Dooztypests</td><td>45</td><td><code>0</code></td></tr><tr><td>App Game Morris</td><td>43</td><td><code>32</code></td></tr><tr><td>App Game Play</td><td>43</td><td><code>58</code></td></tr><tr><td>App Game Enginets</td><td>41</td><td><code>5</code></td></tr><tr><td>App Game Player</td><td>37</td><td><code>10</code></td></tr><tr><td>App Game Storeservicets</td><td>33</td><td><code>54</code></td></tr><tr><td>App Game Room</td><td>31</td><td><code>11</code></td></tr><tr><td>App Game Reward</td><td>27</td><td><code>40</code></td></tr><tr><td>App Game Lan</td><td>27</td><td><code>69</code></td></tr><tr><td>App Game Online</td><td>25</td><td><code>1</code></td></tr><tr><td>Other</td><td>398</td><td><code>78, 21, 28, 20, 39, 12, 59, 25, 38, 17, 47, 60, 66, 33, 30, 74, 2, 70, 42, 52, 53, 56, 68, 73, 44, 72, 75, 76, 79, 49, 67, 80, 50, 81, 41, 82, 83, 64, 65</code></td></tr>
+      <tr><td>Extraction Pipeline</td><td>168</td><td><code>6, 9, 71, 14, 13, 16, 22, 45, 77</code></td></tr><tr><td>Graph Build</td><td>353</td><td><code>4, 55, 3, 7, 18, 29, 23, 24, 26, 19, 27, 48, 31, 34, 35, 36, 37, 43, 46, 51, 61, 62, 63</code></td></tr><tr><td>Outputs &amp; Docs</td><td>76</td><td><code>15, 57</code></td></tr><tr><td>App Appts Clearroundhistory</td><td>55</td><td><code>8</code></td></tr><tr><td>App Game Dooztypests</td><td>45</td><td><code>0</code></td></tr><tr><td>App Game Morris</td><td>44</td><td><code>32</code></td></tr><tr><td>App Game Play</td><td>43</td><td><code>58</code></td></tr><tr><td>App Game Enginets</td><td>41</td><td><code>5</code></td></tr><tr><td>App Game Player</td><td>37</td><td><code>10</code></td></tr><tr><td>App Game Storeservicets</td><td>33</td><td><code>54</code></td></tr><tr><td>App Game Room</td><td>31</td><td><code>11</code></td></tr><tr><td>App Game Reward</td><td>27</td><td><code>40</code></td></tr><tr><td>App Game Lan</td><td>27</td><td><code>69</code></td></tr><tr><td>App Game Online</td><td>25</td><td><code>1</code></td></tr><tr><td>Other</td><td>397</td><td><code>78, 21, 28, 20, 39, 12, 59, 25, 38, 17, 47, 60, 66, 33, 30, 74, 70, 2, 42, 52, 53, 56, 68, 73, 44, 72, 75, 76, 79, 49, 67, 80, 50, 81, 41, 82, 83, 64, 65</code></td></tr>
     </table>
   </div>
   <div class="card">
@@ -158,12 +158,12 @@ flowchart LR
   <div class="card">
     <h4>Graph Report Highlights</h4>
     <ul>
-      <li>1402 nodes · 3484 edges · 84 communities (49 shown, 35 thin omitted)</li>
+      <li>1402 nodes · 3475 edges · 84 communities (49 shown, 35 thin omitted)</li>
       <li>Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 36 edges (avg confidence: 0.85)</li>
       <li>Token cost: 0 input · 0 output</li>
       <li>1. `App` - 115 edges</li>
       <li>2. `@angular/core` - 54 edges</li>
-      <li>3. `StoreService` - 43 edges</li>
+      <li>3. `PlayTimerService` - 43 edges</li>
     </ul>
   </div>
 </div>
@@ -1929,34 +1929,34 @@ flowchart LR
 
 <!-- ====== 7. App Game Morris ====== -->
 <h2 id="app-game-morris">7. App Game Morris</h2>
-<p>App Game Morris groups implementation around app, game, morris, enginets, mostly in app/game/morris-engine.ts, src/app/app.ts, app/game/bot-personalities.ts. This section covers 43 nodes and 103 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>App Game Morris groups implementation around app, game, morris, enginets, mostly in app/game/morris-engine.ts, src/app/app.ts, app/game/bot-personalities.ts. This section covers 44 nodes and 99 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: App Game Morris (43 nodes, 103 edges)
+    %% Section: App Game Morris (44 nodes, 99 edges)
     subgraph app_game_morris_app_game_morris_engine_ts_c969129c["app/game/morris-engine.ts"]
         src_app_game_morris_engine_applymorrismove_463a5422("applyMorrisMove()<br/><small>app/game/morris-engine.ts</small>")
-        src_app_game_morris_engine_choosemorrisaidecisio_cb4406b2("chooseMorrisAiDecision()<br/><small>app/game/morris-engine.ts</small>")
+        src_app_game_morris_engine_searchmorris_30e5227c("searchMorris()<br/><small>app/game/morris-engine.ts</small>")
         src_app_game_morris_engine_applymorrisplace_0583606b("applyMorrisPlace()<br/><small>app/game/morris-engine.ts</small>")
         src_app_game_morris_engine_applymorrisremove_ff80cdef("applyMorrisRemove()<br/><small>app/game/morris-engine.ts</small>")
         src_app_game_morris_engine_getvaliddestinationsf_f305817e("getValidDestinationsForNode()<br/><small>app/game/morris-engine.ts</small>")
+        src_app_game_morris_engine_choosemorrisaidecisio_cb4406b2("chooseMorrisAiDecision()<br/><small>app/game/morris-engine.ts</small>")
         src_app_game_morris_engine_createinitialmorrisst_6caa947c("createInitialMorrisState()<br/><small>app/game/morris-engine.ts</small>")
-        src_app_game_morris_engine_generatelegaldecision_392a6a95("generateLegalDecisions()<br/><small>app/game/morris-engine.ts</small>")
         src_app_game_morris_engine_applydecision_e3e7ba5a("applyDecision()<br/><small>app/game/morris-engine.ts</small>")
-        src_app_game_morris_engine_getmorrismills_d757d088("getMorrisMills()<br/><small>app/game/morris-engine.ts</small>")
         src_app_game_morris_engine_evaluatemorrisboard_89b33178("evaluateMorrisBoard()<br/><small>app/game/morris-engine.ts</small>")
+        src_app_game_morris_engine_findformedmillat_4dc0ede8("findFormedMillAt()<br/><small>app/game/morris-engine.ts</small>")
     end
     subgraph app_game_morris_src_app_app_ts_a48bebc5["src/app/app.ts"]
         src_app_app_app_onmorrisnodeselected_811f1bcf("onMorrisNodeSelected()<br/><small>src/app/app.ts</small>")
         src_app_app_app_schedulemorrisaiturn_0eef1273("scheduleMorrisAiTurn()<br/><small>src/app/app.ts</small>")
         src_app_app_app_applymorristransition_b81c3c61("applyMorrisTransition()<br/><small>src/app/app.ts</small>")
         src_app_app_app_savemorrissnapshot_bd43e238("saveMorrisSnapshot()<br/><small>src/app/app.ts</small>")
+        src_app_app_app_requestsmarthint_1767196d("requestSmartHint()<br/><small>src/app/app.ts</small>")
         src_app_app_createpreviewmorrisstate_462c5d04("createPreviewMorrisState()<br/><small>src/app/app.ts</small>")
     end
     src_app_game_bot_personalities_personalitymorris_f1b77918("personalityMorris()<br/><small>app/game/bot-personalities.ts</small>")
     src_app_game_coach_review_reviewmorris_04226c28("reviewMorris()<br/><small>app/game/coach-review.ts</small>")
-    src_app_game_dooz_engine_getopponent_61f52b26("getOpponent()<br/><small>app/game/dooz-engine.ts</small>")
     src_app_app_app_applymorristransition_b81c3c61 -->|calls| src_app_app_app_schedulemorrisaiturn_0eef1273
     src_app_app_app_onmorrisnodeselected_811f1bcf -->|calls| src_app_app_app_savemorrissnapshot_bd43e238
     src_app_app_app_onmorrisnodeselected_811f1bcf -->|calls| src_app_game_morris_engine_applymorrisplace_0583606b
@@ -1964,42 +1964,42 @@ flowchart LR
     src_app_app_app_onmorrisnodeselected_811f1bcf -->|calls| src_app_game_morris_engine_applymorrisremove_ff80cdef
     src_app_app_app_onmorrisnodeselected_811f1bcf -->|calls| src_app_game_morris_engine_getvaliddestinationsf_f305817e
     src_app_app_app_onmorrisnodeselected_811f1bcf -->|calls| src_app_game_morris_engine_applymorrismove_463a5422
+    src_app_app_app_requestsmarthint_1767196d -->|calls| src_app_game_morris_engine_choosemorrisaidecisio_cb4406b2
     src_app_app_app_schedulemorrisaiturn_0eef1273 -->|calls| src_app_game_bot_personalities_personalitymorris_f1b77918
     src_app_app_app_schedulemorrisaiturn_0eef1273 -->|calls| src_app_app_app_savemorrissnapshot_bd43e238
     src_app_app_app_schedulemorrisaiturn_0eef1273 -->|calls| src_app_game_morris_engine_applymorrisplace_0583606b
     src_app_app_app_schedulemorrisaiturn_0eef1273 -->|calls| src_app_game_morris_engine_applymorrismove_463a5422
     src_app_app_app_schedulemorrisaiturn_0eef1273 -->|calls| src_app_game_morris_engine_applymorrisremove_ff80cdef
     src_app_app_createpreviewmorrisstate_462c5d04 -->|calls| src_app_game_morris_engine_createinitialmorrisst_6caa947c
-    src_app_game_bot_personalities_personalitymorris_f1b77918 -->|calls| src_app_game_dooz_engine_getopponent_61f52b26
-    src_app_game_bot_personalities_personalitymorris_f1b77918 -->|calls| src_app_game_morris_engine_generatelegaldecision_392a6a95
-    src_app_game_bot_personalities_personalitymorris_f1b77918 -->|calls| src_app_game_morris_engine_applydecision_e3e7ba5a
-    src_app_game_bot_personalities_personalitymorris_f1b77918 -->|calls| src_app_game_morris_engine_getmorrismills_d757d088
-    src_app_game_bot_personalities_personalitymorris_f1b77918 -->|calls| src_app_game_morris_engine_evaluatemorrisboard_89b33178
     src_app_game_bot_personalities_personalitymorris_f1b77918 -->|calls| src_app_game_morris_engine_choosemorrisaidecisio_cb4406b2
     src_app_game_coach_review_reviewmorris_04226c28 -->|calls| src_app_game_morris_engine_choosemorrisaidecisio_cb4406b2
     src_app_game_coach_review_reviewmorris_04226c28 -->|calls| src_app_game_morris_engine_applydecision_e3e7ba5a
     src_app_game_coach_review_reviewmorris_04226c28 -->|calls| src_app_game_morris_engine_evaluatemorrisboard_89b33178
     src_app_game_morris_engine_applydecision_e3e7ba5a -->|calls| src_app_game_morris_engine_applymorrisplace_0583606b
     src_app_game_morris_engine_applydecision_e3e7ba5a -->|calls| src_app_game_morris_engine_applymorrismove_463a5422
-    %% Omitted for readability: 25 nodes, 12 edges
+    src_app_game_morris_engine_applydecision_e3e7ba5a -->|calls| src_app_game_morris_engine_applymorrisremove_ff80cdef
+    src_app_game_morris_engine_applymorrismove_463a5422 -->|calls| src_app_game_morris_engine_getvaliddestinationsf_f305817e
+    src_app_game_morris_engine_applymorrismove_463a5422 -->|calls| src_app_game_morris_engine_findformedmillat_4dc0ede8
+    src_app_game_morris_engine_applymorrisplace_0583606b -->|calls| src_app_game_morris_engine_findformedmillat_4dc0ede8
+    %% Omitted for readability: 26 nodes, 4 edges
     class src_app_game_morris_engine_applymorrismove_463a5422 function;
-    class src_app_game_morris_engine_choosemorrisaidecisio_cb4406b2 function;
+    class src_app_game_morris_engine_searchmorris_30e5227c function;
     class src_app_game_morris_engine_applymorrisplace_0583606b function;
     class src_app_game_morris_engine_applymorrisremove_ff80cdef function;
     class src_app_game_morris_engine_getvaliddestinationsf_f305817e function;
+    class src_app_game_morris_engine_choosemorrisaidecisio_cb4406b2 function;
     class src_app_game_morris_engine_createinitialmorrisst_6caa947c function;
-    class src_app_game_morris_engine_generatelegaldecision_392a6a95 function;
     class src_app_game_morris_engine_applydecision_e3e7ba5a function;
-    class src_app_game_morris_engine_getmorrismills_d757d088 function;
     class src_app_game_morris_engine_evaluatemorrisboard_89b33178 function;
+    class src_app_game_morris_engine_findformedmillat_4dc0ede8 function;
     class src_app_app_app_onmorrisnodeselected_811f1bcf function;
     class src_app_app_app_schedulemorrisaiturn_0eef1273 function;
     class src_app_app_app_applymorristransition_b81c3c61 function;
     class src_app_app_app_savemorrissnapshot_bd43e238 function;
+    class src_app_app_app_requestsmarthint_1767196d function;
     class src_app_app_createpreviewmorrisstate_462c5d04 function;
     class src_app_game_bot_personalities_personalitymorris_f1b77918 function;
     class src_app_game_coach_review_reviewmorris_04226c28 function;
-    class src_app_game_dooz_engine_getopponent_61f52b26 function;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -2055,6 +2055,14 @@ flowchart LR
 </tr>
 <tr>
   <td>5</td>
+  <td><code>.requestSmartHint()</code><br><small style="color:var(--muted)">src/app/app.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>App</code><br><small style="color:var(--muted)">src/app/app.ts</small><br><code>onWindowKeyDown()</code><br><small style="color:var(--muted)">src/app/app.ts</small></td>
+  <td><code>chooseAiMove()</code><br><small style="color:var(--muted)">app/game/dooz-engine.ts</small><br><code>chooseMorrisAiDecision()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
+  <td>.requestSmartHint() node in src/app/app.ts.</td>
+</tr>
+<tr>
+  <td>6</td>
   <td><code>.saveMorrisSnapshot()</code><br><small style="color:var(--muted)">src/app/app.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>App</code><br><small style="color:var(--muted)">src/app/app.ts</small><br><code>onMorrisNodeSelected()</code><br><small style="color:var(--muted)">src/app/app.ts</small><br><code>scheduleMorrisAiTurn()</code><br><small style="color:var(--muted)">src/app/app.ts</small></td>
@@ -2062,7 +2070,7 @@ flowchart LR
   <td>.saveMorrisSnapshot() node in src/app/app.ts.</td>
 </tr>
 <tr>
-  <td>6</td>
+  <td>7</td>
   <td><code>.scheduleMorrisAiTurn()</code><br><small style="color:var(--muted)">src/app/app.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>App</code><br><small style="color:var(--muted)">src/app/app.ts</small><br><code>applyMorrisTransition()</code><br><small style="color:var(--muted)">src/app/app.ts</small><br><code>resetRoundState()</code><br><small style="color:var(--muted)">src/app/app.ts</small><br>+1 more</td>
@@ -2070,7 +2078,7 @@ flowchart LR
   <td>.scheduleMorrisAiTurn() node in src/app/app.ts.</td>
 </tr>
 <tr>
-  <td>7</td>
+  <td>8</td>
   <td><code>createPreviewMorrisState()</code><br><small style="color:var(--muted)">src/app/app.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -2078,15 +2086,15 @@ flowchart LR
   <td>createPreviewMorrisState() node in src/app/app.ts.</td>
 </tr>
 <tr>
-  <td>8</td>
+  <td>9</td>
   <td><code>personalityMorris()</code><br><small style="color:var(--muted)">app/game/bot-personalities.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>app.ts</code><br><small style="color:var(--muted)">src/app/app.ts</small><br><code>learning-engine.spec.ts</code><br><small style="color:var(--muted)">app/game/learning-engine.spec.ts</small><br><code>scheduleMorrisAiTurn()</code><br><small style="color:var(--muted)">src/app/app.ts</small></td>
-  <td><code>applyDecision()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>chooseMorrisAiDecision()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>evaluateMorrisBoard()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br>+3 more</td>
+  <td><code>chooseMorrisAiDecision()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td>personalityMorris() node in app/game/bot-personalities.ts.</td>
 </tr>
 <tr>
-  <td>9</td>
+  <td>10</td>
   <td><code>reviewMorris()</code><br><small style="color:var(--muted)">app/game/coach-review.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>app.ts</code><br><small style="color:var(--muted)">src/app/app.ts</small><br><code>finishOfflineRound()</code><br><small style="color:var(--muted)">src/app/app.ts</small></td>
@@ -2094,23 +2102,23 @@ flowchart LR
   <td>reviewMorris() node in app/game/coach-review.ts.</td>
 </tr>
 <tr>
-  <td>10</td>
+  <td>11</td>
   <td><code>getOpponent()</code><br><small style="color:var(--muted)">app/game/dooz-engine.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>app.ts</code><br><small style="color:var(--muted)">src/app/app.ts</small><br><code>applyMorrisMove()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>applyMorrisPlace()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br>+26 more</td>
+  <td><code>app.ts</code><br><small style="color:var(--muted)">src/app/app.ts</small><br><code>applyMorrisMove()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>applyMorrisPlace()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br>+25 more</td>
   <td>No direct outbound edge</td>
   <td>getOpponent() node in app/game/dooz-engine.ts.</td>
 </tr>
 <tr>
-  <td>11</td>
+  <td>12</td>
   <td><code>applyDecision()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>bot-personalities.ts</code><br><small style="color:var(--muted)">app/game/bot-personalities.ts</small><br><code>chooseMorrisAiDecision()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>coach-review.ts</code><br><small style="color:var(--muted)">app/game/coach-review.ts</small><br>+5 more</td>
+  <td><code>chooseMorrisAiDecision()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>coach-review.ts</code><br><small style="color:var(--muted)">app/game/coach-review.ts</small><br><code>learning-engine.spec.ts</code><br><small style="color:var(--muted)">app/game/learning-engine.spec.ts</small><br>+3 more</td>
   <td><code>applyMorrisMove()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>applyMorrisPlace()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>applyMorrisRemove()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td>applyDecision() node in app/game/morris-engine.ts.</td>
 </tr>
 <tr>
-  <td>12</td>
+  <td>13</td>
   <td><code>applyMorrisMove()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>app.ts</code><br><small style="color:var(--muted)">src/app/app.ts</small><br><code>applyDecision()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>handleMorrisAction()</code><br><small style="color:var(--muted)">app/game/room-coordinator.ts</small><br>+3 more</td>
@@ -2118,7 +2126,7 @@ flowchart LR
   <td>applyMorrisMove() node in app/game/morris-engine.ts.</td>
 </tr>
 <tr>
-  <td>13</td>
+  <td>14</td>
   <td><code>applyMorrisPlace()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>app.ts</code><br><small style="color:var(--muted)">src/app/app.ts</small><br><code>applyDecision()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>handleMorrisAction()</code><br><small style="color:var(--muted)">app/game/room-coordinator.ts</small><br>+3 more</td>
@@ -2126,7 +2134,7 @@ flowchart LR
   <td>applyMorrisPlace() node in app/game/morris-engine.ts.</td>
 </tr>
 <tr>
-  <td>14</td>
+  <td>15</td>
   <td><code>applyMorrisRemove()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>app.ts</code><br><small style="color:var(--muted)">src/app/app.ts</small><br><code>applyDecision()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>handleMorrisAction()</code><br><small style="color:var(--muted)">app/game/room-coordinator.ts</small><br>+3 more</td>
@@ -2134,7 +2142,7 @@ flowchart LR
   <td>applyMorrisRemove() node in app/game/morris-engine.ts.</td>
 </tr>
 <tr>
-  <td>15</td>
+  <td>16</td>
   <td><code>buildAdjacency()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -2142,7 +2150,7 @@ flowchart LR
   <td>buildAdjacency() node in app/game/morris-engine.ts.</td>
 </tr>
 <tr>
-  <td>16</td>
+  <td>17</td>
   <td><code>canPlayerFly()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>app.ts</code><br><small style="color:var(--muted)">src/app/app.ts</small><br><code>getValidDestinationsForNode()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>morris-board.ts</code><br><small style="color:var(--muted)">app/game/morris-board.ts</small></td>
@@ -2150,7 +2158,7 @@ flowchart LR
   <td>canPlayerFly() node in app/game/morris-engine.ts.</td>
 </tr>
 <tr>
-  <td>17</td>
+  <td>18</td>
   <td><code>chooseMorrisAiDecision()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>app.ts</code><br><small style="color:var(--muted)">src/app/app.ts</small><br><code>bot-personalities.ts</code><br><small style="color:var(--muted)">app/game/bot-personalities.ts</small><br><code>coach-review.ts</code><br><small style="color:var(--muted)">app/game/coach-review.ts</small><br>+3 more</td>
@@ -2158,7 +2166,7 @@ flowchart LR
   <td>chooseMorrisAiDecision() node in app/game/morris-engine.ts.</td>
 </tr>
 <tr>
-  <td>18</td>
+  <td>19</td>
   <td><code>chooseMorrisBySearch()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>chooseMorrisAiDecision()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
@@ -2166,7 +2174,7 @@ flowchart LR
   <td>chooseMorrisBySearch() node in app/game/morris-engine.ts.</td>
 </tr>
 <tr>
-  <td>19</td>
+  <td>20</td>
   <td><code>countPiecesOnBoard()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>app.ts</code><br><small style="color:var(--muted)">src/app/app.ts</small><br><code>canPlayerFly()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>evaluateMorrisBoard()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br>+2 more</td>
@@ -2174,7 +2182,7 @@ flowchart LR
   <td>countPiecesOnBoard() node in app/game/morris-engine.ts.</td>
 </tr>
 <tr>
-  <td>20</td>
+  <td>21</td>
   <td><code>createInitialMorrisState()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>app.ts</code><br><small style="color:var(--muted)">src/app/app.ts</small><br><code>createPreviewMorrisState()</code><br><small style="color:var(--muted)">src/app/app.ts</small><br><code>createRoom()</code><br><small style="color:var(--muted)">app/game/room-coordinator.ts</small><br>+4 more</td>
@@ -2182,15 +2190,15 @@ flowchart LR
   <td>createInitialMorrisState() node in app/game/morris-engine.ts.</td>
 </tr>
 <tr>
-  <td>21</td>
+  <td>22</td>
   <td><code>evaluateMorrisBoard()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>bot-personalities.ts</code><br><small style="color:var(--muted)">app/game/bot-personalities.ts</small><br><code>chooseMorrisAiDecision()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>coach-review.ts</code><br><small style="color:var(--muted)">app/game/coach-review.ts</small><br>+4 more</td>
+  <td><code>chooseMorrisAiDecision()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>coach-review.ts</code><br><small style="color:var(--muted)">app/game/coach-review.ts</small><br><code>orderedMorrisPositions()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br>+2 more</td>
   <td><code>countPiecesOnBoard()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>getMorrisAdjacency()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>getMorrisMills()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br>+1 more</td>
   <td>evaluateMorrisBoard() node in app/game/morris-engine.ts.</td>
 </tr>
 <tr>
-  <td>22</td>
+  <td>23</td>
   <td><code>finalizeTurnTransition()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>applyMorrisMove()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>applyMorrisPlace()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>applyMorrisRemove()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
@@ -2198,7 +2206,7 @@ flowchart LR
   <td>finalizeTurnTransition() node in app/game/morris-engine.ts.</td>
 </tr>
 <tr>
-  <td>23</td>
+  <td>24</td>
   <td><code>findFormedMillAt()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>applyMorrisMove()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>applyMorrisPlace()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>isNodeInMill()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
@@ -2206,15 +2214,15 @@ flowchart LR
   <td>findFormedMillAt() node in app/game/morris-engine.ts.</td>
 </tr>
 <tr>
-  <td>24</td>
+  <td>25</td>
   <td><code>generateLegalDecisions()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>bot-personalities.ts</code><br><small style="color:var(--muted)">app/game/bot-personalities.ts</small><br><code>chooseMorrisAiDecision()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>personalityMorris()</code><br><small style="color:var(--muted)">app/game/bot-personalities.ts</small><br>+1 more</td>
+  <td><code>chooseMorrisAiDecision()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>searchMorris()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td><code>getOpponent()</code><br><small style="color:var(--muted)">app/game/dooz-engine.ts</small><br><code>getRemovableOpponentNodes()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>getValidDestinationsForNode()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td>generateLegalDecisions() node in app/game/morris-engine.ts.</td>
 </tr>
 <tr>
-  <td>25</td>
+  <td>26</td>
   <td><code>getInitialPieceCount()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>createInitialMorrisState()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
@@ -2222,7 +2230,7 @@ flowchart LR
   <td>getInitialPieceCount() node in app/game/morris-engine.ts.</td>
 </tr>
 <tr>
-  <td>26</td>
+  <td>27</td>
   <td><code>getMorrisAdjacency()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>evaluateMorrisBoard()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>getValidDestinationsForNode()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>hasAnyLegalMove()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
@@ -2230,7 +2238,7 @@ flowchart LR
   <td>getMorrisAdjacency() node in app/game/morris-engine.ts.</td>
 </tr>
 <tr>
-  <td>27</td>
+  <td>28</td>
   <td><code>getMorrisEdges()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>morris-board.ts</code><br><small style="color:var(--muted)">app/game/morris-board.ts</small></td>
@@ -2238,28 +2246,20 @@ flowchart LR
   <td>getMorrisEdges() node in app/game/morris-engine.ts.</td>
 </tr>
 <tr>
-  <td>28</td>
+  <td>29</td>
   <td><code>getMorrisMills()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>bot-personalities.ts</code><br><small style="color:var(--muted)">app/game/bot-personalities.ts</small><br><code>evaluateMorrisBoard()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>findFormedMillAt()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br>+1 more</td>
+  <td><code>evaluateMorrisBoard()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>findFormedMillAt()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td>No direct outbound edge</td>
   <td>getMorrisMills() node in app/game/morris-engine.ts.</td>
 </tr>
 <tr>
-  <td>29</td>
+  <td>30</td>
   <td><code>getRemovableOpponentNodes()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>applyMorrisMove()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>applyMorrisPlace()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>applyMorrisRemove()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br>+2 more</td>
   <td><code>isNodeInMill()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
   <td>getRemovableOpponentNodes() node in app/game/morris-engine.ts.</td>
-</tr>
-<tr>
-  <td>30</td>
-  <td><code>getValidDestinationsForNode()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>app.ts</code><br><small style="color:var(--muted)">src/app/app.ts</small><br><code>applyMorrisMove()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>generateLegalDecisions()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br>+2 more</td>
-  <td><code>canPlayerFly()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>getMorrisAdjacency()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small></td>
-  <td>getValidDestinationsForNode() node in app/game/morris-engine.ts.</td>
 </tr>
 </table>
 
@@ -2269,7 +2269,7 @@ flowchart LR
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
       <tr><td><code>app/game/morris-engine.ts</code></td><td>35 nodes</td></tr>
-<tr><td><code>src/app/app.ts</code></td><td>5 nodes</td></tr>
+<tr><td><code>src/app/app.ts</code></td><td>6 nodes</td></tr>
 <tr><td><code>app/game/bot-personalities.ts</code></td><td>1 nodes</td></tr>
 <tr><td><code>app/game/coach-review.ts</code></td><td>1 nodes</td></tr>
 <tr><td><code>app/game/dooz-engine.ts</code></td><td>1 nodes</td></tr>
@@ -2277,7 +2277,7 @@ flowchart LR
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: calls x68, contains x34, imports x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: calls x64, contains x34, imports x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -4297,7 +4297,7 @@ flowchart LR
   <td><code>bot-personalities.ts</code><br><small style="color:var(--muted)">app/game/bot-personalities.ts</small></td>
   <td><span class="tag tag-class">Module</span></td>
   <td><code>app.ts</code><br><small style="color:var(--muted)">src/app/app.ts</small><br><code>economy.spec.ts</code><br><small style="color:var(--muted)">app/game/economy.spec.ts</small><br><code>item-catalog.ts</code><br><small style="color:var(--muted)">app/game/item-catalog.ts</small><br>+6 more</td>
-  <td><code>applyDecision()</code><br><small style="color:var(--muted)">app/game/morris-engine.ts</small><br><code>applyMove()</code><br><small style="color:var(--muted)">app/game/dooz-engine.ts</small><br><code>BoardRule</code><br><small style="color:var(--muted)">app/game/dooz.types.ts</small><br>+18 more</td>
+  <td><code>applyMove()</code><br><small style="color:var(--muted)">app/game/dooz-engine.ts</small><br><code>BoardRule</code><br><small style="color:var(--muted)">app/game/dooz.types.ts</small><br><code>CellValue</code><br><small style="color:var(--muted)">app/game/dooz.types.ts</small><br>+14 more</td>
   <td>Module file in app/game/bot-personalities.ts.</td>
 </tr>
 <tr>
@@ -5016,12 +5016,12 @@ flowchart LR
 
 <!-- ====== 16. Other ====== -->
 <h2 id="other">16. Other</h2>
-<p>Other groups implementation around app, game, play, appts, mostly in src/app/app.ts, app/game/coin.service.ts, app/game/sound-fx.ts. This section covers 398 nodes and 593 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Other groups implementation around app, game, play, appts, mostly in src/app/app.ts, app/game/coin.service.ts, app/game/sound-fx.ts. This section covers 397 nodes and 592 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Other (398 nodes, 593 edges)
+    %% Section: Other (397 nodes, 592 edges)
     subgraph other_app_game_sound_fx_ts_0fb98ddd["app/game/sound-fx.ts"]
         src_app_game_sound_fx_soundfx_b3555f61("SoundFx<br/><small>app/game/sound-fx.ts</small>")
         src_app_game_sound_fx_soundfx_playmovex_200a53e1("playMoveX()<br/><small>app/game/sound-fx.ts</small>")
@@ -5054,7 +5054,7 @@ flowchart LR
     src_app_game_sound_fx_soundfx_b3555f61 -->|method| src_app_game_sound_fx_soundfx_playtick_b2c8b41c
     src_app_game_sound_fx_soundfx_b3555f61 -->|method| src_app_game_sound_fx_soundfx_playtimerchime_bcc62795
     src_app_game_sound_fx_soundfx_b3555f61 -->|method| src_app_game_sound_fx_soundfx_playhint_014209ec
-    %% Omitted for readability: 380 nodes, 0 edges
+    %% Omitted for readability: 379 nodes, 0 edges
     class src_app_game_sound_fx_soundfx_b3555f61 klass;
     class src_app_game_sound_fx_soundfx_playmovex_200a53e1 function;
     class src_app_game_sound_fx_soundfx_playmoveo_c9778a93 function;
@@ -5341,7 +5341,7 @@ flowchart LR
     <h4>Key Files</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
-      <tr><td><code>src/app/app.ts</code></td><td>43 nodes</td></tr>
+      <tr><td><code>src/app/app.ts</code></td><td>42 nodes</td></tr>
 <tr><td><code>app/game/coin.service.ts</code></td><td>26 nodes</td></tr>
 <tr><td><code>app/game/sound-fx.ts</code></td><td>20 nodes</td></tr>
 <tr><td><code>app/game/play-timer.spec.ts</code></td><td>18 nodes</td></tr>
@@ -5353,7 +5353,7 @@ flowchart LR
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: calls x208, method x186, references x71, contains x69. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: calls x207, method x186, references x71, contains x69. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -5365,7 +5365,7 @@ flowchart LR
     <h4>Graph</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><td>Nodes</td><td>1402</td></tr>
-      <tr><td>Edges</td><td>3484</td></tr>
+      <tr><td>Edges</td><td>3475</td></tr>
       <tr><td>Hyperedges</td><td>0</td></tr>
       <tr><td>Communities</td><td>84</td></tr>
       <tr><td>Documented Sections</td><td>15</td></tr>
@@ -5374,7 +5374,7 @@ flowchart LR
   <div class="card">
     <h4>Edge Confidence</h4>
     <table style="width:100%;font-size:0.85rem;">
-      <tr><td>EXTRACTED</td><td>3448</td></tr>
+      <tr><td>EXTRACTED</td><td>3439</td></tr>
       <tr><td>INFERRED</td><td>36</td></tr>
       <tr><td>AMBIGUOUS</td><td>0</td></tr>
     </table>
@@ -5383,7 +5383,7 @@ flowchart LR
 
 <div style="text-align:center; padding:40px 0; color: var(--muted); font-size:0.9rem;">
   <p>dooz-project — Architecture Documentation</p>
-  <p>Generated: 2026-11-30 14:10 UTC · graphify callflow-html</p>
+  <p>Generated: 2026-12-02 06:42 UTC · graphify callflow-html</p>
 </div>
 
 </div><!-- .container -->

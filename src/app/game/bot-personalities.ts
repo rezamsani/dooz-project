@@ -1,7 +1,7 @@
 import { BoardRule, CellValue, Difficulty, Player } from './dooz.types';
 import { applyMove, checkWinner, chooseAiMove, getAvailableCells, getOpponent } from './dooz-engine';
 import { MorrisState } from './morris.types';
-import { applyDecision, chooseMorrisAiDecision, evaluateMorrisBoard, generateLegalDecisions, getMorrisMills } from './morris-engine';
+import { chooseMorrisAiDecision } from './morris-engine';
 import { ECONOMY_CONFIG } from './economy.config';
 
 export interface BotDefinition {
@@ -28,17 +28,15 @@ export const BOTS = [
 
 export type BotId = typeof BOTS[number]['id'];
 
-const SEARCH_BY_BOT: Record<Exclude<BotId, 'baran' | 'simin' | 'rostam' | 'azar'>, {
-  classicDepth: number;
-  infiniteDepth: number;
-  morris: { depth: number; maxPositions: number };
-}> = {
-  zal: { classicDepth: 3, infiniteDepth: 5, morris: { depth: 2, maxPositions: 2000 } },
-  tahmineh: { classicDepth: 4, infiniteDepth: 6, morris: { depth: 2, maxPositions: 3200 } },
-  farhad: { classicDepth: 5, infiniteDepth: 7, morris: { depth: 3, maxPositions: 4500 } },
-  rudabeh: { classicDepth: 6, infiniteDepth: 8, morris: { depth: 3, maxPositions: 6500 } },
-  kaveh: { classicDepth: 7, infiniteDepth: 9, morris: { depth: 4, maxPositions: 9500 } },
-  simorgh: { classicDepth: 9, infiniteDepth: 10, morris: { depth: 5, maxPositions: 14000 } },
+// Classic progression needs occasional openings before the final opponent.
+const SEARCH_BY_BOT = {
+  azar:     { classicDepth: 3, classicSlip: 0.16, infiniteDepth: 5, morris: { depth: 2, maxPositions: 1200 } },
+  zal:      { classicDepth: 4, classicSlip: 0.12, infiniteDepth: 6, morris: { depth: 3, maxPositions: 3000 } },
+  tahmineh: { classicDepth: 5, classicSlip: 0.10, infiniteDepth: 7, morris: { depth: 3, maxPositions: 4800 } },
+  farhad:   { classicDepth: 6, classicSlip: 0.08, infiniteDepth: 8, morris: { depth: 4, maxPositions: 7000 } },
+  rudabeh:  { classicDepth: 7, classicSlip: 0.05, infiniteDepth: 9, morris: { depth: 4, maxPositions: 10000 } },
+  kaveh:    { classicDepth: 8, classicSlip: 0.03, infiniteDepth: 10, morris: { depth: 5, maxPositions: 15000 } },
+  simorgh:  { classicDepth: 9, classicSlip: 0, infiniteDepth: 11, morris: { depth: 6, maxPositions: 22000 } },
 };
 
 export function getBotById(id: BotId): typeof BOTS[number] {
@@ -57,31 +55,29 @@ export function personalityMove(
   if (!available.length) return null;
   const win = (p: Player) => available.find((i) => checkWinner(applyMove(board, x, o, i, p, rule).board)?.winner === p);
 
+  const attack = win(player);
+  if (attack !== undefined) return attack;
   if (id === 'baran') {
-    if (Math.random() < 0.45) {
-      const attack = win(player);
-      if (attack !== undefined) return attack;
+    if (Math.random() < 0.55) {
+      const block = win(getOpponent(player));
+      if (block !== undefined) return block;
     }
     return chooseAiMove(board, x, o, player, 'EASY', rule);
   }
-  if (id === 'simin') {
-    return win(player) ?? win(getOpponent(player)) ?? chooseAiMove(board, x, o, player, 'EASY', rule);
+
+  // In Infinite a disappearing piece can change the reply, so let deeper bots search it.
+  if (id === 'simin' || id === 'rostam') {
+    const block = win(getOpponent(player));
+    if (block !== undefined) return block;
+    const randomChance = id === 'simin' ? 0.55 : 0.22;
+    if (Math.random() < randomChance) return chooseAiMove(board, x, o, player, 'EASY', rule);
+    return chooseAiMove(board, x, o, player, 'HARD', rule, id === 'simin' ? 2 : 3);
   }
-  if (id === 'rostam') {
-    return win(player) ?? win(getOpponent(player)) ?? chooseAiMove(board, x, o, player, 'MEDIUM', rule);
-  }
-  if (id === 'azar') {
-    return win(player) ?? win(getOpponent(player)) ?? chooseAiMove(board, x, o, player, 'HARD', rule, rule === 'CLASSIC' ? 2 : 4);
-  }
-  // In Classic 3x3, perfect depth-7..9 minimax can never lose, which would deadlock linear progression.
-  // Bots always take immediate wins/blocks, but allow a small calibrated slip on Classic 3x3 so skilled players can advance.
-  const classicSlip: Partial<Record<BotId, number>> = { farhad: 0.1, rudabeh: 0.07, kaveh: 0.05, simorgh: 0.03 };
-  if (rule === 'CLASSIC' && classicSlip[id] && available.length >= 4 && Math.random() < classicSlip[id]!) {
-    const immediate = win(player) ?? win(getOpponent(player));
-    if (immediate !== undefined) return immediate;
-    return chooseAiMove(board, x, o, player, 'MEDIUM', rule);
-  }
+
   const search = SEARCH_BY_BOT[id];
+  if (rule === 'CLASSIC' && available.length >= 4 && Math.random() < search.classicSlip) {
+    return win(getOpponent(player)) ?? chooseAiMove(board, x, o, player, 'MEDIUM', rule);
+  }
   return chooseAiMove(
     board,
     x,
@@ -94,24 +90,10 @@ export function personalityMove(
 }
 
 export function personalityMorris(id: BotId, state: MorrisState, player: Player) {
-  if (id === 'baran') return chooseMorrisAiDecision(state, player, 'EASY');
-  if (id === 'simin') {
-    if (Math.random() < 0.5) return chooseMorrisAiDecision(state, player, 'MEDIUM');
-    return chooseMorrisAiDecision(state, player, 'EASY');
+  if (id === 'baran' || id === 'simin') {
+    const tacticalChance = id === 'baran' ? 0.4 : 0.8;
+    return chooseMorrisAiDecision(state, player, Math.random() < tacticalChance ? 'MEDIUM' : 'EASY');
   }
-  if (id === 'rostam') return chooseMorrisAiDecision(state, player, 'MEDIUM');
-  if (id === 'azar') {
-    if (state.winner || state.isDraw || state.currentTurn !== player) return null;
-    const opponent = getOpponent(player);
-    const ranked = generateLegalDecisions(state).map((decision) => {
-      const next = applyDecision(state, decision);
-      if (!next) return { decision, score: -Infinity };
-      const threats = getMorrisMills(state.variant).filter(
-        (m) => m.filter((i) => next.board[i] === opponent).length === 2 && m.some((i) => next.board[i] === null),
-      ).length;
-      return { decision, score: evaluateMorrisBoard(next, player) - threats * 35 };
-    }).sort((a, b) => b.score - a.score);
-    return ranked[0]?.decision ?? null;
-  }
-  return chooseMorrisAiDecision(state, player, 'HARD', SEARCH_BY_BOT[id].morris);
+  const limits = id === 'rostam' ? { depth: 1, maxPositions: 1000 } : SEARCH_BY_BOT[id].morris;
+  return chooseMorrisAiDecision(state, player, 'HARD', limits);
 }
