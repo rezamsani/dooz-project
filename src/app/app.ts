@@ -215,7 +215,6 @@ export class App {
   readonly canSaveMatchOnExit = computed(() =>
     this.gameState() === 'PLAYING' &&
     !this.isOnlineMode() &&
-    !this.storeService.trialModeActive() &&
     (this.gameMode() === 'AI' || this.gameMode() === 'LOCAL_2P'),
   );
   readonly pendingAssist = signal<AssistAction | null>(null);
@@ -985,7 +984,6 @@ export class App {
     }
     if (this.botSheetOpen()) this.closeBotPicker();
     else if (this.drawerOpen() || this.matchExtrasOpen() || this.playTimerModalOpen() || this.resetConfirmOpen() || this.matchExitConfirmOpen()) this.closeAllSheets();
-    else if (this.storeService.previewItem()) this.storeService.stopPreview();
     else if (this.showHelp()) this.closeHelp();
     else if (this.playTimer.summaryOpen()) this.exitSessionSummary();
     else if (this.replayActive()) this.exitReplay();
@@ -1068,9 +1066,9 @@ export class App {
     const item = this.itemCatalog.byAsset('board', theme);
     if (item && !this.storeService.isOwned(item.id)) {
       this.soundFx.playClick();
-      this.storeService.startPreview(item, false);
+      this.storeReturnItem.set(item.id);
       this.gameState.set('TITLE_MENU');
-      this.openHomeTab('store');
+      this.browseStore(item.category);
       return;
     }
     this.soundFx.playClick();
@@ -1103,9 +1101,9 @@ export class App {
     const item = this.itemCatalog.byAsset('piece', style);
     if (item && !this.storeService.isOwned(item.id)) {
       this.soundFx.playClick();
-      this.storeService.startPreview(item, false);
+      this.storeReturnItem.set(item.id);
       this.gameState.set('TITLE_MENU');
-      this.openHomeTab('store');
+      this.browseStore(item.category);
       return;
     }
     this.soundFx.playClick();
@@ -1159,9 +1157,6 @@ export class App {
     const current = this.homeTab();
     if (current !== tab && this.onlineClient.connectionStatus() === 'CONNECTING') this.onlineClient.disconnect();
     if (tab !== 'store') this.storeReturnItem.set(null);
-    if (tab !== 'store' && this.storeService.previewItem()) {
-      this.storeService.stopPreview();
-    }
     if (tab === 'play') {
       this.navHistory.set([]);
     } else if (recordHistory && current !== tab) {
@@ -1215,9 +1210,7 @@ export class App {
     if (this.onlineClient.connectionStatus() === 'CONNECTING') this.onlineClient.disconnect();
     this.navHistory.set(stack.slice(0, -1));
     this.soundFx.playClick();
-    if (prev.tab !== 'store' && this.storeService.previewItem()) {
-      this.storeService.stopPreview();
-    }
+    if (prev.tab !== 'store') this.storeReturnItem.set(null);
     this.appearanceSubTab.set(prev.appearanceSubTab);
     this.profileSubTab.set(prev.profileSubTab);
     this.homeTab.set(prev.tab);
@@ -1334,10 +1327,6 @@ export class App {
     this.stopTurnTimer();
     this.exitReplay();
     this.clearHints();
-    const wasTrial = this.storeService.trialModeActive();
-    if (this.storeService.previewItem()) {
-      this.storeService.stopPreview();
-    }
     if (this.isOnlineMode()) {
       this.onlineClient.leaveRoom();
     }
@@ -1347,8 +1336,7 @@ export class App {
       this.playTimer.pauseFor('menu');
     }
     this.gameState.set('TITLE_MENU');
-    if (wasTrial) this.homeTab.set('store');
-    else this.openHomeTab('play');
+    this.openHomeTab('play');
   }
 
   requestMatchExit(): void {
@@ -1376,7 +1364,7 @@ export class App {
 
   discardAndExitMatch(): void {
     this.matchExitConfirmOpen.set(false);
-    if (!this.isOnlineMode() && !this.storeService.trialModeActive()) {
+    if (!this.isOnlineMode()) {
       this.playTimer.clearSavedMatch();
     }
     this.goToTitleMenu();
@@ -1563,22 +1551,6 @@ export class App {
       this.coinPauseTimerId = null;
       this.playTimer.resumeFrom('coin_anim');
     }, 900);
-  }
-
-  startTrialPreviewMatch(item: StoreItem): void {
-    if (!this.canStartTimedPlay()) return;
-    this.playTimer.resumeFrom('menu');
-    this.playTimer.armForMatch();
-    this.storeCategory.set(item.category);
-    this.storeReturnItem.set(item.id);
-    this.storeService.startPreview(item, true);
-    this.gameMode.set('AI');
-    this.gameVariant.set('THREE');
-    this.journey.ensureBotForVariant('THREE');
-    this.soundFx.playClick();
-    const starter: Player = this.resolveAiStarter(false);
-    this.startingPlayer.set(starter);
-    this.resetRoundState(starter);
   }
 
   async doubleRoundCoinsViaAd(): Promise<void> {
@@ -1799,9 +1771,6 @@ export class App {
     if (this.isOnlineMode()) return this.onlineRoom()?.players[player]?.avatar ?? {cartoon: player === 'X' ? 'mint' : 'sky', gravatarHash:null};
     if (this.gameMode() === 'AI' || player === 'X') {
       const safeCartoon = this.storeService.activeAvatar();
-      if (this.storeService.trialModeActive()) {
-        return { cartoon: safeCartoon, gravatarHash: null };
-      }
       const current = this.profile.avatar();
       return current.gravatarHash ? current : { cartoon: safeCartoon, gravatarHash: null };
     }
@@ -1813,7 +1782,7 @@ export class App {
   }
 
   customPhotoForPlayer(player: Player): string | null {
-    if (this.isOnlineMode() || this.storeService.trialModeActive()) return null;
+    if (this.isOnlineMode()) return null;
     const isLocalProfilePlayer = this.gameMode() === 'AI' ? player === this.humanSymbol() : player === 'X';
     return isLocalProfilePlayer ? this.profile.customPhoto() : null;
   }
@@ -1914,9 +1883,6 @@ export class App {
   startGame(): void {
     if (!this.canStartTimedPlay()) return;
     if (!this.requireVariantAccess()) return;
-    if (this.storeService.previewItem()) {
-      this.storeService.stopPreview();
-    }
     if (this.isLanMode()) {
       this.hostWifiRoom();
       return;
@@ -1942,10 +1908,6 @@ export class App {
 
   nextRound(): void {
     if (!this.canStartTimedPlay()) return;
-    if (this.storeService.trialModeActive()) {
-      this.goToTitleMenu();
-      return;
-    }
     if (this.isOnlineMode()) {
       this.requestOnlineRematch();
       return;
@@ -1970,10 +1932,6 @@ export class App {
 
   restartCurrentRound(): void {
     if (this.playTimer.status() === 'WAITING_ROUND_END' || !this.canStartTimedPlay()) return;
-    if (this.storeService.trialModeActive()) {
-      this.goToTitleMenu();
-      return;
-    }
     if (this.isOnlineMode()) {
       this.requestOnlineRematch();
       return;
@@ -2002,7 +1960,7 @@ export class App {
 
   private requestAssist(action: AssistAction): void {
     if (this.pendingAssist() || !(action === 'hint' ? this.canRequestHint() : this.canUndo())) return;
-    if (this.gameMode() === 'AI' && !this.storeService.trialModeActive()
+    if (this.gameMode() === 'AI'
       && this.playerStats.storage.getItem(ASSIST_WARNING_KEYS[action]) !== 'true') {
       const dialog = this.assistDialog()?.nativeElement;
       if (!dialog) return;
@@ -2656,14 +2614,6 @@ export class App {
     this.winResult.set(win);
     this.isDraw.set(draw);
     this.gameState.set('ROUND_SUMMARY');
-
-    if (this.storeService.trialModeActive()) {
-      if (winnerPlayer) this.soundFx.playWin();
-      else if (draw) this.soundFx.playDraw();
-      this.roundCoins.set(0);
-      this.lastBotReward.set(null);
-      return;
-    }
 
     this.playTimer.clearSavedMatch();
 

@@ -169,7 +169,7 @@ describe('Game Economy, Stars, Store & Conditional Locks', () => {
     expect(reloaded.balance()).toBe(0);
   });
 
-  it('blocks bypass paths across environment presets, file tampering, preview leakage, and locked bots', async () => {
+  it('blocks bypass paths across environment presets, file tampering, locked cosmetics, and locked bots', async () => {
     const tamperedFiles = new Map<string, string>([
       [
         FILE_PATH_BY_GROUP.settings,
@@ -230,14 +230,7 @@ describe('Game Economy, Stars, Store & Conditional Locks', () => {
     expect(stats.boardTheme()).toBe('navy');
     expect(store.activeBoardTheme()).toBe('navy');
 
-    // Non-trial preview must NOT leak into active game cosmetics
-    const lockedPiece = catalog.byId('piece:imperial_gold')!;
-    expect(lockedPiece).toBeTruthy();
-    store.startPreview(lockedPiece, false);
-    expect(store.activePieceStyle()).toBe('classic');
-    store.startPreview(lockedPiece, true);
-    expect(store.activePieceStyle()).toBe('imperial_gold');
-    store.stopPreview();
+    expect(store.equipItem('piece:imperial_gold')).toBe(false);
     expect(store.activePieceStyle()).toBe('classic');
 
     // ProfilePanel must only expose owned avatars

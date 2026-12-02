@@ -132,8 +132,6 @@ export class StoreService {
     .map((item) => item.id);
 
   readonly state = signal<StoreProgressState>(initialStoreState(this.starterIds));
-  readonly previewItem = signal<StoreItem | null>(null);
-  readonly trialModeActive = signal<boolean>(false);
   readonly qaUnlocked = signal<boolean>(false);
   readonly qaPromptOpen = signal<boolean>(false);
   readonly qaSheetOpen = signal<boolean>(false);
@@ -158,30 +156,18 @@ export class StoreService {
   });
 
   readonly activeAvatar = computed<CartoonAvatar>(() => {
-    const preview = this.previewItem();
-    if (this.trialModeActive() && preview?.category === 'avatar') {
-      return preview.assetId as CartoonAvatar;
-    }
     const current = this.profile.avatar().cartoon;
     const item = this.catalog.byAsset('avatar', current);
     return item && this.isOwned(item.id) ? current : 'mint';
   });
 
   readonly activePieceStyle = computed<PieceStyle>(() => {
-    const preview = this.previewItem();
-    if (this.trialModeActive() && preview?.category === 'piece') {
-      return preview.assetId as PieceStyle;
-    }
     const current = this.stats.pieceStyle();
     const item = this.catalog.byAsset('piece', current);
     return item && this.isOwned(item.id) ? current : 'classic';
   });
 
   readonly activeBoardTheme = computed<BoardTheme>(() => {
-    const preview = this.previewItem();
-    if (this.trialModeActive() && preview?.category === 'board') {
-      return preview.assetId as BoardTheme;
-    }
     const current = this.stats.boardTheme();
     const item = this.catalog.byAsset('board', current);
     return item && this.isOwned(item.id) ? current : 'navy';
@@ -498,7 +484,6 @@ export class StoreService {
   equipItem(itemId: string): boolean {
     const item = this.catalog.byId(itemId);
     if (!item || !this.isOwned(itemId)) return false;
-    this.stopPreview();
     if (item.category === 'avatar') {
       this.profile.useCartoon(item.assetId as CartoonAvatar);
     } else if (item.category === 'piece') {
@@ -507,16 +492,6 @@ export class StoreService {
       this.stats.setBoardTheme(item.assetId as BoardTheme);
     }
     return true;
-  }
-
-  startPreview(item: StoreItem, withTrialMatch = false): void {
-    this.previewItem.set(item);
-    this.trialModeActive.set(withTrialMatch);
-  }
-
-  stopPreview(): void {
-    this.previewItem.set(null);
-    this.trialModeActive.set(false);
   }
 
   // ---------- SECRET QA / DEVELOPER TEST TOOLS (in-memory gate only) ----------
@@ -562,7 +537,6 @@ export class StoreService {
     this.qaPromptOpen.set(false);
     this.qaSheetOpen.set(false);
     this.twelveBilling.setQaOverride(false);
-    this.stopPreview();
     if (this.preSandboxStore) {
       this.state.set(this.preSandboxStore);
       this.preSandboxStore = null;
@@ -653,7 +627,6 @@ export class StoreService {
   }
 
   resetProgressForUser(): void {
-    this.stopPreview();
     this.coins.qaResetWallet();
     const fresh = initialStoreState(this.starterIds);
     this.state.set(fresh);
@@ -669,7 +642,6 @@ export class StoreService {
     this.preSandboxStore = null;
     this.preSandboxProfile = null;
     this.coins.exitSandbox(false);
-    this.stopPreview();
     this.coins.qaResetWallet();
     const fresh = initialStoreState(this.starterIds);
     this.state.set(fresh);

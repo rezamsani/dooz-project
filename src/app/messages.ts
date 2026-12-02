@@ -780,6 +780,7 @@ export const MESSAGES: Readonly<Record<string, readonly [string, string]>> = {
   "خروج از مسابقه": ["Leave match", "مغادرة المباراة"],
   "به صفحهٔ اصلی برمی‌گردی.": ["Return to the home screen.", "ستعود إلى الصفحة الرئيسية."],
   "حذف بازی ذخیره‌شده": ["Discard saved match", "حذف المباراة المحفوظة"],
+  "آواتار، مهره و صفحه‌های تازه را به مجموعه‌ات اضافه کن.": ["Add new avatars, pieces, and boards to your collection.", "أضف صورًا رمزية وقطعًا ولوحات جديدة إلى مجموعتك."],
   "۲ برابر کن (تبلیغ)": ["Double coins (ad)", "ضاعف العملات (إعلان)"],
   "در حال باز کردن تبلیغ…": ["Opening ad…", "جارٍ فتح الإعلان…"],
   "برای دریافت سکه، تماشای تبلیغ را کامل کنید.": ["Finish watching the ad to earn coins.", "أكمل مشاهدة الإعلان للحصول على العملات."],

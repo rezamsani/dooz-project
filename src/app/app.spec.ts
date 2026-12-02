@@ -488,7 +488,7 @@ describe('App', () => {
     expect(guide?.querySelectorAll('li')).toHaveLength(4);
   });
 
-  it('prevents cosmetic bypass in trial/environment and supports Ctrl+Shift+Q QA test unlock', () => {
+  it('prevents cosmetic bypass in the store and environment and supports Ctrl+Shift+Q QA test unlock', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
 
@@ -496,24 +496,16 @@ describe('App', () => {
     app.setEnvironment('carpet');
     expect(app.activeBoardTheme()).toBe('navy');
 
-    // Non-trial store preview must clear when normal match starts
-    const specialPiece = app.itemCatalog.byId('piece:imperial_gold')!;
-    expect(specialPiece).toBeTruthy();
-    app.storeService.startPreview(specialPiece, false);
-    expect(app.activePieceStyle()).toBe('classic');
-    app.startGame();
-    expect(app.storeService.previewItem()).toBeNull();
+    app.setPieceStyle('imperial_gold');
+    expect(app.homeTab()).toBe('store');
+    expect(app.storeCategory()).toBe('piece');
+    expect(app.storeReturnItem()).toBe('piece:imperial_gold');
     expect(app.activePieceStyle()).toBe('classic');
 
-    // Trial match equips previewed item for one round, awards 0 coins, and exits on nextRound
-    app.goToTitleMenu();
-    app.startTrialPreviewMatch(specialPiece);
-    expect(app.storeService.trialModeActive()).toBe(true);
-    expect(app.activePieceStyle()).toBe('imperial_gold');
-    app.nextRound();
-    expect(app.storeService.trialModeActive()).toBe(false);
-    expect(app.gameState()).toBe('TITLE_MENU');
-    expect(app.homeTab()).toBe('store');
+    const storeFixture = TestBed.createComponent(StorePanel);
+    storeFixture.detectChanges();
+    expect(storeFixture.nativeElement.querySelector('.item-card .lock-reason')).not.toBeNull();
+    expect(storeFixture.nativeElement.querySelector('.btn-preview, .preview-modal, .trial-btn')).toBeNull();
 
     // Ctrl+Shift+Q and 7 brand taps open global QA gate and unlock TWELVE + items + coins
     for (let i = 0; i < 7; i++) app.onBrandSecretTap();
@@ -600,15 +592,5 @@ describe('App', () => {
     app.discardSavedMatch();
     expect(app.playTimer.savedMatch()).toBeNull();
 
-    // Trial preview mode cannot save match snapshot
-    const specialPiece = app.itemCatalog.byId('piece:imperial_gold')!;
-    app.setAiStarterMode('HUMAN');
-    app.startTrialPreviewMatch(specialPiece);
-    app.onCellSelected(0);
-    expect(app.canSaveMatchOnExit()).toBe(false);
-    app.requestMatchExit();
-    expect(app.matchExitConfirmOpen()).toBe(true);
-    app.discardAndExitMatch();
-    expect(app.playTimer.savedMatch()).toBeNull();
   });
 });

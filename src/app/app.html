@@ -618,10 +618,10 @@
             <div class="page-heading">
               <span class="eyebrow">{{ 'فقط با سکهٔ مهارت' | t }}</span>
               <h1><button type="button" class="appearance-none bg-transparent p-0 text-inherit [font:inherit]" (click)="onStoreHeadingTap()">{{ 'فروشگاه دوز' | t }}</button></h1>
-              <p>{{ 'آواتار، مهره و صفحه‌های تازه را باز کن و قبل از خرید امتحان کن.' | t }}</p>
+              <p>{{ 'آواتار، مهره و صفحه‌های تازه را به مجموعه‌ات اضافه کن.' | t }}</p>
             </div>
             @defer (when homeTab() === 'store') {
-              <app-store-panel [(tab)]="storeCategory" [returnItem]="storeReturnItem()" (launchTrial)="startTrialPreviewMatch($event)" />
+              <app-store-panel [(tab)]="storeCategory" [returnItem]="storeReturnItem()" />
             } @placeholder {
               <p class="py-6 text-center text-xs text-slate-500">{{ 'در حال بارگذاری فروشگاه…' | t }}</p>
             }

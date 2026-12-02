@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, computed, inject, input, model, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, computed, inject, input, model, signal } from '@angular/core';
 import { I18n, TranslatePipe } from '../i18n';
 import { AdSlotComponent } from '../ui/ad-slot';
 import { AdiveryAds } from './adivery-ads';
@@ -6,12 +6,10 @@ import { DoozIcon } from '../ui/dooz-icon';
 import { AVATAR_ERA_FILTERS } from './avatar-pack-100';
 import { cartoonAvatarUrl, CartoonAvatar } from './avatar';
 import { CoinService } from './coin.service';
-import { DoozBoard } from './dooz-board';
 import { DoozPieceSvg } from './dooz-piece-svg';
-import { BoardTheme, CellValue, PieceStyle } from './dooz.types';
+import { PieceStyle } from './dooz.types';
 import { ItemCategory, ItemTier } from './economy.config';
 import { ItemCatalog, StoreItem } from './item-catalog';
-import { PlayerStats } from './player-stats';
 import { PlayTimerService } from './play-timer.service';
 import { SoundFx } from './sound-fx';
 import { StoreService } from './store.service';
@@ -20,7 +18,7 @@ import { TwelveBilling } from './twelve-billing';
 @Component({
   selector: 'app-store-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, DoozIcon, DoozBoard, DoozPieceSvg, AdSlotComponent],
+  imports: [TranslatePipe, DoozIcon, DoozPieceSvg, AdSlotComponent],
   template: `
     <section class="store-shell" [attr.aria-label]="'فروشگاه دوز' | t">
       <!-- Wallet & Collection Progress Hero Card -->
@@ -132,48 +130,6 @@ import { TwelveBilling } from './twelve-billing';
         </section>
       }
 
-      <!-- On-Demand Live Preview Modal (Zero-Scroll Store: only opens when user taps Preview) -->
-      @if (store.previewItem(); as pv) {
-        <div class="preview-modal-backdrop" (click)="store.stopPreview()" aria-hidden="true"></div>
-        <div class="preview-modal" role="dialog" aria-modal="true" [attr.aria-label]="'پیش‌نمایش زنده' | t">
-          <div class="preview-meta">
-            <div>
-              <span class="preview-tag">{{ 'پیش‌نمایش زنده' | t }}</span>
-              <h3>{{ pv.name | t }}</h3>
-            </div>
-            <div class="preview-actions">
-              <button type="button" class="trial-btn" (click)="launchTrial.emit(pv)">
-                <app-dooz-icon name="play" />
-                {{ 'بازی امتحانی' | t }}
-              </button>
-              <button type="button" class="clear-btn" (click)="store.stopPreview()">
-                {{ 'بستن' | t }}
-              </button>
-            </div>
-          </div>
-          <div class="preview-stage">
-            <div class="preview-board-wrap">
-              <app-dooz-board
-                [board]="previewBoard()"
-                currentTurn="X"
-                [theme]="activePreviewBoard()"
-                [pieceStyle]="activePreviewPiece()"
-                [colorMode]="stats.colorMode()"
-                [showCellNumbers]="false"
-                [disabled]="false"
-                (cellSelected)="onPreviewCellClick($event)"
-              />
-            </div>
-            <div class="preview-avatar-box">
-              <div class="avatar-ring">
-                <img [src]="avatarSrc(activePreviewAvatar())" alt="" width="72" height="72" />
-              </div>
-              <span>{{ 'آواتار نمایشی' | t }}</span>
-            </div>
-          </div>
-        </div>
-      }
-
       <!-- Category Tabs: Avatar | Piece | Board -->
       <div class="store-tabs" role="tablist">
         <button
@@ -238,7 +194,6 @@ import { TwelveBilling } from './twelve-billing';
             tabindex="-1"
             [attr.data-item-id]="item.id"
             [class.equipped]="access.status === 'equipped'"
-            [class.previewing]="store.previewItem()?.id === item.id"
           >
             <div class="item-head">
               <span class="tier-badge" [class]="'tier-' + item.tier">{{ tierLabel(item.tier) | t }}</span>
@@ -314,17 +269,11 @@ import { TwelveBilling } from './twelve-billing';
                   <app-dooz-icon name="coin" />
                   {{ '{0} سکه · خرید' | t: [n(item.price)] }}
                 </button>
-                <button type="button" class="btn-preview" (click)="preview(item)">
-                  {{ 'پیش‌نمایش' | t }}
-                </button>
               } @else {
                 <div class="lock-reason">
                   <app-dooz-icon name="lock" />
                   <span>{{ access.lockText }}</span>
                 </div>
-                <button type="button" class="btn-preview" (click)="preview(item)">
-                  {{ 'پیش‌نمایش زنده' | t }}
-                </button>
               }
             </div>
           </article>
@@ -343,12 +292,10 @@ export class StorePanel {
   readonly coins = inject(CoinService);
   readonly ads = inject(AdiveryAds);
   readonly store = inject(StoreService);
-  readonly stats = inject(PlayerStats);
   readonly twelveBilling = inject(TwelveBilling);
   private readonly playTimer = inject(PlayTimerService);
   private readonly sound = inject(SoundFx);
 
-  readonly launchTrial = output<StoreItem>();
 
   readonly tab = model<ItemCategory>('piece');
   readonly returnItem = input<string | null>(null);
@@ -369,7 +316,6 @@ export class StorePanel {
   );
   private secretTapCount = 0;
   private secretLastTapMs = 0;
-  readonly previewBoard = signal<CellValue[]>(['X', 'O', null, null, 'X', null, 'O', null, null]);
 
   readonly avatarFilters = [
     { id: 'all', label: 'همه' },
@@ -397,19 +343,6 @@ export class StorePanel {
       return aBot - bBot;
     });
   });
-  readonly activePreviewAvatar = computed<CartoonAvatar>(() => {
-    const pv = this.store.previewItem();
-    return pv?.category === 'avatar' ? (pv.assetId as CartoonAvatar) : this.store.activeAvatar();
-  });
-  readonly activePreviewPiece = computed<PieceStyle>(() => {
-    const pv = this.store.previewItem();
-    return pv?.category === 'piece' ? (pv.assetId as PieceStyle) : this.store.activePieceStyle();
-  });
-  readonly activePreviewBoard = computed<BoardTheme>(() => {
-    const pv = this.store.previewItem();
-    return pv?.category === 'board' ? (pv.assetId as BoardTheme) : this.store.activeBoardTheme();
-  });
-
   async claimStoreAdBonus(): Promise<void> {
     if (!this.ads.hasRewarded() || this.ads.isShowingRewarded() || this.storeAdClaimed()) return;
     const claimId = this.storeAdKey();
@@ -531,15 +464,6 @@ export class StorePanel {
     return item.assetId as PieceStyle;
   }
 
-  onPreviewCellClick(index: number): void {
-    this.sound.playMoveX();
-    this.previewBoard.update((board) => {
-      const next = [...board];
-      next[index] = next[index] === null ? 'X' : next[index] === 'X' ? 'O' : null;
-      return next;
-    });
-  }
-
   claimDaily(): void {
     const earned = this.coins.claimDailyReward();
     if (earned > 0) {
@@ -549,12 +473,6 @@ export class StorePanel {
       this.sound.playCoinReward();
       this.feedback.set(`+${this.n(earned)} سکهٔ پاداش روزانه دریافت شد!`);
     }
-  }
-
-  preview(item: StoreItem): void {
-    this.sound.playClick();
-    this.store.startPreview(item, false);
-    this.feedback.set(`در حال پیش‌نمایش زندهٔ «${item.name}»`);
   }
 
   buy(item: StoreItem): void {
