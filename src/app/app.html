@@ -942,6 +942,7 @@
           [class.lg:col-span-7]="!isFullscreenPlay() && !is3DView()"
           [class.lg:col-span-12]="isFullscreenPlay()"
         >
+          <div class="match-overview">
           <!-- Compact Floating Fullscreen Cinema HUD Bar -->
           @if (isFullscreenPlay()) {
             <div class="animate-panel-in flex w-full max-w-[780px] flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-slate-900/10 bg-white/90 px-3.5 py-2 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#171717]/88">
@@ -1050,7 +1051,7 @@
                 </h1>
               </div>
 
-              <div class="flex h-10 flex-wrap content-start items-center gap-2 overflow-hidden text-xs text-slate-600 dark:text-slate-300">
+              <div class="match-meta flex h-10 flex-wrap content-start items-center gap-2 overflow-hidden text-xs text-slate-600 dark:text-slate-300">
                 <span>{{ variantTitle() }}</span>
                 <span aria-hidden="true">·</span>
                 <span>
@@ -1276,10 +1277,12 @@
             </div>
           }
 
+          </div>
+          <div class="match-board-area">
           @if (is3DView()) {
             <!-- 3D Diorama Tabletop Stage -->
             <div
-              class="relative w-full overflow-hidden rounded-3xl border border-slate-900/15 bg-[#16221f] shadow-lg dark:border-white/10"
+              class="match-scene relative w-full overflow-hidden rounded-3xl border border-slate-900/15 bg-[#16221f] shadow-lg dark:border-white/10"
               [class.h-[68dvh]]="isFullscreenPlay()"
               [class.h-[clamp(320px,104vw,460px)]]="!isFullscreenPlay()"
               [class.sm:h-[560px]]="!isFullscreenPlay()"
@@ -1441,6 +1444,8 @@
             </div>
           }
 
+          </div>
+          <div class="match-actions">
           @if (!isFullscreenPlay() && !replayActive()) {
             <div class="match-toolbar" [attr.aria-label]="'ابزار بازی' | t">
               @if (!isOnlineMode() && gameState() === 'PLAYING') {
@@ -1650,52 +1655,53 @@
             </div>
           }
         </div>
+        </div>
 
-        <!-- Scoreboard & Tabletop Controls Bottom Sheet (Zero-Scroll Play Screen) -->
-        @if (!isFullscreenPlay() && matchExtrasOpen()) {
-          @defer (when matchExtrasOpen()) {
-            <app-match-extras-sheet
-              [playing]="gameState() === 'PLAYING'"
-              [waitingOpponent]="isWaitingForOnlineOpponent()"
-              [activeTurn]="activeTurn()"
-              [totalRounds]="totalRounds()"
-              [scores]="displayScores()"
-              [isMorris]="isMorrisVariant()"
-              [boardRule]="boardRule()"
-              [xLabel]="playerXLabel()"
-              [oLabel]="playerOLabel()"
-              [isOnline]="isOnlineMode()"
-              [isLan]="isLanMode()"
-              [room]="onlineRoom()"
-              [youOfferedDraw]="youOfferedDraw()"
-              [canHint]="canRequestHint()"
-              [canUndo]="canUndo()"
-              [isFullscreen]="isFullscreen()"
-              [is3D]="is3DView()"
-              (toggleView)="toggleViewMode(); matchExtrasOpen.set(false)"
-              [recentRounds]="recentRounds()"
-              [ownedPieces]="ownedPieces()"
-              [ownedBoards]="ownedBoards()"
-              (closed)="matchExtrasOpen.set(false)"
-              (offerDraw)="offerOnlineDraw()"
-              (resign)="resignOnlineMatch()"
-              (hint)="requestSmartHint()"
-              (undo)="undoLastMove()"
-              (restart)="requestRoundRestart()"
-              (toggleFullscreen)="toggleFullscreen()"
-              (leaveRoom)="requestMatchExit()"
-              (setEnvironment)="setEnvironment($event)"
-              (setPieceStyle)="setPieceStyle($event)"
-              (setBoardTheme)="setBoardTheme($event)"
-              (clearHistory)="requestHistoryClear()"
-            />
-          }
-        }
       </section>
     }
   </main>
 
 
+
+  @if (gameState() !== 'TITLE_MENU' && !isFullscreenPlay() && matchExtrasOpen()) {
+    @defer (when matchExtrasOpen()) {
+      <app-match-extras-sheet
+        [playing]="gameState() === 'PLAYING'"
+        [waitingOpponent]="isWaitingForOnlineOpponent()"
+        [activeTurn]="activeTurn()"
+        [totalRounds]="totalRounds()"
+        [scores]="displayScores()"
+        [isMorris]="isMorrisVariant()"
+        [boardRule]="boardRule()"
+        [xLabel]="playerXLabel()"
+        [oLabel]="playerOLabel()"
+        [isOnline]="isOnlineMode()"
+        [isLan]="isLanMode()"
+        [room]="onlineRoom()"
+        [youOfferedDraw]="youOfferedDraw()"
+        [canHint]="canRequestHint()"
+        [canUndo]="canUndo()"
+        [isFullscreen]="isFullscreen()"
+        [is3D]="is3DView()"
+        (toggleView)="toggleViewMode(); matchExtrasOpen.set(false)"
+        [recentRounds]="recentRounds()"
+        [ownedPieces]="ownedPieces()"
+        [ownedBoards]="ownedBoards()"
+        (closed)="matchExtrasOpen.set(false)"
+        (offerDraw)="offerOnlineDraw()"
+        (resign)="resignOnlineMatch()"
+        (hint)="requestSmartHint()"
+        (undo)="undoLastMove()"
+        (restart)="requestRoundRestart()"
+        (toggleFullscreen)="toggleFullscreen()"
+        (leaveRoom)="requestMatchExit()"
+        (setEnvironment)="setEnvironment($event)"
+        (setPieceStyle)="setPieceStyle($event)"
+        (setBoardTheme)="setBoardTheme($event)"
+        (clearHistory)="requestHistoryClear()"
+      />
+    }
+  }
 
   <!-- Bot Roster Bottom Sheet (Zero-Scroll Home) -->
   @if (botSheetOpen() && gameState() === 'TITLE_MENU') {

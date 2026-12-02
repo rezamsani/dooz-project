@@ -163,7 +163,7 @@ const STAGE_ENV_CONFIG: Record<EnvironmentTheme, StageEnvironmentConfig> = {
             <!-- Right Side Tray (Player X) -->
             @if (showSideDishes()) {
               <div
-                class="hidden shrink-0 rounded-2xl border-b-[10px] ring-1 ring-white/15 sm:block"
+                class="scene-tray hidden shrink-0 rounded-2xl border-b-[10px] ring-1 ring-white/15 sm:block"
                 [style.border-bottom-color]="slabEdgeColor()"
                 [style.box-shadow]="slabShadow()"
               >
@@ -236,7 +236,7 @@ const STAGE_ENV_CONFIG: Record<EnvironmentTheme, StageEnvironmentConfig> = {
             <!-- Left Side Tray (Player O) -->
             @if (showSideDishes()) {
               <div
-                class="hidden shrink-0 rounded-2xl border-b-[10px] ring-1 ring-white/15 sm:block"
+                class="scene-tray hidden shrink-0 rounded-2xl border-b-[10px] ring-1 ring-white/15 sm:block"
                 [style.border-bottom-color]="slabEdgeColor()"
                 [style.box-shadow]="slabShadow()"
               >

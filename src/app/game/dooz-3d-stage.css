@@ -51,6 +51,13 @@
   transform: rotateX(90deg);
 }
 .board-surface { position: relative; }
+
+@container (max-width: 520px) {
+  .scene-tray { display: none; }
+  .scene-camera { padding-inline: 10px; }
+  .board-slab { max-inline-size: min(440px, calc(100cqh - 68px)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .scene-table, .scene-backdrop { transition: none; }
 }

@@ -122,3 +122,148 @@
     margin-block-end: 16px;
   }
 }
+
+.match-overview,
+.match-board-area,
+.match-actions {
+  display: contents;
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .home-shell {
+    max-width: 48rem;
+    padding-block-end: 0;
+  }
+
+  .home-shell .home-navigation {
+    position: static;
+    width: 100%;
+    max-width: 26rem;
+    margin: 0 auto 12px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: none;
+  }
+
+  .home-shell .home-navigation button {
+    flex-direction: row;
+    gap: 6px;
+  }
+
+  .home-navigation app-dooz-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+
+  .home-navigation .selected {
+    background: var(--soft);
+  }
+
+  .home-navigation .selected::before {
+    display: none;
+  }
+
+  .flow-heading {
+    margin-block-end: 10px;
+    font-size: clamp(1.3rem, 3vw, 1.6rem);
+  }
+
+  .home-play .flow-options {
+    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+    gap: 8px;
+  }
+
+  .home-play .flow-options button {
+    grid-template-columns: 36px minmax(0, 1fr);
+    align-content: start;
+    min-block-size: 66px;
+    column-gap: 8px;
+  }
+
+  .home-play .flow-options button > app-dooz-icon {
+    grid-row: span 2;
+    width: 34px;
+    height: 34px;
+  }
+
+  .home-play .flow-options strong,
+  .home-play .flow-options small {
+    white-space: normal;
+    line-height: 1.5;
+  }
+
+  .launch-area {
+    position: static;
+    padding: 0;
+    background: none;
+  }
+
+  .play-layout {
+    --board-size: min(45vw, 420px, calc(100dvh - 72px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+    max-width: 60rem;
+    margin-block: 0;
+  }
+
+  .play-stage-col {
+    display: grid;
+    grid-template-columns: var(--board-size) minmax(0, 1fr);
+    grid-template-areas:
+      "board overview"
+      "board actions";
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 8px 14px;
+  }
+
+  .match-overview,
+  .match-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .match-overview { grid-area: overview; }
+  .match-actions { grid-area: actions; }
+
+  .match-actions > *,
+  .match-overview > * {
+    width: 100%;
+    max-width: none;
+  }
+
+  .match-board-area {
+    grid-area: board;
+    display: block;
+    min-width: 0;
+    position: sticky;
+    inset-block-start: calc(56px + env(safe-area-inset-top, 0px));
+  }
+
+  .match-board-area app-piece-tray {
+    display: none;
+  }
+
+  .match-board-area .match-scene {
+    height: var(--board-size);
+  }
+
+  .match-players > div,
+  .piece-hud-player {
+    padding: 6px 8px;
+  }
+
+  .match-status {
+    padding: 8px 11px;
+  }
+
+  .match-status h1 {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+}
