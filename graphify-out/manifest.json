@@ -13,8 +13,8 @@
     "semantic_hash": "7e9f14c2dde6b21cb0cac232abe2848a"
   },
   "android/app/capacitor.build.gradle": {
-    "mtime": 1796048058.8957639,
-    "seen": 1796193737.817141,
+    "mtime": 1796208219.4962108,
+    "seen": 1796208224.8681693,
     "ast_hash": "6810f91dd0198aa0493b0ad4aa11777a",
     "semantic_hash": ""
   },
@@ -85,8 +85,8 @@
     "semantic_hash": "ca5f0fa0ea4c3997363777d8a2b6467b"
   },
   "android/capacitor.settings.gradle": {
-    "mtime": 1796048058.8899748,
-    "seen": 1796193737.817141,
+    "mtime": 1796208219.491682,
+    "seen": 1796208224.8681693,
     "ast_hash": "0f53464d06f66dbd8e57349dd3dcffa0",
     "semantic_hash": ""
   },
@@ -201,15 +201,15 @@
     "semantic_hash": ""
   },
   "src/app/app.spec.ts": {
-    "mtime": 1796197894.6826296,
-    "seen": 1796198005.4127738,
-    "ast_hash": "f3d29a6e58dc9a29739754358a1ae7ed",
+    "mtime": 1796208137.1155372,
+    "seen": 1796208224.8686845,
+    "ast_hash": "625b56f29380090767ab89eb1607d6d0",
     "semantic_hash": ""
   },
   "src/app/app.ts": {
-    "mtime": 1796198443.4705694,
-    "seen": 1796198522.3162105,
-    "ast_hash": "a1fb69cf3168a9a7225d6a03c1333d1c",
+    "mtime": 1796208070.1296158,
+    "seen": 1796208224.8686845,
+    "ast_hash": "c943ef39a1f42d77cdf9c0c4982d6a2e",
     "semantic_hash": ""
   },
   "src/app/game/avatar.spec.ts": {
@@ -477,9 +477,9 @@
     "semantic_hash": ""
   },
   "src/app/messages.ts": {
-    "mtime": 1796198511.619987,
-    "seen": 1796198522.3162105,
-    "ast_hash": "391022b8ac021408ed6bf6d82d7caeef",
+    "mtime": 1796207938.922506,
+    "seen": 1796208224.8686845,
+    "ast_hash": "33f8effa266f7798f5d0536ef58b1981",
     "semantic_hash": ""
   },
   "src/app/runtime-config.spec.ts": {
@@ -672,9 +672,9 @@
     "semantic_hash": ""
   },
   "src/app/app.html": {
-    "mtime": 1796198444.5388174,
-    "seen": 1796198522.3162105,
-    "ast_hash": "5690a0c951cda4c4f4d779402344bb58",
+    "mtime": 1796207960.5638447,
+    "seen": 1796208224.8686845,
+    "ast_hash": "802412d0d32e7209e4cf92f12e365884",
     "semantic_hash": ""
   },
   "src/index.html": {
@@ -1122,9 +1122,9 @@
     "semantic_hash": ""
   },
   "src/app/game/play-timer.service.ts": {
-    "mtime": 1796196856.6579103,
-    "seen": 1796196866.9738524,
-    "ast_hash": "23dcdd4b30d02384631166524ab57e62",
+    "mtime": 1796207937.5780628,
+    "seen": 1796208224.8686845,
+    "ast_hash": "22c7b3996e7ca1ad098db8664f3cb98e",
     "semantic_hash": ""
   },
   "src/app/game/play-timer.spec.ts": {
@@ -1140,9 +1140,9 @@
     "semantic_hash": ""
   },
   "src/app/game/app-modals.ts": {
-    "mtime": 1796197894.6914392,
-    "seen": 1796198005.4127738,
-    "ast_hash": "f6976e9e1326441a307bd1eeab3bdd9f",
+    "mtime": 1796208138.6488268,
+    "seen": 1796208224.8686845,
+    "ast_hash": "9a1cdb01d369533d1cc399efa7cdf35e",
     "semantic_hash": ""
   },
   "plans/001-game-ux-redesign.md": {

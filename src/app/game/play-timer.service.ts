@@ -2,7 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { DestroyRef, Injectable, InjectionToken, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { BotId } from './bot-personalities';
 import { DeviceStorage } from './device-storage';
-import { BoardRule, CellValue, GameMode, GameVariant, Player } from './dooz.types';
+import { BoardRule, CellValue, GameMode, GameVariant, Player, ScoreBoard, TurnTimeLimit } from './dooz.types';
 import { tehranDay } from './learning-engine';
 import { MorrisState } from './morris.types';
 import { PLAY_TIMER_CONFIG, TimerBackgroundBehavior, TimerEndBehavior } from './play-timer.config';
@@ -63,6 +63,8 @@ export interface SavedMatchSnapshot {
   readonly morrisState: MorrisState | null;
   readonly assistedRound: boolean;
   readonly assistsCount: number;
+  readonly scores?: ScoreBoard;
+  readonly turnTimeLimit?: TurnTimeLimit;
 }
 
 export interface TimerClockAdapter {

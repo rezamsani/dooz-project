@@ -116,24 +116,35 @@
           <section class="home-play">
             <h1 class="flow-heading">{{ 'بازی' | t }}</h1>
             @if (playTimer.savedMatch(); as saved) {
-              <div class="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-emerald-500/35 bg-emerald-500/12 p-3.5">
-                <div class="min-w-0">
+              <div class="mb-3 flex items-center justify-between gap-2.5 rounded-2xl border border-emerald-500/35 bg-emerald-500/12 p-3.5">
+                <div class="min-w-0 flex-1">
                   <strong class="block text-sm font-extrabold text-emerald-900 dark:text-emerald-200">{{ 'بازی ذخیره‌شده آمادهٔ ادامه است' | t }}</strong>
                   <span class="block text-xs text-emerald-800/80 dark:text-emerald-300/80">
                     {{ (saved.variant === 'THREE' ? 'دوز ۳×۳' : saved.variant === 'NINE' ? 'دوز ۹ خانه‌ای' : 'دوز ۱۲ خانه‌ای') | t }}
-                    @if (saved.gameMode === 'AI') { · {{ savedOpponentName(saved.botId) }} }
+                    @if (saved.gameMode === 'AI') { · {{ savedOpponentName(saved.botId) }} } @else { · {{ 'روی یک گوشی' | t }} }
                     ·
                     {{ 'حرکت {0}' | t: [formatNumber(saved.moveCount)] }}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  (click)="resumeSavedMatch()"
-                  class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-extrabold text-white shadow-sm"
-                >
-                  <app-dooz-icon name="play" class="!h-4 !w-4 !text-[16px]" />
-                  <span>{{ 'ادامهٔ بازی' | t }}</span>
-                </button>
+                <div class="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    (click)="resumeSavedMatch()"
+                    class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-sm"
+                  >
+                    <app-dooz-icon name="play" class="!h-4 !w-4 !text-[16px]" />
+                    <span>{{ 'ادامهٔ بازی' | t }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    (click)="discardSavedMatch()"
+                    [attr.aria-label]="'حذف بازی ذخیره‌شده' | t"
+                    [title]="'حذف بازی ذخیره‌شده' | t"
+                    class="inline-flex h-11 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-500/30 text-emerald-900/75 transition-colors hover:bg-emerald-500/15 dark:text-emerald-200"
+                  >
+                    <app-dooz-icon name="close" class="!h-4 !w-4 !text-[16px]" />
+                  </button>
+                </div>
               </div>
             }
 
@@ -1695,11 +1706,13 @@
   }
 
 
-  @if (showHelp() || resetConfirmOpen() || storeService.qaPromptOpen() || (storeService.qaUnlocked() && storeService.qaSheetOpen())) {
-    @defer (when showHelp() || resetConfirmOpen() || storeService.qaPromptOpen() || (storeService.qaUnlocked() && storeService.qaSheetOpen())) {
+  @if (showHelp() || resetConfirmOpen() || matchExitConfirmOpen() || storeService.qaPromptOpen() || (storeService.qaUnlocked() && storeService.qaSheetOpen())) {
+    @defer (when showHelp() || resetConfirmOpen() || matchExitConfirmOpen() || storeService.qaPromptOpen() || (storeService.qaUnlocked() && storeService.qaSheetOpen())) {
       <app-modals
         [showHelp]="showHelp()"
         [resetConfirmOpen]="resetConfirmOpen()"
+        [matchExitConfirmOpen]="matchExitConfirmOpen()"
+        [canSaveMatchOnExit]="canSaveMatchOnExit()"
         [qaCodeControl]="qaCodeControl"
         [qaCodeError]="qaCodeError()"
         [qaStatusMessage]="qaStatusMessage()"
@@ -1708,6 +1721,9 @@
         (closeResetConfirm)="resetConfirmOpen.set(false)"
         (resetStatsOnly)="resetStatsOnly()"
         (resetFullProgress)="resetFullProgress()"
+        (saveAndExitMatch)="saveAndExitMatch()"
+        (discardAndExitMatch)="discardAndExitMatch()"
+        (cancelMatchExit)="cancelMatchExit()"
         (closeHelp)="closeHelp()"
         (openHistory)="openHistoryFromHelp()"
       />

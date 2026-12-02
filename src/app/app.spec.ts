@@ -229,18 +229,23 @@ describe('App', () => {
 
   it('closes help before asking to leave an active match on Android back', () => {
     const app = TestBed.createComponent(App).componentInstance;
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
     app.gameState.set('PLAYING');
     app.showHelp.set(true);
     app.onNativeBack();
     expect(app.showHelp()).toBe(false);
     expect(app.gameState()).toBe('PLAYING');
+    expect(app.matchExitConfirmOpen()).toBe(false);
     app.onNativeBack();
+    expect(app.matchExitConfirmOpen()).toBe(true);
     expect(app.gameState()).toBe('PLAYING');
     app.onNativeBack();
+    expect(app.matchExitConfirmOpen()).toBe(false);
+    expect(app.gameState()).toBe('PLAYING');
+    app.onNativeBack();
+    expect(app.matchExitConfirmOpen()).toBe(true);
+    app.discardAndExitMatch();
+    expect(app.matchExitConfirmOpen()).toBe(false);
     expect(app.gameState()).toBe('TITLE_MENU');
-    expect(confirm).toHaveBeenCalledTimes(2);
-    confirm.mockRestore();
   });
 
   it('returns from appearance to play before minimizing on Android back', () => {
@@ -425,5 +430,87 @@ describe('App', () => {
     expect(app.twelveBilling.canPlay()).toBe(true);
     expect(app.coinService.balance()).toBeGreaterThanOrEqual(5000);
     app.storeService.qaResetAll();
+  });
+
+  it('asks to keep match state on temporary exit and restores or discards cleanly', async () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+
+    app.setGameMode('LOCAL_2P');
+    app.setGameVariant('THREE');
+    app.setTurnTimeLimit(30);
+    app.scores.set({ X: 2, O: 1, draws: 1 });
+    app.startGame();
+    app.onCellSelected(4);
+    app.onCellSelected(0);
+    expect(app.moveCount()).toBe(2);
+    expect(app.currentTurn()).toBe('X');
+
+    // Request exit mid-match -> opens confirmation dialog instead of exiting immediately
+    app.requestMatchExit();
+    expect(app.gameState()).toBe('PLAYING');
+    expect(app.matchExitConfirmOpen()).toBe(true);
+    expect(app.canSaveMatchOnExit()).toBe(true);
+
+    // Native back cancels exit confirmation and stays in match
+    app.onNativeBack();
+    expect(app.matchExitConfirmOpen()).toBe(false);
+    expect(app.gameState()).toBe('PLAYING');
+
+    // Open dialog again via Escape, wait for lazy modal, and save & exit via button
+    app.onWindowKeyDown(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(app.matchExitConfirmOpen()).toBe(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const saveBtn = fixture.nativeElement.querySelector('.exit-opt-save') as HTMLButtonElement | null;
+    expect(saveBtn).toBeTruthy();
+    saveBtn!.click();
+
+    expect(app.matchExitConfirmOpen()).toBe(false);
+    expect(app.gameState()).toBe('TITLE_MENU');
+    const saved = app.playTimer.savedMatch();
+    expect(saved).toBeTruthy();
+    expect(saved?.threeBoard[4]).toBe('X');
+    expect(saved?.threeBoard[0]).toBe('O');
+    expect(saved?.currentTurn).toBe('X');
+    expect(saved?.scores).toEqual({ X: 2, O: 1, draws: 1 });
+    expect(saved?.turnTimeLimit).toBe(30);
+
+    // Resume saved match -> exact state restored & savedMatch cleared
+    app.scores.set({ X: 0, O: 0, draws: 0 });
+    app.setTurnTimeLimit(0);
+    app.resumeSavedMatch();
+    expect(app.gameState()).toBe('PLAYING');
+    expect(app.board()[4]).toBe('X');
+    expect(app.board()[0]).toBe('O');
+    expect(app.currentTurn()).toBe('X');
+    expect(app.scores()).toEqual({ X: 2, O: 1, draws: 1 });
+    expect(app.turnTimeLimit()).toBe(30);
+    expect(app.playTimer.savedMatch()).toBeNull();
+
+    // Discard exit clears match and does not keep a saved snapshot
+    app.requestMatchExit();
+    app.discardAndExitMatch();
+    expect(app.gameState()).toBe('TITLE_MENU');
+    expect(app.playTimer.savedMatch()).toBeNull();
+
+    // Home screen discard button clears any saved match
+    app.startGame();
+    app.onCellSelected(2);
+    app.requestMatchExit();
+    app.saveAndExitMatch();
+    expect(app.playTimer.savedMatch()).not.toBeNull();
+    app.discardSavedMatch();
+    expect(app.playTimer.savedMatch()).toBeNull();
+
+    // Trial preview mode cannot save match snapshot
+    const specialPiece = app.itemCatalog.byId('piece:imperial_gold')!;
+    app.startTrialPreviewMatch(specialPiece);
+    expect(app.canSaveMatchOnExit()).toBe(false);
+    app.requestMatchExit();
+    expect(app.matchExitConfirmOpen()).toBe(true);
+    app.discardAndExitMatch();
+    expect(app.playTimer.savedMatch()).toBeNull();
   });
 });

@@ -113,6 +113,51 @@ export type QaActionId =
       </section>
     }
 
+    <!-- Match Exit / Temporary Pause Confirmation Modal -->
+    @if (matchExitConfirmOpen()) {
+      <dialog #matchExitDialog class="game-dialog reset-sheet match-exit-dialog" [attr.aria-label]="'خروج از بازی' | t" (cancel)="$event.preventDefault(); cancelMatchExit.emit()">
+        <div class="ux-sheet-head">
+          <h2>{{ 'خروج از بازی' | t }}</h2>
+          <button type="button" class="icon-button" (click)="cancelMatchExit.emit()" [attr.aria-label]="'بستن' | t"><app-dooz-icon name="close" /></button>
+        </div>
+        <div class="ux-sheet-body space-y-3">
+          @if (canSaveMatchOnExit()) {
+            <p class="reset-desc">
+              {{ 'می‌خواهی چند لحظه بیرون بروی؟ می‌توانم بازی را دقیقاً در همین حالت برایت نگه دارم تا هر وقت برگشتی ادامه بدهی.' | t }}
+            </p>
+            <button type="button" class="reset-opt reset-opt-soft exit-opt-save" (click)="saveAndExitMatch.emit()">
+              <span class="reset-opt-ico"><app-dooz-icon name="pause" /></span>
+              <span>
+                <strong>{{ 'در همین حالت نگه دار و خارج شو' | t }}</strong>
+                <small>{{ 'مهره‌ها، نوبت و امتیاز این بازی ذخیره می‌شود و در صفحهٔ اول آمادهٔ ادامه خواهد بود.' | t }}</small>
+              </span>
+            </button>
+            <button type="button" class="reset-opt reset-opt-danger exit-opt-discard" (click)="discardAndExitMatch.emit()">
+              <span class="reset-opt-ico"><app-dooz-icon name="trash" /></span>
+              <span>
+                <strong>{{ 'خروج بدون نگه داشتن بازی' | t }}</strong>
+                <small>{{ 'این دست بسته می‌شود و وضعیت فعلی ذخیره نمی‌شود.' | t }}</small>
+              </span>
+            </button>
+          } @else {
+            <p class="reset-desc">
+              {{ 'از مسابقهٔ در حال اجرا خارج می‌شوی؟' | t }}
+            </p>
+            <button type="button" class="reset-opt reset-opt-danger exit-opt-discard" (click)="discardAndExitMatch.emit()">
+              <span class="reset-opt-ico"><app-dooz-icon name="arrow" class="back-direction" /></span>
+              <span>
+                <strong>{{ 'خروج از مسابقه' | t }}</strong>
+                <small>{{ 'به صفحهٔ اصلی برمی‌گردی.' | t }}</small>
+              </span>
+            </button>
+          }
+          <button type="button" class="reset-cancel exit-opt-cancel" (click)="cancelMatchExit.emit()">
+            {{ 'ادامهٔ بازی' | t }}
+          </button>
+        </div>
+      </dialog>
+    }
+
     <!-- Reset Progress Two-Option Confirmation Modal -->
     @if (resetConfirmOpen()) {
       <dialog #resetDialog class="game-dialog reset-sheet" [attr.aria-label]="'بازنشانی امتیازها و پیشرفت' | t" (cancel)="$event.preventDefault(); closeResetConfirm.emit()">
@@ -240,20 +285,34 @@ export type QaActionId =
 })
 export class AppModals {
   private readonly resetDialog = viewChild<ElementRef<HTMLDialogElement>>('resetDialog');
+  private readonly matchExitDialog = viewChild<ElementRef<HTMLDialogElement>>('matchExitDialog');
+
+  private syncModalDialog(dialog: HTMLDialogElement | undefined, onCleanup: (fn: () => void) => void): void {
+    if (!dialog) return;
+    if (typeof dialog.showModal === 'function') {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.setAttribute('open', '');
+    }
+    onCleanup(() => {
+      if (dialog.open) {
+        if (typeof dialog.close === 'function') dialog.close();
+        else dialog.removeAttribute('open');
+      }
+    });
+  }
 
   constructor() {
-    effect(onCleanup => {
-      const dialog = this.resetDialog()?.nativeElement;
-      if (!dialog) return;
-      dialog.showModal();
-      onCleanup(() => { if (dialog.open) dialog.close(); });
-    });
+    effect(onCleanup => this.syncModalDialog(this.resetDialog()?.nativeElement, onCleanup));
+    effect(onCleanup => this.syncModalDialog(this.matchExitDialog()?.nativeElement, onCleanup));
   }
   readonly storeService = inject(StoreService);
   readonly twelveBilling = inject(TwelveBilling);
 
   readonly showHelp = input.required<boolean>();
   readonly resetConfirmOpen = input.required<boolean>();
+  readonly matchExitConfirmOpen = input<boolean>(false);
+  readonly canSaveMatchOnExit = input<boolean>(false);
   readonly qaCodeControl = input.required<FormControl<string>>();
   readonly qaCodeError = input<string | null>(null);
   readonly qaStatusMessage = input<string | null>(null);
@@ -263,6 +322,9 @@ export class AppModals {
   readonly closeResetConfirm = output<void>();
   readonly resetStatsOnly = output<void>();
   readonly resetFullProgress = output<void>();
+  readonly saveAndExitMatch = output<void>();
+  readonly discardAndExitMatch = output<void>();
+  readonly cancelMatchExit = output<void>();
   readonly closeHelp = output<void>();
   readonly openHistory = output<void>();
 }

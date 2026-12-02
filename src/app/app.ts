@@ -209,6 +209,13 @@ export class App {
   readonly storeReturnItem = signal<string | null>(null);
   readonly profileSubTab = signal<'stats' | 'badges' | 'edit'>('stats');
   readonly resetConfirmOpen = signal<boolean>(false);
+  readonly matchExitConfirmOpen = signal<boolean>(false);
+  readonly canSaveMatchOnExit = computed(() =>
+    this.gameState() === 'PLAYING' &&
+    !this.isOnlineMode() &&
+    !this.storeService.trialModeActive() &&
+    (this.gameMode() === 'AI' || this.gameMode() === 'LOCAL_2P'),
+  );
   readonly pendingAssist = signal<AssistAction | null>(null);
   readonly assistCoinChange = computed(() => {
     if (!this.pendingAssist()) return { before: 0, after: 0, reduction: 0 };
@@ -250,6 +257,7 @@ export class App {
     this.matchExtrasOpen.set(false);
     this.playTimerModalOpen.set(false);
     this.resetConfirmOpen.set(false);
+    this.matchExitConfirmOpen.set(false);
     this.storeService.closeQaPrompt();
     this.storeService.closeQaPanel();
   }
@@ -835,7 +843,7 @@ export class App {
     effect(() => {
       const inStore = this.gameState() === 'TITLE_MENU' && this.homeTab() === 'store';
       const inHelp = this.showHelp();
-      const inModal = this.playTimerModalOpen() || this.pendingAssist() !== null;
+      const inModal = this.playTimerModalOpen() || this.pendingAssist() !== null || this.resetConfirmOpen() || this.matchExitConfirmOpen();
       untracked(() => {
         if (inStore) this.playTimer.pauseFor('store');
         else this.playTimer.resumeFrom('store');
@@ -965,7 +973,7 @@ export class App {
       if (openSheet) { openSheet.close(); return; }
     }
     if (this.botSheetOpen()) this.closeBotPicker();
-    else if (this.drawerOpen() || this.matchExtrasOpen() || this.playTimerModalOpen() || this.resetConfirmOpen()) this.closeAllSheets();
+    else if (this.drawerOpen() || this.matchExtrasOpen() || this.playTimerModalOpen() || this.resetConfirmOpen() || this.matchExitConfirmOpen()) this.closeAllSheets();
     else if (this.storeService.previewItem()) this.storeService.stopPreview();
     else if (this.showHelp()) this.closeHelp();
     else if (this.playTimer.summaryOpen()) this.exitSessionSummary();
@@ -1210,7 +1218,6 @@ export class App {
   onBrandSecretTap(): void {
     if (this.gameState() !== 'TITLE_MENU') {
       this.requestMatchExit();
-      this.homeTab.set('play');
       return;
     }
     if (this.homeTab() !== 'play') {
@@ -1310,6 +1317,7 @@ export class App {
 
   goToTitleMenu(): void {
     this.closeAssistWarning();
+    this.matchExitConfirmOpen.set(false);
     this.playTimer.finishWaitingRound();
     this.clearAiTimer();
     this.stopTurnTimer();
@@ -1333,8 +1341,39 @@ export class App {
   }
 
   requestMatchExit(): void {
-    if (this.gameState() !== 'PLAYING' || this.isWaitingForOnlineOpponent()
-      || window.confirm(this.i18n.text('از مسابقهٔ در حال اجرا خارج می‌شوی؟'))) this.goToTitleMenu();
+    if (this.gameState() !== 'PLAYING' || this.isWaitingForOnlineOpponent()) {
+      this.goToTitleMenu();
+      return;
+    }
+    this.soundFx.playClick();
+    this.matchExtrasOpen.set(false);
+    this.matchExitConfirmOpen.set(true);
+  }
+
+  cancelMatchExit(): void {
+    this.soundFx.playClick();
+    this.matchExitConfirmOpen.set(false);
+  }
+
+  saveAndExitMatch(): void {
+    this.matchExitConfirmOpen.set(false);
+    if (this.canSaveMatchOnExit()) {
+      this.playTimer.saveMatch(this.buildSavedMatchSnapshot());
+    }
+    this.goToTitleMenu();
+  }
+
+  discardAndExitMatch(): void {
+    this.matchExitConfirmOpen.set(false);
+    if (!this.isOnlineMode() && !this.storeService.trialModeActive()) {
+      this.playTimer.clearSavedMatch();
+    }
+    this.goToTitleMenu();
+  }
+
+  discardSavedMatch(): void {
+    this.soundFx.playClick();
+    this.playTimer.clearSavedMatch();
   }
 
   requestRoundRestart(): void {
@@ -1378,6 +1417,7 @@ export class App {
     if (!snap) return;
     if (!this.requireVariantAccess(snap.variant)) return;
 
+    this.matchExitConfirmOpen.set(false);
     this.clearAiTimer();
     this.stopTurnTimer();
     this.exitReplay();
@@ -1390,6 +1430,12 @@ export class App {
     this.allowFlying.set(snap.allowFlying);
     this.humanSymbol.set(snap.humanSymbol);
     this.startingPlayer.set(snap.startingPlayer);
+    if (snap.scores) {
+      this.scores.set({ ...snap.scores });
+    }
+    if (snap.turnTimeLimit !== undefined) {
+      this.turnTimeLimit.set(snap.turnTimeLimit);
+    }
     if (snap.gameMode === 'AI') {
       this.journey.selectBot(snap.botId, snap.variant);
     }
@@ -1441,7 +1487,9 @@ export class App {
     this.playTimer.clearSavedMatch();
     this.playTimer.resumeFrom('menu');
     this.playTimer.armForMatch();
-    this.playTimer.markFirstMove();
+    if (snap.moveCount > 0) {
+      this.playTimer.markFirstMove();
+    }
     this.gameState.set('PLAYING');
     this.resetTurnTimer();
 
@@ -1454,41 +1502,40 @@ export class App {
     }
   }
 
-  private handleSaveAndExitFromTimer(): void {
-    const canSave =
-      this.gameState() === 'PLAYING' &&
-      !this.isOnlineMode() &&
-      !this.storeService.trialModeActive() &&
-      (this.gameMode() === 'AI' || this.gameMode() === 'LOCAL_2P');
+  private buildSavedMatchSnapshot(): SavedMatchSnapshot {
+    return {
+      savedAt: Date.now(),
+      variant: this.gameVariant(),
+      gameMode: this.gameMode() as Exclude<GameMode, 'ONLINE' | 'LAN'>,
+      boardRule: this.boardRule(),
+      allowFlying: this.allowFlying(),
+      botId: this.journey.bot().id,
+      humanSymbol: this.humanSymbol(),
+      startingPlayer: this.startingPlayer(),
+      threeBoard: [...this.board()],
+      xQueue: [...this.xQueue()],
+      oQueue: [...this.oQueue()],
+      currentTurn: this.currentTurn(),
+      moveCount: this.moveCount(),
+      lastMoveIndex: this.lastMoveIndex(),
+      morrisState: this.isMorrisVariant()
+        ? {
+            ...this.morrisState(),
+            board: [...this.morrisState().board],
+            inHand: { ...this.morrisState().inHand },
+            captured: { ...this.morrisState().captured },
+          }
+        : null,
+      assistedRound: this.assistedRound,
+      assistsCount: this.assistsCount,
+      scores: { ...this.scores() },
+      turnTimeLimit: this.turnTimeLimit(),
+    };
+  }
 
-    if (canSave) {
-      const snapshot: SavedMatchSnapshot = {
-        savedAt: Date.now(),
-        variant: this.gameVariant(),
-        gameMode: this.gameMode() as Exclude<GameMode, 'ONLINE' | 'LAN'>,
-        boardRule: this.boardRule(),
-        allowFlying: this.allowFlying(),
-        botId: this.journey.bot().id,
-        humanSymbol: this.humanSymbol(),
-        startingPlayer: this.startingPlayer(),
-        threeBoard: [...this.board()],
-        xQueue: [...this.xQueue()],
-        oQueue: [...this.oQueue()],
-        currentTurn: this.currentTurn(),
-        moveCount: this.moveCount(),
-        lastMoveIndex: this.lastMoveIndex(),
-        morrisState: this.isMorrisVariant()
-          ? {
-              ...this.morrisState(),
-              board: [...this.morrisState().board],
-              inHand: { ...this.morrisState().inHand },
-              captured: { ...this.morrisState().captured },
-            }
-          : null,
-        assistedRound: this.assistedRound,
-        assistsCount: this.assistsCount,
-      };
-      this.playTimer.saveMatch(snapshot);
+  private handleSaveAndExitFromTimer(): void {
+    if (this.canSaveMatchOnExit()) {
+      this.playTimer.saveMatch(this.buildSavedMatchSnapshot());
     }
 
     if (this.gameState() !== 'TITLE_MENU') {
@@ -2196,7 +2243,7 @@ export class App {
 
     if (event.key === 'Escape') {
       if (this.gameState() !== 'TITLE_MENU' || this.canGoBack() || this.showHelp()
-        || this.botSheetOpen() || this.playTimerModalOpen() || this.resetConfirmOpen()) {
+        || this.botSheetOpen() || this.playTimerModalOpen() || this.resetConfirmOpen() || this.matchExitConfirmOpen()) {
         event.preventDefault();
         this.onNativeBack();
       }
@@ -2216,7 +2263,7 @@ export class App {
       return;
     }
 
-    if (this.showHelp() || this.replayActive()) return;
+    if (this.showHelp() || this.replayActive() || this.matchExitConfirmOpen() || this.resetConfirmOpen()) return;
 
     const lowerKey = event.key.toLowerCase();
     if (lowerKey === 'f' && !event.ctrlKey && !event.metaKey && !event.altKey) {
@@ -2683,7 +2730,7 @@ export class App {
         this.stopTurnTimer();
         return;
       }
-      if (this.pendingAssist()) return;
+      if (this.pendingAssist() || this.matchExitConfirmOpen()) return;
       const next = this.remainingSeconds() - 1;
       this.remainingSeconds.set(Math.max(0, next));
 

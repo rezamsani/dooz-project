@@ -761,4 +761,22 @@ export const MESSAGES: Readonly<Record<string, readonly [string, string]>> = {
   "خواندن تصویر با خطا روبه‌رو شد.": ["Failed to read image file.", "تعذّرت قراءة ملف الصورة."],
   "عکس شخصی حذف و آواتار کارتونی جایگزین شد.": ["Personal photo removed; cartoon avatar restored.", "تم حذف الصورة الشخصية واستعادة الصورة الكرتونية."],
   "حریف قبلی را در ۹ تایی ببر": ["Beat the previous rival in 9-piece", "اهزم الخصم السابق في ٩ قطع"],
+  "خروج از بازی": ["Leave game", "مغادرة اللعبة"],
+  "می‌خواهی چند لحظه بیرون بروی؟ می‌توانم بازی را دقیقاً در همین حالت برایت نگه دارم تا هر وقت برگشتی ادامه بدهی.": [
+    "Stepping away for a moment? I can keep the game right as it is so you can resume whenever you return.",
+    "هل تريد الخروج لحظة؟ يمكنني إبقاء اللعبة على حالتها تمامًا لتكملها عندما تعود.",
+  ],
+  "در همین حالت نگه دار و خارج شو": ["Keep this state and exit", "احفظ هذه الحالة واخرج"],
+  "مهره‌ها، نوبت و امتیاز این بازی ذخیره می‌شود و در صفحهٔ اول آمادهٔ ادامه خواهد بود.": [
+    "Pieces, turn, and match score are saved and ready to resume from Home.",
+    "تُحفظ القطع والدور والنتيجة وتكون جاهزة للاستكمال من الصفحة الرئيسية.",
+  ],
+  "خروج بدون نگه داشتن بازی": ["Exit without saving", "الخروج دون حفظ اللعبة"],
+  "این دست بسته می‌شود و وضعیت فعلی ذخیره نمی‌شود.": [
+    "This round closes and the current board will not be saved.",
+    "تُغلق هذه الجولة ولن يتم حفظ الوضع الحالي.",
+  ],
+  "خروج از مسابقه": ["Leave match", "مغادرة المباراة"],
+  "به صفحهٔ اصلی برمی‌گردی.": ["Return to the home screen.", "ستعود إلى الصفحة الرئيسية."],
+  "حذف بازی ذخیره‌شده": ["Discard saved match", "حذف المباراة المحفوظة"],
 };
