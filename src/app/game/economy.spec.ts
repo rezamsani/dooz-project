@@ -96,12 +96,39 @@ describe('Game Economy, Stars, Store & Conditional Locks', () => {
     const avatars = catalog.byCategory('avatar');
     expect(pieces.filter((i) => !i.isLegacyStarter).length).toBeGreaterThanOrEqual(14);
     expect(boards.filter((i) => !i.isLegacyStarter).length).toBeGreaterThanOrEqual(14);
-    expect(avatars.filter((i) => !i.isLegacyStarter).length).toBeGreaterThanOrEqual(8);
+    expect(avatars).toHaveLength(16);
+    expect(avatars.filter((i) => i.tier === 'starter')).toHaveLength(9);
 
     const paidOrSpecialLegacy = catalog.items.filter(
       (i) => i.isLegacyStarter && i.tier !== 'starter',
     );
     expect(paidOrSpecialLegacy).toHaveLength(0);
+  });
+
+  it('replaces retired free avatars without resetting signed purchases or bot progress', () => {
+    mem.set('dooz_profile_v1', JSON.stringify({
+      name: 'Player',
+      avatar: { cartoon: 'pack_fb_ronaldo', gravatarHash: null },
+    }));
+    mem.set('dooz_store_progress_v2', JSON.stringify({
+      ownedIds: ['avatar:pack_fb_ronaldo', 'avatar:svg_sketch'],
+      unlockedAchievements: [],
+      botRecords: {
+        THREE: { baran: { firstWinClaimed: true, bestStars: 2, claimedCoins: 4 } },
+        NINE: {},
+        TWELVE: {},
+      },
+      threeUnlockedLevel: 2,
+      nineUnlockedLevel: 4,
+      signature: 'e7cdc73f74ae42e6',
+    }));
+
+    const store = TestBed.inject(StoreService);
+    expect(store.activeAvatar()).toBe('rose');
+    expect(store.isOwned('avatar:rose')).toBe(true);
+    expect(store.isOwned('avatar:svg_sketch')).toBe(true);
+    expect(store.isBotUnlocked('THREE', 'simin')).toBe(true);
+    expect(JSON.parse(mem.get('dooz_store_progress_v2')!).ownedIds).not.toContain('avatar:pack_fb_ronaldo');
   });
 
   it('unlocks 3x3 bots linearly, enforces dual-condition special locks, and buys items securely', () => {
@@ -236,7 +263,7 @@ describe('Game Economy, Stars, Store & Conditional Locks', () => {
     // ProfilePanel must only expose owned avatars
     const profilePanel = TestBed.createComponent(ProfilePanel).componentInstance;
     expect(profilePanel.ownedAvatars().every((a) => store.isOwned(a.id))).toBe(true);
-    expect(profilePanel.ownedAvatars().length).toBeGreaterThanOrEqual(102);
+    expect(profilePanel.ownedAvatars()).toHaveLength(9);
 
     // Locked 3x3 bot & locked TWELVE mode must grant 0 coins
     const lockedThree = store.recordBotWin('simorgh', 'THREE', 0);

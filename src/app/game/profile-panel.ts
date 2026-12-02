@@ -1,7 +1,6 @@
-import { I18n, TranslatePipe } from '../i18n';
+import { TranslatePipe } from '../i18n';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AVATAR_ERA_FILTERS } from './avatar-pack-100';
 import { cartoonAvatarUrl } from './avatar';
 import { ItemCatalog } from './item-catalog';
 import { PlayerProfile } from './player-profile';
@@ -34,6 +33,26 @@ import { DoozIcon } from '../ui/dooz-icon';
           <button type="submit" class="primary-btn">{{ 'ذخیره' | t }}</button>
         </div>
       </form>
+
+      <fieldset>
+        <legend>{{ 'انتخاب آواتار کارتونی' | t }}</legend>
+        <div class="avatar-options">
+          @for (item of ownedAvatars(); track item.id) {
+            @let isSelected = profile.avatar().cartoon === item.assetId && !profile.avatar().gravatarHash && !profile.customPhoto();
+            <button type="button" [class.selected]="isSelected"
+              [attr.aria-pressed]="isSelected"
+              (click)="selectOwnedAvatar(item.id)">
+              <span class="avatar-preview">
+                <img [src]="cartoonUrl(item.assetId)" alt="" width="240" height="240" loading="lazy" />
+                @if (isSelected) {
+                  <span class="check-dot" aria-hidden="true"><app-dooz-icon name="check" /></span>
+                }
+              </span>
+              <span class="avatar-name">{{ item.name | t }}</span>
+            </button>
+          }
+        </div>
+      </fieldset>
 
       <!-- Custom Personal Photo Upload -->
       <div class="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5 dark:border-white/10 dark:bg-white/[0.03]">
@@ -73,44 +92,6 @@ import { DoozIcon } from '../ui/dooz-icon';
         </div>
       </div>
 
-      <fieldset>
-        <div class="avatar-legend-row">
-          <legend>{{ 'آواتارهای بازشده' | t }}</legend>
-          <span class="avatar-count tabular-nums">{{ n(filteredAvatars().length) }} {{ 'از' | t }} {{ n(ownedAvatars().length) }}</span>
-        </div>
-
-        <div class="avatar-filters" role="tablist" [attr.aria-label]="'دسته‌بندی آواتارها' | t">
-          @for (f of filters; track f.id) {
-            <button
-              type="button"
-              role="tab"
-              class="filter-chip"
-              [class.active]="activeFilter() === f.id"
-              [attr.aria-selected]="activeFilter() === f.id"
-              (click)="activeFilter.set(f.id)"
-            >
-              {{ f.label | t }}
-            </button>
-          }
-        </div>
-
-        <div class="avatar-options">
-          @for (item of filteredAvatars(); track item.id) {
-            @let isSelected = profile.avatar().cartoon === item.assetId && !profile.avatar().gravatarHash && !profile.customPhoto();
-            <button type="button" [class.selected]="isSelected"
-              [attr.aria-pressed]="isSelected"
-              [attr.aria-label]="item.name | t"
-              (click)="selectOwnedAvatar(item.id)">
-              <img [src]="cartoonUrl($any(item.assetId))" [alt]="item.name | t" width="120" height="120" loading="lazy" />
-              <span class="avatar-name">{{ item.name | t }}</span>
-              @if (isSelected) {
-                <span class="check-dot" aria-hidden="true"><app-dooz-icon name="check" /></span>
-              }
-            </button>
-          }
-        </div>
-      </fieldset>
-
       <details class="gravatar-box" [open]="!!profile.avatar().gravatarHash">
         <summary>
           <span class="sum-left"><app-dooz-icon name="online" />{{ 'عکس خودت از Gravatar' | t }}</span>
@@ -138,26 +119,74 @@ import { DoozIcon } from '../ui/dooz-icon';
       }
     </section>
   `,
-  styles: `:host{display:block}`,
+  styles: `
+    :host { display: block; }
+    .avatar-options {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      max-width: 360px;
+      margin-inline: auto;
+      gap: 6px;
+    }
+    .avatar-options button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 3px 6px;
+      border-radius: 14px;
+    }
+    .avatar-options button:hover, .avatar-options .selected {
+      background: var(--soft);
+    }
+    .avatar-preview {
+      position: relative;
+      display: block;
+      width: min(100%, 72px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--canvas);
+      box-shadow: 0 0 0 1px var(--line);
+    }
+    .avatar-preview img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      object-fit: cover;
+    }
+    .selected .avatar-preview {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .avatar-name {
+      font-size: 11px;
+      font-weight: 750;
+      color: var(--ink);
+    }
+    .check-dot {
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline-end: 0;
+      display: grid;
+      place-items: center;
+      width: 21px;
+      height: 21px;
+      border: 2px solid var(--surface);
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+    }
+    .check-dot app-dooz-icon { width: 12px; height: 12px; }
+  `,
 })
 export class ProfilePanel {
-  readonly n = inject(I18n).digits;
   readonly profile = inject(PlayerProfile);
   private readonly store = inject(StoreService);
   private readonly catalog = inject(ItemCatalog);
-  readonly filters = [
-    { id: 'all', label: 'همه' },
-    ...AVATAR_ERA_FILTERS,
-  ];
-  readonly activeFilter = signal<string>('all');
   readonly ownedAvatars = computed(() =>
     this.catalog.byCategory('avatar').filter((item) => this.store.isOwned(item.id)),
   );
-  readonly filteredAvatars = computed(() => {
-    const f = this.activeFilter();
-    const list = this.ownedAvatars();
-    return f === 'all' ? list : list.filter((item) => item.themeName === f);
-  });
   protected readonly cartoonUrl = cartoonAvatarUrl;
   readonly nameControl = new FormControl(this.profile.name(), { nonNullable: true });
   readonly emailControl = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email, Validators.maxLength(254)] });
@@ -165,7 +194,7 @@ export class ProfilePanel {
   readonly uploadingPhoto = signal<boolean>(false);
   selectOwnedAvatar(itemId: string): void {
     if (this.store.equipItem(itemId)) {
-      this.feedback.set('آواتار انتخاب شد.');
+      this.feedback.set('آواتار کارتونی انتخاب شد.');
     }
   }
   saveName(): void { this.profile.setName(this.nameControl.value); this.nameControl.setValue(this.profile.name()); this.feedback.set('نام بازیکن ذخیره شد.'); }
@@ -199,12 +228,14 @@ export class ProfilePanel {
     this.profile.clearCustomPhoto();
     this.feedback.set('عکس شخصی حذف و آواتار کارتونی جایگزین شد.');
   }
-  private async encodeAvatarSquare(file: File, size = 160): Promise<string | null> {
+  private async encodeAvatarSquare(file: File, size = 320): Promise<string | null> {
     const canvas = document.createElement('canvas');
     canvas.width = size;
     canvas.height = size;
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
 
     if (typeof createImageBitmap === 'function') {
       const bitmap = await createImageBitmap(file);

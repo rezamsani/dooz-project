@@ -1,6 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
-import { CartoonAvatar } from './avatar';
+import { CartoonAvatar, RETIRED_AVATAR_ITEM_IDS } from './avatar';
 import { BOTS, BotId, getBotById } from './bot-personalities';
 import { CoinService } from './coin.service';
 import { DeviceStorage } from './device-storage';
@@ -207,7 +207,10 @@ export class StoreService {
       const storedOwned = new Set<string>();
       if (Array.isArray(raw.ownedIds)) {
         for (const id of raw.ownedIds) {
-          if (typeof id === 'string' && validIds.has(id)) storedOwned.add(id);
+          // Retired free avatars are still part of the saved signature.
+          if (typeof id === 'string' && (validIds.has(id) || RETIRED_AVATAR_ITEM_IDS.has(id))) {
+            storedOwned.add(id);
+          }
         }
       }
       const sanitizeRecords = (src: unknown): Record<string, BotVariantRecord> => {
@@ -255,9 +258,11 @@ export class StoreService {
         this.persist(fresh);
         return;
       }
-      // Merge any newly added starter items (or migrated nineUnlockedLevel) after verifying signature
-      const mergedOwned = new Set([...storedOwned, ...this.starterIds]);
-      const upgraded = !hasNineLevel || mergedOwned.size !== storedOwned.size;
+      // Migrate retired avatars and add new starters only after verifying the saved signature.
+      const currentOwned = [...storedOwned].filter((id) => validIds.has(id));
+      const mergedOwned = new Set([...currentOwned, ...this.starterIds]);
+      const upgraded = !hasNineLevel || currentOwned.length !== storedOwned.size
+        || mergedOwned.size !== currentOwned.length;
       const finalBase: Omit<StoreProgressState, 'signature'> = { ...candidate, ownedIds: [...mergedOwned] };
       const finalSigned: StoreProgressState = { ...finalBase, signature: signStoreState(finalBase) };
       this.state.set(finalSigned);

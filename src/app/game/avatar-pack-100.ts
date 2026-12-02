@@ -1,16 +1,7 @@
-import { Headwear, IranPortrait, iranPortraitUrl } from './iran-portrait';
-
-export const AVATAR_ERA_LABELS = {
-  epic: 'حماسه و شاهنامه',
-  ancient: 'ایران باستان',
-  medieval: 'ایران میانه تا قاجار',
-  modern: 'ایران معاصر',
-} as const;
-
-export const AVATAR_ERA_FILTERS = Object.values(AVATAR_ERA_LABELS).map(label => ({ id: label, label }));
+import { Headwear, iranPortraitUrl } from './iran-portrait';
 
 // Stable IDs for saved profiles and multiplayer.
-const LEGACY_PACK_IDS = [
+export const LEGACY_PACK_IDS = [
   "pack_fb_messi", "pack_fb_ronaldo", "pack_fb_mbappe", "pack_fb_haaland", "pack_fb_neymar",
   "pack_fb_bellingham", "pack_fb_vinicius", "pack_fb_yamal", "pack_fb_salah", "pack_fb_debruyne",
   "pack_fb_modric", "pack_fb_lewandowski", "pack_fb_kane", "pack_fb_saka", "pack_fb_pedri",
@@ -33,139 +24,13 @@ const LEGACY_PACK_IDS = [
   "pack_ani_flamingo", "pack_ani_dolphin", "pack_ani_whale", "pack_ani_frog", "pack_ani_hamster",
 ] as const;
 
-type Figure = readonly [name: string, englishName: string, headwear: Headwear];
-const FIGURES = {
-  ancient: [
-    ['کوروش بزرگ', 'Cyrus the Great', 'achaemenid'],
-    ['داریوش بزرگ', 'Darius the Great', 'achaemenid'],
-    ['خشایارشا', 'Xerxes', 'achaemenid'],
-    ['کمبوجیه', 'Cambyses', 'achaemenid'],
-    ['آتوسا', 'Atossa', 'veil'],
-    ['آرتیستون', 'Artystone', 'veil'],
-    ['آرتبان هخامنشی', 'Artabanus the Achaemenid', 'helm'],
-    ['اردشیر یکم هخامنشی', 'Artaxerxes I', 'achaemenid'],
-    ['داریوش سوم', 'Darius III', 'achaemenid'],
-    ['آریوبرزن', 'Ariobarzanes', 'helm'],
-    ['استاتیرا', 'Stateira', 'veil'],
-    ['ارشک یکم', 'Arsaces I', 'parthian'],
-    ['مهرداد یکم', 'Mithridates I', 'parthian'],
-    ['مهرداد دوم', 'Mithridates II', 'parthian'],
-    ['سورنا', 'Surena', 'helm'],
-    ['فرهاد چهارم', 'Phraates IV', 'parthian'],
-    ['موزا', 'Musa of Parthia', 'veil'],
-    ['بلاش یکم', 'Vologases I', 'parthian'],
-    ['اردشیر بابکان', 'Ardashir I', 'sasanian'],
-    ['شاپور یکم', 'Shapur I', 'sasanian'],
-    ['بهرام گور', 'Bahram Gur', 'sasanian'],
-    ['قباد یکم', 'Kavadh I', 'sasanian'],
-    ['خسرو انوشیروان', 'Khosrow I', 'sasanian'],
-    ['پوراندخت', 'Boran', 'veil'],
-    ['آزرمی‌دخت', 'Azarmidokht', 'veil'],
-  ],
-  epic: [
-    ['بیژن', 'Bijan', 'band'],
-    ['گردآفرید', 'Gordafarid', 'shieldhelm'],
-    ['رستم', 'Rostam', 'leopard'],
-    ['آرش کمانگیر', 'Arash the Archer', 'archer'],
-    ['زال', 'Zal', 'feather'],
-    ['تهمینه', 'Tahmineh', 'veil'],
-    ['فرهاد', 'Farhad', 'mason'],
-    ['رودابه', 'Rudabeh', 'veil'],
-    ['کاوه آهنگر', 'Kaveh the Blacksmith', 'smith'],
-    ['سیمرغ', 'Simurgh', 'simurgh'],
-    ['سهراب', 'Sohrab', 'helm'],
-    ['سیاوش', 'Siavash', 'band'],
-    ['کیخسرو', 'Kay Khosrow', 'diadem'],
-    ['فریدون', 'Fereydun', 'diadem'],
-    ['فرانک', 'Faranak', 'veil'],
-    ['منیژه', 'Manijeh', 'veil'],
-    ['اسفندیار', 'Esfandiyar', 'helm'],
-    ['گیو', 'Giv', 'helm'],
-    ['گودرز', 'Goudarz', 'feather'],
-    ['طوس', 'Tus', 'helm'],
-    ['نریمان', 'Nariman', 'helm'],
-    ['سام', 'Sam', 'helm'],
-    ['کتایون', 'Katayoun', 'veil'],
-    ['گُردیه', 'Gordiya', 'veil'],
-    ['رخش', 'Rakhsh', 'horse'],
-  ],
-  medieval: [
-    ['یعقوب لیث', 'Yaqub Layth', 'helm'],
-    ['رودکی', 'Rudaki', 'turban'],
-    ['فردوسی', 'Ferdowsi', 'turban'],
-    ['ابوریحان بیرونی', 'Al-Biruni', 'turban'],
-    ['ابن‌سینا', 'Avicenna', 'turban'],
-    ['ناصرخسرو', 'Nasir Khusraw', 'turban'],
-    ['عمر خیام', 'Omar Khayyam', 'turban'],
-    ['عطار نیشابوری', 'Attar', 'turban'],
-    ['خواجه نصیرالدین طوسی', 'Nasir al-Din al-Tusi', 'turban'],
-    ['سعدی', 'Saadi', 'turban'],
-    ['مولانا', 'Rumi', 'turban'],
-    ['حافظ', 'Hafez', 'turban'],
-    ['گوهرشاد', 'Gawhar Shad', 'veil'],
-    ['کمال‌الدین بهزاد', 'Kamal al-Din Behzad', 'turban'],
-    ['شاه اسماعیل صفوی', 'Shah Ismail I', 'safavid'],
-    ['شاه طهماسب', 'Shah Tahmasp', 'safavid'],
-    ['شاه عباس', 'Shah Abbas', 'safavid'],
-    ['رضا عباسی', 'Reza Abbasi', 'turban'],
-    ['شیخ بهایی', 'Shaykh Bahai', 'turban'],
-    ['ملاصدرا', 'Mulla Sadra', 'turban'],
-    ['نادرشاه', 'Nader Shah', 'safavid'],
-    ['کریم‌خان زند', 'Karim Khan Zand', 'turban'],
-    ['عباس‌میرزا', 'Abbas Mirza', 'qajar'],
-    ['امیرکبیر', 'Amir Kabir', 'qajar'],
-    ['انیس‌الدوله', 'Anis al-Dawla', 'veil'],
-  ],
-  modern: [
-    ['ستارخان', 'Sattar Khan', 'cap'],
-    ['باقرخان', 'Bagher Khan', 'cap'],
-    ['بی‌بی مریم بختیاری', 'Bibi Maryam Bakhtiari', 'veil'],
-    ['کمال‌الملک', 'Kamal ol-Molk', 'cap'],
-    ['دهخدا', 'Dehkhoda', 'glasses'],
-    ['ملک‌الشعرای بهار', 'Malek o-Shoara Bahar', 'cap'],
-    ['پروین اعتصامی', 'Parvin Etesami', 'veil'],
-    ['نیما یوشیج', 'Nima Yushij', 'bare'],
-    ['صادق هدایت', 'Sadegh Hedayat', 'glasses'],
-    ['محمد مصدق', 'Mohammad Mossadegh', 'bare'],
-    ['غلامرضا تختی', 'Gholamreza Takhti', 'bare'],
-    ['جبار باغچه‌بان', 'Jabbar Baghcheban', 'glasses'],
-    ['سیمین دانشور', 'Simin Daneshvar', 'veil'],
-    ['سیمین بهبهانی', 'Simin Behbahani', 'veil'],
-    ['فروغ فرخزاد', 'Forough Farrokhzad', 'longhair'],
-    ['سهراب سپهری', 'Sohrab Sepehri', 'bare'],
-    ['احمد شاملو', 'Ahmad Shamlou', 'bare'],
-    ['هوشنگ ابتهاج', 'Houshang Ebtehaj', 'glasses'],
-    ['محمدرضا شجریان', 'Mohammad Reza Shajarian', 'bare'],
-    ['حسین علیزاده', 'Hossein Alizadeh', 'bare'],
-    ['عباس کیارستمی', 'Abbas Kiarostami', 'glasses'],
-    ['پرویز تناولی', 'Parviz Tanavoli', 'bare'],
-    ['مریم میرزاخانی', 'Maryam Mirzakhani', 'longhair'],
-    ['انوشه انصاری', 'Anousheh Ansari', 'longhair'],
-    ['ایران درودی', 'Iran Darroudi', 'longhair'],
-  ],
-} as const satisfies Record<keyof typeof AVATAR_ERA_LABELS, readonly Figure[]>;
-
-const ERAS = ['ancient', 'epic', 'medieval', 'modern'] as const;
-export const AVATAR_PACK_100 = ERAS.flatMap((cat, eraIndex) =>
-  FIGURES[cat].map(([name, englishName, headwear], index) => ({
-    id: LEGACY_PACK_IDS[eraIndex * 25 + index],
-    cat,
-    name,
-    englishName,
-    portrait: { era: cat, headwear, variation: index } satisfies IranPortrait,
-  })),
-);
-
-export const PACK_AVATAR_IDS: readonly string[] = LEGACY_PACK_IDS;
-const PACK_BY_ID = new Map<string, IranPortrait>(AVATAR_PACK_100.map(entry => [entry.id, entry.portrait]));
-
-export function renderAvatarPackDataUri(id: string): string {
-  const portrait = PACK_BY_ID.get(id);
-  return portrait ? iranPortraitUrl(portrait) : '';
-}
+const RIVAL_HEADWEAR: readonly Headwear[] = [
+  'band', 'shieldhelm', 'leopard', 'archer', 'feather', 'veil', 'mason', 'veil', 'smith', 'simurgh',
+  'helm', 'band', 'diadem', 'diadem', 'veil', 'veil', 'helm', 'helm', 'feather', 'helm',
+  'helm', 'helm', 'veil', 'veil', 'horse',
+];
 
 export function epicPortraitUrl(index: number): string {
-  const variation = FIGURES.epic[index] ? index : 0;
-  const [, , headwear] = FIGURES.epic[variation];
-  return iranPortraitUrl({ era: 'epic', headwear, variation });
+  const variation = RIVAL_HEADWEAR[index] ? index : 0;
+  return iranPortraitUrl({ era: 'epic', headwear: RIVAL_HEADWEAR[variation], variation });
 }

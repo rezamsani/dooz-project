@@ -1,62 +1,48 @@
-import { AVATAR_ERA_LABELS, PACK_AVATAR_IDS, renderAvatarPackDataUri } from './avatar-pack-100';
-import { IranPortrait, iranPortraitUrl } from './iran-portrait';
+import { LEGACY_PACK_IDS } from './avatar-pack-100';
 
-export const LEGACY_CARTOON_AVATARS = ['mint', 'peach', 'lilac', 'sunny', 'sky', 'rose'] as const;
-export const NEW_SVG_AVATARS = [
-  'svg_rookie',
-  'svg_sketch',
-  'svg_pixel',
-  'svg_neon',
-  'svg_samurai',
-  'svg_frostflame',
-  'svg_cosmos',
-  'svg_falcon',
-] as const;
+const PORTRAIT_NAMES = {
+  mint: 'آراد',
+  rose: 'رها',
+  lilac: 'مانی',
+  peach: 'مهسا',
+  svg_rookie: 'نیما',
+  violet: 'آوا',
+  sunny: 'فرناز',
+  sky: 'ترانه',
+  sage: 'آرمین',
+  svg_sketch: 'شایان',
+  svg_pixel: 'نیکا',
+  svg_neon: 'یلدا',
+  svg_samurai: 'کامران',
+  svg_frostflame: 'سامان',
+  svg_cosmos: 'تارا',
+  svg_falcon: 'کیان',
+} as const;
 
-export const PACK_CARTOON_AVATARS = PACK_AVATAR_IDS;
+export type CartoonAvatar = keyof typeof PORTRAIT_NAMES;
 
-export const CARTOON_AVATARS: readonly string[] = [
-  ...LEGACY_CARTOON_AVATARS,
-  ...NEW_SVG_AVATARS,
-  ...PACK_CARTOON_AVATARS,
-];
-export type CartoonAvatar =
-  | typeof LEGACY_CARTOON_AVATARS[number]
-  | typeof NEW_SVG_AVATARS[number]
-  | (string & {});
+export const STARTER_AVATARS = [
+  'mint', 'rose', 'lilac', 'peach', 'svg_rookie', 'violet', 'sunny', 'sky', 'sage',
+] as const satisfies readonly CartoonAvatar[];
 
-type BuiltInAvatar = typeof LEGACY_CARTOON_AVATARS[number] | typeof NEW_SVG_AVATARS[number];
+export const RETIRED_AVATAR_ITEM_IDS = new Set(LEGACY_PACK_IDS.map((id) => `avatar:${id}`));
+const REPLACEMENT_AVATARS = new Map<string, CartoonAvatar>(
+  LEGACY_PACK_IDS.map((id, index) => [id, STARTER_AVATARS[index % STARTER_AVATARS.length]]),
+);
 
-const BUILT_IN_PORTRAITS = {
-  mint: ['نگهبان پارسه', 'ancient', 'achaemenid', 35],
-  peach: ['بانوی پارسه', 'ancient', 'veil', 36],
-  lilac: ['بانوی سمرقند', 'medieval', 'veil', 30],
-  sunny: ['سوار اشکانی', 'ancient', 'parthian', 36],
-  sky: ['سوار ساسانی', 'ancient', 'sasanian', 32],
-  rose: ['بانوی قاجار', 'medieval', 'veil', 41],
-  svg_rookie: ['شاگرد نگارگر', 'medieval', 'turban', 31],
-  svg_sketch: ['نگارگر هرات', 'medieval', 'turban', 34],
-  svg_pixel: ['پهلوان زره‌پوش', 'epic', 'helm', 42],
-  svg_neon: ['نگارگر معاصر', 'modern', 'longhair', 37],
-  svg_samurai: ['سردار ایران باستان', 'ancient', 'helm', 37],
-  svg_frostflame: ['رخشِ آتش‌گون', 'epic', 'horse', 41],
-  svg_cosmos: ['ستاره‌شناس ایرانی', 'medieval', 'turban', 39],
-  svg_falcon: ['سیمرغ زرین', 'epic', 'simurgh', 40],
-} as const satisfies Record<BuiltInAvatar, readonly [string, IranPortrait['era'], IranPortrait['headwear'], number]>;
-
-export function builtInAvatarDetails(id: BuiltInAvatar): { name: string; themeName: string } {
-  const [name, era] = BUILT_IN_PORTRAITS[id];
-  return { name, themeName: AVATAR_ERA_LABELS[era] };
+export function builtInAvatarDetails(id: CartoonAvatar): { name: string; themeName: string } {
+  return { name: PORTRAIT_NAMES[id], themeName: 'پرتره‌های کارتونی' };
 }
 
-export function cartoonAvatarUrl(id: CartoonAvatar): string {
-  if (id.startsWith('pack_')) return renderAvatarPackDataUri(id) || cartoonAvatarUrl('mint');
-  const portrait = Object.hasOwn(BUILT_IN_PORTRAITS, id)
-    ? BUILT_IN_PORTRAITS[id as BuiltInAvatar]
-    : BUILT_IN_PORTRAITS.mint;
-  const [, era, headwear, variation] = portrait;
-  return iranPortraitUrl({ era, headwear, variation });
+function resolveCartoonAvatar(id: unknown): CartoonAvatar {
+  if (typeof id !== 'string') return 'mint';
+  return Object.hasOwn(PORTRAIT_NAMES, id) ? id as CartoonAvatar : REPLACEMENT_AVATARS.get(id) ?? 'mint';
 }
+
+export function cartoonAvatarUrl(id: string): string {
+  return `avatars/portraits/${resolveCartoonAvatar(id)}.jpg`;
+}
+
 export interface PlayerAvatar {
   cartoon: CartoonAvatar;
   gravatarHash: string | null;
@@ -65,13 +51,13 @@ export interface PlayerAvatar {
 export function normalizeAvatar(raw: unknown): PlayerAvatar {
   const value = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
   return {
-    cartoon: CARTOON_AVATARS.includes(value['cartoon'] as CartoonAvatar) ? value['cartoon'] as CartoonAvatar : 'mint',
+    cartoon: resolveCartoonAvatar(value['cartoon']),
     gravatarHash: typeof value['gravatarHash'] === 'string' && /^[a-f0-9]{64}$/.test(value['gravatarHash']) ? value['gravatarHash'] : null,
   };
 }
 
 export function gravatarUrl(hash: string | null): string | null {
-  return hash && /^[a-f0-9]{64}$/.test(hash) ? `https://www.gravatar.com/avatar/${hash}?s=160&d=404&r=g` : null;
+  return hash && /^[a-f0-9]{64}$/.test(hash) ? `https://www.gravatar.com/avatar/${hash}?s=256&d=404&r=g` : null;
 }
 
 export const MAX_CUSTOM_AVATAR_BYTES = 180_000;

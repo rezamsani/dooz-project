@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BotId } from './bot-personalities';
-import { builtInAvatarDetails, CartoonAvatar } from './avatar';
-import { AVATAR_ERA_LABELS, AVATAR_PACK_100 } from './avatar-pack-100';
+import { builtInAvatarDetails, CartoonAvatar, STARTER_AVATARS } from './avatar';
 import { BoardTheme, PieceStyle } from './dooz.types';
 import { ECONOMY_CONFIG, ItemCategory, ItemTier } from './economy.config';
 
@@ -37,65 +36,32 @@ export interface StoreItem {
 }
 
 
-const PACK_STARTER_AVATARS: readonly StoreItem[] = AVATAR_PACK_100.map((entry) => ({
-  id: `avatar:${entry.id}`,
-  assetId: entry.id as CartoonAvatar,
-  category: 'avatar' as const,
-  name: entry.name,
-  subtitle: AVATAR_ERA_LABELS[entry.cat],
-  themeName: AVATAR_ERA_LABELS[entry.cat],
-  tier: 'starter' as const,
+const STARTER_AVATAR_ITEMS: readonly StoreItem[] = STARTER_AVATARS.map((id) => ({
+  id: `avatar:${id}`,
+  assetId: id,
+  category: 'avatar',
+  ...builtInAvatarDetails(id),
+  subtitle: '',
+  tier: 'starter',
   price: 0,
-  isLegacyStarter: false,
-  unlockCondition: { type: 'free' as const },
+  isLegacyStarter: id === 'mint',
+  unlockCondition: { type: 'free' },
   palette: {
-    xHex: "#b33950",
-    oHex: "#318275",
-    boardBg: '#17212b',
-    boardAccent: "#cda963",
-    winLineHex: '#facc15',
+    xHex: '#E11D48',
+    oHex: '#0D9488',
+    boardBg: '#171717',
+    boardAccent: '#525252',
+    winLineHex: '#FDE047',
   },
   animationSpec: '',
   winAnimationSpec: '',
-  sfxHint: 'soft' as const,
+  sfxHint: 'soft',
   aiPrompt: '',
 }));
 
 export const STORE_ITEMS: readonly StoreItem[] = [
-  ...PACK_STARTER_AVATARS,
-  // ==================== STARTERS (6 items, 0 coins) ====================
-  {
-    id: 'avatar:mint',
-    assetId: 'mint',
-    category: 'avatar',
-    ...builtInAvatarDetails('mint'),
-    subtitle: 'نقش‌برجستهٔ ایران باستان',
-    tier: 'starter',
-    price: 0,
-    isLegacyStarter: true,
-    unlockCondition: { type: 'free' },
-    palette: { xHex: '#E11D48', oHex: '#0D9488', boardBg: '#171717', boardAccent: '#525252', winLineHex: '#FDE047' },
-    animationSpec: '',
-    winAnimationSpec: '',
-    sfxHint: 'soft',
-    aiPrompt: '',
-  },
-  {
-    id: 'avatar:svg_rookie',
-    assetId: 'svg_rookie',
-    category: 'avatar',
-    ...builtInAvatarDetails('svg_rookie'),
-    subtitle: 'نگارگری ایرانی',
-    tier: 'starter',
-    price: 0,
-    isLegacyStarter: false,
-    unlockCondition: { type: 'free' },
-    palette: { xHex: '#E11D48', oHex: '#0D9488', boardBg: '#FAF3E0', boardAccent: '#94A3B8', winLineHex: '#DC2626' },
-    animationSpec: '',
-    winAnimationSpec: '',
-    sfxHint: 'soft',
-    aiPrompt: '',
-  },
+  ...STARTER_AVATAR_ITEMS,
+  // ==================== STARTER PIECES & BOARDS ====================
   {
     id: 'piece:classic',
     assetId: 'classic',
@@ -171,7 +137,7 @@ export const STORE_ITEMS: readonly StoreItem[] = [
     assetId: 'svg_sketch',
     category: 'avatar',
     ...builtInAvatarDetails('svg_sketch'),
-    subtitle: 'نگارگری ایرانی',
+    subtitle: 'عینک چهارگوش',
     tier: 'common',
     price: ECONOMY_CONFIG.tierPrices.common,
     isLegacyStarter: false,
@@ -187,7 +153,7 @@ export const STORE_ITEMS: readonly StoreItem[] = [
     assetId: 'svg_pixel',
     category: 'avatar',
     ...builtInAvatarDetails('svg_pixel'),
-    subtitle: 'زره و کلاه‌خود حماسی',
+    subtitle: 'موهای کوتاه',
     tier: 'common',
     price: ECONOMY_CONFIG.tierPrices.common,
     isLegacyStarter: false,
@@ -307,7 +273,7 @@ export const STORE_ITEMS: readonly StoreItem[] = [
     assetId: 'svg_neon',
     category: 'avatar',
     ...builtInAvatarDetails('svg_neon'),
-    subtitle: 'پرترهٔ ایران معاصر',
+    subtitle: 'روسری بنفش',
     tier: 'rare',
     price: ECONOMY_CONFIG.tierPrices.rare,
     isLegacyStarter: false,
@@ -323,7 +289,7 @@ export const STORE_ITEMS: readonly StoreItem[] = [
     assetId: 'svg_samurai',
     category: 'avatar',
     ...builtInAvatarDetails('svg_samurai'),
-    subtitle: 'پوشش رزمی ایران باستان',
+    subtitle: 'موهای نقره‌ای',
     tier: 'rare',
     price: ECONOMY_CONFIG.tierPrices.rare,
     isLegacyStarter: false,

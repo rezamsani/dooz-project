@@ -3,7 +3,6 @@ import { I18n, TranslatePipe } from '../i18n';
 import { AdSlotComponent } from '../ui/ad-slot';
 import { AdiveryAds } from './adivery-ads';
 import { DoozIcon } from '../ui/dooz-icon';
-import { AVATAR_ERA_FILTERS } from './avatar-pack-100';
 import { cartoonAvatarUrl, CartoonAvatar } from './avatar';
 import { CoinService } from './coin.service';
 import { DoozPieceSvg } from './dooz-piece-svg';
@@ -197,7 +196,9 @@ import { TwelveBilling } from './twelve-billing';
           >
             <div class="item-head">
               <span class="tier-badge" [class]="'tier-' + item.tier">{{ tierLabel(item.tier) | t }}</span>
-              <span class="theme-chip">{{ item.themeName | t }}</span>
+              @if (item.category !== 'avatar') {
+                <span class="theme-chip">{{ item.themeName | t }}</span>
+              }
             </div>
 
             <div
@@ -208,7 +209,7 @@ import { TwelveBilling } from './twelve-billing';
               @if (item.category === 'avatar') {
                 <img
                   [src]="avatarSrc(asAvatar(item))"
-                  [alt]="item.name"
+                  alt=""
                   width="72"
                   height="72"
                   loading="lazy"
@@ -250,7 +251,9 @@ import { TwelveBilling } from './twelve-billing';
             </div>
 
             <h4>{{ item.name | t }}</h4>
-            <p class="item-sub">{{ item.subtitle | t }}</p>
+            @if (item.subtitle) {
+              <p class="item-sub">{{ item.subtitle | t }}</p>
+            }
 
             <div class="item-actions">
               @if (access.status === 'equipped') {
@@ -319,20 +322,15 @@ export class StorePanel {
 
   readonly avatarFilters = [
     { id: 'all', label: 'همه' },
-    ...AVATAR_ERA_FILTERS,
     { id: 'premium', label: 'ویژه و قفل‌دار' },
   ] as const;
   readonly avatarFilter = signal<string>('all');
 
   readonly visibleItems = computed(() => {
     const items = this.catalog.byCategory(this.tab());
-    const filtered = this.tab() !== 'avatar'
-      ? items
-      : this.avatarFilter() === 'all'
-        ? items
-        : this.avatarFilter() === 'premium'
-          ? items.filter((item) => item.tier !== 'starter')
-          : items.filter((item) => item.themeName === this.avatarFilter());
+    const filtered = this.tab() === 'avatar' && this.avatarFilter() === 'premium'
+      ? items.filter((item) => item.tier !== 'starter')
+      : items;
     const tierOrder: Record<ItemTier, number> = { starter: 0, common: 1, rare: 2, special: 3, milestone: 4 };
     return [...filtered].sort((a, b) => {
       const tDiff = tierOrder[a.tier] - tierOrder[b.tier];

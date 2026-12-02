@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { gravatarUrl, hashGravatarEmail, isSafeCustomAvatarDataUrl, normalizeAvatar, PACK_CARTOON_AVATARS, cartoonAvatarUrl } from './avatar';
+import { gravatarUrl, hashGravatarEmail, isSafeCustomAvatarDataUrl, normalizeAvatar, STARTER_AVATARS, cartoonAvatarUrl } from './avatar';
 import { DeviceStorage } from './device-storage';
 import { PlayerAvatarComponent } from './player-avatar';
 import { PlayerProfile } from './player-profile';
-import { AVATAR_PACK_100, epicPortraitUrl } from './avatar-pack-100';
+import { LEGACY_PACK_IDS, epicPortraitUrl } from './avatar-pack-100';
 
 describe('player avatars', () => {
   afterEach(() => TestBed.resetTestingModule());
@@ -70,22 +70,16 @@ describe('player avatars', () => {
     expect(storage.getItem('dooz_custom_avatar_v1')).toBeNull();
   });
 
-  it('renders all 100 pack SVG avatars cleanly with valid XML (no broken template tokens)', () => {
-    expect(PACK_CARTOON_AVATARS.length).toBe(100);
-    expect(new Set(AVATAR_PACK_100.map(avatar => avatar.cat)).size).toBe(4);
-    expect(new Set(PACK_CARTOON_AVATARS.map(cartoonAvatarUrl)).size).toBe(100);
-    const parser = typeof DOMParser !== 'undefined' ? new DOMParser() : null;
-    for (const id of PACK_CARTOON_AVATARS) {
-      const uri = cartoonAvatarUrl(id);
-      expect(uri.startsWith('data:image/svg+xml;charset=utf-8,')).toBe(true);
-      const xml = decodeURIComponent(uri.slice('data:image/svg+xml;charset=utf-8,'.length));
-      expect(xml).not.toContain('${');
-      expect(xml).toContain('</svg>');
-      if (parser) {
-        const doc = parser.parseFromString(xml, 'image/svg+xml');
-        expect(doc.querySelector('parsererror')).toBeNull();
-      }
-    }
+  it('maps every retired portrait to a locally bundled starter and keeps the Gravatar fallback', () => {
+    const starterUrls = new Set(STARTER_AVATARS.map((id) => `avatars/portraits/${id}.jpg`));
+    const hash = 'a'.repeat(64);
+    const replacementUrls = LEGACY_PACK_IDS.map((id) => {
+      const avatar = normalizeAvatar({ cartoon: id, gravatarHash: hash });
+      expect(avatar.gravatarHash).toBe(hash);
+      expect(cartoonAvatarUrl(id)).toBe(cartoonAvatarUrl(avatar.cartoon));
+      return cartoonAvatarUrl(avatar.cartoon);
+    });
+    expect(new Set(replacementUrls)).toEqual(starterUrls);
   });
 
   it('uses the specific epic portrait for each rival instead of the player image', () => {

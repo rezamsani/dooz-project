@@ -7,10 +7,10 @@ import { epicPortraitUrl } from './avatar-pack-100';
   selector: 'app-player-avatar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <img [src]="fallbackUrl()" [alt]="label() || i18n.text('عکس بازیکن')" width="192" height="192" />
+    <img [src]="fallbackUrl()" [alt]="label() || i18n.text('عکس بازیکن')" width="240" height="240" />
     @if (remoteUrl(); as url) {
       @if (failedUrl() !== url) {
-        <img class="remote" [class.ready]="loadedUrl() === url" [src]="url" alt="" width="80" height="80"
+        <img class="remote" [class.ready]="loadedUrl() === url" [src]="url" alt="" width="240" height="240"
           referrerpolicy="no-referrer" (load)="loadedUrl.set(url); imageLoaded.emit()"
           (error)="failedUrl.set(url); imageUnavailable.emit()" />
       }
