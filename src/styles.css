@@ -802,7 +802,136 @@ html,body,.dooz-app{max-width:100%;overflow-x:clip}
 }
 
 .home-play .advanced-settings .advanced-content {
-  padding: 14px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 12px 16px;
+}
+
+.home-play .rule-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.home-play .rule-group + .rule-group {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.home-play .rule-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.home-play .rule-group-ico {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--soft);
+  color: var(--accent);
+}
+
+.home-play .rule-group-ico app-dooz-icon {
+  width: 15px;
+  height: 15px;
+  font-size: 15px;
+}
+
+.home-play .rule-group-title {
+  font-size: 13px;
+  font-weight: 850;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.home-play .rule-group-note {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.home-play .rule-pills {
+  display: grid;
+  gap: 6px;
+  margin-top: 2px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--canvas) 82%, var(--surface));
+}
+
+.home-play .rule-pills-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.home-play .rule-pills-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.home-play .rule-pills-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.home-play .rule-pills button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+  transition: transform .14s ease, background .16s ease, color .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+
+.home-play .rule-pills button:active {
+  transform: scale(.97);
+}
+
+.home-play .rule-pills button:hover:not(.chosen) {
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  color: var(--ink);
+}
+
+.home-play .rule-pills button.chosen {
+  background: var(--grad);
+  color: #fff;
+  font-weight: 850;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.home-play .rule-pills .symbol-choice app-dooz-icon {
+  width: 15px;
+  height: 15px;
+  font-size: 15px;
+}
+
+.home-play .rule-pills .symbol-choice-x:not(.chosen) app-dooz-icon {
+  color: var(--danger);
+}
+
+.home-play .rule-pills .symbol-choice-o:not(.chosen) app-dooz-icon {
+  color: var(--accent);
+}
+
+.home-play .rule-pills .symbol-choice-x.chosen {
+  background: linear-gradient(135deg, #f25f5c 0%, #d9383a 100%);
+  box-shadow: 0 4px 12px rgba(229, 72, 77, .3);
+}
+
+.home-play .rule-pills .symbol-choice-x.chosen app-dooz-icon,
+.home-play .rule-pills .symbol-choice-o.chosen app-dooz-icon {
+  color: #fff;
 }
 
 .home-shell .environment-grid button > div {

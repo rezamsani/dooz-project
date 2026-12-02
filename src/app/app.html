@@ -267,246 +267,105 @@
                   <app-dooz-icon class="rules-summary-chev" name="chevron" />
                 </span>
               </summary>
-              <div class="advanced-content space-y-5">
+              <div class="advanced-content">
             <!-- Variant-specific rule toggle -->
             @if (gameVariant() === 'THREE') {
-              <div class="space-y-2.5">
-                <div class="flex items-baseline justify-between gap-4">
-                  <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">{{ 'نوع دوز ۳ تایی' | t }}</span>
-                  <span class="text-xs text-slate-500 dark:text-slate-400">
-                    {{ boardRule() === 'CLASSIC' ? ('کلاسیک ۳×۳ با امکان مساوی' | t) : ('حداکثر ۳ مهره — بدون مساوی' | t) }}
-                  </span>
+              <div class="rule-group">
+                <div class="rule-group-head">
+                  <span class="rule-group-ico" aria-hidden="true"><app-dooz-icon name="grid" /></span>
+                  <span class="rule-group-title">{{ 'نوع دوز ۳ تایی' | t }}</span>
                 </div>
-                <div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1.5 dark:bg-[#0E0E0E]">
-                  <button
-                    type="button"
-                    (click)="setBoardRule('CLASSIC')"
-                    class="flex min-h-[40px] items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors"
-                    [class.bg-white]="boardRule() === 'CLASSIC'"
-                    [class.dark:bg-[#2A2A2A]]="boardRule() === 'CLASSIC'"
-                    [class.text-slate-950]="boardRule() === 'CLASSIC'"
-                    [class.dark:text-white]="boardRule() === 'CLASSIC'"
-                    [class.shadow-xs]="boardRule() === 'CLASSIC'"
-                    [class.text-slate-500]="boardRule() !== 'CLASSIC'"
-                    [class.dark:text-slate-400]="boardRule() !== 'CLASSIC'"
-                  >
+                <p class="rule-group-note">
+                  {{ boardRule() === 'CLASSIC' ? ('کلاسیک ۳×۳ با امکان مساوی' | t) : ('حداکثر ۳ مهره — بدون مساوی' | t) }}
+                </p>
+                <div class="rule-pills rule-pills-2" role="group" [attr.aria-label]="'نوع دوز ۳ تایی' | t">
+                  <button type="button" (click)="setBoardRule('CLASSIC')" [class.chosen]="boardRule() === 'CLASSIC'" [attr.aria-pressed]="boardRule() === 'CLASSIC'">
                     <span>{{ 'کلاسیک (۳×۳)' | t }}</span>
                   </button>
-                  <button
-                    type="button"
-                    (click)="setBoardRule('INFINITE')"
-                    class="flex min-h-[40px] items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors"
-                    [class.bg-white]="boardRule() === 'INFINITE'"
-                    [class.dark:bg-[#2A2A2A]]="boardRule() === 'INFINITE'"
-                    [class.text-slate-950]="boardRule() === 'INFINITE'"
-                    [class.dark:text-white]="boardRule() === 'INFINITE'"
-                    [class.shadow-xs]="boardRule() === 'INFINITE'"
-                    [class.text-slate-500]="boardRule() !== 'INFINITE'"
-                    [class.dark:text-slate-400]="boardRule() !== 'INFINITE'"
-                  >
+                  <button type="button" (click)="setBoardRule('INFINITE')" [class.chosen]="boardRule() === 'INFINITE'" [attr.aria-pressed]="boardRule() === 'INFINITE'">
                     <span>{{ 'بی‌نهایت (۳ مهره)' | t }}</span>
                   </button>
                 </div>
               </div>
             } @else {
-              <div class="space-y-2.5">
-                <div class="flex items-baseline justify-between gap-4">
-                  <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">{{ 'قانون پرش آزاد (با ۳ مهره)' | t }}</span>
-                  <span class="text-xs text-slate-500 dark:text-slate-400">
-                    {{ allowFlying() ? ('با رسیدن به ۳ مهره، پرش به هر نقطه آزاد است' | t) : ('قانون سخت‌گیرانه بدون پرش' | t) }}
-                  </span>
+              <div class="rule-group">
+                <div class="rule-group-head">
+                  <span class="rule-group-ico" aria-hidden="true"><app-dooz-icon name="move" /></span>
+                  <span class="rule-group-title">{{ 'قانون پرش آزاد (با ۳ مهره)' | t }}</span>
                 </div>
-                <div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1.5 dark:bg-[#0E0E0E]">
-                  <button
-                    type="button"
-                    (click)="setAllowFlying(true)"
-                    class="min-h-[40px] whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors"
-                    [class.bg-white]="allowFlying()"
-                    [class.dark:bg-[#2A2A2A]]="allowFlying()"
-                    [class.text-slate-950]="allowFlying()"
-                    [class.dark:text-white]="allowFlying()"
-                    [class.shadow-xs]="allowFlying()"
-                    [class.text-slate-500]="!allowFlying()"
-                    [class.dark:text-slate-400]="!allowFlying()"
-                  >
+                <p class="rule-group-note">
+                  {{ allowFlying() ? ('با رسیدن به ۳ مهره، پرش به هر نقطه آزاد است' | t) : ('قانون سخت‌گیرانه بدون پرش' | t) }}
+                </p>
+                <div class="rule-pills rule-pills-2" role="group" [attr.aria-label]="'قانون پرش آزاد (با ۳ مهره)' | t">
+                  <button type="button" (click)="setAllowFlying(true)" [class.chosen]="allowFlying()" [attr.aria-pressed]="allowFlying()">
                     {{ 'فعال (استاندارد)' | t }}
                   </button>
-                  <button
-                    type="button"
-                    (click)="setAllowFlying(false)"
-                    class="min-h-[40px] whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors"
-                    [class.bg-white]="!allowFlying()"
-                    [class.dark:bg-[#2A2A2A]]="!allowFlying()"
-                    [class.text-slate-950]="!allowFlying()"
-                    [class.dark:text-white]="!allowFlying()"
-                    [class.shadow-xs]="!allowFlying()"
-                    [class.text-slate-500]="allowFlying()"
-                    [class.dark:text-slate-400]="allowFlying()"
-                  >
+                  <button type="button" (click)="setAllowFlying(false)" [class.chosen]="!allowFlying()" [attr.aria-pressed]="!allowFlying()">
                     {{ 'غیرفعال' | t }}
                   </button>
                 </div>
               </div>
             }
 
-            <!-- Turn Clock & AI Options -->
-            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              <!-- Turn Timer -->
-              <div class="space-y-2.5">
-                <div class="text-sm font-semibold text-slate-800 dark:text-slate-200">{{ 'زمان هر نوبت' | t }}</div>
-                <div class="grid grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1.5 dark:bg-[#0E0E0E]">
-                  <button
-                    type="button"
-                    (click)="setTurnTimeLimit(0)"
-                    class="min-h-[38px] whitespace-nowrap rounded-lg px-1.5 py-1 text-xs font-semibold transition-colors"
-                    [class.bg-white]="turnTimeLimit() === 0"
-                    [class.dark:bg-[#2A2A2A]]="turnTimeLimit() === 0"
-                    [class.text-slate-950]="turnTimeLimit() === 0"
-                    [class.dark:text-white]="turnTimeLimit() === 0"
-                    [class.shadow-xs]="turnTimeLimit() === 0"
-                    [class.text-slate-500]="turnTimeLimit() !== 0"
-                    [class.dark:text-slate-400]="turnTimeLimit() !== 0"
-                  >
-                    {{ 'آزاد' | t }}
+            <!-- Turn Timer -->
+            <div class="rule-group">
+              <div class="rule-group-head">
+                <span class="rule-group-ico" aria-hidden="true"><app-dooz-icon name="stopwatch" /></span>
+                <span class="rule-group-title">{{ 'زمان هر نوبت' | t }}</span>
+              </div>
+              <div class="rule-pills rule-pills-4" role="group" [attr.aria-label]="'زمان هر نوبت' | t">
+                <button type="button" (click)="setTurnTimeLimit(0)" [class.chosen]="turnTimeLimit() === 0" [attr.aria-pressed]="turnTimeLimit() === 0">
+                  {{ 'آزاد' | t }}
+                </button>
+                <button type="button" class="tabular-nums" (click)="setTurnTimeLimit(15)" [class.chosen]="turnTimeLimit() === 15" [attr.aria-pressed]="turnTimeLimit() === 15">
+                  {{ '۱۵ ث' | t }}
+                </button>
+                <button type="button" class="tabular-nums" (click)="setTurnTimeLimit(30)" [class.chosen]="turnTimeLimit() === 30" [attr.aria-pressed]="turnTimeLimit() === 30">
+                  {{ '۳۰ ث' | t }}
+                </button>
+                <button type="button" class="tabular-nums" (click)="setTurnTimeLimit(60)" [class.chosen]="turnTimeLimit() === 60" [attr.aria-pressed]="turnTimeLimit() === 60">
+                  {{ '۶۰ ث' | t }}
+                </button>
+              </div>
+            </div>
+
+            <!-- AI Options -->
+            @if (gameMode() === 'AI') {
+              <div class="rule-group">
+                <div class="rule-group-head">
+                  <span class="rule-group-ico" aria-hidden="true"><app-dooz-icon name="gamepad" /></span>
+                  <span class="rule-group-title">{{ 'مهره شما' | t }}</span>
+                </div>
+                <div class="rule-pills rule-pills-2" role="group" [attr.aria-label]="'مهره شما' | t">
+                  <button type="button" class="symbol-choice symbol-choice-x" (click)="setHumanSymbol('X')" [class.chosen]="humanSymbol() === 'X'" [attr.aria-pressed]="humanSymbol() === 'X'">
+                    <app-dooz-icon name="close" aria-hidden="true" />
+                    <span>{{ 'مهره X' | t }}</span>
                   </button>
-                  <button
-                    type="button"
-                    (click)="setTurnTimeLimit(15)"
-                    class="min-h-[38px] whitespace-nowrap rounded-lg px-1.5 py-1 text-xs font-semibold tabular-nums transition-colors"
-                    [class.bg-white]="turnTimeLimit() === 15"
-                    [class.dark:bg-[#2A2A2A]]="turnTimeLimit() === 15"
-                    [class.text-slate-950]="turnTimeLimit() === 15"
-                    [class.dark:text-white]="turnTimeLimit() === 15"
-                    [class.shadow-xs]="turnTimeLimit() === 15"
-                    [class.text-slate-500]="turnTimeLimit() !== 15"
-                    [class.dark:text-slate-400]="turnTimeLimit() !== 15"
-                  >
-                    {{ '۱۵ ث' | t }}
-                  </button>
-                  <button
-                    type="button"
-                    (click)="setTurnTimeLimit(30)"
-                    class="min-h-[38px] whitespace-nowrap rounded-lg px-1.5 py-1 text-xs font-semibold tabular-nums transition-colors"
-                    [class.bg-white]="turnTimeLimit() === 30"
-                    [class.dark:bg-[#2A2A2A]]="turnTimeLimit() === 30"
-                    [class.text-slate-950]="turnTimeLimit() === 30"
-                    [class.dark:text-white]="turnTimeLimit() === 30"
-                    [class.shadow-xs]="turnTimeLimit() === 30"
-                    [class.text-slate-500]="turnTimeLimit() !== 30"
-                    [class.dark:text-slate-400]="turnTimeLimit() !== 30"
-                  >
-                    {{ '۳۰ ث' | t }}
-                  </button>
-                  <button
-                    type="button"
-                    (click)="setTurnTimeLimit(60)"
-                    class="min-h-[38px] whitespace-nowrap rounded-lg px-1.5 py-1 text-xs font-semibold tabular-nums transition-colors"
-                    [class.bg-white]="turnTimeLimit() === 60"
-                    [class.dark:bg-[#2A2A2A]]="turnTimeLimit() === 60"
-                    [class.text-slate-950]="turnTimeLimit() === 60"
-                    [class.dark:text-white]="turnTimeLimit() === 60"
-                    [class.shadow-xs]="turnTimeLimit() === 60"
-                    [class.text-slate-500]="turnTimeLimit() !== 60"
-                    [class.dark:text-slate-400]="turnTimeLimit() !== 60"
-                  >
-                    {{ '۶۰ ث' | t }}
+                  <button type="button" class="symbol-choice symbol-choice-o" (click)="setHumanSymbol('O')" [class.chosen]="humanSymbol() === 'O'" [attr.aria-pressed]="humanSymbol() === 'O'">
+                    <app-dooz-icon name="circle" aria-hidden="true" />
+                    <span>{{ 'مهره O' | t }}</span>
                   </button>
                 </div>
               </div>
 
-            </div>
-
-              <!-- AI Options -->
-            @if (gameMode() === 'AI') {
-              <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div class="space-y-2.5">
-                  <div class="text-sm font-semibold text-slate-800 dark:text-slate-200">{{ 'مهره شما' | t }}</div>
-                  <div class="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1.5 dark:bg-[#0E0E0E]">
-                    <button
-                      type="button"
-                      (click)="setHumanSymbol('X')"
-                      class="min-h-[40px] whitespace-nowrap rounded-lg px-2 py-1.5 text-sm font-semibold transition-colors"
-                      [class.bg-white]="humanSymbol() === 'X'"
-                      [class.dark:bg-[#2A2A2A]]="humanSymbol() === 'X'"
-                      [class.text-rose-700]="humanSymbol() === 'X'"
-                      [class.dark:text-rose-300]="humanSymbol() === 'X'"
-                      [class.shadow-xs]="humanSymbol() === 'X'"
-                      [class.text-slate-500]="humanSymbol() !== 'X'"
-                      [class.dark:text-slate-400]="humanSymbol() !== 'X'"
-                    >
-                      {{ 'مهره X' | t }}
-                    </button>
-                    <button
-                      type="button"
-                      (click)="setHumanSymbol('O')"
-                      class="min-h-[40px] whitespace-nowrap rounded-lg px-2 py-1.5 text-sm font-semibold transition-colors"
-                      [class.bg-white]="humanSymbol() === 'O'"
-                      [class.dark:bg-[#2A2A2A]]="humanSymbol() === 'O'"
-                      [class.text-teal-700]="humanSymbol() === 'O'"
-                      [class.dark:text-teal-300]="humanSymbol() === 'O'"
-                      [class.shadow-xs]="humanSymbol() === 'O'"
-                      [class.text-slate-500]="humanSymbol() !== 'O'"
-                      [class.dark:text-slate-400]="humanSymbol() !== 'O'"
-                    >
-                      {{ 'مهره O' | t }}
-                    </button>
-                  </div>
+              <div class="rule-group">
+                <div class="rule-group-head">
+                  <span class="rule-group-ico" aria-hidden="true"><app-dooz-icon name="play" /></span>
+                  <span class="rule-group-title">{{ 'شروع‌کنندهٔ بازی' | t }}</span>
                 </div>
-
-                <div class="space-y-2.5">
-                  <div class="flex items-baseline justify-between gap-2">
-                    <span class="text-sm font-semibold text-slate-800 dark:text-slate-200">{{ 'شروع‌کنندهٔ بازی' | t }}</span>
-                    <span class="text-[11px] text-slate-500 dark:text-slate-400">
-                      {{ aiStarterMode() === 'HUMAN' ? ('حرکت اول با شما' | t) : aiStarterMode() === 'AI' ? ('حرکت اول با حریف هوشمند' | t) : ('جابه‌جایی بعد از هر دست' | t) }}
-                    </span>
-                  </div>
-                  <div class="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1.5 dark:bg-[#0E0E0E]" role="group" [attr.aria-label]="'شروع‌کنندهٔ بازی' | t">
-                    <button
-                      type="button"
-                      (click)="setAiStarterMode('HUMAN')"
-                      [attr.aria-pressed]="aiStarterMode() === 'HUMAN'"
-                      class="min-h-[40px] whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors"
-                      [class.bg-white]="aiStarterMode() === 'HUMAN'"
-                      [class.dark:bg-[#2A2A2A]]="aiStarterMode() === 'HUMAN'"
-                      [class.text-teal-700]="aiStarterMode() === 'HUMAN'"
-                      [class.dark:text-teal-300]="aiStarterMode() === 'HUMAN'"
-                      [class.shadow-xs]="aiStarterMode() === 'HUMAN'"
-                      [class.text-slate-500]="aiStarterMode() !== 'HUMAN'"
-                      [class.dark:text-slate-400]="aiStarterMode() !== 'HUMAN'"
-                    >
-                      {{ 'من' | t }}
-                    </button>
-                    <button
-                      type="button"
-                      (click)="setAiStarterMode('AI')"
-                      [attr.aria-pressed]="aiStarterMode() === 'AI'"
-                      class="min-h-[40px] whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors"
-                      [class.bg-white]="aiStarterMode() === 'AI'"
-                      [class.dark:bg-[#2A2A2A]]="aiStarterMode() === 'AI'"
-                      [class.text-amber-700]="aiStarterMode() === 'AI'"
-                      [class.dark:text-amber-300]="aiStarterMode() === 'AI'"
-                      [class.shadow-xs]="aiStarterMode() === 'AI'"
-                      [class.text-slate-500]="aiStarterMode() !== 'AI'"
-                      [class.dark:text-slate-400]="aiStarterMode() !== 'AI'"
-                    >
-                      {{ 'حریف هوشمند' | t }}
-                    </button>
-                    <button
-                      type="button"
-                      (click)="setAiStarterMode('ALTERNATE')"
-                      [attr.aria-pressed]="aiStarterMode() === 'ALTERNATE'"
-                      class="min-h-[40px] whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors"
-                      [class.bg-white]="aiStarterMode() === 'ALTERNATE'"
-                      [class.dark:bg-[#2A2A2A]]="aiStarterMode() === 'ALTERNATE'"
-                      [class.text-slate-950]="aiStarterMode() === 'ALTERNATE'"
-                      [class.dark:text-white]="aiStarterMode() === 'ALTERNATE'"
-                      [class.shadow-xs]="aiStarterMode() === 'ALTERNATE'"
-                      [class.text-slate-500]="aiStarterMode() !== 'ALTERNATE'"
-                      [class.dark:text-slate-400]="aiStarterMode() !== 'ALTERNATE'"
-                    >
-                      {{ 'نوبتی' | t }}
-                    </button>
-                  </div>
+                <p class="rule-group-note">
+                  {{ aiStarterMode() === 'HUMAN' ? ('حرکت اول با شما' | t) : aiStarterMode() === 'AI' ? ('حرکت اول با حریف هوشمند' | t) : ('جابه‌جایی بعد از هر دست' | t) }}
+                </p>
+                <div class="rule-pills rule-pills-3" role="group" [attr.aria-label]="'شروع‌کنندهٔ بازی' | t">
+                  <button type="button" (click)="setAiStarterMode('HUMAN')" [class.chosen]="aiStarterMode() === 'HUMAN'" [attr.aria-pressed]="aiStarterMode() === 'HUMAN'">
+                    {{ 'من' | t }}
+                  </button>
+                  <button type="button" (click)="setAiStarterMode('AI')" [class.chosen]="aiStarterMode() === 'AI'" [attr.aria-pressed]="aiStarterMode() === 'AI'">
+                    {{ 'حریف هوشمند' | t }}
+                  </button>
+                  <button type="button" (click)="setAiStarterMode('ALTERNATE')" [class.chosen]="aiStarterMode() === 'ALTERNATE'" [attr.aria-pressed]="aiStarterMode() === 'ALTERNATE'">
+                    {{ 'نوبتی' | t }}
+                  </button>
                 </div>
               </div>
             }
