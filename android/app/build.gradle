@@ -30,10 +30,10 @@ if (!(productId instanceof String) || !(productId ==~ /[a-z0-9_.]+/)) {
 }
 
 android {
-    namespace = "ir.dooz.game"
+    namespace = "ir.rezamsanitrrga.dooz"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "ir.dooz.game"
+        applicationId "ir.rezamsanitrrga.dooz"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

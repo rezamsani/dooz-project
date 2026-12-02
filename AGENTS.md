@@ -248,7 +248,7 @@ sequenceDiagram
 | Post-game Coach Review | `coach-review.ts` | `learning-engine.ts` (`reviewThree`), `morris-engine.ts` (`reviewMorris`) | `learning-engine.spec.ts` |
 | Persistent settings / stats / coins | `device-storage.ts`, `player-stats.ts`, `player-score.ts` | Register new keys in `KEYS` in `device-storage.ts` | `device-storage.spec.ts`, `player-score.spec.ts` |
 | Translations (`fa` / `en` / `ar`) & RTL | `src/app/i18n.ts`, `src/app/messages.ts` | Keys in templates are literal Persian strings (`{{ 'متن' \| t }}`) | `app.spec.ts` |
-| Android LAN / Myket & Bazaar Billing | `android/app/src/.../ir/dooz/game/*.java`, `android/app/build.gradle` | `lan-session.ts`, `twelve-billing.ts`, `appsettings.json` | `npm run android:sync` + Gradle |
+| Android LAN / Myket & Bazaar Billing | `android/app/src/.../ir/rezamsanitrrga/dooz/*.java`, `android/app/build.gradle` | `lan-session.ts`, `twelve-billing.ts`, `appsettings.json` | `npm run android:sync` + Gradle |
 | Ports, URLs, SSR, source ZIP export | `src/project-settings.cjs`, `src/server.ts`, `src/server-zip.ts` | `appsettings.example.json`, `proxy.conf.cjs`, `runtime-config.ts` | `runtime-config.spec.ts` |
 
 ---

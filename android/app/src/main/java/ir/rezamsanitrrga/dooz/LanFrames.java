@@ -1,4 +1,4 @@
-package ir.dooz.game;
+package ir.rezamsanitrrga.dooz;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;

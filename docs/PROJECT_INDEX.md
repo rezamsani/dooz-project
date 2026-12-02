@@ -67,7 +67,7 @@
 | `appsettings.example.json` | نمونهٔ تنظیمات؛ کپی به `appsettings.json` |
 | `appsettings.json` | تنظیمات واقعی (در Git نیست) |
 | `src/project-settings.cjs` | خواندن/اعتبارسنجی تنظیمات + env override |
-| `capacitor.config.ts` | `appId: ir.dooz.game`، `webDir: dist/mobile/browser` |
+| `capacitor.config.ts` | `appId: ir.rezamsanitrrga.dooz`، `webDir: dist/mobile/browser` |
 | `eslint.config.js` | ESLint |
 | `.postcssrc.json` | Tailwind/PostCSS |
 
@@ -213,7 +213,7 @@ dooz_online_session_v1      dooz_sound_muted            dooz_sound_style_v1
 
 | فایل | نقش |
 | --- | --- |
-| `app/src/main/java/ir/dooz/game/MainActivity.java` | ثبت `LanTransportPlugin` و `DoozBillingPlugin` |
+| `app/src/main/java/ir/rezamsanitrrga/dooz/MainActivity.java` | ثبت `LanTransportPlugin` و `DoozBillingPlugin` |
 | `.../LanTransportPlugin.java` | سوکت TCP محلی، heartbeat، host/join/send/drop/stop |
 | `.../LanFrames.java` | فریم‌بندی length-prefixed UTF-8 (حداکثر ۱۲۸KB) |
 | `.../LanAddresses.java` | تشخیص IP خصوصی، اولویت Wi-Fi، تطبیق subnet |
@@ -276,7 +276,7 @@ cd android
 | مربی / تحلیل باخت | `coach-review.ts`, `learning-engine.ts` (`reviewThree`), `morris-engine.ts` |
 | بازی آنلاین (کلاینت) | `online-client.ts`, `online.types.ts`, `runtime-config.ts` |
 | بازی آنلاین (سرور) | `src/server.ts`, `src/server-rooms.ts`, `src/server-rivalries.ts`, `room-coordinator.ts` |
-| بازی وای‌فای بدون اینترنت | `lan-session.ts` + فایل‌های Java در `android/app/src/main/java/ir/dooz/game/` |
+| بازی وای‌فای بدون اینترنت | `lan-session.ts` + فایل‌های Java در `android/app/src/main/java/ir/rezamsanitrrga/dooz/` |
 | خرید دوز ۱۲ تایی | `twelve-billing.ts` + `DoozBillingPlugin.java` + `app/build.gradle` |
 | تنظیم آدرس سرور / پورت | `appsettings.json`, `src/project-settings.cjs`, `proxy.conf.cjs` |
 | ترجمه/زبان/راست‌چین | `i18n.ts`, `messages.ts` |

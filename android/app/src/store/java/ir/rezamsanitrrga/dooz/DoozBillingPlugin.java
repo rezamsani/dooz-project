@@ -1,4 +1,4 @@
-package ir.dooz.game;
+package ir.rezamsanitrrga.dooz;
 
 import android.content.Context;
 import android.content.SharedPreferences;

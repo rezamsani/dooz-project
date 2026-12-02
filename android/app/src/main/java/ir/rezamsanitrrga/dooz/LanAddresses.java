@@ -1,4 +1,4 @@
-package ir.dooz.game;
+package ir.rezamsanitrrga.dooz;
 
 import java.net.Inet4Address;
 import java.net.InetAddress;

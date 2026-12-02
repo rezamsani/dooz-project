@@ -1,4 +1,4 @@
-package ir.dooz.game;
+package ir.rezamsanitrrga.dooz;
 
 import static org.junit.Assert.assertEquals;
 

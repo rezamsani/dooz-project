@@ -7,14 +7,14 @@
     "ast_empty": true
   },
   "android/app/build.gradle": {
-    "mtime": 1795936721.0368876,
-    "seen": 1795937724.8521135,
-    "ast_hash": "7e9f14c2dde6b21cb0cac232abe2848a",
-    "semantic_hash": "7e9f14c2dde6b21cb0cac232abe2848a"
+    "mtime": 1796210193.7770815,
+    "seen": 1796210252.6645663,
+    "ast_hash": "ba21d101ef45871cedc8154a48226765",
+    "semantic_hash": ""
   },
   "android/app/capacitor.build.gradle": {
-    "mtime": 1796048058.8957639,
-    "seen": 1796193737.817141,
+    "mtime": 1796210251.2767446,
+    "seen": 1796210252.6645663,
     "ast_hash": "6810f91dd0198aa0493b0ad4aa11777a",
     "semantic_hash": ""
   },
@@ -24,59 +24,11 @@
     "ast_hash": "c777a4127ae7213f7da22c4105bdfeab",
     "semantic_hash": "c777a4127ae7213f7da22c4105bdfeab"
   },
-  "android/app/src/main/java/ir/dooz/game/LanAddresses.java": {
-    "mtime": 1795936721.0437362,
-    "seen": 1795937724.853217,
-    "ast_hash": "513c6195b84769e2d2bb886647edafc5",
-    "semantic_hash": "513c6195b84769e2d2bb886647edafc5"
-  },
-  "android/app/src/main/java/ir/dooz/game/LanFrames.java": {
-    "mtime": 1795936721.0437362,
-    "seen": 1795937724.853217,
-    "ast_hash": "222e98b0d8e1b52c4561c2602f4e24cd",
-    "semantic_hash": "222e98b0d8e1b52c4561c2602f4e24cd"
-  },
-  "android/app/src/main/java/ir/dooz/game/LanTransportPlugin.java": {
-    "mtime": 1795936721.0447364,
-    "seen": 1795937724.8539228,
-    "ast_hash": "178383c41d2319a9aaa466549a56ef18",
-    "semantic_hash": "178383c41d2319a9aaa466549a56ef18"
-  },
-  "android/app/src/main/java/ir/dooz/game/MainActivity.java": {
-    "mtime": 1796025873.7502835,
-    "seen": 1796026803.6813855,
-    "ast_hash": "cb7f56e2123881d73b710fcbef9762d8",
-    "semantic_hash": ""
-  },
-  "android/app/src/standalone/java/ir/dooz/game/DoozBillingPlugin.java": {
-    "mtime": 1795936721.0764816,
-    "seen": 1795937724.8541899,
-    "ast_hash": "0983dea64f13e06dd83f5023972b686a",
-    "semantic_hash": "0983dea64f13e06dd83f5023972b686a"
-  },
-  "android/app/src/store/java/ir/dooz/game/DoozBillingPlugin.java": {
-    "mtime": 1795936721.078482,
-    "seen": 1795937724.8547328,
-    "ast_hash": "5e521bb533f831a071bfc602291a00d5",
-    "semantic_hash": "5e521bb533f831a071bfc602291a00d5"
-  },
   "android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java": {
     "mtime": 1795936721.080482,
     "seen": 1795937724.8547328,
     "ast_hash": "3f8a2768101e4de10f606ea4516fd339",
     "semantic_hash": "3f8a2768101e4de10f606ea4516fd339"
-  },
-  "android/app/src/test/java/ir/dooz/game/LanAddressesTest.java": {
-    "mtime": 1795936721.0814824,
-    "seen": 1795937724.8552506,
-    "ast_hash": "0cbc904ebd4d33a1e494a79c6d18e441",
-    "semantic_hash": "0cbc904ebd4d33a1e494a79c6d18e441"
-  },
-  "android/app/src/test/java/ir/dooz/game/LanFramesTest.java": {
-    "mtime": 1795936721.0824833,
-    "seen": 1795937724.8552506,
-    "ast_hash": "99c64f5c479980a7d0b4637a9c6dbf27",
-    "semantic_hash": "99c64f5c479980a7d0b4637a9c6dbf27"
   },
   "android/build.gradle": {
     "mtime": 1795936721.0824833,
@@ -85,8 +37,8 @@
     "semantic_hash": "ca5f0fa0ea4c3997363777d8a2b6467b"
   },
   "android/capacitor.settings.gradle": {
-    "mtime": 1796048058.8899748,
-    "seen": 1796193737.817141,
+    "mtime": 1796210251.2757492,
+    "seen": 1796210252.6645663,
     "ast_hash": "0f53464d06f66dbd8e57349dd3dcffa0",
     "semantic_hash": ""
   },
@@ -122,10 +74,10 @@
     "ast_empty": true
   },
   "capacitor.config.ts": {
-    "mtime": 1795936721.0894823,
-    "seen": 1795937724.8573325,
-    "ast_hash": "9a37f678b18739cb091b3ac700ff412b",
-    "semantic_hash": "9a37f678b18739cb091b3ac700ff412b"
+    "mtime": 1796210191.7524033,
+    "seen": 1796210252.6645663,
+    "ast_hash": "8c5bf8f0e54df0346c0b6a106997994c",
+    "semantic_hash": ""
   },
   "eslint.config.js": {
     "mtime": 1795936721.092529,
@@ -201,15 +153,15 @@
     "semantic_hash": ""
   },
   "src/app/app.spec.ts": {
-    "mtime": 1796197894.6826296,
-    "seen": 1796198005.4127738,
-    "ast_hash": "f3d29a6e58dc9a29739754358a1ae7ed",
+    "mtime": 1796208137.1155372,
+    "seen": 1796208224.8686845,
+    "ast_hash": "625b56f29380090767ab89eb1607d6d0",
     "semantic_hash": ""
   },
   "src/app/app.ts": {
-    "mtime": 1796197894.6806264,
-    "seen": 1796198005.4127738,
-    "ast_hash": "c42f89c7247302d40b05353f6616150b",
+    "mtime": 1796208070.1296158,
+    "seen": 1796208224.8686845,
+    "ast_hash": "c943ef39a1f42d77cdf9c0c4982d6a2e",
     "semantic_hash": ""
   },
   "src/app/game/avatar.spec.ts": {
@@ -261,9 +213,9 @@
     "semantic_hash": ""
   },
   "src/app/game/device-storage.ts": {
-    "mtime": 1796196168.1567488,
-    "seen": 1796196215.244112,
-    "ast_hash": "1ec73a672895ad61989db79518bdd3f4",
+    "mtime": 1796198445.3065314,
+    "seen": 1796198522.3162105,
+    "ast_hash": "9738374aa7500c3b063748e1d4ab3bb1",
     "semantic_hash": ""
   },
   "src/app/game/dooz-3d-stage.css": {
@@ -453,9 +405,9 @@
     "semantic_hash": ""
   },
   "src/app/game/sound-fx.ts": {
-    "mtime": 1796028726.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "c47fcdea6bb89d597294d962a596badc",
+    "mtime": 1796198499.3690484,
+    "seen": 1796198522.3162105,
+    "ast_hash": "535a34fe171d6af9d283fecf6b60d7e8",
     "semantic_hash": ""
   },
   "src/app/game/twelve-billing.spec.ts": {
@@ -477,9 +429,9 @@
     "semantic_hash": ""
   },
   "src/app/messages.ts": {
-    "mtime": 1796197988.666401,
-    "seen": 1796198005.4127738,
-    "ast_hash": "f0c531d7c9db4b4a0c08870a92429dcb",
+    "mtime": 1796207938.922506,
+    "seen": 1796208224.8686845,
+    "ast_hash": "33f8effa266f7798f5d0536ef58b1981",
     "semantic_hash": ""
   },
   "src/app/runtime-config.spec.ts": {
@@ -642,15 +594,15 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1795938119.7663531,
-    "seen": 1795942952.1917324,
-    "ast_hash": "8c46608da743afe2cc25caf19afef88b",
+    "mtime": 1796210224.3607314,
+    "seen": 1796210252.6645663,
+    "ast_hash": "72d28e347a347fe7b93523e4d8f68c69",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795936721.0348701,
-    "seen": 1795942952.1917324,
-    "ast_hash": "4318b6528caef641cea5b1a4a09e8987",
+    "mtime": 1796210197.791591,
+    "seen": 1796210252.6645663,
+    "ast_hash": "97b43c4b53e1e4881075bbf43dad602c",
     "semantic_hash": ""
   },
   "docs/ECONOMY_AND_REDESIGN_SPEC.md": {
@@ -660,9 +612,9 @@
     "semantic_hash": ""
   },
   "docs/PROJECT_INDEX.md": {
-    "mtime": 1795936721.0905285,
-    "seen": 1795942952.1917324,
-    "ast_hash": "18ec61396ef72d7d8a203edeffdac5e7",
+    "mtime": 1796210222.402079,
+    "seen": 1796210252.6645663,
+    "ast_hash": "632c8a380bce6ca04240870c7030db9d",
     "semantic_hash": ""
   },
   "docs/visual-quality-plan.md": {
@@ -672,9 +624,9 @@
     "semantic_hash": ""
   },
   "src/app/app.html": {
-    "mtime": 1796197795.3070939,
-    "seen": 1796198005.4127738,
-    "ast_hash": "b775aeba7d2025ee75fceaa912248b86",
+    "mtime": 1796207960.5638447,
+    "seen": 1796208224.8686845,
+    "ast_hash": "802412d0d32e7209e4cf92f12e365884",
     "semantic_hash": ""
   },
   "src/index.html": {
@@ -1079,18 +1031,6 @@
     "ast_hash": "74258da9ce85d9bbe595b2cd0f336097",
     "semantic_hash": ""
   },
-  "android/app/src/main/java/ir/dooz/game/PlayTimerNotifyPlugin.java": {
-    "mtime": 1796025872.35585,
-    "seen": 1796026803.6813855,
-    "ast_hash": "244112cfbf461b2b03f020735603b46d",
-    "semantic_hash": ""
-  },
-  "android/app/src/main/java/ir/dooz/game/PlayTimerNotifyReceiver.java": {
-    "mtime": 1796025871.0263422,
-    "seen": 1796026803.6813855,
-    "ast_hash": "a96e56b94cb05dda13aeaf2914d6ef27",
-    "semantic_hash": ""
-  },
   "src/app/game/play-session-summary.ts": {
     "mtime": 1796196721.0431895,
     "seen": 1796196866.9738524,
@@ -1122,9 +1062,9 @@
     "semantic_hash": ""
   },
   "src/app/game/play-timer.service.ts": {
-    "mtime": 1796196856.6579103,
-    "seen": 1796196866.9738524,
-    "ast_hash": "23dcdd4b30d02384631166524ab57e62",
+    "mtime": 1796207937.5780628,
+    "seen": 1796208224.8686845,
+    "ast_hash": "22c7b3996e7ca1ad098db8664f3cb98e",
     "semantic_hash": ""
   },
   "src/app/game/play-timer.spec.ts": {
@@ -1140,9 +1080,9 @@
     "semantic_hash": ""
   },
   "src/app/game/app-modals.ts": {
-    "mtime": 1796197894.6914392,
-    "seen": 1796198005.4127738,
-    "ast_hash": "f6976e9e1326441a307bd1eeab3bdd9f",
+    "mtime": 1796208138.6488268,
+    "seen": 1796208224.8686845,
+    "ast_hash": "9a1cdb01d369533d1cc399efa7cdf35e",
     "semantic_hash": ""
   },
   "plans/001-game-ux-redesign.md": {
@@ -1155,6 +1095,90 @@
     "mtime": 1796197978.2723248,
     "seen": 1796198005.4127738,
     "ast_hash": "385c1de866e58f7cd3d667929af896b1",
+    "semantic_hash": ""
+  },
+  "scripts/render-game-music.mjs": {
+    "mtime": 1796198315.0348234,
+    "seen": 1796198522.3162105,
+    "ast_hash": "ff6fe93d87f0e7bff607d3ad88380d2d",
+    "semantic_hash": ""
+  },
+  "src/app/game/audio-materials.ts": {
+    "mtime": 1796198345.039075,
+    "seen": 1796198522.3162105,
+    "ast_hash": "ec205f4b62c22ecde7fbb75ace1f15e7",
+    "semantic_hash": ""
+  },
+  "public/audio/courtyard.wav": {
+    "mtime": 1796198316.22308,
+    "seen": 1796198522.3162105,
+    "ast_hash": "3d8809dacc63232ae9628b9e672ba991",
+    "semantic_hash": ""
+  },
+  "public/audio/night-garden.wav": {
+    "mtime": 1796198316.526286,
+    "seen": 1796198522.3162105,
+    "ast_hash": "f32d816aeaa770ecd5acebd4b0874e15",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/ir/rezamsani/dooz/LanAddresses.java": {
+    "mtime": 1796210206.499225,
+    "seen": 1796210252.6645663,
+    "ast_hash": "364521bbcc6a147e4a312c823704eb14",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/ir/rezamsani/dooz/LanFrames.java": {
+    "mtime": 1796210206.5192213,
+    "seen": 1796210252.6645663,
+    "ast_hash": "85fd76bea69c054ad907698dd4220ee4",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/ir/rezamsani/dooz/LanTransportPlugin.java": {
+    "mtime": 1796210206.525435,
+    "seen": 1796210252.6645663,
+    "ast_hash": "b8c1c64bc96ba83203f0d131b6d2e04e",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/ir/rezamsani/dooz/MainActivity.java": {
+    "mtime": 1796210206.5347373,
+    "seen": 1796210252.6645663,
+    "ast_hash": "7e9d40a340e64bc819ebed769e64a228",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/ir/rezamsani/dooz/PlayTimerNotifyPlugin.java": {
+    "mtime": 1796210206.5407336,
+    "seen": 1796210252.6645663,
+    "ast_hash": "339b2bc1831f1338f784e7daf33c95bc",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/ir/rezamsani/dooz/PlayTimerNotifyReceiver.java": {
+    "mtime": 1796210206.5487435,
+    "seen": 1796210252.6645663,
+    "ast_hash": "fb0071345934164f349bec468241f0c7",
+    "semantic_hash": ""
+  },
+  "android/app/src/standalone/java/ir/rezamsani/dooz/DoozBillingPlugin.java": {
+    "mtime": 1796210206.560926,
+    "seen": 1796210252.6645663,
+    "ast_hash": "b7e1c2d019beae90dc6ac0b696771525",
+    "semantic_hash": ""
+  },
+  "android/app/src/store/java/ir/rezamsani/dooz/DoozBillingPlugin.java": {
+    "mtime": 1796210206.5744903,
+    "seen": 1796210252.6645663,
+    "ast_hash": "3d30260612dc4426de0cb70ab3254812",
+    "semantic_hash": ""
+  },
+  "android/app/src/test/java/ir/rezamsani/dooz/LanAddressesTest.java": {
+    "mtime": 1796210206.5919237,
+    "seen": 1796210252.6645663,
+    "ast_hash": "33a86d5034f9f99371509a677e62eb5b",
+    "semantic_hash": ""
+  },
+  "android/app/src/test/java/ir/rezamsani/dooz/LanFramesTest.java": {
+    "mtime": 1796210206.6001976,
+    "seen": 1796210252.6645663,
+    "ast_hash": "31cd812b585ceb2c887efd6eea184eab",
     "semantic_hash": ""
   }
 }

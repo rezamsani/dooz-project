@@ -1,4 +1,4 @@
-package ir.dooz.game;
+package ir.rezamsanitrrga.dooz;
 
 import android.Manifest;
 import android.app.NotificationChannel;

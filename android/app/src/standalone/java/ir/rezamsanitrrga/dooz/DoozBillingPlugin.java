@@ -1,4 +1,4 @@
-package ir.dooz.game;
+package ir.rezamsanitrrga.dooz;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
