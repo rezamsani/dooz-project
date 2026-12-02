@@ -157,11 +157,28 @@
               </div>
             }
 
-            <div class="mode-options entry-options">
-              <button type="button" (click)="openMatchSetup('AI')"><app-dooz-icon name="epic" /><strong>{{ 'با حریف حماسی' | t }}</strong></button>
-              <button type="button" (click)="openHomeTab('friends')"><app-dooz-icon name="friends" /><strong>{{ 'با دوست' | t }}</strong></button>
+            <div class="entry-options">
+              <button type="button" class="game-entry game-entry-epic" (click)="openMatchSetup('AI')">
+                <img class="game-entry-art" src="/assets/dooz-table.jpg" alt="" decoding="async" />
+                <span class="game-entry-icon"><app-dooz-icon name="epic" /></span>
+                <strong>{{ 'با حریف حماسی' | t }}</strong>
+                <app-dooz-icon class="game-entry-arrow leading-arrow" name="arrow" />
+              </button>
+              <button type="button" class="game-entry game-entry-friends" (click)="openHomeTab('friends')">
+                <span class="game-entry-mark" aria-hidden="true">
+                  <app-dooz-icon name="circle" />
+                  <app-dooz-icon name="close" />
+                </span>
+                <span class="game-entry-icon"><app-dooz-icon name="friends" /></span>
+                <strong>{{ 'با دوست' | t }}</strong>
+                <app-dooz-icon class="game-entry-arrow leading-arrow" name="arrow" />
+              </button>
             </div>
-            <button type="button" class="daily-entry daily-home-entry" (click)="openHomeTab('daily')"><app-dooz-icon name="puzzle" /><strong>{{ 'معمای امروز' | t }}</strong></button>
+            <button type="button" class="daily-entry daily-home-entry" (click)="openHomeTab('daily')">
+              <app-dooz-icon name="puzzle" />
+              <strong>{{ 'معمای امروز' | t }}</strong>
+              <app-dooz-icon class="leading-arrow" name="arrow" />
+            </button>
 
           </section>
         } @else if (homeTab() === 'friends') {
@@ -717,6 +734,7 @@
                 <button
                   type="button"
                   (click)="setEnvironment(env.id)"
+                  [attr.aria-pressed]="playerStats.environment() === env.id"
                   [attr.aria-label]="('انتخاب محیط {0}' | t: [(env.label | t)])"
                   class="group relative flex flex-col overflow-hidden rounded-xl border-2 text-start transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
                   [class.border-teal-600]="playerStats.environment() === env.id"
@@ -733,7 +751,9 @@
                     @if (env.imagePath) {
                       <img
                         [src]="env.imagePath"
-                        [alt]="(env.label | t)"
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
                         referrerpolicy="no-referrer"
                         class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />

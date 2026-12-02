@@ -13,8 +13,8 @@
     "semantic_hash": ""
   },
   "android/app/capacitor.build.gradle": {
-    "mtime": 1796213610.743154,
-    "seen": 1796214191.195033,
+    "mtime": 1796214239.9138396,
+    "seen": 1796214539.102349,
     "ast_hash": "6810f91dd0198aa0493b0ad4aa11777a",
     "semantic_hash": ""
   },
@@ -37,8 +37,8 @@
     "semantic_hash": "ca5f0fa0ea4c3997363777d8a2b6467b"
   },
   "android/capacitor.settings.gradle": {
-    "mtime": 1796213610.7421534,
-    "seen": 1796214191.195033,
+    "mtime": 1796214239.912844,
+    "seen": 1796214539.102349,
     "ast_hash": "0f53464d06f66dbd8e57349dd3dcffa0",
     "semantic_hash": ""
   },
@@ -134,9 +134,9 @@
     "semantic_hash": ""
   },
   "src/app/app.css": {
-    "mtime": 1796212607.9063003,
-    "seen": 1796212633.851504,
-    "ast_hash": "e02da57a5e74e1775585d934fa9413f4",
+    "mtime": 1796214598.290112,
+    "seen": 1796214621.781963,
+    "ast_hash": "d44413b10d6d5308c32756548e121670",
     "semantic_hash": ""
   },
   "src/app/app.routes.server.ts": {
@@ -458,9 +458,9 @@
     "semantic_hash": ""
   },
   "src/app/ui/dooz-icon.ts": {
-    "mtime": 1796197823.3772838,
-    "seen": 1796198005.4127738,
-    "ast_hash": "79f3d8e48cdcb64174aef96a7bf1df1a",
+    "mtime": 1796214493.5152986,
+    "seen": 1796214539.102349,
+    "ast_hash": "42488f4747b411c7f795aeed3a1851f1",
     "semantic_hash": ""
   },
   "src/app/visual-refresh.css": {
@@ -518,9 +518,9 @@
     "semantic_hash": ""
   },
   "src/styles.css": {
-    "mtime": 1796212608.86466,
-    "seen": 1796212633.851504,
-    "ast_hash": "000dce2b2fec4a282c7871b288c9cbbe",
+    "mtime": 1796214598.290112,
+    "seen": 1796214621.781963,
+    "ast_hash": "cd432c4fb5c52b1f4ce2a0b68bc516a3",
     "semantic_hash": ""
   },
   "tsconfig.app.json": {
@@ -623,9 +623,9 @@
     "semantic_hash": ""
   },
   "src/app/app.html": {
-    "mtime": 1796213374.2761745,
-    "seen": 1796213471.195319,
-    "ast_hash": "48f83ce35718924c5c8f7620de670a20",
+    "mtime": 1796214569.9449675,
+    "seen": 1796214621.781963,
+    "ast_hash": "551eeb21f1de539accb348c64ea5047a",
     "semantic_hash": ""
   },
   "src/index.html": {
