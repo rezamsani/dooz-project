@@ -153,15 +153,15 @@
     "semantic_hash": ""
   },
   "src/app/app.spec.ts": {
-    "mtime": 1796211671.3523962,
-    "seen": 1796211680.606717,
-    "ast_hash": "24b908754301abb812bd7935b3b49d78",
+    "mtime": 1796212775.2629955,
+    "seen": 1796212786.4824438,
+    "ast_hash": "e7cdff05b746fc1581a93202dbd176b2",
     "semantic_hash": ""
   },
   "src/app/app.ts": {
-    "mtime": 1796211653.245217,
-    "seen": 1796211680.606717,
-    "ast_hash": "6eae70c69822308e6b27da9c51a1d100",
+    "mtime": 1796212774.5415049,
+    "seen": 1796212786.4824438,
+    "ast_hash": "0af0ebb6657491d5f17dc7f9b3d8af4f",
     "semantic_hash": ""
   },
   "src/app/game/avatar.spec.ts": {
