@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BotId } from './bot-personalities';
-import { builtInAvatarDetails, CartoonAvatar, STARTER_AVATARS } from './avatar';
+import { CartoonAvatar, STARTER_AVATARS } from './avatar';
 import { BoardTheme, PieceStyle } from './dooz.types';
 import { ECONOMY_CONFIG, ItemCategory, ItemTier } from './economy.config';
 
@@ -36,11 +36,13 @@ export interface StoreItem {
 }
 
 
+const AVATAR_DETAILS = { name: 'آواتار کارتونی', themeName: 'پرتره‌های کارتونی' } as const;
+
 const STARTER_AVATAR_ITEMS: readonly StoreItem[] = STARTER_AVATARS.map((id) => ({
   id: `avatar:${id}`,
   assetId: id,
   category: 'avatar',
-  ...builtInAvatarDetails(id),
+  ...AVATAR_DETAILS,
   subtitle: '',
   tier: 'starter',
   price: 0,
@@ -136,7 +138,7 @@ export const STORE_ITEMS: readonly StoreItem[] = [
     id: 'avatar:svg_sketch',
     assetId: 'svg_sketch',
     category: 'avatar',
-    ...builtInAvatarDetails('svg_sketch'),
+    ...AVATAR_DETAILS,
     subtitle: 'عینک چهارگوش',
     tier: 'common',
     price: ECONOMY_CONFIG.tierPrices.common,
@@ -152,7 +154,7 @@ export const STORE_ITEMS: readonly StoreItem[] = [
     id: 'avatar:svg_pixel',
     assetId: 'svg_pixel',
     category: 'avatar',
-    ...builtInAvatarDetails('svg_pixel'),
+    ...AVATAR_DETAILS,
     subtitle: 'موهای کوتاه',
     tier: 'common',
     price: ECONOMY_CONFIG.tierPrices.common,
@@ -272,7 +274,7 @@ export const STORE_ITEMS: readonly StoreItem[] = [
     id: 'avatar:svg_neon',
     assetId: 'svg_neon',
     category: 'avatar',
-    ...builtInAvatarDetails('svg_neon'),
+    ...AVATAR_DETAILS,
     subtitle: 'روسری بنفش',
     tier: 'rare',
     price: ECONOMY_CONFIG.tierPrices.rare,
@@ -288,7 +290,7 @@ export const STORE_ITEMS: readonly StoreItem[] = [
     id: 'avatar:svg_samurai',
     assetId: 'svg_samurai',
     category: 'avatar',
-    ...builtInAvatarDetails('svg_samurai'),
+    ...AVATAR_DETAILS,
     subtitle: 'موهای نقره‌ای',
     tier: 'rare',
     price: ECONOMY_CONFIG.tierPrices.rare,
@@ -548,12 +550,12 @@ export const STORE_ITEMS: readonly StoreItem[] = [
     id: 'avatar:svg_frostflame',
     assetId: 'svg_frostflame',
     category: 'avatar',
-    ...builtInAvatarDetails('svg_frostflame'),
-    subtitle: 'پاداش برد ۳ ستاره بدون کمک',
+    ...AVATAR_DETAILS,
+    subtitle: 'برد ۳ ستاره بدون کمک',
     tier: 'milestone',
     price: 0,
     isLegacyStarter: false,
-    unlockCondition: { type: 'achievement', achievementId: 'clean_win', label: 'یک برد ۳ ستاره بدون کمک بگیر' },
+    unlockCondition: { type: 'achievement', achievementId: 'clean_win', label: 'یک بازی با ربات را بدون راهنمایی یا برگشت حرکت ببر و ۳ ستاره بگیر.' },
     palette: { xHex: '#F97316', oHex: '#38BDF8', boardBg: '#0F172A', boardAccent: '#38BDF8', winLineHex: '#FDE047' },
     animationSpec: '',
     winAnimationSpec: '',
@@ -564,12 +566,12 @@ export const STORE_ITEMS: readonly StoreItem[] = [
     id: 'avatar:svg_cosmos',
     assetId: 'svg_cosmos',
     category: 'avatar',
-    ...builtInAvatarDetails('svg_cosmos'),
-    subtitle: 'پاداش ۳ روز حضور پیاپی',
+    ...AVATAR_DETAILS,
+    subtitle: '۳ روز پیاپی پاداش یا معما',
     tier: 'milestone',
     price: 0,
     isLegacyStarter: false,
-    unlockCondition: { type: 'achievement', achievementId: 'daily_3', label: '۳ روز پیاپی وارد بازی شو یا معما حل کن' },
+    unlockCondition: { type: 'achievement', achievementId: 'daily_3', label: '۳ روز پیاپی پاداش روزانه را بگیر یا معمای روز را ۳ روز پیاپی حل کن.' },
     palette: { xHex: '#FBBF24', oHex: '#818CF8', boardBg: '#050814', boardAccent: '#6366F1', winLineHex: '#38BDF8' },
     animationSpec: '',
     winAnimationSpec: '',
@@ -580,12 +582,12 @@ export const STORE_ITEMS: readonly StoreItem[] = [
     id: 'avatar:svg_falcon',
     assetId: 'svg_falcon',
     category: 'avatar',
-    ...builtInAvatarDetails('svg_falcon'),
-    subtitle: 'پاداش ۵ برد پیاپی',
+    ...AVATAR_DETAILS,
+    subtitle: '۵ برد پیاپی مقابل ربات',
     tier: 'milestone',
     price: 0,
     isLegacyStarter: false,
-    unlockCondition: { type: 'achievement', achievementId: 'streak_5', label: '۵ برد پیاپی در برابر حریف‌ها ثبت کن' },
+    unlockCondition: { type: 'achievement', achievementId: 'streak_5', label: '۵ بازی پیاپی در برابر ربات‌ها ببر.' },
     palette: { xHex: '#F59E0B', oHex: '#E2E8F0', boardBg: '#1C140D', boardAccent: '#D97706', winLineHex: '#FEF08A' },
     animationSpec: '',
     winAnimationSpec: '',

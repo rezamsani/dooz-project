@@ -3,7 +3,7 @@ import { I18n, TranslatePipe } from '../i18n';
 import { AdSlotComponent } from '../ui/ad-slot';
 import { AdiveryAds } from './adivery-ads';
 import { DoozIcon } from '../ui/dooz-icon';
-import { cartoonAvatarUrl, CartoonAvatar } from './avatar';
+import { cartoonAvatarUrl } from './avatar';
 import { CoinService } from './coin.service';
 import { DoozPieceSvg } from './dooz-piece-svg';
 import { PieceStyle } from './dooz.types';
@@ -20,6 +20,19 @@ import { TwelveBilling } from './twelve-billing';
   imports: [TranslatePipe, DoozIcon, DoozPieceSvg, AdSlotComponent],
   template: `
     <section class="store-shell" [attr.aria-label]="'فروشگاه دوز' | t">
+      <div class="store-tabs" role="tablist" [attr.aria-label]="'دسته‌بندی فروشگاه' | t">
+        @for (category of categories; track category.id) {
+          <button type="button" role="tab"
+            [attr.aria-selected]="tab() === category.id"
+            [class.active]="tab() === category.id"
+            (click)="selectTab(category.id)">
+            <app-dooz-icon [name]="category.icon" />
+            <span>{{ category.label | t }}</span>
+            <small class="tabular-nums">{{ n(countOwned(category.id)) }}/{{ n(countTotal(category.id)) }}</small>
+          </button>
+        }
+      </div>
+
       <!-- Wallet & Collection Progress Hero Card -->
       <div class="store-hero">
         <div class="hero-top">
@@ -129,62 +142,54 @@ import { TwelveBilling } from './twelve-billing';
         </section>
       }
 
-      <!-- Category Tabs: Avatar | Piece | Board -->
-      <div class="store-tabs" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          [attr.aria-selected]="tab() === 'avatar'"
-          [class.active]="tab() === 'avatar'"
-          (click)="selectTab('avatar')"
-        >
-          <span>{{ 'آواتار' | t }}</span>
-          <small class="tabular-nums">{{ n(countOwned('avatar')) }}/{{ n(countTotal('avatar')) }}</small>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          [attr.aria-selected]="tab() === 'piece'"
-          [class.active]="tab() === 'piece'"
-          (click)="selectTab('piece')"
-        >
-          <span>{{ 'مهره' | t }}</span>
-          <small class="tabular-nums">{{ n(countOwned('piece')) }}/{{ n(countTotal('piece')) }}</small>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          [attr.aria-selected]="tab() === 'board'"
-          [class.active]="tab() === 'board'"
-          (click)="selectTab('board')"
-        >
-          <span>{{ 'صفحه' | t }}</span>
-          <small class="tabular-nums">{{ n(countOwned('board')) }}/{{ n(countTotal('board')) }}</small>
-        </button>
-      </div>
+      @if (feedback()) {
+        <p class="store-feedback" role="status">{{ feedback() | t }}</p>
+      }
 
       @if (tab() === 'avatar') {
-        <div class="avatar-subfilters" role="tablist" [attr.aria-label]="'دسته‌بندی آواتارها' | t">
-          @for (f of avatarFilters; track f.id) {
-            <button
-              type="button"
-              role="tab"
-              class="subfilter-chip"
-              [class.active]="avatarFilter() === f.id"
-              [attr.aria-selected]="avatarFilter() === f.id"
-              (click)="avatarFilter.set(f.id)"
-            >
-              {{ f.label | t }}
-            </button>
-          }
+      <p class="sr-only" role="status">{{ avatarAnnouncement() | t }}</p>
+      <dialog #avatarUnlockDialog class="game-dialog avatar-unlock-dialog"
+        aria-labelledby="avatar-unlock-title" aria-describedby="avatar-unlock-reason">
+        <h2 id="avatar-unlock-title">{{ 'باز کردن آواتار' | t }}</h2>
+        <p id="avatar-unlock-reason">{{ avatarUnlockReason() }}</p>
+        <div class="assist-dialog-actions">
+          <button type="button" class="assist-confirm" autofocus (click)="avatarUnlockDialog.close()">{{ 'متوجه شدم' | t }}</button>
         </div>
-      }
-
-      @if (feedback()) {
-        <p class="store-feedback" role="status">{{ feedback() }}</p>
-      }
-
-      <!-- Items Grid -->
+      </dialog>
+      <div class="avatar-grid">
+        @for (item of visibleItems(); track item.id; let index = $index) {
+          @let access = store.getItemAccess(item);
+          @let equipped = access.status === 'equipped';
+          @let unlocked = equipped || access.status === 'owned';
+          @let priced = !unlocked && item.price > 0;
+          @let unavailable = !unlocked && !access.canBuy;
+          @let milestone = access.status === 'locked_milestone';
+          <button type="button" class="avatar-tile"
+            [class.selected]="equipped"
+            [class.locked]="unavailable"
+            [attr.data-item-id]="item.id"
+            [attr.aria-label]="priced
+              ? ('خرید آواتار کارتونی {0} با {1} سکه' | t: [n(index + 1), n(item.price)])
+              : ('آواتار کارتونی {0}' | t: [n(index + 1)])"
+            [attr.aria-pressed]="unlocked ? equipped : null"
+            [attr.aria-haspopup]="unavailable ? 'dialog' : null"
+            [attr.aria-description]="milestone ? (item.subtitle | t) : null"
+            (click)="activateAvatar(item, avatarUnlockDialog)">
+            <img class="thumb-avatar" [src]="avatarSrc(item.assetId)" alt="" width="68" height="68" loading="lazy" />
+            @if (unavailable) {
+              <span class="avatar-lock" aria-hidden="true"><app-dooz-icon name="lock" /></span>
+            }
+            @if (priced) {
+              <span class="avatar-price tabular-nums" aria-hidden="true">
+                <app-dooz-icon name="coin" />{{ n(item.price) }}
+              </span>
+            } @else if (milestone) {
+              <span class="avatar-requirement">{{ item.subtitle | t }}</span>
+            }
+          </button>
+        }
+      </div>
+      } @else {
       <div class="items-grid">
         @for (item of visibleItems(); track item.id) {
           @let access = store.getItemAccess(item);
@@ -196,9 +201,7 @@ import { TwelveBilling } from './twelve-billing';
           >
             <div class="item-head">
               <span class="tier-badge" [class]="'tier-' + item.tier">{{ tierLabel(item.tier) | t }}</span>
-              @if (item.category !== 'avatar') {
-                <span class="theme-chip">{{ item.themeName | t }}</span>
-              }
+              <span class="theme-chip">{{ item.themeName | t }}</span>
             </div>
 
             <div
@@ -206,17 +209,7 @@ import { TwelveBilling } from './twelve-billing';
               [class.thumb-rich]="item.tier === 'rare' || item.tier === 'special' || item.tier === 'milestone'"
               [style.background]="item.category === 'piece' ? 'radial-gradient(circle at 50% 35%, ' + item.palette.boardAccent + '26, ' + item.palette.boardBg + ')' : null"
             >
-              @if (item.category === 'avatar') {
-                <img
-                  [src]="avatarSrc(asAvatar(item))"
-                  alt=""
-                  width="72"
-                  height="72"
-                  loading="lazy"
-                  class="thumb-avatar"
-                  [style.border-color]="item.palette.boardAccent"
-                />
-              } @else if (item.category === 'piece') {
+              @if (item.category === 'piece') {
                 <div class="thumb-pair">
                   <svg appPieceSvg player="X" [style]="asPiece(item)" class="thumb-svg"></svg>
                   <svg appPieceSvg player="O" [style]="asPiece(item)" class="thumb-svg"></svg>
@@ -282,10 +275,138 @@ import { TwelveBilling } from './twelve-billing';
           </article>
         }
       </div>
+      }
 
     </section>
   `,
-  styles: `:host{display:block}`,
+  styles: `
+    :host { display: block; }
+    .store-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .store-tabs button {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      justify-items: start;
+      gap: 2px 6px;
+      min-height: 60px;
+      padding: 8px clamp(6px, 2vw, 14px);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.35;
+      text-align: start;
+      overflow-wrap: anywhere;
+    }
+    .store-tabs button:hover { border-color: var(--accent); }
+    .store-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .store-tabs app-dooz-icon {
+      grid-row: span 2;
+      width: 19px;
+      height: 19px;
+      color: var(--accent);
+    }
+    .store-tabs small {
+      grid-column: 2;
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: var(--canvas);
+      color: var(--muted);
+      font-size: 10px;
+    }
+    .store-tabs button.active {
+      border-color: var(--accent);
+      background: #155e91;
+      color: #fff;
+    }
+    .store-tabs button.active app-dooz-icon, .store-tabs button.active small { color: inherit; }
+    .store-tabs button.active small { background: rgb(255 255 255 / 16%); }
+    .avatar-unlock-dialog { padding: 20px; }
+    .avatar-unlock-dialog h2 { font-size: 1.125rem; font-weight: 800; }
+    .avatar-unlock-dialog p { margin-block: 8px 12px; line-height: 1.7; }
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+      gap: 6px;
+    }
+    .avatar-tile {
+      position: relative;
+      display: grid;
+      align-self: start;
+      place-items: center;
+      gap: 5px;
+      min-height: 84px;
+      padding: 6px;
+      border-radius: 14px;
+    }
+    .avatar-tile:hover, .avatar-tile.selected {
+      background: var(--soft);
+    }
+    .avatar-tile:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+    .avatar-tile .thumb-avatar {
+      width: 68px;
+      height: auto;
+      max-width: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .avatar-tile.selected .thumb-avatar {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .avatar-tile.locked .thumb-avatar { opacity: .5; }
+    .avatar-lock {
+      position: absolute;
+      inset-block-start: 4px;
+      inset-inline-end: calc(50% - 35px);
+      display: grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .avatar-lock app-dooz-icon { width: 12px; height: 12px; }
+    .avatar-price {
+      position: absolute;
+      inset-block-end: 2px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      min-height: 19px;
+      padding-inline: 5px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .avatar-price app-dooz-icon { width: 13px; height: 13px; color: var(--gold); }
+    .avatar-requirement {
+      width: 100%;
+      padding: 3px 4px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 750;
+      line-height: 1.5;
+      text-align: center;
+    }
+  `,
 })
 export class StorePanel {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -302,16 +423,27 @@ export class StorePanel {
 
   readonly tab = model<ItemCategory>('piece');
   readonly returnItem = input<string | null>(null);
+  protected readonly categories = [
+    { id: 'avatar', label: 'آواتار', icon: 'profile' },
+    { id: 'piece', label: 'مهره', icon: 'diamond' },
+    { id: 'board', label: 'صفحه', icon: 'grid' },
+  ] as const;
 
   constructor() {
     afterNextRender(() => {
       const itemId = this.returnItem();
-      if (!itemId) return;
+      if (!itemId) {
+        const view = this.host.nativeElement.ownerDocument.defaultView;
+        if (view?.scrollY) view.scrollTo({ top: 0 });
+        return;
+      }
       const cards = this.host.nativeElement.querySelectorAll<HTMLElement>('[data-item-id]');
       Array.from(cards).find(card => card.dataset['itemId'] === itemId)?.focus();
     });
   }
   readonly feedback = signal<string | null>(null);
+  protected readonly avatarAnnouncement = signal<string | null>(null);
+  protected readonly avatarUnlockReason = signal('');
   readonly adFeedback = signal<string | null>(null);
   readonly storeAdKey = computed(() => `store-ad-${this.coins.today()}`);
   readonly storeAdClaimed = computed(() =>
@@ -320,19 +452,10 @@ export class StorePanel {
   private secretTapCount = 0;
   private secretLastTapMs = 0;
 
-  readonly avatarFilters = [
-    { id: 'all', label: 'همه' },
-    { id: 'premium', label: 'ویژه و قفل‌دار' },
-  ] as const;
-  readonly avatarFilter = signal<string>('all');
-
   readonly visibleItems = computed(() => {
     const items = this.catalog.byCategory(this.tab());
-    const filtered = this.tab() === 'avatar' && this.avatarFilter() === 'premium'
-      ? items.filter((item) => item.tier !== 'starter')
-      : items;
     const tierOrder: Record<ItemTier, number> = { starter: 0, common: 1, rare: 2, special: 3, milestone: 4 };
-    return [...filtered].sort((a, b) => {
+    return [...items].sort((a, b) => {
       const tDiff = tierOrder[a.tier] - tierOrder[b.tier];
       if (tDiff !== 0) return tDiff;
       if (a.price !== b.price) return a.price - b.price;
@@ -450,12 +573,20 @@ export class StorePanel {
     }
   }
 
-  avatarSrc(id: CartoonAvatar): string {
-    return cartoonAvatarUrl(id);
-  }
+  protected readonly avatarSrc = cartoonAvatarUrl;
 
-  asAvatar(item: StoreItem): CartoonAvatar {
-    return item.assetId as CartoonAvatar;
+  protected activateAvatar(item: StoreItem, unlockDialog: HTMLDialogElement): void {
+    const access = this.store.getItemAccess(item);
+    if (access.status === 'owned') {
+      this.equip(item);
+    } else if (access.canBuy) {
+      this.buy(item);
+    } else if (access.status !== 'equipped') {
+      this.avatarUnlockReason.set(access.status === 'locked_price'
+        ? this.i18n.text('برای خرید این آواتار {0} سکهٔ دیگر لازم داری.', [this.n(item.price - this.coins.balance())])
+        : this.i18n.text(access.lockText));
+      unlockDialog.showModal();
+    }
   }
 
   asPiece(item: StoreItem): PieceStyle {
@@ -479,13 +610,21 @@ export class StorePanel {
       this.playTimer.recordUnlockedItemInSession(item.id);
       this.sound.playUnlock();
     }
-    this.feedback.set(res.message);
+    if (item.category === 'avatar' && res.ok) {
+      this.avatarAnnouncement.set(res.message);
+    } else {
+      this.feedback.set(res.message);
+    }
   }
 
   equip(item: StoreItem): void {
     if (this.store.equipItem(item.id)) {
       this.sound.playClick();
-      this.feedback.set(`«${item.name}» انتخاب شد.`);
+      if (item.category === 'avatar') {
+        this.avatarAnnouncement.set('آواتار کارتونی انتخاب شد.');
+      } else {
+        this.feedback.set(`«${item.name}» انتخاب شد.`);
+      }
     }
   }
 }

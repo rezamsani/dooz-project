@@ -1,42 +1,24 @@
 import { LEGACY_PACK_IDS } from './avatar-pack-100';
 
-const PORTRAIT_NAMES = {
-  mint: 'آراد',
-  rose: 'رها',
-  lilac: 'مانی',
-  peach: 'مهسا',
-  svg_rookie: 'نیما',
-  violet: 'آوا',
-  sunny: 'فرناز',
-  sky: 'ترانه',
-  sage: 'آرمین',
-  svg_sketch: 'شایان',
-  svg_pixel: 'نیکا',
-  svg_neon: 'یلدا',
-  svg_samurai: 'کامران',
-  svg_frostflame: 'سامان',
-  svg_cosmos: 'تارا',
-  svg_falcon: 'کیان',
-} as const;
-
-export type CartoonAvatar = keyof typeof PORTRAIT_NAMES;
-
 export const STARTER_AVATARS = [
   'mint', 'rose', 'lilac', 'peach', 'svg_rookie', 'violet', 'sunny', 'sky', 'sage',
-] as const satisfies readonly CartoonAvatar[];
+] as const;
+
+const CARTOON_AVATARS = [
+  ...STARTER_AVATARS,
+  'svg_sketch', 'svg_pixel', 'svg_neon', 'svg_samurai', 'svg_frostflame', 'svg_cosmos', 'svg_falcon',
+] as const;
+export type CartoonAvatar = typeof CARTOON_AVATARS[number];
+const AVATAR_IDS: ReadonlySet<string> = new Set(CARTOON_AVATARS);
 
 export const RETIRED_AVATAR_ITEM_IDS = new Set(LEGACY_PACK_IDS.map((id) => `avatar:${id}`));
 const REPLACEMENT_AVATARS = new Map<string, CartoonAvatar>(
   LEGACY_PACK_IDS.map((id, index) => [id, STARTER_AVATARS[index % STARTER_AVATARS.length]]),
 );
 
-export function builtInAvatarDetails(id: CartoonAvatar): { name: string; themeName: string } {
-  return { name: PORTRAIT_NAMES[id], themeName: 'پرتره‌های کارتونی' };
-}
-
 function resolveCartoonAvatar(id: unknown): CartoonAvatar {
   if (typeof id !== 'string') return 'mint';
-  return Object.hasOwn(PORTRAIT_NAMES, id) ? id as CartoonAvatar : REPLACEMENT_AVATARS.get(id) ?? 'mint';
+  return AVATAR_IDS.has(id) ? id as CartoonAvatar : REPLACEMENT_AVATARS.get(id) ?? 'mint';
 }
 
 export function cartoonAvatarUrl(id: string): string {

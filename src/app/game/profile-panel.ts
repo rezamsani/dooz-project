@@ -1,4 +1,4 @@
-import { TranslatePipe } from '../i18n';
+import { I18n, TranslatePipe } from '../i18n';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { cartoonAvatarUrl } from './avatar';
@@ -37,10 +37,11 @@ import { DoozIcon } from '../ui/dooz-icon';
       <fieldset>
         <legend>{{ 'انتخاب آواتار کارتونی' | t }}</legend>
         <div class="avatar-options">
-          @for (item of ownedAvatars(); track item.id) {
+          @for (item of ownedAvatars(); track item.id; let index = $index) {
             @let isSelected = profile.avatar().cartoon === item.assetId && !profile.avatar().gravatarHash && !profile.customPhoto();
             <button type="button" [class.selected]="isSelected"
               [attr.aria-pressed]="isSelected"
+              [attr.aria-label]="'انتخاب آواتار کارتونی {0}' | t: [n(index + 1)]"
               (click)="selectOwnedAvatar(item.id)">
               <span class="avatar-preview">
                 <img [src]="cartoonUrl(item.assetId)" alt="" width="240" height="240" loading="lazy" />
@@ -48,7 +49,6 @@ import { DoozIcon } from '../ui/dooz-icon';
                   <span class="check-dot" aria-hidden="true"><app-dooz-icon name="check" /></span>
                 }
               </span>
-              <span class="avatar-name">{{ item.name | t }}</span>
             </button>
           }
         </div>
@@ -129,11 +129,9 @@ import { DoozIcon } from '../ui/dooz-icon';
       gap: 6px;
     }
     .avatar-options button {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-      padding: 7px 3px 6px;
+      display: grid;
+      place-items: center;
+      padding: 7px 3px;
       border-radius: 14px;
     }
     .avatar-options button:hover, .avatar-options .selected {
@@ -159,11 +157,6 @@ import { DoozIcon } from '../ui/dooz-icon';
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
-    .avatar-name {
-      font-size: 11px;
-      font-weight: 750;
-      color: var(--ink);
-    }
     .check-dot {
       position: absolute;
       inset-block-end: 0;
@@ -181,6 +174,7 @@ import { DoozIcon } from '../ui/dooz-icon';
   `,
 })
 export class ProfilePanel {
+  protected readonly n = inject(I18n).digits;
   readonly profile = inject(PlayerProfile);
   private readonly store = inject(StoreService);
   private readonly catalog = inject(ItemCatalog);
