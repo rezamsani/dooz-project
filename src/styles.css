@@ -608,6 +608,96 @@ html,body,.dooz-app{max-width:100%;overflow-x:clip}
 .section-tabs button[aria-selected="true"] { border-color: var(--accent); background: #155e91; color: #fff; }
 .section-tabs button[aria-selected="true"] app-dooz-icon { color: inherit; }
 
+.home-play .variant-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.home-play .variant-options button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 64px;
+  padding: 8px 6px;
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--canvas) 78%, var(--surface));
+  color: var(--ink);
+  transition: transform .15s ease, background .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+.home-play .variant-options button:active {
+  transform: scale(.97);
+}
+
+.home-play .variant-options button:hover:not(.chosen) {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: color-mix(in srgb, var(--soft) 60%, var(--surface));
+}
+
+.home-play .variant-options button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.home-play .variant-options b {
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.15;
+  color: var(--accent);
+}
+
+.home-play .variant-options span {
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.home-play .variant-options span app-dooz-icon {
+  width: 12px;
+  height: 12px;
+  font-size: 12px;
+  color: var(--gold);
+}
+
+.home-play .variant-options .chosen {
+  border-color: transparent;
+  background: var(--grad);
+  color: #fff;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+.home-play .variant-options .chosen b,
+.home-play .variant-options .chosen span {
+  color: #fff;
+}
+
+.home-play .variant-options .chosen span app-dooz-icon {
+  color: #ffe08a;
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .home-play .variant-options button {
+    min-height: 52px;
+    padding: 6px 4px;
+    gap: 2px;
+  }
+
+  .home-play .variant-options b {
+    font-size: 18px;
+  }
+}
+
 .home-shell .environment-grid button > div {
   height: auto;
   aspect-ratio: 2.3;
