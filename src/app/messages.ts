@@ -41,6 +41,7 @@ export const MESSAGES: Readonly<Record<string, readonly [string, string]>> = {
   "وصل نشد. ببین هر دو گوشی به یک وای‌فای وصل‌اند و دوباره بزن.": ["Couldn’t connect. Check both phones are on the same Wi-Fi and try again.","تعذّر الاتصال. تأكد أن الهاتفين على شبكة واي فاي واحدة وحاول مجددًا."],
   "وصل نشد. اینترنت گوشی‌ات را چک کن و دوباره بزن.": ["Couldn’t connect. Check your internet and try again.","تعذّر الاتصال. تحقق من الإنترنت وحاول مجددًا."],
   "گلبهی": ["Peach", "خوخي"],
+  "یاقوت آتشی": ["Ember Ruby", "ياقوت جمري"],
   "تم برنامه": ["App theme", "مظهر التطبيق"],
   "یشم ایرانی": ["Persian jade", "اليشم الفارسي"],
   "لاجورد شب": ["Midnight lapis", "لازورد الليل"],

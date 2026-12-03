@@ -14,6 +14,7 @@ export const INTERFACE_THEMES = [
   { id: 'parchment', name: 'کاغذ و مس', mode: 'light', board: '#d8b486', productId: 'dooz_theme_parchment' },
   { id: 'mist', name: 'مه نقره‌ای', mode: 'light', board: '#a8bbbd', productId: 'dooz_theme_mist' },
   { id: 'peach', name: 'گلبهی', mode: 'light', board: '#edb89e', productId: 'dooz_theme_peach' },
+  { id: 'ruby-ember', name: 'یاقوت آتشی', mode: 'dark', board: '#78433d', productId: 'dooz_theme_ruby_ember' },
 ] as const satisfies readonly { id: string; name: string; mode: ColorMode; board: string; productId: string }[];
 
 export type PremiumInterfaceTheme = typeof INTERFACE_THEMES[number];

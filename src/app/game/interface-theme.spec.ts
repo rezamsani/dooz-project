@@ -8,6 +8,7 @@ import { NATIVE_TWELVE_BILLING, TwelveStoreStatus } from './twelve-billing';
 const jade = INTERFACE_THEMES[0];
 const cobalt = INTERFACE_THEMES[1];
 const peach = INTERFACE_THEMES.find(theme => theme.id === 'peach')!;
+const rubyEmber = INTERFACE_THEMES.find(theme => theme.id === 'ruby-ember')!;
 const status = (owned: boolean, productId?: string): TwelveStoreStatus => ({ store: 'bazaar', configured: true, owned, productId });
 const key = 'dooz_interface_theme_v1';
 type BillingOperation = (options?: { productId: string }) => Promise<TwelveStoreStatus>;
@@ -36,22 +37,23 @@ describe('InterfaceTheme', () => {
 
   afterEach(() => { delete document.documentElement.dataset['doozTheme']; });
 
-  it('unlocks only the purchased SKU and keeps both base modes selectable', async () => {
+  it.each([peach, rubyEmber])('unlocks only $id after purchase and keeps base modes selectable', async (theme) => {
     const themes = TestBed.inject(InterfaceTheme);
     await themes.ready;
-    expect(themes.select(peach)).toBe(false);
-    purchase.mockResolvedValueOnce(status(true, peach.productId));
-    await themes.purchase(peach);
-    expect(purchase).toHaveBeenCalledWith({ productId: 'dooz_theme_peach' });
-    expect(themes.active()).toBe(peach);
+    expect(themes.select(theme)).toBe(false);
+    purchase.mockResolvedValueOnce(status(true, theme.productId));
+    await themes.purchase(theme);
+    expect(purchase).toHaveBeenCalledWith({ productId: theme.productId });
+    expect(themes.active()).toBe(theme);
+    expect(TestBed.inject(PlayerStats).colorMode()).toBe(theme.mode);
     expect(themes.owns(cobalt)).toBe(false);
-    expect(document.documentElement.dataset['doozTheme']).toBe('peach');
+    expect(document.documentElement.dataset['doozTheme']).toBe(theme.id);
 
     themes.setBase('light');
     expect(TestBed.inject(PlayerStats).colorMode()).toBe('light');
     expect(memory.has(key)).toBe(false);
     expect(document.documentElement.dataset['doozTheme']).toBeUndefined();
-    expect(themes.select(peach)).toBe(true);
+    expect(themes.select(theme)).toBe(true);
     expect(purchase).toHaveBeenCalledTimes(1);
   });
 

@@ -30,6 +30,20 @@
   --theme-gold: #855019; --theme-gradient: linear-gradient(135deg, #ae4c43, #83352d);
 }
 
+:where(html[data-dooz-theme='ruby-ember'], [data-theme-sample='ruby-ember']) {
+  --theme-canvas: #141218;
+  --theme-surface: #211b23;
+  --theme-card: #2f222b;
+  --theme-ink: #fff4ed;
+  --theme-muted: #d8bdb7;
+  --theme-line: #67424b;
+  --theme-soft: #452833;
+  --theme-accent: #ffac94;
+  --theme-gold: #f6cb7d;
+  --theme-gradient: radial-gradient(ellipse at 15% 0%, #a53b41, transparent 58%),
+    linear-gradient(145deg, #6f2534, #39212b 64%, #201820);
+}
+
 html[data-dooz-theme] { background-color: var(--theme-canvas); color: var(--theme-ink); }
 
 html[data-dooz-theme] body app-root {
