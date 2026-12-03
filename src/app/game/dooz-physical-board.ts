@@ -101,7 +101,11 @@ export class DoozPhysicalBoard {
   private queued = 0;
   private lost = false;
 
-  constructor(private readonly host: HTMLElement, private readonly canvas: HTMLCanvasElement) {
+  constructor(
+    private readonly host: HTMLElement,
+    private readonly canvas: HTMLCanvasElement,
+    private readonly onSettled: () => void,
+  ) {
     this.renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
     this.renderer.setClearColor(0, 0);
     this.renderer.shadowMap.enabled = true;
@@ -165,9 +169,14 @@ export class DoozPhysicalBoard {
 
   private readonly contextLost = (event: Event) => {
     event.preventDefault();
+    this.showFallback();
+  };
+
+  private showFallback(): void {
     this.lost = true;
     this.host.classList.remove('physical-board-active');
-  };
+    this.onSettled();
+  }
 
   private readonly contextRestored = () => {
     this.lost = false;
@@ -302,7 +311,12 @@ export class DoozPhysicalBoard {
     if (this.queued || this.lost) return;
     this.queued = requestAnimationFrame(() => {
       this.queued = 0;
-      if (!this.lost) this.render();
+      if (this.lost) return;
+      try {
+        this.render();
+      } catch {
+        this.showFallback();
+      }
     });
   }
 
@@ -318,7 +332,10 @@ export class DoozPhysicalBoard {
     this.fitCamera(state, width, height);
     this.renderer.render(this.scene, this.camera);
     this.host.style.setProperty('--board-projection', this.projectControls(width, height));
-    this.host.classList.add('physical-board-active');
+    if (!this.host.classList.contains('physical-board-active')) {
+      this.host.classList.add('physical-board-active');
+      this.onSettled();
+    }
   }
 
   private fitCamera(state: PhysicalBoardState, width: number, height: number): void {

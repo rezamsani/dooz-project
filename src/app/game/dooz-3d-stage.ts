@@ -124,6 +124,7 @@ const STAGE_ENV_CONFIG: Record<EnvironmentTheme, StageEnvironmentConfig> = {
       [attr.data-camera]="cameraPreset()"
       [class.cursor-grab]="!isDragging()"
       [class.cursor-grabbing]="isDragging()"
+      [attr.aria-busy]="preparingPhysicalBoard()"
       [style.background]="activeEnvOption().fallbackGradient"
       (pointerdown)="onStagePointerDown($event)"
       (pointermove)="onStagePointerMove($event)"
@@ -153,6 +154,11 @@ const STAGE_ENV_CONFIG: Record<EnvironmentTheme, StageEnvironmentConfig> = {
       ></div>
       <div class="scene-vignette pointer-events-none absolute inset-0"></div>
       <canvas #physicalCanvas class="physical-board-canvas" aria-hidden="true"></canvas>
+      @if (preparingPhysicalBoard()) {
+        <div class="scene-loading pointer-events-none absolute inset-0 z-10 grid place-items-center text-xs font-semibold text-white" role="status">
+          {{ 'در حال آماده‌سازی نمای سه‌بعدی…' | t }}
+        </div>
+      }
 
       <!-- 3D Perspective Viewport -->
       <div
@@ -355,6 +361,7 @@ export class Dooz3DStage {
   private readonly stageRoot = viewChild.required<ElementRef<HTMLElement>>('stageRoot');
   private readonly physicalCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('physicalCanvas');
   private readonly physicalBoard = signal<DoozPhysicalBoard | null>(null);
+  readonly preparingPhysicalBoard = signal(true);
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
@@ -368,11 +375,14 @@ export class Dooz3DStage {
       try {
         const { DoozPhysicalBoard } = await import('./dooz-physical-board');
         if (this.destroyRef.destroyed) return;
-        const board = new DoozPhysicalBoard(this.stageRoot().nativeElement, this.physicalCanvas().nativeElement);
+        const board = new DoozPhysicalBoard(
+          this.stageRoot().nativeElement, this.physicalCanvas().nativeElement,
+          () => this.preparingPhysicalBoard.set(false),
+        );
         this.destroyRef.onDestroy(() => board.dispose());
         this.physicalBoard.set(board);
       } catch {
-        // The CSS tabletop stays available when the browser cannot create WebGL.
+        if (!this.destroyRef.destroyed) this.preparingPhysicalBoard.set(false);
       }
     });
     effect(() => this.physicalBoard()?.update(this.physicalState()));

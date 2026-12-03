@@ -139,6 +139,9 @@ app-dooz-3d-stage {
   pointer-events: none;
 }
 
+.scene[aria-busy='true']:not(.physical-board-active) .scene-camera { visibility: hidden; }
+.physical-board-active .scene-loading { display: none; }
+
 .physical-board-active {
   .physical-board-canvas { visibility: visible; }
   .scene-backdrop { opacity: .49; }
