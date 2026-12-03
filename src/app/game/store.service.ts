@@ -4,7 +4,7 @@ import { CartoonAvatar, RETIRED_AVATAR_ITEM_IDS } from './avatar';
 import { BOTS, BotId, getBotById } from './bot-personalities';
 import { CoinService } from './coin.service';
 import { DeviceStorage } from './device-storage';
-import { BoardTheme, GameVariant, PieceStyle } from './dooz.types';
+import { BoardTheme, ENVIRONMENT_THEMES, EnvironmentTheme, GameVariant, PieceStyle } from './dooz.types';
 import { StarRating } from './economy.config';
 import { ItemCatalog, StoreItem } from './item-catalog';
 import { PlayerProfile } from './player-profile';
@@ -188,6 +188,8 @@ export class StoreService {
     if (!boardItem || !this.isOwned(boardItem.id)) {
       this.stats.setBoardTheme('navy');
     }
+    const environmentItem = this.catalog.byAsset('environment', this.stats.environment());
+    if (environmentItem && !this.isOwned(environmentItem.id)) this.stats.setEnvironment('simple');
     const avatarItem = this.catalog.byAsset('avatar', this.profile.avatar().cartoon);
     if (!avatarItem || !this.isOwned(avatarItem.id)) {
       const custom = this.profile.customPhoto();
@@ -428,6 +430,7 @@ export class StoreService {
       return !this.profile.customPhoto() && !this.profile.avatar().gravatarHash && this.profile.avatar().cartoon === item.assetId;
     }
     if (item.category === 'piece') return this.stats.pieceStyle() === item.assetId;
+    if (item.category === 'environment') return this.stats.environment() === item.assetId;
     return this.stats.boardTheme() === item.assetId;
   }
 
@@ -489,6 +492,7 @@ export class StoreService {
   equipItem(itemId: string): boolean {
     const item = this.catalog.byId(itemId);
     if (!item || !this.isOwned(itemId)) return false;
+    if (item.category === 'environment') return this.selectEnvironment(item.assetId as EnvironmentTheme);
     if (item.category === 'avatar') {
       this.profile.useCartoon(item.assetId as CartoonAvatar);
     } else if (item.category === 'piece') {
@@ -496,6 +500,15 @@ export class StoreService {
     } else {
       this.stats.setBoardTheme(item.assetId as BoardTheme);
     }
+    return true;
+  }
+
+  selectEnvironment(id: EnvironmentTheme): boolean {
+    const environment = ENVIRONMENT_THEMES.find(option => option.id === id);
+    if (!environment || (environment.tier && !this.isOwned(`environment:${id}`))) return false;
+    this.stats.setEnvironment(id);
+    const board = this.catalog.byAsset('board', environment.recommendedBoard);
+    if (board && this.isOwned(board.id)) this.stats.setBoardTheme(environment.recommendedBoard);
     return true;
   }
 

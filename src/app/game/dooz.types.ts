@@ -33,7 +33,8 @@ export type BoardTheme =
   | 'aurora_glass';
 
 export type ColorMode = 'dark' | 'light';
-export type EnvironmentTheme = 'simple' | 'carpet' | 'meadow' | 'waterfall' | 'lounge' | 'courtyard' | 'khatam';
+export type EnvironmentTheme = 'simple' | 'carpet' | 'meadow' | 'waterfall' | 'lounge' | 'courtyard' | 'khatam'
+  | 'sadeh_marble' | 'cedar_terrace' | 'saffron_kilim';
 
 export type PieceStyle =
   // Legacy styles (classic kept as free starter; others retained only for safe fallback)
@@ -69,20 +70,21 @@ export interface EnvironmentOption {
   id: EnvironmentTheme;
   label: string;
   subtitle: string;
-  imagePath: string | null;
+  imagePath: string;
   fallbackGradient: string;
   recommendedBoard: BoardTheme;
   icon: DoozIconName;
+  tier?: 'common' | 'rare' | 'special';
 }
 
 export const ENVIRONMENT_THEMES: readonly EnvironmentOption[] = [
-  { id: 'courtyard', label: 'حیاط فیروزه', subtitle: 'کاشی و آرامش', imagePath: '/environments/courtyard.svg', fallbackGradient: 'linear-gradient(135deg,#134a5b,#579b9a)', recommendedBoard: 'turquoise_tile', icon: 'arch' },
-  { id: 'khatam', label: 'میز خاتم', subtitle: 'گرمای چوب و نقش', imagePath: '/environments/khatam.svg', fallbackGradient: 'linear-gradient(135deg,#4e3425,#b98a51)', recommendedBoard: 'wood_stone', icon: 'sparkle' },
+  { id: 'courtyard', label: 'حیاط فیروزه', subtitle: 'کاشی و آرامش', imagePath: '/environments/courtyard.webp', fallbackGradient: 'linear-gradient(135deg,#134a5b,#579b9a)', recommendedBoard: 'turquoise_tile', icon: 'arch' },
+  { id: 'khatam', label: 'میز خاتم', subtitle: 'گرمای چوب و نقش', imagePath: '/environments/khatam.webp', fallbackGradient: 'linear-gradient(135deg,#4e3425,#b98a51)', recommendedBoard: 'wood_stone', icon: 'sparkle' },
   {
     id: 'simple',
     label: 'ساده و مدرن',
     subtitle: 'مینیمال و خلوت',
-    imagePath: null,
+    imagePath: '/environments/simple.webp',
     fallbackGradient: 'linear-gradient(135deg, #0E0E0E 0%, #171717 50%, #202020 100%)',
     recommendedBoard: 'navy',
     icon: 'contrast',
@@ -90,8 +92,8 @@ export const ENVIRONMENT_THEMES: readonly EnvironmentOption[] = [
   {
     id: 'carpet',
     label: 'روی فرش ایرانی',
-    subtitle: 'حیاط سنتی و سماور',
-    imagePath: '/environments/carpet.svg',
+    subtitle: 'فرش پشمی دست‌باف',
+    imagePath: '/environments/carpet.webp',
     fallbackGradient: 'radial-gradient(ellipse at 25% 25%, #a54c52, #63263a 54%, #321b29)',
     recommendedBoard: 'imperial_palace',
     icon: 'carpet',
@@ -100,7 +102,7 @@ export const ENVIRONMENT_THEMES: readonly EnvironmentOption[] = [
     id: 'meadow',
     label: 'روی چمن باغ',
     subtitle: 'طبیعت سرسبز بهاری',
-    imagePath: null,
+    imagePath: '/environments/meadow.webp',
     fallbackGradient: 'radial-gradient(ellipse at 24% 16%, #b8c675, #586e44 45%, #203e30 85%)',
     recommendedBoard: 'bamboo_garden',
     icon: 'leaf',
@@ -109,7 +111,7 @@ export const ENVIRONMENT_THEMES: readonly EnvironmentOption[] = [
     id: 'waterfall',
     label: 'کنار آبشار',
     subtitle: 'سنگ خزه‌ای و آب زلال',
-    imagePath: null,
+    imagePath: '/environments/waterfall.webp',
     fallbackGradient: 'radial-gradient(ellipse at 78% 15%, #a8d8d8, #527b88 41%, #193947 84%)',
     recommendedBoard: 'ocean_reef',
     icon: 'water',
@@ -118,10 +120,25 @@ export const ENVIRONMENT_THEMES: readonly EnvironmentOption[] = [
     id: 'lounge',
     label: 'مبل و میز چوبی',
     subtitle: 'نشیمن گرم و دنج',
-    imagePath: null,
+    imagePath: '/environments/lounge.webp',
     fallbackGradient: 'radial-gradient(ellipse at 28% 13%, #c49161, #764c36 45%, #2d2429 88%)',
     recommendedBoard: 'wood_stone',
     icon: 'lounge',
+  },
+  {
+    id: 'sadeh_marble', label: 'ایوان سنگی', subtitle: 'سنگ تراورتن روشن',
+    imagePath: '/environments/sadeh_marble.webp', fallbackGradient: 'linear-gradient(135deg,#8e7b62,#ddc9a9)',
+    recommendedBoard: 'navy', icon: 'arch', tier: 'common',
+  },
+  {
+    id: 'cedar_terrace', label: 'میز گردوی تیره', subtitle: 'گردوی روغن‌خورده و حاشیهٔ برنجی',
+    imagePath: '/environments/cedar_terrace.webp', fallbackGradient: 'linear-gradient(135deg,#251710,#785439)',
+    recommendedBoard: 'wood_stone', icon: 'lounge', tier: 'rare',
+  },
+  {
+    id: 'saffron_kilim', label: 'گلیم زعفرانی', subtitle: 'گلیم پشمی با نقش نیلی',
+    imagePath: '/environments/saffron_kilim.webp', fallbackGradient: 'linear-gradient(135deg,#76502c,#c28b36)',
+    recommendedBoard: 'imperial_palace', icon: 'carpet', tier: 'special',
   },
 ];
 

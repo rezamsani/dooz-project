@@ -144,7 +144,7 @@ app-dooz-3d-stage {
 
 .physical-board-active {
   .physical-board-canvas { visibility: visible; }
-  .scene-backdrop { opacity: .49; }
+  .scene-backdrop { opacity: .84; }
   .scene-vignette { background: linear-gradient(rgb(20 17 13 / .14), rgb(20 17 13 / .28)); }
   .scene-camera { position: absolute; inset: 0; padding: 0; perspective: none; }
   .scene-table, .scene-table > div { display: contents; }

@@ -419,7 +419,7 @@ describe('App', () => {
     expect(app.gameState()).toBe('TITLE_MENU');
   });
 
-  it('applies every environment image and gradient to the appearance preview', () => {
+  it('applies every free environment image and gradient to the appearance preview', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     app.openHomeTab('appearance');
@@ -429,6 +429,7 @@ describe('App', () => {
     const preview = root.querySelector<HTMLElement>('.appearance-scene')!;
     const expectedStyle = root.ownerDocument.createElement('div').style;
     for (const [index, environment] of app.environmentThemes.entries()) {
+      if (environment.tier) continue;
       expectedStyle.background = environment.fallbackGradient;
       const option = root.querySelectorAll<HTMLButtonElement>('.environment-grid button')[index];
       option.click();

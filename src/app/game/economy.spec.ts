@@ -87,9 +87,9 @@ describe('Game Economy, Stars, Store & Conditional Locks', () => {
     expect(upgraded.isStarUpgrade).toBe(true);
   });
 
-  it('enforces exact catalog counts, 1,960 coin store total, and no legacy items in paid/special tiers', () => {
+  it('enforces catalog counts, the coin cost, and no legacy items in paid tiers', () => {
     const catalog = TestBed.inject(ItemCatalog);
-    expect(catalog.totalPaidCost()).toBe(2660);
+    expect(catalog.totalPaidCost()).toBe(2890);
 
     const pieces = catalog.byCategory('piece');
     const boards = catalog.byCategory('board');
@@ -103,6 +103,24 @@ describe('Game Economy, Stars, Store & Conditional Locks', () => {
       (i) => i.isLegacyStarter && i.tier !== 'starter',
     );
     expect(paidOrSpecialLegacy).toHaveLength(0);
+  });
+
+  it('requires coins for a new environment and equips a purchase without charging twice', () => {
+    const store = TestBed.inject(StoreService);
+    const stats = TestBed.inject(PlayerStats);
+    const coins = TestBed.inject(CoinService);
+    expect(store.selectEnvironment('carpet')).toBe(true);
+    expect(store.selectEnvironment('saffron_kilim')).toBe(false);
+    expect(store.buyItem('environment:saffron_kilim').ok).toBe(false);
+    expect(stats.environment()).toBe('carpet');
+
+    coins.credit(150, 'environment-test');
+    expect(store.buyItem('environment:saffron_kilim').ok).toBe(true);
+    expect(stats.environment()).toBe('saffron_kilim');
+    expect(mem.get('dooz_environment_theme_v1')).toBe('saffron_kilim');
+    expect(coins.balance()).toBe(20);
+    expect(store.buyItem('environment:saffron_kilim').ok).toBe(true);
+    expect(coins.balance()).toBe(20);
   });
 
   it('replaces retired free avatars without resetting signed purchases or bot progress', () => {

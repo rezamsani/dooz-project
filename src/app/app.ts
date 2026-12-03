@@ -88,6 +88,7 @@ import { BotRoster, JourneyPanel } from './game/journey-panel';
 import { DailyChallenge } from './game/daily-challenge';
 import { CoinService } from './game/coin.service';
 import { ItemCatalog, StoreItem } from './game/item-catalog';
+import { EnvironmentPicker } from './game/environment-picker';
 import { BotWinRewardResult, calculateBotWinReward } from './game/reward-calculator';
 import { StorePanel } from './game/store-panel';
 import { StoreService } from './game/store.service';
@@ -152,7 +153,7 @@ const ASSIST_WARNING_KEYS: Record<AssistAction, string> = {
     ProfilePanel,
     PlayerAvatarComponent,
     PlayerDashboard, BotRoster, JourneyPanel, DailyChallenge, DoozHistoryPanel, CoachReview, RivalryPanel, StorePanel,
-    AppModals, MatchExtrasSheet, PlayTimerRing, PlayTimerModal, PlaySessionSummary,
+    AppModals, MatchExtrasSheet, PlayTimerRing, PlayTimerModal, PlaySessionSummary, EnvironmentPicker,
   ],
   templateUrl: './app.html',
   styleUrls: ['./app.css', './visual-refresh.css'],
@@ -1208,15 +1209,7 @@ export class App {
   }
 
   setEnvironment(env: EnvironmentTheme): void {
-    this.soundFx.playClick();
-    this.playerStats.setEnvironment(env);
-    const preset = ENVIRONMENT_THEMES.find((item) => item.id === env);
-    if (preset) {
-      const boardItem = this.itemCatalog.byAsset('board', preset.recommendedBoard);
-      if (boardItem && this.storeService.isOwned(boardItem.id)) {
-        this.playerStats.setBoardTheme(preset.recommendedBoard);
-      }
-    }
+    if (this.storeService.selectEnvironment(env)) this.soundFx.playClick();
   }
 
   setPieceStyle(style: PieceStyle): void {

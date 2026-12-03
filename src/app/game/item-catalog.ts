@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BotId } from './bot-personalities';
 import { CartoonAvatar, STARTER_AVATARS } from './avatar';
-import { BoardTheme, PieceStyle } from './dooz.types';
+import { BoardTheme, ENVIRONMENT_THEMES, EnvironmentTheme, PieceStyle } from './dooz.types';
 import { ECONOMY_CONFIG, ItemCategory, ItemTier } from './economy.config';
 
 export type UnlockCondition =
@@ -19,7 +19,7 @@ export interface ItemPaletteSpec {
 
 export interface StoreItem {
   readonly id: string;
-  readonly assetId: CartoonAvatar | PieceStyle | BoardTheme;
+  readonly assetId: CartoonAvatar | PieceStyle | BoardTheme | EnvironmentTheme;
   readonly category: ItemCategory;
   readonly name: string;
   readonly subtitle: string;
@@ -63,6 +63,23 @@ const STARTER_AVATAR_ITEMS: readonly StoreItem[] = STARTER_AVATARS.map((id) => (
 
 export const STORE_ITEMS: readonly StoreItem[] = [
   ...STARTER_AVATAR_ITEMS,
+  ...ENVIRONMENT_THEMES.flatMap<StoreItem>((environment) => environment.tier ? [{
+    id: `environment:${environment.id}`,
+    assetId: environment.id,
+    category: 'environment',
+    name: environment.label,
+    subtitle: environment.subtitle,
+    themeName: 'محیط بازی',
+    tier: environment.tier,
+    price: ECONOMY_CONFIG.tierPrices[environment.tier],
+    isLegacyStarter: false,
+    unlockCondition: { type: 'free' },
+    palette: { xHex: '#be3948', oHex: '#27766d', boardBg: '#35291f', boardAccent: '#aa8763', winLineHex: '#f4bf58' },
+    animationSpec: '',
+    winAnimationSpec: '',
+    sfxHint: 'soft',
+    aiPrompt: '',
+  }] : []),
   // ==================== STARTER PIECES & BOARDS ====================
   {
     id: 'piece:classic',

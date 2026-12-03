@@ -2,7 +2,7 @@ import { GameVariant } from './dooz.types';
 
 export type StarRating = 1 | 2 | 3;
 export type ItemTier = 'starter' | 'common' | 'rare' | 'special' | 'milestone';
-export type ItemCategory = 'avatar' | 'piece' | 'board';
+export type ItemCategory = 'avatar' | 'piece' | 'board' | 'environment';
 
 export interface EconomyConfigShape {
   readonly version: number;

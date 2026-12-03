@@ -269,15 +269,8 @@ export class PlayerStats {
       }
 
       const rawEnv = this.storage.getItem(ENV_KEY);
-      if (
-        rawEnv === 'courtyard' || rawEnv === 'khatam' || rawEnv === 'simple' ||
-        rawEnv === 'carpet' ||
-        rawEnv === 'meadow' ||
-        rawEnv === 'waterfall' ||
-        rawEnv === 'lounge'
-      ) {
-        this.environment.set(rawEnv);
-      }
+      const environment = ENVIRONMENT_THEMES.find(option => option.id === rawEnv);
+      if (environment) this.environment.set(environment.id);
 
       const rawPiece = this.storage.getItem(PIECE_STYLE_KEY);
       const validPieces = new Set([

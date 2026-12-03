@@ -1,5 +1,12 @@
 // Persian source messages with English and Arabic translations. {0}, {1}, … are positional values.
 export const MESSAGES: Readonly<Record<string, readonly [string, string]>> = {
+  "ایوان سنگی": ["Stone terrace", "شرفة حجرية"],
+  "میز گردوی تیره": ["Dark walnut table", "طاولة جوز داكنة"],
+  "گلیم زعفرانی": ["Saffron kilim", "بساط زعفراني"],
+  "{0} سکه": ["{0} coins", "{0} عملة"],
+  "خرید محیط بازی": ["Buy game environment", "شراء خلفية اللعب"],
+  "خرید و انتخاب محیط": ["Buy and equip", "شراء واختيار"],
+  "سکه کافی نیست.": ["Not enough coins.", "العملات غير كافية."],
   "سفال لعاب‌دار": ["Glazed ceramic", "خزف مزجّج"],
   "فلز چکش‌خورده": ["Hammered metal", "معدن مطروق"],
   "استخوان و عاج": ["Bone and ivory", "عظم وعاج"],

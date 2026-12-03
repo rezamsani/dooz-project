@@ -3,10 +3,10 @@ import { I18n, TranslatePipe } from '../i18n';
 import { DoozIcon } from '../ui/dooz-icon';
 import { CoinService } from './coin.service';
 import { ColorPalettePicker } from './color-palette-picker';
+import { EnvironmentPicker } from './environment-picker';
 import {
   BoardRule,
   BoardTheme,
-  ENVIRONMENT_THEMES,
   EnvironmentTheme,
   PieceStyle,
   Player,
@@ -21,7 +21,7 @@ import { SoundFx } from './sound-fx';
 @Component({
   selector: 'app-match-extras-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, DoozIcon, ColorPalettePicker],
+  imports: [TranslatePipe, DoozIcon, ColorPalettePicker, EnvironmentPicker],
   template: `
     <div class="ux-sheet-backdrop" (click)="closed.emit()" aria-hidden="true"></div>
     <aside class="ux-sheet match-extras-sheet" role="dialog" aria-modal="true" [attr.aria-label]="'تنظیمات و جزئیات مسابقه' | t">
@@ -190,31 +190,7 @@ import { SoundFx } from './sound-fx';
           <div class="mt-4 space-y-3 border-t border-slate-900/10 pt-4 dark:border-white/10">
             <div>
               <div class="mb-2 text-xs font-semibold text-slate-600 dark:text-slate-400">{{ 'محیط بازی' | t }}</div>
-              <div class="grid grid-cols-5 gap-1.5">
-                @for (env of environmentThemes; track env.id) {
-                  <button
-                    type="button"
-                    (click)="setEnvironment.emit(env.id)"
-                    [attr.title]="(env.label | t)"
-                    [attr.aria-label]="('تغییر محیط به {0}' | t: [(env.label | t)])"
-                    [attr.aria-pressed]="playerStats.environment() === env.id"
-                    class="relative h-10 overflow-hidden rounded-lg border-2 transition-all"
-                    [class.border-teal-600]="playerStats.environment() === env.id"
-                    [class.dark:border-teal-400]="playerStats.environment() === env.id"
-                    [class.border-slate-300]="playerStats.environment() !== env.id"
-                    [class.dark:border-white/10]="playerStats.environment() !== env.id"
-                    [style.background]="env.fallbackGradient"
-                  >
-                    @if (env.imagePath) {
-                      <img [src]="env.imagePath" [alt]="(env.label | t)" referrerpolicy="no-referrer" class="h-full w-full object-cover" />
-                    } @else {
-                      <span class="grid h-full w-full place-items-center text-white">
-                        <app-dooz-icon [name]="env.icon" class="!h-6 !w-6 rounded-full bg-black/50 p-1" />
-                      </span>
-                    }
-                  </button>
-                }
-              </div>
+              <app-environment-picker [compact]="true" (selected)="setEnvironment.emit($event)" />
             </div>
 
             <div>
@@ -341,7 +317,6 @@ export class MatchExtrasSheet {
   readonly playerStats = inject(PlayerStats);
   readonly soundFx = inject(SoundFx);
   readonly coinService = inject(CoinService);
-  readonly environmentThemes = ENVIRONMENT_THEMES;
 
   readonly playing = input.required<boolean>();
   readonly waitingOpponent = input.required<boolean>();

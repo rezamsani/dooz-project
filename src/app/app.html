@@ -75,7 +75,7 @@
         }
         <!-- Measured dual-mode contrast scrim so scenic beauty shines while UI stays WCAG AA crisp -->
         <div
-          class="absolute inset-0 bg-[#F8FAF8]/60 backdrop-blur-[1.5px] transition-colors duration-300 dark:bg-[#0E0E0E]/66"
+          class="absolute inset-0 bg-[#F8FAF8]/60 transition-colors duration-300 dark:bg-[#0E0E0E]/66"
         ></div>
       }
     </div>
@@ -629,52 +629,7 @@
               </span>
             </div>
 
-            <div class="environment-grid grid gap-2">
-              @for (env of environmentThemes; track env.id) {
-                <button
-                  type="button"
-                  (click)="setEnvironment(env.id)"
-                  [attr.aria-pressed]="playerStats.environment() === env.id"
-                  [attr.aria-label]="('انتخاب محیط {0}' | t: [(env.label | t)])"
-                  class="group relative flex flex-col overflow-hidden rounded-xl border-2 text-start transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
-                  [class.border-teal-600]="playerStats.environment() === env.id"
-                  [class.dark:border-teal-400]="playerStats.environment() === env.id"
-                  [class.shadow-md]="playerStats.environment() === env.id"
-                  [class.border-slate-200]="playerStats.environment() !== env.id"
-                  [class.dark:border-white/10]="playerStats.environment() !== env.id"
-                  [class.hover:border-teal-400/70]="playerStats.environment() !== env.id"
-                >
-                  <div
-                    class="relative h-14 w-full overflow-hidden"
-                    [style.background]="env.fallbackGradient"
-                  >
-                    @if (env.imagePath) {
-                      <img
-                        [src]="env.imagePath"
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        referrerpolicy="no-referrer"
-                        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                    } @else {
-                      <div class="flex h-full w-full items-center justify-center text-white/90">
-                        <app-dooz-icon [name]="env.icon" class="!h-[20px] !w-[20px] !text-[20px]" />
-                      </div>
-                    }
-                  </div>
-                  <span
-                    class="truncate bg-white px-1 py-1.5 text-center text-[10px] font-bold dark:bg-[#0D1A2B]"
-                    [class.text-teal-700]="playerStats.environment() === env.id"
-                    [class.dark:text-teal-300]="playerStats.environment() === env.id"
-                    [class.text-slate-700]="playerStats.environment() !== env.id"
-                    [class.dark:text-slate-300]="playerStats.environment() !== env.id"
-                  >
-                    {{ (env.label | t) }}
-                  </span>
-                </button>
-              }
-            </div>
+            <app-environment-picker [options]="environmentThemes" (selected)="setEnvironment($event)" />
 
             } @else if (appearanceSubTab() === 'piece' || appearanceSubTab() === 'board') {
               @defer (when homeTab() === 'appearance') {
