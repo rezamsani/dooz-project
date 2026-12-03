@@ -1851,13 +1851,13 @@ export class App {
       const clip = (await navigator.clipboard?.readText?.()) ?? '';
       const invite = parseLanInvite(clip);
       if (!invite) {
-        this.onlineClient.errorMessage.set('دعوت‌نامهٔ وای‌فای معتبری در کلیپ‌بورد نیست.');
+        this.onlineClient.errorMessage.set('اول کدی را که دوستت فرستاده کپی کن.');
         return;
       }
       this.lanInviteControl.setValue(`${invite.address}:${invite.port}/${invite.code}`);
       this.joinWifiRoom();
     } catch {
-      this.onlineClient.errorMessage.set('دسترسی به کلیپ‌بورد ممکن نشد. دعوت‌نامه را دستی وارد کنید.');
+      this.onlineClient.errorMessage.set('کد را در کادر بنویس و «ورود به بازی» را بزن.');
     }
   }
 

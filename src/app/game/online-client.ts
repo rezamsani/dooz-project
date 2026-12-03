@@ -122,17 +122,17 @@ export class OnlineClient {
     if (!this.localSupported || this.connectionStatus() === 'CONNECTING') return;
     const invite = parseLanInvite(invitation);
     if (!invite) {
-      this.errorMessage.set('دعوت‌نامهٔ وای‌فای معتبر نیست.');
+      this.errorMessage.set('کد درست نیست. همهٔ کدی را که دوستت فرستاده کپی کن.');
       return;
     }
     const attempt = this.beginLocal();
     this.joinTimeout = setTimeout(() => {
-      if (attempt === this.localAttempt) this.failLocal('اتصال وای‌فای برقرار نشد. هر دو گوشی باید روی یک شبکه باشند.');
+      if (attempt === this.localAttempt) this.failLocal('وصل نشد. ببین هر دو گوشی به یک وای‌فای وصل‌اند و دوباره بزن.');
     }, 8500);
     try {
       await this.lan.join(invite, { type: 'room:join', code: invite.code, playerName, avatar, allowTwelve: allowTwelve ? undefined : false });
     } catch {
-      if (attempt === this.localAttempt) this.failLocal('اتصال وای‌فای برقرار نشد. هر دو گوشی باید روی یک شبکه باشند.');
+      if (attempt === this.localAttempt) this.failLocal('وصل نشد. ببین هر دو گوشی به یک وای‌فای وصل‌اند و دوباره بزن.');
     }
   }
 
@@ -280,7 +280,7 @@ export class OnlineClient {
     } catch {
       this.pendingQueue = [];
       this.connectionStatus.set('ERROR');
-      this.errorMessage.set('اتصال به سرور بازی آنلاین برقرار نشد.');
+      this.errorMessage.set('وصل نشد. اینترنت گوشی‌ات را چک کن و دوباره بزن.');
       return;
     }
     this.ws = socket;
@@ -310,7 +310,7 @@ export class OnlineClient {
       if (this.ws !== socket) return;
       this.pendingQueue = [];
       this.connectionStatus.set('ERROR');
-      this.errorMessage.set('اتصال به سرور بازی آنلاین برقرار نشد.');
+      this.errorMessage.set('وصل نشد. اینترنت گوشی‌ات را چک کن و دوباره بزن.');
     };
 
     socket.onclose = () => {

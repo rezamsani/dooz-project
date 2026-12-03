@@ -48,6 +48,18 @@
   font-variant-numeric: tabular-nums;
 }
 
+.wifi-lobby .connection-primary {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  background: #155e91;
+  color: #fff;
+  font-size: 14px;
+}
+
 html[dir="ltr"] app-dooz-icon.rtl-native { transform: scaleX(-1); }
 
 @keyframes strokeDraw {

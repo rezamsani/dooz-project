@@ -156,7 +156,8 @@ describe('App', () => {
     });
     root.querySelector<HTMLButtonElement>('.flow-options button[aria-haspopup="dialog"]')!.click();
     expect(dialog.open).toBe(true);
-    expect(dialog.textContent).toContain('در بخش نظرات بازی به ما بگو');
+    expect(dialog.textContent).toContain('بازی با اینترنت فعلاً باز نیست');
+    expect(dialog.textContent).toContain('دو گوشی با وای‌فای');
     expect(app.homeTab()).toBe('friends');
     app.onNativeBack();
     expect(dialog.open).toBe(false);
@@ -570,12 +571,27 @@ describe('App', () => {
   it('shows the step-by-step Wi-Fi guide in LAN mode', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
+    const client = TestBed.inject(OnlineClient);
+    Object.defineProperty(client, 'localSupported', { value: true });
     app.openMatchSetup('LAN');
-    app.openHomeTab('join');
+    fixture.detectChanges();
+    const choices: NodeListOf<HTMLButtonElement> = fixture.nativeElement.querySelectorAll('.flow-options button');
+    expect(choices[0].textContent).toContain('من بازی می‌سازم');
+    expect(choices[1].textContent).toContain('دوستم بازی ساخته');
+    choices[1].click();
     fixture.detectChanges();
     const guide: HTMLElement | null = fixture.nativeElement.querySelector('.wifi-guide:has(ol)');
     expect(guide).toBeTruthy();
-    expect(guide?.querySelectorAll('li')).toHaveLength(4);
+    expect(guide?.querySelectorAll('li')).toHaveLength(3);
+    expect(guide?.textContent).toContain('متصل بمان');
+    expect(fixture.nativeElement.querySelector('.connection-primary').textContent).toContain('چسباندن کد و ورود');
+    expect(fixture.nativeElement.querySelector('.wifi-lobby button[type=submit]').disabled).toBe(true);
+
+    app.openMatchSetup('ONLINE');
+    app.openHomeTab('join');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('label[for=join-room-code]').textContent).toContain('کد ۵ حرفی یا عددی دوستت');
+    expect(fixture.nativeElement.querySelector('.flow-description').textContent).toContain('این بازی اینترنت می‌خواهد');
   });
 
   it('prevents cosmetic bypass in the store and environment and supports Ctrl+Shift+Q QA test unlock', () => {

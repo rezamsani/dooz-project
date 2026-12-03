@@ -53,8 +53,8 @@
     }
   </dialog>
   <dialog #onlineAvailabilityDialog class="game-dialog online-info-dialog" aria-labelledby="online-info-title" aria-describedby="online-info-description">
-    <h2 id="online-info-title">{{ 'آنلاین با اینترنت' | t }}</h2>
-    <p id="online-info-description">{{ 'بازی آنلاین با اینترنت هنوز فعال نیست. اگر دوست داری این حالت به دوز اضافه شود، در بخش نظرات بازی به ما بگو. برای فعال‌سازی آن، میزان استقبال بازیکنان را در نظر می‌گیریم.' | t }}</p>
+    <h2 id="online-info-title">{{ 'بازی با اینترنت' | t }}</h2>
+    <p id="online-info-description">{{ 'بازی با اینترنت فعلاً باز نیست. اگر کنار هم هستید، «دو گوشی با وای‌فای» را بزنید.' | t }}</p>
     <div class="assist-dialog-actions">
       <button type="button" class="assist-confirm" autofocus (click)="onlineAvailabilityDialog.close()">{{ 'متوجه شدم' | t }}</button>
     </div>
@@ -222,8 +222,8 @@
             <h1 class="flow-heading">{{ 'با دوست' | t }}</h1>
             <div class="mode-options flow-options">
               <button type="button" (click)="openMatchSetup('LOCAL_2P')"><app-dooz-icon name="friends" /><strong>{{ 'روی یک گوشی' | t }}</strong></button>
-              <button type="button" (click)="openMatchSetup('LAN')"><app-dooz-icon name="wifi" /><strong>{{ 'دو گوشی با وای‌فای' | t }}</strong><small>{{ (onlineClient.localSupported ? 'بدون اینترنت' : 'این حالت در برنامهٔ Android در دسترس است.') | t }}</small></button>
-              <button type="button" aria-haspopup="dialog" (click)="soundFx.playClick(); onlineAvailabilityDialog.showModal()"><app-dooz-icon name="online" /><strong>{{ 'آنلاین با اینترنت' | t }}</strong></button>
+              <button type="button" (click)="openMatchSetup('LAN')"><app-dooz-icon name="wifi" /><strong>{{ 'دو گوشی با وای‌فای' | t }}</strong><small>{{ (onlineClient.localSupported ? 'بدون اینترنت' : 'برای بازی با وای‌فای، برنامهٔ دوز را روی گوشی اندرویدی باز کن.') | t }}</small></button>
+              <button type="button" aria-haspopup="dialog" (click)="soundFx.playClick(); onlineAvailabilityDialog.showModal()"><app-dooz-icon name="online" /><strong>{{ 'بازی با اینترنت' | t }}</strong><small>{{ 'فعلاً بسته است' | t }}</small></button>
             </div>
           </section>
         } @else if (homeTab() === 'connection') {
@@ -231,19 +231,22 @@
             <h1 class="flow-heading">{{ (isLanMode() ? 'دو گوشی با وای‌فای' : 'آنلاین با اینترنت') | t }}</h1>
             @if (!isLanMode() || onlineClient.localSupported) {
               @if (isLanMode()) {
-                <p class="flow-description">{{ 'هر دو گوشی را به یک وای‌فای وصل کنید یا یکی را به هات‌اسپات دیگری وصل کنید.' | t }}</p>
+                <p class="flow-description">{{ 'هر دو گوشی را به یک وای‌فای وصل کنید. اینترنت لازم نیست.' | t }}</p>
               }
               <div class="mode-options flow-options">
-                <button type="button" (click)="openHomeTab('setup')"><app-dooz-icon name="friends" /><strong>{{ 'ساخت اتاق' | t }}</strong></button>
-                <button type="button" (click)="openHomeTab('join')"><app-dooz-icon name="login" /><strong>{{ (isLanMode() ? 'پیوستن با دعوت‌نامه' : 'پیوستن با کد اتاق') | t }}</strong></button>
+                <button type="button" (click)="openHomeTab('setup')"><app-dooz-icon name="friends" /><strong>{{ 'من بازی می‌سازم' | t }}</strong><small>{{ 'کد می‌گیری و برای دوستت می‌فرستی.' | t }}</small></button>
+                <button type="button" (click)="openHomeTab('join')"><app-dooz-icon name="login" /><strong>{{ 'دوستم بازی ساخته' | t }}</strong><small>{{ 'با کدی که دوستت فرستاده وارد می‌شوی.' | t }}</small></button>
               </div>
             } @else {
-              <p class="flow-description">{{ 'این حالت در برنامهٔ Android در دسترس است.' | t }}</p>
+              <p class="flow-description">{{ 'برای بازی با وای‌فای، برنامهٔ دوز را روی گوشی اندرویدی باز کن.' | t }}</p>
             }
           </section>
         } @else if (homeTab() === 'setup' || homeTab() === 'join') {
           <section class="home-play">
-            <h1 class="flow-heading">{{ (homeTab() === 'join' ? 'پیوستن به اتاق' : isOnlineMode() ? 'ساخت اتاق' : gameMode() === 'AI' ? 'با حریف هوشمند' : 'روی یک گوشی') | t }}</h1>
+            <h1 class="flow-heading">{{ (homeTab() === 'join' ? 'ورود با کد دوست' : isOnlineMode() ? 'من بازی می‌سازم' : gameMode() === 'AI' ? 'با حریف هوشمند' : 'روی یک گوشی') | t }}</h1>
+            @if (isLanMode() && onlineClient.localSupported) {
+              <p class="flow-description">{{ (homeTab() === 'join' ? 'هر دو گوشی را به یک وای‌فای وصل کنید. اینترنت لازم نیست.' : 'هر دو گوشی را به یک وای‌فای وصل کنید. بعد نوع بازی را انتخاب کن و کد بگیر.') | t }}</p>
+            }
             @if (homeTab() === 'setup') {
             <div class="setup-section">
               <div class="section-label"><h2>{{ 'کدوم دوز؟' | t }}</h2></div>
@@ -410,17 +413,16 @@
             }
             @if (isLanMode()) {
               <section class="wifi-lobby" [attr.aria-label]="'با وای‌فای' | t">
-                <p>{{ 'هر دو گوشی را به یک وای‌فای وصل کنید یا یکی را به هات‌اسپات دیگری وصل کنید.' | t }}</p>
                 @if (onlineClient.localSupported) {
                   @if (onlineClient.localStatus(); as net) {
                     <div class="wifi-state" [class.wifi-state-warn]="net.vpnActive || !net.ready" [class.wifi-state-ok]="!net.vpnActive && net.ready">
                       <span>
                         @if (net.vpnActive) {
-                          {{ 'VPN روشن است؛ برای اتصال وای‌فای خاموشش کنید.' | t }}
+                          {{ 'برای وصل شدن، فیلترشکن (VPN) را خاموش کن.' | t }}
                         } @else if (net.ready) {
-                          {{ 'شبکه محلی آماده است ({0})' | t: [net.address ?? ''] }}
+                          {{ 'وای‌فای روشن و آماده است' | t }}
                         } @else {
-                          {{ 'وای‌فای یا هات‌اسپات متصل نیست.' | t }}
+                          {{ 'اول گوشی‌ات را به وای‌فای وصل کن.' | t }}
                         }
                       </span>
                       @if (net.vpnActive) {
@@ -436,41 +438,46 @@
                     <button type="button" class="wifi-shortcut" (click)="refreshWifiStatus()">{{ 'بررسی مجدد' | t }}</button>
                   </div>
                   </details>
-                  <label>{{ 'نام نمایشی شما' | t }}<input [formControl]="playerNameControl" maxlength="18" autocomplete="nickname" /></label>
                   @if (homeTab() === 'join') {
                   <form (submit)="$event.preventDefault(); joinWifiRoom()">
-                    <label>{{ 'دعوت‌نامهٔ میزبان' | t }}<input dir="ltr" [formControl]="lanInviteControl" placeholder="192.168.1.10:45678/ABCDE" maxlength="48" autocapitalize="characters" autocomplete="off" spellcheck="false" /></label>
+                    <button type="button" class="wifi-join connection-primary" [disabled]="onlineClient.connectionStatus() === 'CONNECTING'" (click)="pasteAndJoinWifiRoom()"><app-dooz-icon name="copy" />{{ 'چسباندن کد و ورود' | t }}</button>
+                    <label>{{ 'کدی که دوستت فرستاده' | t }}<input dir="ltr" [formControl]="lanInviteControl" [placeholder]="'کد را اینجا بچسبان' | t" maxlength="48" autocapitalize="characters" autocomplete="off" spellcheck="false" /></label>
                     <div class="wifi-shortcuts">
-                      <button type="submit" class="wifi-join" [disabled]="onlineClient.connectionStatus() === 'CONNECTING'">{{ 'پیوستن با دعوت‌نامه' | t }}</button>
-                      <button type="button" class="wifi-join" [disabled]="onlineClient.connectionStatus() === 'CONNECTING'" (click)="pasteAndJoinWifiRoom()">{{ 'جای‌گذاری و پیوستن' | t }}</button>
+                      <button type="submit" class="wifi-join" [disabled]="!lanInviteControl.value.trim() || onlineClient.connectionStatus() === 'CONNECTING'">{{ 'ورود به بازی' | t }}</button>
                     </div>
                   </form>
                   }
+                  <details class="wifi-guide">
+                    <summary>{{ 'نامت را عوض کن' | t }}</summary>
+                    <label>{{ 'نام تو در بازی' | t }}<input [formControl]="playerNameControl" maxlength="18" autocomplete="nickname" /></label>
+                  </details>
                   @if (onlineClient.connectionStatus() === 'CONNECTING') {
-                    <p role="status">{{ 'در حال آماده‌سازی اتصال وای‌فای…' | t }}</p>
+                    <p role="status">{{ 'داریم گوشی‌ها را به هم وصل می‌کنیم…' | t }}</p>
                   }
                 } @else {
-                  <p>{{ 'این حالت در برنامهٔ Android در دسترس است.' | t }}</p>
+                  <p>{{ 'برای بازی با وای‌فای، برنامهٔ دوز را روی گوشی اندرویدی باز کن.' | t }}</p>
                 }
                 @if (onlineClient.errorMessage(); as error) { <p class="wifi-error" role="alert">{{ error | t }}</p> }
                 <details class="wifi-guide">
-                  <summary><span>{{ 'راهنمای گام‌به‌گام بازی با وای‌فای' | t }}</span><app-dooz-icon name="chevron" aria-hidden="true" /></summary>
+                  <summary><span>{{ 'وای‌فای ندارید؟' | t }}</span><app-dooz-icon name="chevron" aria-hidden="true" /></summary>
                   <ol>
-                    <li>{{ 'یکی از گوشی‌ها هات‌اسپات را روشن کند و گوشی دوم با وای‌فای وصل شود، یا هر دو به یک وای‌فای مشترک وصل شوند (بدون نیاز به اینترنت).' | t }}</li>
-                    <li>{{ 'روی هر دو گوشی VPN را خاموش کنید و اگر اندروید دربارهٔ نبود اینترنت پرسید، گزینهٔ ماندن روی شبکه را بزنید.' | t }}</li>
-                    <li>{{ 'گوشی میزبان تنظیمات را انتخاب کرده و «میزبانی با وای‌فای» را بزند تا دعوت‌نامهٔ IP:PORT/CODE ساخته شود.' | t }}</li>
-                    <li>{{ 'گوشی مهمان دعوت‌نامه را وارد کرده و «پیوستن با دعوت‌نامه» (یا «جای‌گذاری و پیوستن») را بزند؛ هنگام قطعی هم با «اتصال دوباره به میزبان» برگردد.' | t }}</li>
+                    <li>{{ 'در گوشی اول، هات‌اسپات (نقطهٔ اتصال) را روشن کن.' | t }}</li>
+                    <li>{{ 'در گوشی دوم، از فهرست وای‌فای به گوشی اول وصل شو.' | t }}</li>
+                    <li>{{ 'اگر گوشی گفت اینترنت ندارد، «متصل بمان» را بزن.' | t }}</li>
                   </ol>
                 </details>
               </section>
             } @else if (gameMode() === 'ONLINE') {
               <div class="space-y-4 border-t border-slate-900/10 pt-4 dark:border-white/10">
+                <p class="flow-description">{{ (homeTab() === 'join' ? 'این بازی اینترنت می‌خواهد. کدی را که دوستت فرستاده وارد کن.' : 'این بازی اینترنت می‌خواهد. بعد از ساخت بازی، کد را برای دوستت بفرست.') | t }}</p>
                 @if (homeTab() === 'setup') {
                 <div class="choice-field"><span>{{ 'نوع اتاق' | t }}</span><app-choice-sheet icon="online" [label]="'نوع اتاق' | t" [options]="roomOptions()" [value]="targetWins() === 3 ? '3' : '0'" (changed)="targetWins.set($event === '3' ? 3 : 0)" /></div>
                 }
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <details class="wifi-guide order-last">
+                    <summary>{{ 'نامت را عوض کن' | t }}</summary>
                   <label class="block space-y-1.5">
-                    <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">{{ 'نام نمایشی شما' | t }}</span>
+                    <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">{{ 'نام تو در بازی' | t }}</span>
                     <input
                       type="text"
                       [formControl]="playerNameControl"
@@ -479,9 +486,10 @@
                       class="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none dark:border-white/15 dark:bg-[#0E0E0E] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-teal-400"
                     />
                   </label>
+                  </details>
                   @if (homeTab() === 'join') {
                   <div class="block space-y-1.5">
-                    <label for="join-room-code" class="text-xs font-semibold text-slate-700 dark:text-slate-300">{{ 'ورود با کد اتاق ۵ رقمی' | t }}</label>
+                    <label for="join-room-code" class="text-xs font-semibold text-slate-700 dark:text-slate-300">{{ 'کد ۵ حرفی یا عددی دوستت' | t }}</label>
                     <div class="flex gap-2">
                       <input
                         type="text"
@@ -497,7 +505,7 @@
                         class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-teal-600/40 bg-teal-600/10 px-4 text-sm font-bold text-teal-800 transition-colors hover:bg-teal-600/20 dark:border-teal-400/50 dark:bg-teal-500/15 dark:text-teal-200 dark:hover:bg-teal-500/25"
                       >
                         <app-dooz-icon name="login" class="!h-[18px] !w-[18px] !text-[18px]" />
-                        <span>{{ 'ورود' | t }}</span>
+                        <span>{{ 'ورود به بازی' | t }}</span>
                       </button>
                     </div>
                   </div>
@@ -508,6 +516,8 @@
                   <p role="alert" class="text-xs font-medium text-rose-600 dark:text-rose-300">
                     {{ (roomErr | t) }}
                   </p>
+                } @else if (onlineClient.connectionStatus() === 'CONNECTING') {
+                  <p role="status" class="flow-description">{{ 'داریم وصل می‌شویم…' | t }}</p>
                 }
               </div>
             }
@@ -515,8 +525,8 @@
 
             @if (homeTab() === 'setup') {
             <div class="launch-area">
-              <button class="launch-button disabled:opacity-60" type="button" (click)="startGame()" [disabled]="(gameVariant() === 'TWELVE' && !twelveBilling.canPlay()) || (isLanMode() && !onlineClient.localSupported) || (isOnlineMode() && onlineClient.connectionStatus() === 'CONNECTING')"><span>{{ isLanMode() ? ('میزبانی با وای‌فای' | t) : isOnlineMode() ? ('ساخت اتاق و دعوت دوست' | t) : gameMode() === 'AI' ? botMatchLabel() : ('شروع بازی' | t) }}</span><app-dooz-icon name="arrow" /></button>
-              @if (!isLanMode()) { <p>{{ isOnlineMode() ? ('برای بازی آنلاین به اینترنت نیاز داری' | t) : ('بدون اینترنت هم می‌تونی بازی کنی' | t) }}</p> }
+              <button class="launch-button disabled:opacity-60" type="button" (click)="startGame()" [disabled]="(gameVariant() === 'TWELVE' && !twelveBilling.canPlay()) || (isLanMode() && !onlineClient.localSupported) || (isOnlineMode() && onlineClient.connectionStatus() === 'CONNECTING')"><span>{{ isOnlineMode() ? ('ساخت بازی و گرفتن کد' | t) : gameMode() === 'AI' ? botMatchLabel() : ('شروع بازی' | t) }}</span><app-dooz-icon name="arrow" /></button>
+              @if (!isOnlineMode()) { <p>{{ 'بدون اینترنت هم می‌تونی بازی کنی' | t }}</p> }
             </div>
             }
           </section>
@@ -894,8 +904,8 @@
             <div class="animate-panel-in w-full max-w-[440px] space-y-4 rounded-2xl border border-teal-500/40 bg-white/92 p-5 shadow-sm backdrop-blur-md dark:border-teal-400/30 dark:bg-[#171717]/92">
               <div class="flex items-center justify-between gap-3">
                 <div class="space-y-0.5">
-                  <div class="text-sm font-bold text-slate-950 dark:text-white">{{ 'کد دعوت اتاق آماده است' | t }}</div>
-                  <div class="text-xs text-slate-600 dark:text-slate-400">{{ isLanMode() ? ('دوستت در همان شبکه این دعوت‌نامه را در بخش وای‌فای وارد کند.' | t) : ('کد یا لینک زیر را برای دوست خود بفرستید تا بازی شروع شود.' | t) }}</div>
+                  <div class="text-sm font-bold text-slate-950 dark:text-white">{{ 'کد را برای دوستت بفرست' | t }}</div>
+                  <div class="text-xs text-slate-600 dark:text-slate-400">{{ isLanMode() ? ('دوستت روی گوشی خودش «دوستم بازی ساخته» را بزند و کد را بچسباند.' | t) : ('کد یا لینک را بفرست. وقتی دوستت وارد شود، بازی شروع می‌شود.' | t) }}</div>
                 </div>
                 @if (!isLanMode()) { <span
                   dir="ltr"
@@ -912,7 +922,7 @@
                   class="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-teal-500 dark:bg-teal-400 dark:text-slate-950 dark:hover:bg-teal-300"
                 >
                   <app-dooz-icon name="copy" class="!h-[17px] !w-[17px] !text-[17px]" />
-                  <span>{{ (isLanMode() ? 'کپی دعوت‌نامهٔ وای‌فای' : 'کپی کد اتاق') | t }}</span>
+                  <span>{{ (isLanMode() ? 'کپی کد بازی' : 'کپی کد بازی') | t }}</span>
                 </button>
                 @if (!isLanMode()) { <button
                   type="button"
@@ -932,7 +942,7 @@
             <div class="wifi-notice">
               <p role="alert">{{ error | t }}</p>
               @if (onlineRole() === 'O' && onlineClient.connectionStatus() === 'ERROR') {
-                <button type="button" class="wifi-join mt-2" (click)="reconnectWifiRoom()">{{ 'اتصال دوباره به میزبان' | t }}</button>
+                <button type="button" class="wifi-join mt-2" (click)="reconnectWifiRoom()">{{ 'دوباره وصل شو' | t }}</button>
               }
             </div>
           }
