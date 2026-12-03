@@ -6,17 +6,17 @@ import type { ColorMode } from './dooz.types';
 import { PlayerStats } from './player-stats';
 import { NATIVE_TWELVE_BILLING, TwelveStoreStatus } from './twelve-billing';
 
-export const INTERFACE_THEME_PRICE = 20_000;
 export const INTERFACE_THEMES = [
-  { id: 'jade', name: 'یشم ایرانی', mode: 'dark', board: '#36685a', productId: 'dooz_theme_jade' },
-  { id: 'cobalt', name: 'لاجورد شب', mode: 'dark', board: '#405f92', productId: 'dooz_theme_cobalt' },
-  { id: 'pomegranate', name: 'شب انار', mode: 'dark', board: '#845265', productId: 'dooz_theme_pomegranate' },
-  { id: 'parchment', name: 'کاغذ و مس', mode: 'light', board: '#d8b486', productId: 'dooz_theme_parchment' },
-  { id: 'mist', name: 'مه نقره‌ای', mode: 'light', board: '#a8bbbd', productId: 'dooz_theme_mist' },
-  { id: 'peach', name: 'گلبهی', mode: 'light', board: '#edb89e', productId: 'dooz_theme_peach' },
-  { id: 'ruby-ember', name: 'یاقوت آتشی', mode: 'dark', board: '#78433d', productId: 'dooz_theme_ruby_ember' },
-  { id: 'smoke-gold', name: 'دودی و طلایی', mode: 'dark', board: '#55514b', productId: 'dooz_theme_smoke_gold' },
-] as const satisfies readonly { id: string; name: string; mode: ColorMode; board: string; productId: string }[];
+  { id: 'jade', name: 'یشم ایرانی', mode: 'dark', board: '#36685a', productId: 'dooz_theme_jade', priceToman: 20_000 },
+  { id: 'cobalt', name: 'لاجورد شب', mode: 'dark', board: '#405f92', productId: 'dooz_theme_cobalt', priceToman: 20_000 },
+  { id: 'pomegranate', name: 'شب انار', mode: 'dark', board: '#845265', productId: 'dooz_theme_pomegranate', priceToman: 20_000 },
+  { id: 'parchment', name: 'کاغذ و مس', mode: 'light', board: '#d8b486', productId: 'dooz_theme_parchment', priceToman: 20_000 },
+  { id: 'mist', name: 'مه نقره‌ای', mode: 'light', board: '#a8bbbd', productId: 'dooz_theme_mist', priceToman: 20_000 },
+  { id: 'peach', name: 'گلبهی', mode: 'light', board: '#edb89e', productId: 'dooz_theme_peach', priceToman: 20_000 },
+  { id: 'ruby-ember', name: 'یاقوت آتشی', mode: 'dark', board: '#78433d', productId: 'dooz_theme_ruby_ember', priceToman: 20_000 },
+  { id: 'smoke-gold', name: 'دودی و طلایی', mode: 'dark', board: '#55514b', productId: 'dooz_theme_smoke_gold', priceToman: 20_000 },
+  { id: 'pure-gold', name: 'طلایی خالص', mode: 'light', board: '#d9a637', productId: 'dooz_theme_pure_gold', priceToman: 30_000 },
+] as const satisfies readonly { id: string; name: string; mode: ColorMode; board: string; productId: string; priceToman: number }[];
 
 export type PremiumInterfaceTheme = typeof INTERFACE_THEMES[number];
 const KEY = 'dooz_interface_theme_v1';

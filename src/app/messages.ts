@@ -43,6 +43,7 @@ export const MESSAGES: Readonly<Record<string, readonly [string, string]>> = {
   "گلبهی": ["Peach", "خوخي"],
   "یاقوت آتشی": ["Ember Ruby", "ياقوت جمري"],
   "دودی و طلایی": ["Smoke & Gold", "دخاني وذهبي"],
+  "طلایی خالص": ["Pure Gold", "ذهب خالص"],
   "تم برنامه": ["App theme", "مظهر التطبيق"],
   "یشم ایرانی": ["Persian jade", "اليشم الفارسي"],
   "لاجورد شب": ["Midnight lapis", "لازورد الليل"],

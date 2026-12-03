@@ -57,6 +57,33 @@
     linear-gradient(145deg, #514536, #2c2b2f 58%, #202227);
 }
 
+:where(html[data-dooz-theme='pure-gold'], [data-theme-sample='pure-gold']) {
+  --theme-canvas: #f8e7ad;
+  --theme-surface: #fff7d9;
+  --theme-card: #fcebb9;
+  --theme-ink: #42290c;
+  --theme-muted: #715022;
+  --theme-line: #cdaa57;
+  --theme-soft: #f5d98a;
+  --theme-accent: #7b4e08;
+  --theme-gold: #784907;
+  --theme-gradient: linear-gradient(124deg, #684209 0%, #916009 33%, #794909 66%, #593605 100%);
+  --theme-gold-sheen: linear-gradient(127deg, #f0bd42, #fff0a5 32%, #e5a720 57%, #aa6a0c 79%, #efbe46);
+}
+
+[data-theme-sample='pure-gold'] .sample > span:first-child {
+  background: var(--theme-gold-sheen);
+}
+
+html[data-dooz-theme='pure-gold'] .brand-mark {
+  background: var(--theme-gold-sheen);
+}
+
+html[data-dooz-theme='pure-gold'] .brand-mark app-dooz-icon,
+html[data-dooz-theme='pure-gold'] .brand-mark app-dooz-icon:last-child {
+  color: #42290c;
+}
+
 html[data-dooz-theme] { background-color: var(--theme-canvas); color: var(--theme-ink); }
 
 html[data-dooz-theme] body app-root {

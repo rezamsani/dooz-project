@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { I18n, TranslatePipe } from '../i18n';
 import { DoozIcon } from '../ui/dooz-icon';
-import { INTERFACE_THEME_PRICE, INTERFACE_THEMES, InterfaceTheme, PremiumInterfaceTheme } from './interface-theme';
+import { INTERFACE_THEMES, InterfaceTheme, PremiumInterfaceTheme } from './interface-theme';
 import { PlayerStats } from './player-stats';
 
 @Component({
@@ -54,7 +54,7 @@ import { PlayerStats } from './player-stats';
           <span class="sample" aria-hidden="true"><span></span><span><app-dooz-icon name="style" /></span></span>
           <span class="theme-label">
             <strong>{{ theme.name | t }}</strong>
-            <small>{{ themeStore.testing() ? ('حالت تست' | t) : themeStore.owns(theme) ? ('خریداری‌شده' | t) : ('{0} تومان' | t: [price()]) }}</small>
+            <small>{{ themeStore.testing() ? ('حالت تست' | t) : themeStore.owns(theme) ? ('خریداری‌شده' | t) : ('{0} تومان' | t: [price(theme)]) }}</small>
           </span>
         </button>
       }
@@ -72,7 +72,8 @@ export class InterfaceThemePicker {
   protected readonly stats = inject(PlayerStats);
   private readonly i18n = inject(I18n);
   protected readonly themes = INTERFACE_THEMES;
-  protected readonly price = () => new Intl.NumberFormat(this.i18n.language()).format(INTERFACE_THEME_PRICE);
+  protected readonly price = (theme: PremiumInterfaceTheme) =>
+    new Intl.NumberFormat(this.i18n.language()).format(theme.priceToman);
 
   protected choose(theme: PremiumInterfaceTheme): void {
     if (!this.themeStore.select(theme)) void this.themeStore.purchase(theme);
