@@ -551,7 +551,7 @@ export class App {
       const room = this.onlineRoom();
       const role = this.onlineRole();
       if (!room || !role || room.status !== 'PLAYING') return true;
-      if (this.isLanMode() && !this.lanReady()) return true;
+      if (!this.lanReady()) return true;
       return this.activeTurn() !== role;
     }
     if (this.isAiThinking()) return true;
@@ -1463,7 +1463,7 @@ export class App {
     this.stopTurnTimer();
     this.exitReplay();
     this.clearHints();
-    if (this.isOnlineMode()) {
+    if (this.isOnlineMode() && !this.onlineClient.pauseRoom()) {
       this.onlineClient.leaveRoom();
     }
     this.soundFx.playClick();
@@ -1488,6 +1488,25 @@ export class App {
   cancelMatchExit(): void {
     this.soundFx.playClick();
     this.matchExitConfirmOpen.set(false);
+  }
+
+  resumePausedMultiplayer(): void {
+    if (!this.canStartTimedPlay()) return;
+    this.soundFx.playClick();
+    this.lastOnlineTurnKey = '';
+    const local = this.onlineClient.pausedRoom()?.local;
+    const name = this.playerNameControl.value.trim() || this.profile.name();
+    const avatar = this.profile.avatar();
+    this.onlineClient.resumePausedRoom(name, local ? { ...avatar, gravatarHash: null } : avatar, this.twelveBilling.canPlay());
+  }
+
+  reconnectMultiplayer(): void {
+    this.goToTitleMenu();
+    this.resumePausedMultiplayer();
+  }
+
+  forgetPausedMultiplayer(): void {
+    if (window.confirm(this.i18n.text('اتاق را کامل ترک می‌کنی؟'))) this.onlineClient.forgetPausedRoom();
   }
 
   saveAndExitMatch(): void {
@@ -1724,7 +1743,7 @@ export class App {
   quickLaunchVariant(variant: GameVariant): void {
     this.showHelp.set(false);
     if (this.isOnlineMode()) {
-      this.onlineClient.leaveRoom();
+      if (!this.onlineClient.pauseRoom()) this.onlineClient.leaveRoom();
       this.gameMode.set('AI');
     }
     this.gameVariant.set(variant);
@@ -1853,15 +1872,6 @@ export class App {
     const name = this.playerNameControl.value.trim() || this.profile.name() || this.i18n.text('بازیکن ۲');
     void this.onlineClient.joinLocal(rawInvite, name,
       { ...this.profile.avatar(), gravatarHash: null }, this.twelveBilling.canPlay());
-  }
-
-  reconnectWifiRoom(): void {
-    if (this.lastLanInvite && !this.lanInviteControl.value.trim()) {
-      this.lanInviteControl.setValue(this.lastLanInvite);
-    }
-    this.gameState.set('TITLE_MENU');
-    this.homeTab.set('join');
-    this.joinWifiRoom();
   }
 
   openWifiDeviceSettings(target: LanSettingsTarget): void {
@@ -2552,7 +2562,7 @@ export class App {
           ? `${room.threeTurn}:${room.threeMoveCount}`
           : `${room.morrisState?.currentTurn}:${room.morrisState?.action}:${room.morrisState?.moveCount}`
       }`;
-      if (local && !this.lanReady()) {
+      if (!this.lanReady()) {
         this.lastOnlineTurnKey = '';
         this.stopTurnTimer();
       } else if (room.status === 'PLAYING' && turnKey !== this.lastOnlineTurnKey) {
@@ -2865,7 +2875,7 @@ export class App {
 
     this.remainingSeconds.set(limit);
     this.turnIntervalId = setInterval(() => {
-      if (this.gameState() !== 'PLAYING' || this.isWaitingForOnlineOpponent() || (this.isLanMode() && !this.lanReady())) {
+      if (this.gameState() !== 'PLAYING' || this.isWaitingForOnlineOpponent() || (this.isOnlineMode() && !this.lanReady())) {
         this.stopTurnTimer();
         return;
       }

@@ -139,6 +139,12 @@ export type QaActionId =
                 <small>{{ 'این دست بسته می‌شود و وضعیت فعلی ذخیره نمی‌شود.' | t }}</small>
               </span>
             </button>
+          } @else if (multiplayerExit()) {
+            <p class="reset-desc">{{ 'تا وقتی یک نفر در اتاق بماند، می‌توانی از صفحهٔ بازی برگردی.' | t }}</p>
+            <button type="button" class="reset-opt reset-opt-soft exit-opt-discard" (click)="discardAndExitMatch.emit()">
+              <span class="reset-opt-ico"><app-dooz-icon name="pause" /></span>
+              <span><strong>{{ 'خروج موقت از اتاق' | t }}</strong></span>
+            </button>
           } @else {
             <p class="reset-desc">
               {{ 'از مسابقهٔ در حال اجرا خارج می‌شوی؟' | t }}
@@ -319,6 +325,7 @@ export class AppModals {
   readonly resetConfirmOpen = input.required<boolean>();
   readonly matchExitConfirmOpen = input<boolean>(false);
   readonly canSaveMatchOnExit = input<boolean>(false);
+  readonly multiplayerExit = input(false);
   readonly qaCodeControl = input.required<FormControl<string>>();
   readonly qaCodeError = input<string | null>(null);
   readonly qaStatusMessage = input<string | null>(null);

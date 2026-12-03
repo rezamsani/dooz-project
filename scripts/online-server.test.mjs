@@ -138,6 +138,22 @@ test('online server: health, create room, join and synchronize moves', { timeout
   assert.equal(hostAfter.room.threeTurn, 'O');
   assert.deepEqual(hostAfter.room, guestAfter.room);
 
+  const guestWaiting = nextMessage(guest, msg => msg.type === 'room:state' && !msg.room.players.X.connected);
+  const hostLeft = nextMessage(host, msg => msg.type === 'room:left');
+  host.send(JSON.stringify({ type: 'room:leave' }));
+  await Promise.all([guestWaiting, hostLeft]);
+  const guestStillWaiting = nextMessage(guest, msg => msg.type === 'room:state' && !msg.room.players.X.connected);
+  guest.send(JSON.stringify({ type: 'room:move_three', index: 4 }));
+  guest.send(JSON.stringify({ type: 'room:join', code: initial.room.code, playerName: 'Guest' }));
+  assert.equal((await guestStillWaiting).room.threeMoveCount, hostAfter.room.threeMoveCount);
+  const hostReturned = nextMessage(host, msg => msg.type === 'room:state');
+  const guestResumed = nextMessage(guest, msg => msg.type === 'room:state' && msg.room.players.X.connected);
+  host.send(JSON.stringify({ type: 'room:join', code: initial.room.code, playerName: 'Host' }));
+  const [resumed] = await Promise.all([hostReturned, guestResumed]);
+  assert.equal(resumed.yourRole, 'X');
+  assert.equal(resumed.room.roundId, hostAfter.room.roundId);
+  assert.deepEqual(resumed.room.threeBoard, hostAfter.room.threeBoard);
+
   const hostReply = nextMessage(host, (msg) => msg.type === 'room:state');
   const guestReply = nextMessage(guest, (msg) => msg.type === 'room:state');
   guest.send(JSON.stringify({ type: 'room:move_three', index: 4 }));

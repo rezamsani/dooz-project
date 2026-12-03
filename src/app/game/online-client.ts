@@ -18,6 +18,15 @@ import {
 
 type CreateOptions = Omit<Extract<ClientWsMessage, { type: 'room:create' }>, 'type'>;
 
+interface PausedRoom {
+  code: string;
+  local: boolean;
+  invitation: string;
+  hosting: boolean;
+}
+
+const ONLINE_ROOM_KEY = 'dooz_online_room_v1';
+
 @Injectable({ providedIn: 'root' })
 export class OnlineClient {
   private readonly platformId = inject(PLATFORM_ID);
@@ -33,6 +42,9 @@ export class OnlineClient {
   private localStatusRequest = 0;
   private joinTimeout: ReturnType<typeof setTimeout> | null = null;
   private localEndpoint = signal('');
+  private joinedLanInvite = '';
+  readonly pausedRoom = signal<PausedRoom | null>(null);
+  readonly resumingRoom = signal(false);
 
   readonly connectionStatus = signal<'IDLE' | 'CONNECTING' | 'CONNECTED' | 'ERROR'>('IDLE');
   readonly room = signal<RoomSnapshotDto | null>(null);
@@ -70,6 +82,12 @@ export class OnlineClient {
   );
 
   constructor() {
+    if (isPlatformBrowser(this.platformId)) {
+      const code = this.storage.getItem(ONLINE_ROOM_KEY);
+      if (code && /^[A-HJ-NP-Z2-9]{5}$/.test(code) && this.storage.getItem('dooz_online_session_v1')) {
+        this.pausedRoom.set({ code, local: false, invitation: '', hosting: false });
+      }
+    }
     this.destroyRef.onDestroy(() => {
       this.disconnect();
     });
@@ -92,7 +110,9 @@ export class OnlineClient {
   }
 
   private beginLocal(): number {
+    const resuming = this.resumingRoom();
     this.disconnect();
+    this.resumingRoom.set(resuming);
     this.localMode.set(true);
     this.errorMessage.set(null);
     this.connectionStatus.set('CONNECTING');
@@ -101,6 +121,7 @@ export class OnlineClient {
 
   async hostLocal(options: CreateOptions): Promise<void> {
     if (!this.localSupported || this.connectionStatus() === 'CONNECTING') return;
+    if (this.pausedRoom()) return this.showPausedRoomError();
     const attempt = this.beginLocal();
     this.joinTimeout = setTimeout(() => {
       if (attempt === this.localAttempt) this.failLocal('میزبانی وای‌فای زمان‌بر شد. وای‌فای یا هات‌اسپات را بررسی کن.');
@@ -116,12 +137,14 @@ export class OnlineClient {
 
   async joinLocal(invitation: string, playerName: string, avatar: PlayerAvatar, allowTwelve = true): Promise<void> {
     if (!this.localSupported || this.connectionStatus() === 'CONNECTING') return;
+    if (this.pausedRoom() && !this.resumingRoom()) return this.showPausedRoomError();
     const invite = parseLanInvite(invitation);
     if (!invite) {
       this.errorMessage.set('کد درست نیست. همهٔ کدی را که دوستت فرستاده کپی کن.');
       return;
     }
     const attempt = this.beginLocal();
+    this.joinedLanInvite = `${invite.address}:${invite.port}/${invite.code}`;
     this.joinTimeout = setTimeout(() => {
       if (attempt === this.localAttempt) this.failLocal('وصل نشد. ببین هر دو گوشی به یک وای‌فای وصل‌اند و دوباره بزن.');
     }, 8500);
@@ -143,9 +166,11 @@ export class OnlineClient {
     void this.lan.close();
     this.errorMessage.set(message);
     this.connectionStatus.set('ERROR');
+    this.resumingRoom.set(false);
   }
 
   createRoom(params: CreateOptions): void {
+    if (this.pausedRoom()) return this.showPausedRoomError();
     if (this.localMode()) this.disconnect();
     this.errorMessage.set(null);
     this.send({
@@ -162,6 +187,7 @@ export class OnlineClient {
   }
 
   joinRoom(code: string, playerName: string, avatar?: PlayerAvatar, allowTwelve = true): void {
+    if (this.pausedRoom() && !this.resumingRoom()) return this.showPausedRoomError();
     if (this.localMode()) this.disconnect();
     this.errorMessage.set(null);
     this.send({
@@ -221,6 +247,7 @@ export class OnlineClient {
   }
 
   leaveRoom(): void {
+    if (this.pausedRoom()) return;
     if (this.localMode()) {
       this.disconnect();
       return;
@@ -228,10 +255,61 @@ export class OnlineClient {
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
       this.send({ type: 'room:leave' });
     }
+    if (this.storage.getItem(ONLINE_ROOM_KEY)) this.storage.removeItem(ONLINE_ROOM_KEY);
     this.room.set(null);
     this.yourRole.set(null);
     this.errorMessage.set(null);
     this.clearChat();
+  }
+
+  pauseRoom(): boolean {
+    const room = this.room();
+    if (!room?.players.O) return false;
+    const local = this.localMode();
+    const hostInvite = this.localInvite();
+    this.pausedRoom.set({ code: room.code, local, hosting: Boolean(hostInvite), invitation: hostInvite || this.joinedLanInvite });
+    if (local || this.ws?.readyState === WebSocket.OPEN) this.send({ type: 'room:leave' });
+    this.room.set(null);
+    this.yourRole.set(null);
+    this.errorMessage.set(null);
+    this.clearChat();
+    return true;
+  }
+
+  resumePausedRoom(playerName: string, avatar: PlayerAvatar, allowTwelve = true): void {
+    const paused = this.pausedRoom();
+    if (!paused || this.resumingRoom() || this.connectionStatus() === 'CONNECTING') return;
+    this.errorMessage.set(null);
+    this.resumingRoom.set(true);
+    if (!paused.local || paused.hosting || this.connectionStatus() === 'CONNECTED') {
+      this.clearJoinTimeout();
+      this.joinTimeout = setTimeout(() => {
+        this.resumingRoom.set(false);
+        this.errorMessage.set('وصل نشد. دوباره تلاش کن.');
+      }, 8500);
+    }
+    if (!paused.local) {
+      this.joinRoom(paused.code, playerName, avatar, allowTwelve);
+    } else if (paused.hosting || this.connectionStatus() === 'CONNECTED') {
+      this.send({ type: 'room:join', code: paused.code, playerName, avatar, allowTwelve: allowTwelve ? undefined : false });
+    } else {
+      void this.joinLocal(paused.invitation, playerName, avatar, allowTwelve);
+    }
+    if (this.connectionStatus() === 'ERROR') {
+      this.clearJoinTimeout();
+      this.resumingRoom.set(false);
+    }
+  }
+
+  forgetPausedRoom(): void {
+    if (this.pausedRoom()?.local === false) this.storage.removeItem(ONLINE_ROOM_KEY);
+    this.pausedRoom.set(null);
+    this.resumingRoom.set(false);
+    this.disconnect();
+  }
+
+  private showPausedRoomError(): void {
+    this.errorMessage.set('اول به بازی قبلی برگرد یا آن را از صفحهٔ بازی حذف کن.');
   }
 
   disconnect(): void {
@@ -240,6 +318,8 @@ export class OnlineClient {
     if (this.localMode()) void this.lan.close();
     this.localMode.set(false);
     this.localEndpoint.set('');
+    this.joinedLanInvite = '';
+    this.resumingRoom.set(false);
     this.clearChat();
     if (this.ws) {
       try {
@@ -269,6 +349,7 @@ export class OnlineClient {
     if (!url) {
       this.pendingQueue = [];
       this.connectionStatus.set('ERROR');
+      this.resumingRoom.set(false);
       this.errorMessage.set('بازی آنلاین فعلاً در دسترس نیست. می‌توانید آفلاین بازی کنید.');
       return;
     }
@@ -280,6 +361,7 @@ export class OnlineClient {
     } catch {
       this.pendingQueue = [];
       this.connectionStatus.set('ERROR');
+      this.resumingRoom.set(false);
       this.errorMessage.set('وصل نشد. اینترنت گوشی‌ات را چک کن و دوباره بزن.');
       return;
     }
@@ -310,6 +392,8 @@ export class OnlineClient {
       if (this.ws !== socket) return;
       this.pendingQueue = [];
       this.connectionStatus.set('ERROR');
+      this.clearJoinTimeout();
+      this.resumingRoom.set(false);
       this.errorMessage.set('وصل نشد. اینترنت گوشی‌ات را چک کن و دوباره بزن.');
     };
 
@@ -317,6 +401,8 @@ export class OnlineClient {
       if (this.ws === socket) {
         this.ws = null;
         this.pendingQueue = [];
+        this.clearJoinTimeout();
+        this.resumingRoom.set(false);
         if (this.connectionStatus() !== 'ERROR') {
           this.connectionStatus.set('IDLE');
         }
@@ -344,10 +430,17 @@ export class OnlineClient {
         if (/^[a-f0-9]{64}$/.test(msg.token)) this.storage.setItem('dooz_online_session_v1',msg.token);
         return;
       case 'room:state':
+        if (this.pausedRoom() && !this.resumingRoom()) return;
+        if (this.resumingRoom()) this.clearJoinTimeout();
+        this.pausedRoom.set(null);
+        this.resumingRoom.set(false);
         if (this.room()?.code !== msg.room.code) this.clearChat();
         this.errorMessage.set(null);
         this.room.set(msg.room);
         this.yourRole.set(msg.yourRole);
+        if (!this.localMode() && msg.room.players.O && this.storage.getItem(ONLINE_ROOM_KEY) !== msg.room.code) {
+          this.storage.setItem(ONLINE_ROOM_KEY, msg.room.code);
+        }
         if (this.stateListener) {
           this.stateListener(msg.room, msg.yourRole);
         }
@@ -364,6 +457,11 @@ export class OnlineClient {
         }, msg.type === 'room:chat' ? 5500 : 3200);
         return;
       case 'room:error':
+        if (this.resumingRoom()) this.clearJoinTimeout();
+        if (this.pausedRoom()?.local === false && msg.message === 'اتاقی با این کد پیدا نشد یا منقضی شده است.') {
+          this.storage.removeItem(ONLINE_ROOM_KEY);
+        }
+        this.resumingRoom.set(false);
         this.errorMessage.set(msg.message);
         return;
       case 'room:left':

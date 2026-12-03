@@ -15,7 +15,7 @@ export const FILE_PATH_BY_GROUP: Record<StorageFileGroup, string> = {
 };
 
 const GROUP_KEYS: Record<StorageFileGroup, readonly string[]> = {
-  profile: ['dooz_profile_v1', 'dooz_custom_avatar_v1', 'dooz_online_session_v1'],
+  profile: ['dooz_profile_v1', 'dooz_custom_avatar_v1', 'dooz_online_session_v1', 'dooz_online_room_v1'],
   wins: ['dooz_player_stats_v1', 'dooz_journey_v1', 'dooz_saved_match_v1'],
   economy: ['dooz_coin_wallet_v2', 'dooz_store_progress_v2'],
   logs: ['dooz_recent_rounds_v1', 'dooz_event_logs_v1'],

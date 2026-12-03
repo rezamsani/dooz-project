@@ -118,6 +118,28 @@ describe('local host and guest', () => {
     await host.close();
   });
 
+  it('keeps the board on the host phone when its player leaves and returns', async () => {
+    const { host, guest, hostEvents, guestEvents } = pairedSessions();
+    await host.host(setup(), () => {});
+    const { code } = snapshot(hostEvents);
+    await guest.join({ address: '192.168.43.1', port: 45000, code }, { type: 'room:join', code, playerName: 'Guest' });
+    await host.send({ type: 'room:move_three', index: 0 });
+    const before = snapshot(guestEvents);
+
+    await host.send({ type: 'room:leave' });
+    expect(hostEvents.at(-1)?.type).toBe('room:left');
+    expect(snapshot(guestEvents).players.X?.connected).toBe(false);
+    await guest.send({ type: 'room:move_three', index: 4 });
+    expect(snapshot(guestEvents).threeMoveCount).toBe(1);
+
+    await host.send({ type: 'room:join', code, playerName: 'Host' });
+    expect(snapshot(hostEvents)).toEqual(before);
+    await guest.send({ type: 'room:move_three', index: 4 });
+    expect(snapshot(hostEvents).threeMoveCount).toBe(2);
+    await guest.close();
+    await host.close();
+  });
+
   it('shares preset and custom chat between the local host and guest', async () => {
     const { host, guest, hostEvents, guestEvents } = pairedSessions();
     await host.host(setup(), () => {});

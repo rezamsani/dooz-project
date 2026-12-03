@@ -173,6 +173,27 @@
         @if (homeTab() === 'play') {
           <section class="home-play">
             <h1 class="flow-heading">{{ 'بازی' | t }}</h1>
+            @if (onlineClient.pausedRoom(); as paused) {
+              <section class="mb-3 rounded-2xl border border-sky-500/30 bg-sky-500/10 p-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <strong class="block text-sm">{{ 'برگشت به بازی قبلی' | t }}</strong>
+                    <span class="text-xs">{{ (paused.local ? 'با وای‌فای' : 'آنلاین با اینترنت') | t }} · <bdi>{{ paused.code }}</bdi></span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" class="wifi-join" [disabled]="onlineClient.resumingRoom()" (click)="resumePausedMultiplayer()">
+                      {{ (onlineClient.resumingRoom() ? 'داریم وصل می‌شویم…' : 'ادامهٔ بازی') | t }}
+                    </button>
+                    <button type="button" class="icon-button" [attr.aria-label]="'ترک کامل اتاق' | t" (click)="forgetPausedMultiplayer()">
+                      <app-dooz-icon name="close" />
+                    </button>
+                  </div>
+                </div>
+                @if (onlineClient.errorMessage(); as error) {
+                  <p class="mt-2 text-xs" role="alert">{{ error | t }}</p>
+                }
+              </section>
+            }
             @if (playTimer.savedMatch(); as saved) {
               <div class="mb-3 flex items-center justify-between gap-2.5 rounded-2xl border border-emerald-500/35 bg-emerald-500/12 p-3.5">
                 <div class="min-w-0 flex-1">
@@ -1029,11 +1050,13 @@
               }
             </div>
           }
-          @if (isLanMode() && onlineClient.errorMessage(); as error) {
+          @if (isOnlineMode() && onlineRoom()?.players?.O && !lanReady()) {
             <div class="wifi-notice">
-              <p role="alert">{{ error | t }}</p>
-              @if (onlineRole() === 'O' && onlineClient.connectionStatus() === 'ERROR') {
-                <button type="button" class="wifi-join mt-2" (click)="reconnectWifiRoom()">{{ 'دوباره وصل شو' | t }}</button>
+              @if (onlineClient.connectionStatus() === 'CONNECTED') {
+                <p role="status">{{ 'بازی منتظر برگشت دوستت است.' | t }}</p>
+              } @else {
+                <p role="status">{{ 'ارتباطت قطع شد. می‌توانی به همین بازی برگردی.' | t }}</p>
+                <button type="button" class="wifi-join mt-2" (click)="reconnectMultiplayer()">{{ 'دوباره وصل شو' | t }}</button>
               }
             </div>
           }
@@ -1609,6 +1632,7 @@
         [resetConfirmOpen]="resetConfirmOpen()"
         [matchExitConfirmOpen]="matchExitConfirmOpen()"
         [canSaveMatchOnExit]="canSaveMatchOnExit()"
+        [multiplayerExit]="isOnlineMode()"
         [qaCodeControl]="qaCodeControl"
         [qaCodeError]="qaCodeError()"
         [qaStatusMessage]="qaStatusMessage()"

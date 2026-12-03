@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { RuntimeConfig } from '../runtime-config';
+import { DeviceStorage } from './device-storage';
 import { OnlineClient } from './online-client';
 
 class TestSocket {
@@ -57,5 +58,30 @@ describe('OnlineClient mobile connections', () => {
     expect(second.send).toHaveBeenNthCalledWith(2, JSON.stringify({ type: 'room:join', code: 'FGHJK', playerName: 'Player' }));
     first.onerror?.();
     expect(client.connectionStatus()).toBe('CONNECTED');
+  });
+
+  it('keeps a return link for an online game and ignores room updates while away', () => {
+    const client = TestBed.inject(OnlineClient);
+    client.joinRoom('ABCDE', 'Host');
+    const socket = TestSocket.instances[0];
+    socket.open();
+    const state = JSON.stringify({
+      type: 'room:state', yourRole: 'X',
+      room: { code: 'ABCDE', players: { X: { connected: true }, O: { connected: true } } },
+    });
+    socket.onmessage?.({ data: state });
+    expect(TestBed.inject(DeviceStorage).getItem('dooz_online_room_v1')).toBe('ABCDE');
+    expect(client.pauseRoom()).toBe(true);
+    expect(client.pausedRoom()?.code).toBe('ABCDE');
+    expect(socket.send).toHaveBeenLastCalledWith(JSON.stringify({ type: 'room:leave' }));
+    socket.onmessage?.({ data: state });
+    expect(client.room()).toBeNull();
+
+    client.resumePausedRoom('Host', { cartoon: 'sky', gravatarHash: null });
+    socket.onmessage?.({ data: state });
+    expect(client.room()?.code).toBe('ABCDE');
+    expect(client.yourRole()).toBe('X');
+    expect(client.pausedRoom()).toBeNull();
+    client.leaveRoom();
   });
 });

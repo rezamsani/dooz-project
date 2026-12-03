@@ -308,13 +308,16 @@ export class RoomCoordinator {
 
     const identity=this.identityFor(ws);
     if(this.socketMeta.get(ws)?.roomCode===code){this.broadcastRoomState(room);return;}
-    if(room.seriesWinner){sendJson(ws,{type:'room:error',message:'این رقابت تمام شده؛ یک اتاق تازه بسازید.'});return;}
     const ownedRole:Player|null=room.players.X?.identityId===identity.id?'X':room.players.O?.identityId===identity.id?'O':null;
+    if(room.seriesWinner&&!ownedRole){sendJson(ws,{type:'room:error',message:'این رقابت تمام شده؛ یک اتاق تازه بسازید.'});return;}
     if(!ownedRole&&room.players.O){sendJson(ws,{type:'room:error',message:'این رقابت مخصوص دو بازیکن اولیه است.'});return;}
     if(ownedRole&&room.players[ownedRole]?.socket&&room.players[ownedRole]?.socket!==ws){sendJson(ws,{type:'room:error',message:'این بازیکن در دستگاه یا تب دیگری به اتاق وصل است.'});return;}
     this.detachSocket(ws);
-    const name = sanitizePlayerName(rawName, 'بازیکن ۲');
-    const avatar = rawAvatar === undefined ? normalizeAvatar({cartoon:'sky'}) : normalizeAvatar(rawAvatar);
+    const previousPlayer = ownedRole ? room.players[ownedRole] : null;
+    const name = sanitizePlayerName(rawName, previousPlayer?.name ?? 'بازیکن ۲');
+    const avatar = rawAvatar === undefined
+      ? previousPlayer?.avatar ?? normalizeAvatar({ cartoon: 'sky' })
+      : normalizeAvatar(rawAvatar);
 
     let assignedRole: Player | null = null;
     if (!room.players.O && ownedRole!=='X') {
@@ -356,7 +359,7 @@ export class RoomCoordinator {
     const ctx = this.getRoomAndRole(ws);
     if (!ctx) return;
     const { room, role } = ctx;
-    if (room.status !== 'PLAYING' || room.variant !== 'THREE') return;
+    if (room.status !== 'PLAYING' || room.variant !== 'THREE' || !room.players[getOpponent(role)]?.socket) return;
     if (room.threeTurn !== role) return;
     if (typeof index !== 'number' || !Number.isInteger(index) || index < 0 || index > 8) return;
     if (room.threeBoard[index] !== null) return;
@@ -405,7 +408,8 @@ export class RoomCoordinator {
     const ctx = this.getRoomAndRole(ws);
     if (!ctx) return;
     const { room, role } = ctx;
-    if (room.status !== 'PLAYING' || room.variant === 'THREE' || !room.morrisState) return;
+    if (room.status !== 'PLAYING' || room.variant === 'THREE' || !room.morrisState ||
+        !room.players[getOpponent(role)]?.socket) return;
     if (room.morrisState.currentTurn !== role) return;
 
     let next: MorrisState | null = null;
@@ -455,7 +459,7 @@ export class RoomCoordinator {
     const ctx = this.getRoomAndRole(ws);
     if (!ctx) return;
     const { room, role } = ctx;
-    if (room.status !== 'PLAYING' || room.turnTimeLimit === 0) return;
+    if (room.status !== 'PLAYING' || room.turnTimeLimit === 0 || !room.players[getOpponent(role)]?.socket) return;
 
     const activeTurn =
       room.variant === 'THREE'
@@ -676,6 +680,7 @@ export class RoomCoordinator {
   private pruneIdleRooms(): void {
     const now = Date.now();
     for (const [code, room] of this.rooms.entries()) {
+      if (room.players.O && (room.players.X?.socket || room.players.O.socket)) continue;
       if (now - room.lastActivityAt > ROOM_IDLE_TTL_MS) {
         this.rooms.delete(code);
       }
