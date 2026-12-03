@@ -114,6 +114,7 @@ public class DoozBillingPlugin extends Plugin {
             case "dooz_theme_pomegranate":
             case "dooz_theme_parchment":
             case "dooz_theme_mist":
+            case "dooz_theme_peach":
                 return product;
             default:
                 call.reject("Unknown billing product", "UNKNOWN_PRODUCT");

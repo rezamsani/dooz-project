@@ -1,5 +1,6 @@
 // Persian source messages with English and Arabic translations. {0}, {1}, … are positional values.
 export const MESSAGES: Readonly<Record<string, readonly [string, string]>> = {
+  "گلبهی": ["Peach", "خوخي"],
   "تم برنامه": ["App theme", "مظهر التطبيق"],
   "یشم ایرانی": ["Persian jade", "اليشم الفارسي"],
   "لاجورد شب": ["Midnight lapis", "لازورد الليل"],

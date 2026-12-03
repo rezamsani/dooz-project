@@ -24,6 +24,12 @@
   --theme-gold: #79571e; --theme-gradient: linear-gradient(135deg, #3e737a, #28525a);
 }
 
+:where(html[data-dooz-theme='peach'], [data-theme-sample='peach']) {
+  --theme-canvas: #f9e3da; --theme-surface: #fff7f2; --theme-card: #ffede3; --theme-ink: #442822;
+  --theme-muted: #75534b; --theme-line: #e6b9aa; --theme-soft: #f7d3c4; --theme-accent: #9c3d37;
+  --theme-gold: #855019; --theme-gradient: linear-gradient(135deg, #ae4c43, #83352d);
+}
+
 html[data-dooz-theme] { background-color: var(--theme-canvas); color: var(--theme-ink); }
 
 html[data-dooz-theme] body app-root {

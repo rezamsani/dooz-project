@@ -7,6 +7,7 @@ import { NATIVE_TWELVE_BILLING, TwelveStoreStatus } from './twelve-billing';
 
 const jade = INTERFACE_THEMES[0];
 const cobalt = INTERFACE_THEMES[1];
+const peach = INTERFACE_THEMES.find(theme => theme.id === 'peach')!;
 const status = (owned: boolean, productId?: string): TwelveStoreStatus => ({ store: 'bazaar', configured: true, owned, productId });
 const key = 'dooz_interface_theme_v1';
 type BillingOperation = (options?: { productId: string }) => Promise<TwelveStoreStatus>;
@@ -38,19 +39,19 @@ describe('InterfaceTheme', () => {
   it('unlocks only the purchased SKU and keeps both base modes selectable', async () => {
     const themes = TestBed.inject(InterfaceTheme);
     await themes.ready;
-    expect(themes.select(jade)).toBe(false);
-    purchase.mockResolvedValueOnce(status(true, jade.productId));
-    await themes.purchase(jade);
-    expect(purchase).toHaveBeenCalledWith({ productId: jade.productId });
-    expect(themes.active()).toBe(jade);
+    expect(themes.select(peach)).toBe(false);
+    purchase.mockResolvedValueOnce(status(true, peach.productId));
+    await themes.purchase(peach);
+    expect(purchase).toHaveBeenCalledWith({ productId: 'dooz_theme_peach' });
+    expect(themes.active()).toBe(peach);
     expect(themes.owns(cobalt)).toBe(false);
-    expect(document.documentElement.dataset['doozTheme']).toBe('jade');
+    expect(document.documentElement.dataset['doozTheme']).toBe('peach');
 
     themes.setBase('light');
     expect(TestBed.inject(PlayerStats).colorMode()).toBe('light');
     expect(memory.has(key)).toBe(false);
     expect(document.documentElement.dataset['doozTheme']).toBeUndefined();
-    expect(themes.select(jade)).toBe(true);
+    expect(themes.select(peach)).toBe(true);
     expect(purchase).toHaveBeenCalledTimes(1);
   });
 
@@ -65,7 +66,8 @@ describe('InterfaceTheme', () => {
     expect(themes.message()).toBe('خرید لغو شد.');
     restore.mockImplementation(async options => status(options?.productId === jade.productId, options?.productId));
     await themes.restore();
-    expect(restore).toHaveBeenCalledTimes(5);
+    expect(restore).toHaveBeenCalledTimes(INTERFACE_THEMES.length);
+    expect(restore).toHaveBeenCalledWith({ productId: peach.productId });
     expect(themes.active()).toBe(jade);
     expect(themes.owns(cobalt)).toBe(false);
   });
