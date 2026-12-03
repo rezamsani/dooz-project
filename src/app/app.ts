@@ -223,6 +223,16 @@ export class App {
   ] as const;
   readonly resetConfirmOpen = signal<boolean>(false);
   readonly matchExitConfirmOpen = signal<boolean>(false);
+  readonly matchVariantPickerOpen = signal(false);
+  readonly pendingMatchVariant = signal<GameVariant | null>(null);
+  readonly matchVariantOptions = [
+    { id: 'THREE', label: '۳ تایی' },
+    { id: 'NINE', label: '۹ تایی' },
+    { id: 'TWELVE', label: '۱۲ تایی' },
+  ] as const;
+  readonly matchVariantShortTitle = computed(() =>
+    this.i18n.text(this.matchVariantOptions.find(option => option.id === this.gameVariant())!.label),
+  );
   readonly canSaveMatchOnExit = computed(() =>
     this.gameState() === 'PLAYING' &&
     !this.isOnlineMode() &&
@@ -242,6 +252,7 @@ export class App {
   });
   readonly skipAssistWarning = new FormControl(false, { nonNullable: true });
   private readonly assistDialog = viewChild<ElementRef<HTMLDialogElement>>('assistDialog');
+  private readonly matchVariantDialog = viewChild<ElementRef<HTMLDialogElement>>('matchVariantDialog');
   readonly navHistory = signal<readonly {
     tab: HomeTab;
     appearanceSubTab: 'env' | 'piece' | 'board' | 'color';
@@ -263,6 +274,7 @@ export class App {
   });
 
   closeAllSheets(): void {
+    this.closeMatchVariantPicker();
     this.drawerOpen.set(false);
     this.botSheetOpen.set(false);
     this.matchExtrasOpen.set(false);
@@ -872,7 +884,8 @@ export class App {
         ((this.homeTab() === 'appearance' && (this.appearanceSubTab() === 'piece' || this.appearanceSubTab() === 'board')) ||
           (this.homeTab() === 'stats' && this.profileSubTab() === 'edit'));
       const inHelp = this.showHelp();
-      const inModal = this.playTimerModalOpen() || this.pendingAssist() !== null || this.resetConfirmOpen() || this.matchExitConfirmOpen();
+      const inModal = this.playTimerModalOpen() || this.pendingAssist() !== null || this.resetConfirmOpen() ||
+        this.matchExitConfirmOpen() || this.matchVariantPickerOpen();
       untracked(() => {
         if (customizing) this.playTimer.pauseFor('store');
         else this.playTimer.resumeFrom('store');
@@ -1002,6 +1015,10 @@ export class App {
   }
 
   onNativeBack(): void {
+    if (this.matchVariantPickerOpen()) {
+      this.closeMatchVariantPicker();
+      return;
+    }
     if (this.pendingAssist()) {
       this.closeAssistWarning();
       return;
@@ -1027,6 +1044,52 @@ export class App {
     this.gameVariant.set(variant);
     this.journey.ensureBotForVariant(variant);
     if (variant === 'TWELVE' && !this.twelveBilling.canPlay()) this.twelveBilling.prepareOffer();
+  }
+
+  openMatchVariantPicker(): void {
+    const dialog = this.matchVariantDialog()?.nativeElement;
+    if (!dialog || dialog.open || this.isOnlineMode() || this.replayActive() || this.gameState() === 'TITLE_MENU') return;
+    this.soundFx.playClick();
+    this.matchVariantPickerOpen.set(true);
+    dialog.showModal();
+    afterNextRender(() => dialog.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus(),
+      { injector: this.injector });
+  }
+
+  closeMatchVariantPicker(): void {
+    this.matchVariantPickerOpen.set(false);
+    this.pendingMatchVariant.set(null);
+    const dialog = this.matchVariantDialog()?.nativeElement;
+    if (dialog?.open) dialog.close();
+  }
+
+  chooseMatchVariant(variant: GameVariant): void {
+    if (!this.matchVariantPickerOpen() || (variant === 'TWELVE' && !this.twelveBilling.canPlay())) return;
+    if (variant === this.gameVariant()) {
+      this.closeMatchVariantPicker();
+    } else if (this.gameState() === 'PLAYING' && this.activeMoveCount() > 0) {
+      this.pendingMatchVariant.set(variant);
+      afterNextRender(() => this.matchVariantDialog()?.nativeElement
+        .querySelector<HTMLButtonElement>('.assist-cancel')?.focus(), { injector: this.injector });
+    } else {
+      this.switchOfflineMatchVariant(variant);
+    }
+  }
+
+  confirmMatchVariant(): void {
+    const variant = this.pendingMatchVariant();
+    if (variant) this.switchOfflineMatchVariant(variant);
+  }
+
+  private switchOfflineMatchVariant(variant: GameVariant): void {
+    this.closeMatchVariantPicker();
+    if (this.gameState() === 'TITLE_MENU' || this.isOnlineMode() || this.waitingForRoundAd ||
+        this.ads.isShowingRewarded() || this.playTimer.status() === 'WAITING_ROUND_END' ||
+        (variant === 'TWELVE' && !this.twelveBilling.canPlay()) || !this.canStartTimedPlay()) return;
+    if (this.gameMode() === 'AI' && !this.playerStats.storage.canReadStats()) return;
+    this.gameVariant.set(variant);
+    this.scores.set({ X: 0, O: 0, draws: 0 });
+    this.startGame();
   }
 
   private requireVariantAccess(variant = this.gameVariant()): boolean {
@@ -1363,6 +1426,7 @@ export class App {
 
   goToTitleMenu(): void {
     this.closeAssistWarning();
+    this.closeMatchVariantPicker();
     this.matchExitConfirmOpen.set(false);
     this.playTimer.finishWaitingRound();
     this.clearAiTimer();
@@ -2280,7 +2344,7 @@ export class App {
 
   onWindowKeyDown(event: KeyboardEvent): void {
     if (!isPlatformBrowser(this.platformId)) return;
-    if (this.pendingAssist()) return;
+    if (this.pendingAssist() || this.matchVariantPickerOpen()) return;
     if (document.querySelector('.choice-panel[open], .online-info-dialog[open]')) return;
 
     if (event.key === 'Escape') {
@@ -2765,7 +2829,7 @@ export class App {
         this.stopTurnTimer();
         return;
       }
-      if (this.pendingAssist() || this.matchExitConfirmOpen()) return;
+      if (this.pendingAssist() || this.matchExitConfirmOpen() || this.matchVariantPickerOpen()) return;
       const next = this.remainingSeconds() - 1;
       this.remainingSeconds.set(Math.max(0, next));
 

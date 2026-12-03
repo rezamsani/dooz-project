@@ -10,6 +10,51 @@ import { AdiveryAds, RewardedAdStatus } from './game/adivery-ads';
 import { StorePanel } from './game/store-panel';
 
 describe('App', () => {
+  it('switches the offline board from the match and confirms before discarding moves', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    app.setGameMode('LOCAL_2P');
+    app.startGame();
+    fixture.detectChanges();
+
+    const root: HTMLElement = fixture.nativeElement;
+    const dialog = root.querySelector<HTMLDialogElement>('.match-variant-dialog')!;
+    Object.assign(dialog, {
+      showModal: () => { dialog.open = true; },
+      close: () => { dialog.open = false; },
+    });
+    const trigger = root.querySelector<HTMLButtonElement>('.match-variant-trigger')!;
+    trigger.click();
+    fixture.detectChanges();
+    expect(dialog.querySelector<HTMLButtonElement>('[data-variant="TWELVE"]')!.disabled).toBe(true);
+    dialog.querySelector<HTMLButtonElement>('[data-variant="NINE"]')!.click();
+    expect(app.gameVariant()).toBe('NINE');
+    expect(app.gameMode()).toBe('LOCAL_2P');
+    expect(app.gameState()).toBe('PLAYING');
+    expect(dialog.open).toBe(false);
+
+    app.onMorrisNodeSelected(0);
+    fixture.detectChanges();
+    trigger.click();
+    fixture.detectChanges();
+    dialog.querySelector<HTMLButtonElement>('[data-variant="THREE"]')!.click();
+    fixture.detectChanges();
+    expect(app.gameVariant()).toBe('NINE');
+    expect(app.activeMoveCount()).toBe(1);
+    dialog.querySelector<HTMLButtonElement>('.assist-cancel')!.click();
+    expect(app.activeMoveCount()).toBe(1);
+
+    fixture.detectChanges();
+    trigger.click();
+    fixture.detectChanges();
+    dialog.querySelector<HTMLButtonElement>('[data-variant="THREE"]')!.click();
+    fixture.detectChanges();
+    dialog.querySelector<HTMLButtonElement>('.assist-confirm')!.click();
+    expect(app.gameVariant()).toBe('THREE');
+    expect(app.activeMoveCount()).toBe(0);
+    expect(app.gameState()).toBe('PLAYING');
+  });
+
   it('waits for one optional ad before starting the next offline round', async () => {
     let closeAd!: () => void;
     const showBetweenRounds = vi.fn(() => new Promise<void>(resolve => { closeAd = resolve; }));

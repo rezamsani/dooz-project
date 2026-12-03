@@ -260,6 +260,23 @@ html,body,.dooz-app{max-width:100%;overflow-x:clip}
 
 .match-assist-controls { display: contents; }
 
+.match-variant-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding-inline: 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: .85rem;
+  font-weight: 800;
+}
+
+.match-variant-dialog .variant-options button:disabled { opacity: .5; }
+
 @media (orientation: landscape) and (max-height: 540px) {
   .dooz-app {
     --match-max-width: 60rem;

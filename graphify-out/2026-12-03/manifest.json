@@ -152,15 +152,15 @@
     "semantic_hash": ""
   },
   "src/app/app.spec.ts": {
-    "mtime": 1796281699.3344815,
-    "seen": 1796281773.196978,
-    "ast_hash": "19fc565c9b5120407f539a2712906778",
+    "mtime": 1796283344.577395,
+    "seen": 1796283385.4670477,
+    "ast_hash": "f74f97b32c7db00ffbdc13a3e4dc8809",
     "semantic_hash": ""
   },
   "src/app/app.ts": {
-    "mtime": 1796281787.839336,
-    "seen": 1796281803.7253237,
-    "ast_hash": "fd199404386992997bb633f135f6aac0",
+    "mtime": 1796283360.620232,
+    "seen": 1796283385.4670477,
+    "ast_hash": "77bf645424e9cd794d59fb53ee975438",
     "semantic_hash": ""
   },
   "src/app/game/avatar.spec.ts": {
@@ -218,9 +218,9 @@
     "semantic_hash": ""
   },
   "src/app/game/dooz-3d-stage.css": {
-    "mtime": 1796282792.0695634,
-    "seen": 1796282826.4185555,
-    "ast_hash": "fed7378606cf119c9a1b2b0afa02c3b9",
+    "mtime": 1796282927.292292,
+    "seen": 1796282971.1525028,
+    "ast_hash": "719ad2bfa04f7f0ea37b2424fc23add2",
     "semantic_hash": ""
   },
   "src/app/game/dooz-3d-stage.ts": {
@@ -428,9 +428,9 @@
     "semantic_hash": ""
   },
   "src/app/messages.ts": {
-    "mtime": 1796281728.6721468,
-    "seen": 1796281773.1979775,
-    "ast_hash": "5be4f1fbfadcf11551cce495501cfb5b",
+    "mtime": 1796283343.7905128,
+    "seen": 1796283385.4670477,
+    "ast_hash": "e4f1c9cbc1e3a1af53d555ad5d963f45",
     "semantic_hash": ""
   },
   "src/app/runtime-config.spec.ts": {
@@ -518,9 +518,9 @@
     "semantic_hash": ""
   },
   "src/styles.css": {
-    "mtime": 1796282274.9950964,
-    "seen": 1796282293.982069,
-    "ast_hash": "6b059e6bc598bcf1e3abd9493a4fb3bb",
+    "mtime": 1796283290.7447474,
+    "seen": 1796283385.4680452,
+    "ast_hash": "79b53ab8d9073abf59e29e02f5b2b7cf",
     "semantic_hash": ""
   },
   "tsconfig.app.json": {
@@ -623,9 +623,9 @@
     "semantic_hash": ""
   },
   "src/app/app.html": {
-    "mtime": 1796282684.5675328,
-    "seen": 1796282716.1078696,
-    "ast_hash": "e9791ea0e2fb99882c4facef2c6a074c",
+    "mtime": 1796283320.8415108,
+    "seen": 1796283385.4680452,
+    "ast_hash": "4dcbcee851c4416687e69592aac47a71",
     "semantic_hash": ""
   },
   "src/index.html": {

@@ -20,6 +20,38 @@
       <button type="button" class="assist-confirm" (click)="confirmAssist()">{{ (pendingAssist() === 'undo' ? 'حرکت را برگردان' : 'راهنمایی را نشان بده') | t }}</button>
     </div>
   </dialog>
+  <dialog #matchVariantDialog class="game-dialog assist-dialog match-variant-dialog"
+    aria-labelledby="match-variant-title"
+    (cancel)="$event.preventDefault(); closeMatchVariantPicker()">
+    <h2 id="match-variant-title">{{ 'نوع دوز' | t }}</h2>
+    @if (pendingMatchVariant()) {
+      <p>{{ 'دست فعلی بسته می‌شود و بازی تازه‌ای شروع می‌شود.' | t }}</p>
+      <div class="assist-dialog-actions">
+        <button type="button" class="assist-cancel" (click)="closeMatchVariantPicker()">{{ 'انصراف' | t }}</button>
+        <button type="button" class="assist-confirm" (click)="confirmMatchVariant()">{{ 'شروع بازی تازه' | t }}</button>
+      </div>
+    } @else if (matchVariantPickerOpen()) {
+      <div class="variant-options">
+        @for (option of matchVariantOptions; track option.id) {
+          <button type="button" [attr.data-variant]="option.id" [class.chosen]="gameVariant() === option.id"
+            [attr.aria-pressed]="gameVariant() === option.id"
+            [disabled]="option.id === 'TWELVE' && !twelveBilling.canPlay()"
+            (click)="chooseMatchVariant(option.id)">
+            {{ option.label | t }}
+            @if (option.id === 'TWELVE' && !twelveBilling.canPlay()) {
+              <app-dooz-icon name="lock" />
+            }
+          </button>
+        }
+      </div>
+      @if (!twelveBilling.canPlay()) {
+        <p>{{ 'دوز ۱۲ تایی پس از خرید در دسترس است.' | t }}</p>
+      }
+      <div class="assist-dialog-actions">
+        <button type="button" class="assist-cancel" (click)="closeMatchVariantPicker()">{{ 'انصراف' | t }}</button>
+      </div>
+    }
+  </dialog>
   <dialog #onlineAvailabilityDialog class="game-dialog online-info-dialog" aria-labelledby="online-info-title" aria-describedby="online-info-description">
     <h2 id="online-info-title">{{ 'آنلاین با اینترنت' | t }}</h2>
     <p id="online-info-description">{{ 'بازی آنلاین با اینترنت هنوز فعال نیست. اگر دوست داری این حالت به دوز اضافه شود، در بخش نظرات بازی به ما بگو. برای فعال‌سازی آن، میزان استقبال بازیکنان را در نظر می‌گیریم.' | t }}</p>
@@ -63,9 +95,17 @@
           <button class="icon-button" type="button" (click)="requestMatchExit()" [attr.aria-label]="'بازگشت به منو' | t"><app-dooz-icon name="arrow" class="back-direction" /></button>
         }
       </div>
-      <button class="brand" type="button" (click)="onBrandSecretTap()" [attr.aria-label]="'دوز، صفحهٔ اصلی' | t">
-        <span class="brand-mark" aria-hidden="true"><app-dooz-icon name="close" /><app-dooz-icon name="circle" /></span><span class="brand-title">{{ 'دوز' | t }}</span>
-      </button>
+      @if (gameState() !== 'TITLE_MENU' && !isOnlineMode() && !replayActive()) {
+        <button class="match-variant-trigger" type="button" aria-haspopup="dialog"
+          [attr.aria-label]="('نوع دوز' | t) + ' · ' + matchVariantShortTitle()"
+          [attr.aria-expanded]="matchVariantPickerOpen()" (click)="openMatchVariantPicker()">
+          {{ matchVariantShortTitle() }} <app-dooz-icon name="chevron" />
+        </button>
+      } @else {
+        <button class="brand" type="button" (click)="onBrandSecretTap()" [attr.aria-label]="'دوز، صفحهٔ اصلی' | t">
+          <span class="brand-mark" aria-hidden="true"><app-dooz-icon name="close" /><app-dooz-icon name="circle" /></span><span class="brand-title">{{ 'دوز' | t }}</span>
+        </button>
+      }
       <div class="header-side header-end">
         @if (storeService.qaUnlocked()) {
           <button
@@ -745,6 +785,12 @@
               <!-- Quick Fullscreen Controls -->
               <div class="flex flex-wrap items-center gap-1.5">
                 @if (!isOnlineMode()) {
+                  @if (!replayActive()) {
+                    <button class="match-variant-trigger" type="button" aria-haspopup="dialog"
+                      [attr.aria-expanded]="matchVariantPickerOpen()" (click)="openMatchVariantPicker()">
+                      {{ matchVariantShortTitle() }} <app-dooz-icon name="chevron" />
+                    </button>
+                  }
                   <button
                     type="button"
                     [disabled]="!canRequestHint()"
