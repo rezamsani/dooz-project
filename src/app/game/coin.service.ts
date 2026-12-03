@@ -97,6 +97,8 @@ export class CoinService {
   readonly tamperDetected = signal<boolean>(false);
   readonly sandboxActive = signal<boolean>(false);
   readonly balance = computed(() => this.wallet().balance);
+  private readonly rewardedAmount = signal(0);
+  readonly rewardedCoins = this.rewardedAmount.asReadonly();
 
   private preSandboxWallet: CoinWalletState | null = null;
   private readonly sandboxHooks = new Set<{ onEnter: () => void; onExit: () => void }>();
@@ -197,9 +199,7 @@ export class CoinService {
       totalEarned: prev.totalEarned + clean,
       ledger: [{ id, amount: clean, reason, at: Date.now() }, ...prev.ledger].slice(0, 30),
     };
-    const signed: CoinWalletState = { ...nextBase, signature: signWalletState(nextBase) };
-    this.wallet.set(signed);
-    this.persist(signed);
+    this.recordReward(nextBase, clean);
     return true;
   }
 
@@ -235,9 +235,7 @@ export class CoinService {
       lastDailyDate: today,
       ledger: [{ id: `daily:${today}`, amount: reward, reason: `پاداش روز ${nextDay}`, at: Date.now() }, ...prev.ledger].slice(0, 30),
     };
-    const signed: CoinWalletState = { ...nextBase, signature: signWalletState(nextBase) };
-    this.wallet.set(signed);
-    this.persist(signed);
+    this.recordReward(nextBase, reward);
     return reward;
   }
 
@@ -253,9 +251,7 @@ export class CoinService {
       claimedAchievements: [...prev.claimedAchievements, achievementId],
       ledger: [{ id: `ach:${achievementId}`, amount: reward, reason: `دستاورد: ${achievementId}`, at: Date.now() }, ...prev.ledger].slice(0, 30),
     };
-    const signed: CoinWalletState = { ...nextBase, signature: signWalletState(nextBase) };
-    this.wallet.set(signed);
-    this.persist(signed);
+    this.recordReward(nextBase, reward);
     return reward;
   }
 
@@ -280,9 +276,7 @@ export class CoinService {
       claimedRewardedAdRounds: [...prev.claimedRewardedAdRounds, storedKey].slice(-50),
       ledger: [{ id: `ad:${roundId}`, amount: bonus, reason: 'پاداش ۲ برابر تبلیغ', at: Date.now() }, ...prev.ledger].slice(0, 30),
     };
-    const signed: CoinWalletState = { ...nextBase, signature: signWalletState(nextBase) };
-    this.wallet.set(signed);
-    this.persist(signed);
+    this.recordReward(nextBase, bonus);
     return bonus;
   }
 
@@ -331,6 +325,13 @@ export class CoinService {
     this.tamperDetected.set(false);
     this.wallet.set(fresh);
     this.persist(fresh);
+  }
+
+  private recordReward(state: Omit<CoinWalletState, 'signature'>, amount: number): void {
+    const signed = { ...state, signature: signWalletState(state) };
+    this.wallet.set(signed);
+    this.persist(signed);
+    this.rewardedAmount.update((total) => total + amount);
   }
 
   private persist(state: CoinWalletState): void {

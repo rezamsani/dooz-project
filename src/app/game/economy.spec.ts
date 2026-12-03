@@ -190,6 +190,7 @@ describe('Game Economy, Stars, Store & Conditional Locks', () => {
 
     expect(coins.claimRewardedAdBonus('r1', 20)).toBe(20);
     expect(coins.claimRewardedAdBonus('r1', 20)).toBe(0);
+    expect(coins.rewardedCoins()).toBe(45);
 
     // Tamper stored balance directly
     const raw = JSON.parse(mem.get('dooz_coin_wallet_v2')!);

@@ -2,6 +2,7 @@ import { I18n, TranslatePipe } from './i18n';
 import { ChoiceOption, ChoiceSheet } from './ui/choice-sheet';
 import { DoozIcon, DoozIconName } from './ui/dooz-icon';
 import { AdiveryAds } from './game/adivery-ads';
+import { CoinRewardToast } from './game/coin-reward-toast';
 import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -145,7 +146,7 @@ const ASSIST_WARNING_KEYS: Record<AssistAction, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-root',
   imports: [
-    ChoiceSheet, DoozIcon,
+    ChoiceSheet, DoozIcon, CoinRewardToast,
     TranslatePipe,
     ReactiveFormsModule,
     DoozBoard,

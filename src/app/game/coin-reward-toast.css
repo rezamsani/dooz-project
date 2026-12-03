@@ -1,0 +1,124 @@
+.reward-toast {
+  position: fixed;
+  z-index: 48;
+  inset-block-start: calc(58px + env(safe-area-inset-top, 0px));
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  margin-inline: auto;
+  padding: 10px 16px 10px 12px;
+  border: 1px solid #d99948;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #1b423d, #122e35);
+  color: #fff1d1;
+  box-shadow: 0 6px 20px #102a3559;
+  pointer-events: none;
+}
+
+.reward-copy {
+  display: grid;
+  gap: 2px;
+  font-size: .76rem;
+}
+
+.reward-copy strong {
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.reward-copy b {
+  margin-inline-start: 4px;
+  color: #ffd47c;
+}
+
+.reward-chest {
+  position: relative;
+  flex: 0 0 52px;
+  height: 40px;
+}
+
+.chest-body,
+.chest-lid {
+  position: absolute;
+  inset-inline: 3px;
+  border: 2px solid #e6a653;
+}
+
+.chest-body {
+  inset-block-end: 1px;
+  height: 23px;
+  border-radius: 4px 4px 8px 8px;
+  background: linear-gradient(#a76332, #63341e);
+}
+
+.chest-lid {
+  inset-block-end: 23px;
+  height: 11px;
+  border-radius: 9px 9px 3px 3px;
+  background: linear-gradient(#e6a653, #a76332);
+  transform: translateY(-6px) rotate(-12deg);
+}
+
+.chest-body::after {
+  position: absolute;
+  content: '';
+  inset-block-start: -2px;
+  inset-inline-start: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 0 0 3px 3px;
+  background: #ffcf73;
+}
+
+.chest-coin {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reward-toast {
+    animation: reward-toast 2.4s both;
+  }
+
+  .chest-lid {
+    animation: reward-chest-open .85s ease-out both;
+  }
+
+  .chest-coin {
+    position: absolute;
+    inset-block-end: 17px;
+    inset-inline-start: calc(50% - 8px);
+    display: grid;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #ffda82;
+    color: #874a12;
+    animation: reward-coin-rise 1.1s .3s ease-out both;
+  }
+
+  .chest-coin:first-child { --drift: -18px; }
+  .chest-coin:nth-child(2) { --drift: 0px; animation-delay: .42s; }
+  .chest-coin:nth-child(3) { --drift: 18px; animation-delay: .35s; }
+}
+
+@keyframes reward-toast {
+  0% { opacity: 0; transform: translateY(-8px); }
+  12%, 88% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-5px); }
+}
+
+@keyframes reward-chest-open {
+  0%, 18% { transform: none; }
+  62% { transform: translateY(-8px) rotate(-16deg); }
+  100% { transform: translateY(-6px) rotate(-12deg); }
+}
+
+@keyframes reward-coin-rise {
+  0% { opacity: 0; transform: scale(.5); }
+  26% { opacity: 1; }
+  68% { opacity: 1; transform: translate(var(--drift), -26px) rotate(25deg); }
+  100% { opacity: 0; transform: translate(var(--drift), -22px) scale(.8) rotate(40deg); }
+}
