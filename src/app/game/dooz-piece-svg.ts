@@ -11,6 +11,7 @@ let nextPieceSvgUid = 1;
   host: {
     viewBox: '0 0 100 100',
     'aria-hidden': 'true',
+    '[attr.data-tabletop]': 'threeD() ? "" : null',
     class: 'piece-pop-in',
   },
   styles: `
@@ -19,6 +20,7 @@ let nextPieceSvgUid = 1;
       transform-origin: center;
       will-change: transform, opacity;
     }
+    :host([data-tabletop]) { will-change: auto; }
     @keyframes doozPiecePop {
       0% { opacity: 0; transform: scale(0.55); }
       70% { opacity: 1; transform: scale(1.06); }

@@ -67,6 +67,31 @@
   .board-slab { max-inline-size: min(440px, calc(100cqh - 68px)); }
 }
 
+@media (orientation: landscape) and (max-height: 540px) {
+  .scene-tray { display: none; }
+  .scene-camera { padding-block: 4px 10px; }
+  .board-slab { max-inline-size: min(440px, calc(100cqh - 22px), calc(100cqw - 2 * var(--stage-assist-space, 0px))); }
+
+  @container (min-width: 520px) {
+    .scene-table {
+      --tabletop-stretch: 1.28;
+      scale: var(--tabletop-stretch) 1;
+    }
+    .board-slab {
+      max-inline-size: min(
+        440px,
+        calc(100cqh - 22px),
+        56cqw,
+        calc((100cqw - 2 * max(var(--stage-counter-space, 0px), var(--stage-assist-space, 0px))) / var(--tabletop-stretch))
+      );
+    }
+  }
+
+  @container (min-width: 700px) {
+    .scene-table { --tabletop-stretch: 1.48; }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .scene-table, .scene-backdrop { transition: none; }
 }

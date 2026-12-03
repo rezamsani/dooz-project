@@ -722,6 +722,7 @@
         <!-- Board Arena (Primary Focal Anchor) -->
         <div
           class="play-stage-col flex flex-col items-center gap-4"
+          [class.has-stage-piece-hud]="is3DView() && showSidePieceTrays()"
           [class.lg:col-span-8]="!isFullscreenPlay() && is3DView()"
           [class.lg:col-span-7]="!isFullscreenPlay() && !is3DView()"
           [class.lg:col-span-12]="isFullscreenPlay()"
@@ -1233,8 +1234,10 @@
           @if (!isFullscreenPlay() && !replayActive()) {
             <div class="match-toolbar" [attr.aria-label]="'ابزار بازی' | t">
               @if (!isOnlineMode() && gameState() === 'PLAYING') {
-                <button type="button" (click)="undoLastMove()" [disabled]="!canUndo()"><app-dooz-icon name="undo" /><span>{{ 'برگشت' | t }}</span></button>
-                <button type="button" (click)="requestSmartHint()" [disabled]="!canRequestHint()"><app-dooz-icon name="hint" /><span>{{ 'راهنمایی' | t }}</span></button>
+                <div class="match-assist-controls">
+                  <button type="button" (click)="undoLastMove()" [disabled]="!canUndo()" [attr.aria-label]="'برگشت' | t" [title]="'برگشت' | t"><app-dooz-icon name="undo" /><span>{{ 'برگشت' | t }}</span></button>
+                  <button type="button" (click)="requestSmartHint()" [disabled]="!canRequestHint()" [attr.aria-label]="'راهنمایی' | t" [title]="'راهنمایی' | t"><app-dooz-icon name="hint" /><span>{{ 'راهنمایی' | t }}</span></button>
+                </div>
               }
               <button type="button" (click)="matchExtrasOpen.set(true)"><app-dooz-icon name="settings" /><span>{{ 'گزینه‌های بازی' | t }}</span></button>
               <button type="button" (click)="openHelp()"><app-dooz-icon name="help" /><span>{{ 'قوانین' | t }}</span></button>

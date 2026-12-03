@@ -258,16 +258,15 @@ html,body,.dooz-app{max-width:100%;overflow-x:clip}
   background: rgb(0 0 0 / 56%);
 }
 
+.match-assist-controls { display: contents; }
+
 @media (orientation: landscape) and (max-height: 540px) {
   .dooz-app {
     --match-max-width: 60rem;
-    --match-column-gap: 12px;
     --match-edge: max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
     --board-size: min(
-      53vw,
-      max(45vw, calc(100vw - 315px)),
-      500px,
-      calc(100dvh - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))
+      520px,
+      calc(100dvh - 42px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))
     );
   }
 
@@ -282,25 +281,55 @@ html,body,.dooz-app{max-width:100%;overflow-x:clip}
   }
 
   .has-match-header .app-main {
-    padding-block-start: calc(8px + env(safe-area-inset-top, 0px));
+    padding-block-start: 4px;
   }
 
   .has-match-header .mobile-header {
-    position: absolute;
-    inset-block-start: calc(6px + env(safe-area-inset-top, 0px));
-    inset-inline-end: max(var(--match-edge), calc((100% - var(--match-max-width)) / 2));
-    width: calc(min(100% - var(--match-edge) - var(--match-edge), var(--match-max-width)) - var(--board-size) - var(--match-column-gap));
-    padding: 0 6px;
-    border-radius: 14px;
-  }
-
-  .has-match-header .match-overview {
-    padding-block-start: 44px;
+    padding-block: env(safe-area-inset-top, 0px) 0;
   }
 
   .match-board-area .play-arena-row :is(app-dooz-board, app-morris-board) > div {
     max-width: none;
     padding: clamp(6px, 2.5vmin, 12px);
+  }
+
+  .play-stage-col:has(.match-assist-controls) {
+    position: relative;
+    --stage-assist-space: 63px;
+  }
+
+  .play-stage-col:has(.match-assist-controls) .play-arena-row {
+    max-width: min(var(--board-size), calc(100% - 2 * var(--stage-assist-space)));
+  }
+
+  .match-toolbar .match-assist-controls {
+    display: grid;
+    gap: 5px;
+    position: absolute;
+    z-index: 3;
+    inset-block-start: 7px;
+    inset-inline-start: 8px;
+  }
+
+  .match-toolbar .match-assist-controls button {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / .24);
+    border-radius: 12px;
+    background: rgb(18 22 17 / .9);
+    box-shadow: 0 2px 6px rgb(0 0 0 / .24);
+  }
+
+  .match-toolbar .match-assist-controls button:not(:disabled):hover { background: #394836; }
+  .match-toolbar .match-assist-controls button:disabled { opacity: .48; }
+  .match-toolbar .match-assist-controls app-dooz-icon { color: #fff3d4; font-size: 19px; }
+  .match-toolbar .match-assist-controls button > span { display: none; }
+
+  .play-stage-col:has(.match-assist-controls).has-stage-piece-hud .piece-hud-strip {
+    inset-block-start: max(calc(var(--board-size) / 2), 155px);
   }
 
   .ux-sheet {

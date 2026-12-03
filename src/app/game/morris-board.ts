@@ -19,6 +19,15 @@ let nextMorrisBoardUid = 1;
   selector: 'app-morris-board',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DoozPieceSvg],
+  styles: `
+    .tabletop-node-face {
+      transform-box: view-box;
+      scale: calc(1 / var(--tabletop-stretch, 1)) 1;
+      shape-rendering: geometricPrecision;
+    }
+    .tabletop-track { shape-rendering: geometricPrecision; }
+    .tabletop-track-shadow { opacity: .7; }
+  `,
   template: `
     <div
       class="relative mx-auto w-full rounded-2xl border p-3 shadow-md transition-colors duration-200 sm:p-4"
@@ -190,6 +199,7 @@ let nextMorrisBoardUid = 1;
         @for (edge of edges(); track $index) {
           <!-- Layer 1: Recessed groove shadow -->
           <line
+            [class.tabletop-track-shadow]="tabletop()"
             [attr.x1]="nodes[edge.from].x"
             [attr.y1]="nodes[edge.from].y + 1.1"
             [attr.x2]="nodes[edge.to].x"
@@ -200,6 +210,7 @@ let nextMorrisBoardUid = 1;
           />
           <!-- Layer 2: Inlaid track body -->
           <line
+            [class.tabletop-track]="tabletop()"
             [attr.x1]="nodes[edge.from].x"
             [attr.y1]="nodes[edge.from].y"
             [attr.x2]="nodes[edge.to].x"
@@ -305,144 +316,146 @@ let nextMorrisBoardUid = 1;
               fill="transparent"
             />
 
-            <!-- Precision-turned recessed socket collar (always visible under pieces too) -->
-            <circle
-              [attr.cx]="node.x"
-              [attr.cy]="node.y + 0.9"
-              r="11.2"
-              fill="rgba(0,0,0,0.34)"
-            />
-            <circle
-              [attr.cx]="node.x"
-              [attr.cy]="node.y"
-              [attr.r]="isClickable && state().action === 'PLACE' ? 11.2 : 10"
-              [attr.fill]="'url(#' + uid('brassRim') + ')'"
-              class="transition-all duration-150"
-            />
-            <circle
-              [attr.cx]="node.x"
-              [attr.cy]="node.y"
-              [attr.r]="isClickable && state().action === 'PLACE' ? 8.2 : 7"
-              [attr.fill]="'url(#' + uid('socketBowl') + ')'"
-            />
+            <g [class.tabletop-node-face]="tabletop()" [style.transform-origin]="node.x + 'px ' + node.y + 'px'">
+              <!-- Precision-turned recessed socket collar (always visible under pieces too) -->
+              <circle
+                [attr.cx]="node.x"
+                [attr.cy]="node.y + 0.9"
+                r="11.2"
+                fill="rgba(0,0,0,0.34)"
+              />
+              <circle
+                [attr.cx]="node.x"
+                [attr.cy]="node.y"
+                [attr.r]="isClickable && state().action === 'PLACE' ? 11.2 : 10"
+                [attr.fill]="'url(#' + uid('brassRim') + ')'"
+                class="transition-all duration-150"
+              />
+              <circle
+                [attr.cx]="node.x"
+                [attr.cy]="node.y"
+                [attr.r]="isClickable && state().action === 'PLACE' ? 8.2 : 7"
+                [attr.fill]="'url(#' + uid('socketBowl') + ')'"
+              />
 
-            <!-- Empty-state interactive indicators -->
-            @if (owner === null) {
-              @if (isHintNode) {
-                <circle
-                  [attr.cx]="node.x"
-                  [attr.cy]="node.y"
-                  r="16"
-                  fill="rgba(56, 189, 248, 0.24)"
-                  stroke="#0EA5E9"
-                  stroke-width="2.75"
-                  stroke-dasharray="5 3"
-                />
-                <circle
-                  [attr.cx]="node.x"
-                  [attr.cy]="node.y"
-                  r="5.5"
-                  fill="#38BDF8"
-                />
-              } @else if (isDestination) {
-                <circle
-                  [attr.cx]="node.x"
-                  [attr.cy]="node.y"
-                  r="15"
-                  fill="rgba(20, 184, 166, 0.26)"
-                  stroke="#14B8A6"
-                  stroke-width="2.75"
-                />
-                <circle
-                  [attr.cx]="node.x"
-                  [attr.cy]="node.y"
-                  r="5.5"
-                  fill="#2DD4BF"
-                />
-              } @else if (isClickable && state().action === 'PLACE') {
-                <!-- Hover highlight ring on valid placement sockets -->
-                <circle
-                  [attr.cx]="node.x"
-                  [attr.cy]="node.y"
-                  r="13.5"
-                  fill="none"
-                  stroke="#2DD4BF"
-                  stroke-width="2"
-                  class="opacity-0 transition-opacity duration-150 group-hover:opacity-80"
-                />
-              }
-            } @else {
-              <!-- Hint, Selected, Movable, or Removable outer halo -->
-              @if (isHintNode) {
-                <circle
-                  [attr.cx]="node.x"
-                  [attr.cy]="node.y"
-                  r="22"
-                  fill="rgba(56, 189, 248, 0.2)"
-                  stroke="#38BDF8"
-                  stroke-width="3"
-                />
-              } @else if (isSelected) {
-                <circle
-                  [attr.cx]="node.x"
-                  [attr.cy]="node.y"
-                  r="22"
-                  fill="rgba(245, 158, 11, 0.22)"
-                  stroke="#F59E0B"
-                  stroke-width="3"
-                />
-              } @else if (isRemovable && !disabled()) {
-                <circle
-                  [attr.cx]="node.x"
-                  [attr.cy]="node.y"
-                  r="22"
-                  fill="rgba(245, 158, 11, 0.16)"
-                  stroke="#F59E0B"
-                  stroke-width="2.6"
-                  stroke-dasharray="5 3"
-                />
-              } @else if (isMovable && !disabled()) {
-                <!-- Calm hover-only indicator so board remains uncluttered like a real tabletop -->
-                <circle
-                  [attr.cx]="node.x"
-                  [attr.cy]="node.y"
-                  r="20.5"
-                  fill="none"
-                  [attr.stroke]="isLightNeutral() ? '#334155' : '#E2E8F0'"
-                  stroke-width="2"
-                  class="opacity-0 transition-opacity duration-150 group-hover:opacity-75"
-                />
-              } @else if (isMillNode) {
-                <circle
-                  [attr.cx]="node.x"
-                  [attr.cy]="node.y"
-                  r="20.5"
-                  fill="none"
-                  stroke="#F59E0B"
-                  stroke-width="2.2"
-                  opacity="0.92"
-                />
-              }
+              <!-- Empty-state interactive indicators -->
+              @if (owner === null) {
+                @if (isHintNode) {
+                  <circle
+                    [attr.cx]="node.x"
+                    [attr.cy]="node.y"
+                    r="16"
+                    fill="rgba(56, 189, 248, 0.24)"
+                    stroke="#0EA5E9"
+                    stroke-width="2.75"
+                    stroke-dasharray="5 3"
+                  />
+                  <circle
+                    [attr.cx]="node.x"
+                    [attr.cy]="node.y"
+                    r="5.5"
+                    fill="#38BDF8"
+                  />
+                } @else if (isDestination) {
+                  <circle
+                    [attr.cx]="node.x"
+                    [attr.cy]="node.y"
+                    r="15"
+                    fill="rgba(20, 184, 166, 0.26)"
+                    stroke="#14B8A6"
+                    stroke-width="2.75"
+                  />
+                  <circle
+                    [attr.cx]="node.x"
+                    [attr.cy]="node.y"
+                    r="5.5"
+                    fill="#2DD4BF"
+                  />
+                } @else if (isClickable && state().action === 'PLACE') {
+                  <!-- Hover highlight ring on valid placement sockets -->
+                  <circle
+                    [attr.cx]="node.x"
+                    [attr.cy]="node.y"
+                    r="13.5"
+                    fill="none"
+                    stroke="#2DD4BF"
+                    stroke-width="2"
+                    class="opacity-0 transition-opacity duration-150 group-hover:opacity-80"
+                  />
+                }
+              } @else {
+                <!-- Hint, Selected, Movable, or Removable outer halo -->
+                @if (isHintNode) {
+                  <circle
+                    [attr.cx]="node.x"
+                    [attr.cy]="node.y"
+                    r="22"
+                    fill="rgba(56, 189, 248, 0.2)"
+                    stroke="#38BDF8"
+                    stroke-width="3"
+                  />
+                } @else if (isSelected) {
+                  <circle
+                    [attr.cx]="node.x"
+                    [attr.cy]="node.y"
+                    r="22"
+                    fill="rgba(245, 158, 11, 0.22)"
+                    stroke="#F59E0B"
+                    stroke-width="3"
+                  />
+                } @else if (isRemovable && !disabled()) {
+                  <circle
+                    [attr.cx]="node.x"
+                    [attr.cy]="node.y"
+                    r="22"
+                    fill="rgba(245, 158, 11, 0.16)"
+                    stroke="#F59E0B"
+                    stroke-width="2.6"
+                    stroke-dasharray="5 3"
+                  />
+                } @else if (isMovable && !disabled()) {
+                  <!-- Calm hover-only indicator so board remains uncluttered like a real tabletop -->
+                  <circle
+                    [attr.cx]="node.x"
+                    [attr.cy]="node.y"
+                    r="20.5"
+                    fill="none"
+                    [attr.stroke]="isLightNeutral() ? '#334155' : '#E2E8F0'"
+                    stroke-width="2"
+                    class="opacity-0 transition-opacity duration-150 group-hover:opacity-75"
+                  />
+                } @else if (isMillNode) {
+                  <circle
+                    [attr.cx]="node.x"
+                    [attr.cy]="node.y"
+                    r="20.5"
+                    fill="none"
+                    stroke="#F59E0B"
+                    stroke-width="2.2"
+                    opacity="0.92"
+                  />
+                }
 
-              <!-- Sculpted Piece Body (3D upright extrusion + directional cast shadow in tabletop mode) -->
-              <g
-                [attr.opacity]="isBlockedOwn ? 0.58 : 1"
-                [attr.transform]="isSelected ? 'translate(0, -4) scale(1.06)' : null"
-                style="transform-box: fill-box; transform-origin: center;"
-              >
-                <svg
-                  appPieceSvg
-                  [threeD]="tabletop()"
-                  [attr.x]="tabletop() ? node.x - 21 : node.x - 19"
-                  [attr.y]="tabletop() ? node.y - 24 : node.y - 19"
-                  [attr.width]="tabletop() ? 42 : 38"
-                  [attr.height]="tabletop() ? 44 : 38"
-                  [player]="owner"
-                  [style]="pieceStyle()"
-                  [customColor]="owner === 'X' ? customXColor() : customOColor()"
-                ></svg>
-              </g>
-            }
+                <!-- Sculpted Piece Body (3D upright extrusion + directional cast shadow in tabletop mode) -->
+                <g
+                  [attr.opacity]="isBlockedOwn ? 0.58 : 1"
+                  [attr.transform]="isSelected ? 'translate(0, -4) scale(1.06)' : null"
+                  style="transform-box: fill-box; transform-origin: center;"
+                >
+                  <svg
+                    appPieceSvg
+                    [threeD]="tabletop()"
+                    [attr.x]="tabletop() ? node.x - 21 : node.x - 19"
+                    [attr.y]="tabletop() ? node.y - 24 : node.y - 19"
+                    [attr.width]="tabletop() ? 42 : 38"
+                    [attr.height]="tabletop() ? 44 : 38"
+                    [player]="owner"
+                    [style]="pieceStyle()"
+                    [customColor]="owner === 'X' ? customXColor() : customOColor()"
+                  ></svg>
+                </g>
+              }
+            </g>
           </g>
         }
       </svg>

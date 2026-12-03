@@ -1,7 +1,7 @@
 # Graph Report - dooz-project  (2026-12-03)
 
 ## Corpus Check
-- 127 files · ~124,062 words
+- 127 files · ~124,203 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 28 file(s) not represented in the graph (top: .xml 13, (none) 4, .bin 4)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3db8e955`
+- Built from commit: `dc7896ca`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -47,7 +47,7 @@
 - Project Source ZIP Allowlist Exporter
 - Angular Serve & Proxy Targets
 - DoozAdsPlugin
-- Dooz 2D 3x3 Board Component
+- iran-portrait.ts
 - Angular Workspace Root Config
 - Angular Build Configurations
 - Angular SSR Build Options
@@ -55,7 +55,7 @@
 - Project Settings & Env Overrides
 - CoinService
 - avatar.ts
-- BotRoster
+- item-catalog.ts
 - ChoiceSheet Bottom-Sheet UI
 - Angular Lint & Test Architects
 - Dooz3DStage
@@ -70,20 +70,20 @@
 - ProfilePanel
 - dooz.types.ts
 - PlayTimerService
-- iran-portrait.ts
-- item-catalog.ts
-- GameVariant
 - coin.service.ts
+- app.config.server.ts
+- GameVariant
+- DoozBoard
 - dooz-history-panel.ts
 - online-client.ts
 - play-timer.spec.ts
 - PlayTimerNotifyPlugin.java
 - ColorPalettePicker
 - MorrisBoard
-- app.config.server.ts
+- PlayerProfile
 - dooz.types.ts
 - @angular/core
-- PlayerProfile
+- journey-panel.ts
 - online-server.test.mjs
 - AppModals
 - PlayerDashboard
@@ -228,6 +228,10 @@ Nodes (10): serve, production, proxyConfig, budgets, buildTarget, outputHashing,
 Cohesion: 0.08
 Nodes (4): DoozAdsPlugin, AdiveryListener, AdiveryAdListener, AdiveryListener
 
+### Community 33 - "iran-portrait.ts"
+Cohesion: 0.15
+Nodes (14): epicPortraitUrl(), LEGACY_PACK_IDS, RIVAL_HEADWEAR, CACHE, ERA_MARKS, FIGURE_MARKS, HAIRS, Headwear (+6 more)
+
 ### Community 34 - "Angular Workspace Root Config"
 Cohesion: 0.22
 Nodes (8): cli, analytics, packageManager, schematicCollections, newProjectRoot, projects, $schema, version
@@ -256,9 +260,9 @@ Nodes (3): CoinService, emptyWallet(), signWalletState()
 Cohesion: 0.21
 Nodes (12): AVATAR_IDS, CARTOON_AVATARS, cartoonAvatarUrl(), gravatarUrl(), hashGravatarEmail(), isSafeCustomAvatarDataUrl(), MAX_CUSTOM_AVATAR_BYTES, normalizeAvatar() (+4 more)
 
-### Community 41 - "BotRoster"
-Cohesion: 0.40
-Nodes (3): BotRoster, JourneyPanel, BADGES
+### Community 41 - "item-catalog.ts"
+Cohesion: 0.15
+Nodes (9): CartoonAvatar, STARTER_AVATARS, ItemCategory, AVATAR_DETAILS, ItemCatalog, ItemPaletteSpec, STARTER_AVATAR_ITEMS, STORE_ITEMS (+1 more)
 
 ### Community 43 - "Angular Lint & Test Architects"
 Cohesion: 0.29
@@ -300,21 +304,17 @@ Nodes (20): BoardColorTokens, ColorSwatch, CURATED_COLOR_SWATCHES, getDefaultPie
 Cohesion: 0.12
 Nodes (3): clampMinutes(), hashPin(), PlayTimerService
 
-### Community 59 - "iran-portrait.ts"
+### Community 59 - "coin.service.ts"
 Cohesion: 0.15
-Nodes (14): epicPortraitUrl(), LEGACY_PACK_IDS, RIVAL_HEADWEAR, CACHE, ERA_MARKS, FIGURE_MARKS, HAIRS, Headwear (+6 more)
+Nodes (7): CloudSyncAdapter, CoinPackBillingAdapter, CoinTransaction, CoinWalletState, daysBetweenIso(), fnv1aHex(), RewardedAdAdapter
 
-### Community 60 - "item-catalog.ts"
-Cohesion: 0.15
-Nodes (9): CartoonAvatar, STARTER_AVATARS, ItemCategory, AVATAR_DETAILS, ItemCatalog, ItemPaletteSpec, STARTER_AVATAR_ITEMS, STORE_ITEMS (+1 more)
+### Community 60 - "app.config.server.ts"
+Cohesion: 0.24
+Nodes (7): @angular/platform-browser@^21.0.0, @angular/ssr@^21.0.0, @angular/platform-browser, @angular/ssr, config, serverConfig, serverRoutes
 
 ### Community 66 - "GameVariant"
 Cohesion: 0.31
 Nodes (5): BotId, getBotById(), GameVariant, BotWinRewardResult, getBotModeMaxCoins()
-
-### Community 67 - "coin.service.ts"
-Cohesion: 0.15
-Nodes (7): CloudSyncAdapter, CoinPackBillingAdapter, CoinTransaction, CoinWalletState, daysBetweenIso(), fnv1aHex(), RewardedAdAdapter
 
 ### Community 68 - "dooz-history-panel.ts"
 Cohesion: 0.15
@@ -332,10 +332,6 @@ Nodes (5): TimerClockAdapter, createClock(), FakeNotifier, MemoryStorage, setup(
 Cohesion: 0.09
 Nodes (3): PlayTimerNotifyPlugin, PlayTimerNotifyReceiver, DoozBillingPlugin
 
-### Community 74 - "app.config.server.ts"
-Cohesion: 0.24
-Nodes (7): @angular/platform-browser@^21.0.0, @angular/ssr@^21.0.0, @angular/platform-browser, @angular/ssr, config, serverConfig, serverRoutes
-
 ### Community 75 - "dooz.types.ts"
 Cohesion: 0.19
 Nodes (11): AiStarterMode, BoardTheme, ENVIRONMENT_THEMES, EnvironmentOption, GameState, MoveSnapshot, PIECE_STYLES, PieceStyleOption (+3 more)
@@ -343,6 +339,10 @@ Nodes (11): AiStarterMode, BoardTheme, ENVIRONMENT_THEMES, EnvironmentOption, Ga
 ### Community 76 - "@angular/core"
 Cohesion: 0.18
 Nodes (11): @angular/core, QaActionId, PlayTimerRing, RivalryPanel, Language, TITLES, TranslatePipe, AdSlotVariant (+3 more)
+
+### Community 77 - "journey-panel.ts"
+Cohesion: 0.40
+Nodes (3): BotRoster, JourneyPanel, BADGES
 
 ### Community 80 - "online-server.test.mjs"
 Cohesion: 0.14
@@ -364,17 +364,17 @@ Nodes (6): @angular/common@^21.0.0, @angular/common, NativePlayTimerNotify, PLAY
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `App` connect `App` to `GameVariant`, `online-client.ts`, `app.config.server.ts`, `StoreItem`, `@angular/core`, `bot-personalities.ts`, `.onNativeBack`, `app.spec.ts`, `.startGame`, `.resetRoundState`, `app.ts`, `parseLanInvite`, `.goToTitleMenu`, `I18n`?**
+- **Why does `App` connect `App` to `GameVariant`, `online-client.ts`, `StoreItem`, `@angular/core`, `app.config.server.ts`, `bot-personalities.ts`, `.onNativeBack`, `app.spec.ts`, `.startGame`, `.resetRoundState`, `app.ts`, `parseLanInvite`, `.goToTitleMenu`, `I18n`?**
   _High betweenness centrality (0.093) - this node is a cross-community bridge._
 - **What connects `OFFER`, `PURCHASE`, `RESTORE` to the rest of the system?**
   _3 weakly-connected nodes found - possible missing edges._
 - **Should `morris-engine.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.11290322580645161 - nodes in this community are weakly interconnected._
-- **Why does `@angular/core` connect `@angular/core` to `morris-engine.ts`, `NPM Runtime Dependencies`, `device-storage.ts`, `store.service.ts`, `bot-personalities.ts`, `economy.spec.ts`, `online-client.ts`, `SoundFx WebAudio Synthesizer`, `app.ts`, `play-timer.service.ts`, `I18n`, `avatar.ts`, `BotRoster`, `app.spec.ts`, `app.spec.ts`, `player-journey.ts`, `dooz.types.ts`, `item-catalog.ts`, `coin.service.ts`, `dooz-history-panel.ts`, `play-timer.spec.ts`, `app.config.server.ts`, `dooz.types.ts`, `@angular/common`?**
-  _High betweenness centrality (0.092) - this node is a cross-community bridge._
+- **Why does `@angular/core` connect `@angular/core` to `morris-engine.ts`, `NPM Runtime Dependencies`, `device-storage.ts`, `store.service.ts`, `bot-personalities.ts`, `economy.spec.ts`, `online-client.ts`, `SoundFx WebAudio Synthesizer`, `app.ts`, `play-timer.service.ts`, `I18n`, `avatar.ts`, `item-catalog.ts`, `app.spec.ts`, `app.spec.ts`, `player-journey.ts`, `dooz.types.ts`, `coin.service.ts`, `app.config.server.ts`, `dooz-history-panel.ts`, `play-timer.spec.ts`, `dooz.types.ts`, `journey-panel.ts`, `@angular/common`?**
+  _High betweenness centrality (0.083) - this node is a cross-community bridge._
 - **Should `NPM Runtime Dependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.06183574879227053 - nodes in this community are weakly interconnected._
-- **Why does `StoreService` connect `store.service.ts` to `GameVariant`, `BotRoster`, `@angular/core`, `economy.spec.ts`, `app.ts`, `player-journey.ts`, `play-timer.service.ts`, `item-catalog.ts`?**
-  _High betweenness centrality (0.042) - this node is a cross-community bridge._
+- **Why does `PlayTimerService` connect `PlayTimerService` to `play-timer.service.ts`, `@angular/core`, `app.ts`, `play-timer.spec.ts`?**
+  _High betweenness centrality (0.043) - this node is a cross-community bridge._
 - **Should `device-storage.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.07030527289546716 - nodes in this community are weakly interconnected._
