@@ -1527,8 +1527,6 @@
         [is3D]="is3DView()"
         (toggleView)="toggleViewMode(); matchExtrasOpen.set(false)"
         [recentRounds]="recentRounds()"
-        [ownedPieces]="ownedPieces()"
-        [ownedBoards]="ownedBoards()"
         (closed)="matchExtrasOpen.set(false)"
         (offerDraw)="offerOnlineDraw()"
         (resign)="resignOnlineMatch()"
@@ -1537,9 +1535,6 @@
         (restart)="requestRoundRestart()"
         (toggleFullscreen)="toggleFullscreen()"
         (leaveRoom)="requestMatchExit()"
-        (setEnvironment)="setEnvironment($event)"
-        (setPieceStyle)="setPieceStyle($event)"
-        (setBoardTheme)="setBoardTheme($event)"
         (clearHistory)="requestHistoryClear()"
       />
     }

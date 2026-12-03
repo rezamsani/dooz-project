@@ -2,19 +2,12 @@ import { ChangeDetectionStrategy, Component, inject, input, output } from '@angu
 import { I18n, TranslatePipe } from '../i18n';
 import { DoozIcon } from '../ui/dooz-icon';
 import { CoinService } from './coin.service';
-import { ColorPalettePicker } from './color-palette-picker';
-import { EnvironmentPicker } from './environment-picker';
-import { InterfaceTheme } from './interface-theme';
 import {
   BoardRule,
-  BoardTheme,
-  EnvironmentTheme,
-  PieceStyle,
   Player,
   RoundRecord,
   ScoreBoard,
 } from './dooz.types';
-import { StoreItem } from './item-catalog';
 import { RoomSnapshotDto } from './online.types';
 import { PlayerStats } from './player-stats';
 import { SoundFx } from './sound-fx';
@@ -22,7 +15,7 @@ import { SoundFx } from './sound-fx';
 @Component({
   selector: 'app-match-extras-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, DoozIcon, ColorPalettePicker, EnvironmentPicker],
+  imports: [TranslatePipe, DoozIcon],
   template: `
     <div class="ux-sheet-backdrop" (click)="closed.emit()" aria-hidden="true"></div>
     <aside class="ux-sheet match-extras-sheet" role="dialog" aria-modal="true" [attr.aria-label]="'تنظیمات و جزئیات مسابقه' | t">
@@ -110,17 +103,7 @@ import { SoundFx } from './sound-fx';
         }
 
         <div class="rounded-2xl border border-slate-900/10 bg-white/90 p-5 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#171717]/88">
-          <div class="mb-4 flex items-center justify-between gap-2">
-            <h2 class="text-base font-bold text-slate-950 dark:text-white">{{ 'کنترل‌های بازی' | t }}</h2>
-            <button
-              type="button"
-              (click)="interfaceTheme.setBase(playerStats.colorMode() === 'dark' ? 'light' : 'dark')"
-              class="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-100 px-2.5 text-xs font-semibold text-slate-800 transition-colors hover:border-teal-500 dark:border-white/15 dark:bg-[#202020] dark:text-slate-100 dark:hover:border-teal-400"
-            >
-              <app-dooz-icon [name]="playerStats.colorMode() === 'dark' ? 'day' : 'night'" class="!h-[16px] !w-[16px] !text-[16px]" />
-              <span>{{ playerStats.colorMode() === 'dark' ? ('تم روشن' | t) : ('تم تاریک' | t) }}</span>
-            </button>
-          </div>
+          <h2 class="mb-4 text-base font-bold text-slate-950 dark:text-white">{{ 'کنترل‌های بازی' | t }}</h2>
 
           <div class="grid grid-cols-2 gap-2.5">
             @if (!isOnline()) {
@@ -188,58 +171,6 @@ import { SoundFx } from './sound-fx';
             }
           </div>
 
-          <div class="mt-4 space-y-3 border-t border-slate-900/10 pt-4 dark:border-white/10">
-            <div>
-              <div class="mb-2 text-xs font-semibold text-slate-600 dark:text-slate-400">{{ 'محیط بازی' | t }}</div>
-              <app-environment-picker [compact]="true" (selected)="setEnvironment.emit($event)" />
-            </div>
-
-            <div>
-              <div class="mb-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400">{{ 'طرح مهره' | t }}</div>
-              <div class="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 sm:grid-cols-3 dark:bg-[#0E0E0E]">
-                @for (piece of ownedPieces(); track piece.id) {
-                  <button
-                    type="button"
-                    (click)="setPieceStyle.emit($any(piece.assetId))"
-                    class="min-h-[32px] truncate rounded-lg px-1 text-[10px] font-semibold transition-colors"
-                    [class.bg-white]="playerStats.pieceStyle() === piece.assetId"
-                    [class.dark:bg-[#2A2A2A]]="playerStats.pieceStyle() === piece.assetId"
-                    [class.text-slate-950]="playerStats.pieceStyle() === piece.assetId"
-                    [class.dark:text-white]="playerStats.pieceStyle() === piece.assetId"
-                    [class.shadow-xs]="playerStats.pieceStyle() === piece.assetId"
-                    [class.text-slate-500]="playerStats.pieceStyle() !== piece.assetId"
-                    [class.dark:text-slate-400]="playerStats.pieceStyle() !== piece.assetId"
-                  >
-                    {{ piece.name | t }}
-                  </button>
-                }
-              </div>
-            </div>
-
-            <div>
-              <div class="mb-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400">{{ 'جنس صفحه' | t }}</div>
-              <div class="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-[#0E0E0E]">
-                @for (boardItem of ownedBoards(); track boardItem.id) {
-                  <button
-                    type="button"
-                    (click)="setBoardTheme.emit($any(boardItem.assetId))"
-                    class="min-h-[32px] truncate rounded-lg px-1.5 text-[11px] font-semibold transition-colors"
-                    [class.bg-white]="playerStats.boardTheme() === boardItem.assetId"
-                    [class.dark:bg-[#2A2A2A]]="playerStats.boardTheme() === boardItem.assetId"
-                    [class.text-slate-950]="playerStats.boardTheme() === boardItem.assetId"
-                    [class.dark:text-white]="playerStats.boardTheme() === boardItem.assetId"
-                    [class.shadow-xs]="playerStats.boardTheme() === boardItem.assetId"
-                    [class.text-slate-500]="playerStats.boardTheme() !== boardItem.assetId"
-                    [class.dark:text-slate-400]="playerStats.boardTheme() !== boardItem.assetId"
-                  >
-                    {{ boardItem.name | t }}
-                  </button>
-                }
-              </div>
-            </div>
-
-            <app-color-palette-picker />
-          </div>
         </div>
 
         <div class="rounded-2xl border border-slate-900/10 bg-white/90 p-5 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#171717]/88">
@@ -316,7 +247,6 @@ export class MatchExtrasSheet {
   private readonly i18n = inject(I18n);
   readonly n = this.i18n.digits;
   readonly playerStats = inject(PlayerStats);
-  readonly interfaceTheme = inject(InterfaceTheme);
   readonly soundFx = inject(SoundFx);
   readonly coinService = inject(CoinService);
 
@@ -337,8 +267,6 @@ export class MatchExtrasSheet {
   readonly canUndo = input<boolean>(false);
   readonly isFullscreen = input<boolean>(false);
   readonly recentRounds = input.required<readonly RoundRecord[]>();
-  readonly ownedPieces = input.required<readonly StoreItem[]>();
-  readonly ownedBoards = input.required<readonly StoreItem[]>();
 
   readonly closed = output<void>();
   readonly is3D = input(false);
@@ -350,9 +278,6 @@ export class MatchExtrasSheet {
   readonly restart = output<void>();
   readonly toggleFullscreen = output<void>();
   readonly leaveRoom = output<void>();
-  readonly setEnvironment = output<EnvironmentTheme>();
-  readonly setPieceStyle = output<PieceStyle>();
-  readonly setBoardTheme = output<BoardTheme>();
   readonly clearHistory = output<void>();
 
   roundResultText(record: RoundRecord): string {

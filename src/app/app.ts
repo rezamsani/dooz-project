@@ -87,7 +87,7 @@ import { PlayerJourney, BADGES } from './game/player-journey';
 import { BotRoster, JourneyPanel } from './game/journey-panel';
 import { DailyChallenge } from './game/daily-challenge';
 import { CoinService } from './game/coin.service';
-import { ItemCatalog, StoreItem } from './game/item-catalog';
+import { ItemCatalog } from './game/item-catalog';
 import { EnvironmentPicker } from './game/environment-picker';
 import { InterfaceTheme } from './game/interface-theme';
 import { InterfaceThemePicker } from './game/interface-theme-picker';
@@ -224,8 +224,8 @@ export class App {
   readonly profileSubTab = signal<'stats' | 'badges' | 'edit'>('stats');
   protected readonly profileCategories = [
     { id: 'stats', label: 'کارنامه', icon: 'history' },
-    { id: 'badges', label: 'نشان‌ها', icon: 'medal' },
     { id: 'edit', label: 'ویرایش و آواتار', icon: 'profile' },
+    { id: 'badges', label: 'نشان‌ها', icon: 'medal' },
   ] as const;
   readonly resetConfirmOpen = signal<boolean>(false);
   readonly matchExitConfirmOpen = signal<boolean>(false);
@@ -328,16 +328,6 @@ export class App {
   readonly themedBoardColor = computed(() => this.playerStats.customBoardColor() ??
     (this.activeBoardTheme() === 'navy' ? this.interfaceTheme.active()?.board ?? null : null));
   readonly activePieceStyle = computed<PieceStyle>(() => this.storeService.activePieceStyle());
-  private sortCatalogAsc(items: readonly StoreItem[]): StoreItem[] {
-    const order: Record<string, number> = { starter: 0, common: 1, rare: 2, special: 3, milestone: 4 };
-    return [...items].sort((a, b) => (order[a.tier] ?? 9) - (order[b.tier] ?? 9) || a.price - b.price);
-  }
-  readonly ownedPieces = computed(() =>
-    this.sortCatalogAsc(this.itemCatalog.byCategory('piece').filter((item) => this.storeService.isOwned(item.id))),
-  );
-  readonly ownedBoards = computed(() =>
-    this.sortCatalogAsc(this.itemCatalog.byCategory('board').filter((item) => this.storeService.isOwned(item.id))),
-  );
 
   // Match settings
   readonly gameVariant = signal<GameVariant>('THREE');
