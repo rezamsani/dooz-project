@@ -224,9 +224,9 @@
     "semantic_hash": ""
   },
   "src/app/game/dooz-3d-stage.ts": {
-    "mtime": 1796294014.1180637,
-    "seen": 1796294107.1443815,
-    "ast_hash": "2c077bea7f9ef30b3f8f5de5c32cfed3",
+    "mtime": 1796294632.817381,
+    "seen": 1796294666.0742538,
+    "ast_hash": "3cb8190f6e9c55934523a7b5ff72ec3f",
     "semantic_hash": ""
   },
   "src/app/game/dooz-board.ts": {
@@ -1319,9 +1319,9 @@
     "semantic_hash": ""
   },
   "src/app/game/dooz-physical-board.ts": {
-    "mtime": 1796294517.8365827,
-    "seen": 1796294568.2601376,
-    "ast_hash": "d6af90da2571586b2ec38fac59d1285b",
+    "mtime": 1796294631.5209346,
+    "seen": 1796294666.0742538,
+    "ast_hash": "6412b7ab020c3a0516dbdd328423fa00",
     "semantic_hash": ""
   }
 }

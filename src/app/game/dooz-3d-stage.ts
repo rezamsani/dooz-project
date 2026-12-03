@@ -412,11 +412,14 @@ export class Dooz3DStage {
   });
   private readonly physicalState = computed<PhysicalBoardState>(() => {
     const variant = this.variant();
+    const theme = this.boardTheme();
+    const neutralStarter = theme === 'navy' && !this.customBoardColor() ? this.colorMode() : null;
     return {
       variant,
       cells: variant === 'THREE' ? this.threeBoard() : this.morrisState().board,
       colors: this.physicalColors(),
-      neutralStarter: this.boardTheme() === 'navy' && !this.customBoardColor() ? this.colorMode() : null,
+      neutralStarter,
+      woodFinish: neutralStarter !== null || theme === 'walnut' || theme === 'wood_stone' || theme === 'bamboo_garden',
       pieces: this.physicalPieces(),
       guide: this.physicalGuide(),
       winningLine: variant === 'THREE' ? this.threeWin()?.cells ?? null : this.morrisState().lastMill,

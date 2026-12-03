@@ -12,6 +12,7 @@ export interface PhysicalBoardState {
   cells: readonly CellValue[];
   colors: BoardColorTokens;
   neutralStarter: ColorMode | null;
+  woodFinish: boolean;
   pieces: Record<Player, PieceShades>;
   guide: ReadonlyMap<number, string>;
   winningLine: readonly number[] | null;
@@ -27,6 +28,32 @@ const GRID = Array.from({ length: 9 }, (_, index) => ({
 
 const CAMERA_ELEVATION = { TABLE: 58, TOP: 90, CINEMA: 45 } satisfies Record<CameraPreset, number>;
 
+function createWoodFinish(): T.DataTexture {
+  const size = 256;
+  const pixels = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    const v = 2 * Math.PI * y / size;
+    for (let x = 0; x < size; x++) {
+      const u = 2 * Math.PI * x / size;
+      const bend = 0.65 * Math.sin(u + Math.sin(2 * v)) + 0.27 * Math.sin(3 * u - v);
+      const growth = Math.sin(22 * v + bend) + 0.45 * Math.sin(47 * v + 2 * bend);
+      const pores = Math.sin(83 * v + 3 * bend) * Math.cos(7 * u - v);
+      const grain = Math.round(240 + 6 * growth + 4 * pores);
+      const offset = (y * size + x) * 4;
+      pixels[offset] = pixels[offset + 1] = pixels[offset + 2] = grain;
+      pixels[offset + 3] = 255;
+    }
+  }
+  const texture = new T.DataTexture(pixels, size, size);
+  texture.wrapS = texture.wrapT = T.RepeatWrapping;
+  texture.magFilter = T.LinearFilter;
+  texture.minFilter = T.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.anisotropy = 4;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 function place(mesh: T.Object3D, point: Point, height: number): void {
   mesh.position.set((point.x - 200) / 100, height, (point.y - 200) / 100);
 }
@@ -39,23 +66,25 @@ export class DoozPhysicalBoard {
   private readonly board = new T.Group();
   private readonly pieces = new T.Group();
   private readonly guides = new T.Group();
-  private readonly foot = new RoundedBoxGeometry(4.24, 0.32, 4.24, 3, 0.085);
-  private readonly panel = new RoundedBoxGeometry(4.03, 0.065, 4.03, 2, 0.029);
+  private readonly foot = new RoundedBoxGeometry(4.24, 0.32, 4.24, 4, 0.106);
+  private readonly panel = new RoundedBoxGeometry(4.03, 0.065, 4.03, 3, 0.029);
   private readonly tile = new RoundedBoxGeometry(1.28, 0.07, 1.28, 2, 0.028);
-  private readonly socket = new T.CylinderGeometry(0.103, 0.106, 0.018, 20);
+  private readonly socket = new T.CylinderGeometry(0.103, 0.106, 0.018, 28);
   private readonly disc = new T.LatheGeometry([
-    new T.Vector2(0, 0), new T.Vector2(0.16, 0), new T.Vector2(0.197, 0.022),
-    new T.Vector2(0.204, 0.047), new T.Vector2(0.201, 0.119), new T.Vector2(0.183, 0.153),
-    new T.Vector2(0.156, 0.167), new T.Vector2(0, 0.167),
-  ], 32);
-  private readonly ring = new T.TorusGeometry(0.095, 0.014, 8, 24).rotateX(-Math.PI / 2);
+    new T.Vector2(0, 0), new T.Vector2(0.16, 0), new T.Vector2(0.183, 0.009),
+    new T.Vector2(0.199, 0.027), new T.Vector2(0.204, 0.052), new T.Vector2(0.204, 0.093),
+    new T.Vector2(0.199, 0.123), new T.Vector2(0.187, 0.146), new T.Vector2(0.168, 0.160),
+    new T.Vector2(0.144, 0.167), new T.Vector2(0, 0.167),
+  ], 40);
+  private readonly ring = new T.TorusGeometry(0.095, 0.014, 8, 32).rotateX(-Math.PI / 2);
   private readonly cross = new RoundedBoxGeometry(0.23, 0.016, 0.028, 2, 0.008);
   private readonly halo = new T.TorusGeometry(0.235, 0.016, 8, 30).rotateX(-Math.PI / 2);
   private readonly shared = new Set<T.BufferGeometry>([
     this.foot, this.panel, this.tile, this.socket, this.disc, this.ring, this.cross, this.halo,
   ]);
-  private readonly rim = new T.MeshStandardMaterial({ roughness: 0.73 });
-  private readonly surface = new T.MeshStandardMaterial({ roughness: 0.81 });
+  private readonly rim = new T.MeshStandardMaterial({ roughness: 0.65 });
+  private readonly surface = new T.MeshStandardMaterial({ roughness: 0.74 });
+  private grain?: T.DataTexture;
   private readonly groove = new T.MeshStandardMaterial({ color: '#292722', roughness: 0.95 });
   private readonly track = new T.MeshStandardMaterial({ roughness: 0.82 });
   private readonly token = {
@@ -99,7 +128,8 @@ export class DoozPhysicalBoard {
     const previous = this.state;
     this.state = state;
     if (this.layout !== state.variant) this.buildBoard(state.variant);
-    if (previous?.colors !== state.colors || previous.neutralStarter !== state.neutralStarter) this.setColors(state);
+    if (previous?.colors !== state.colors || previous.neutralStarter !== state.neutralStarter ||
+        previous.woodFinish !== state.woodFinish) this.setColors(state);
     if (previous?.pieces !== state.pieces) {
       for (const player of ['X', 'O'] as const) {
         this.token[player].color.set(state.pieces[player].mid);
@@ -125,6 +155,7 @@ export class DoozPhysicalBoard {
       if (object instanceof T.Mesh && !this.shared.has(object.geometry)) object.geometry.dispose();
     });
     this.shared.forEach(geometry => geometry.dispose());
+    this.grain?.dispose();
     for (const material of [this.rim, this.surface, this.groove, this.track, this.floor.material,
       ...Object.values(this.token), ...Object.values(this.mark), ...this.highlights.values()]) material.dispose();
     this.light.shadow.dispose();
@@ -144,12 +175,19 @@ export class DoozPhysicalBoard {
     this.schedule();
   };
 
-  private setColors({ colors, neutralStarter }: PhysicalBoardState): void {
+  private setColors({ colors, neutralStarter, woodFinish }: PhysicalBoardState): void {
     if (neutralStarter) this.rim.color.set(neutralStarter === 'light' ? '#9d7751' : '#5c4635');
     else this.rim.color.setStyle(colors.frameBg).lerp(new T.Color('#785a40'), 0.30);
     this.surface.color.copy(this.rim.color).lerp(new T.Color('#c5ac8e'), 0.19);
     const trackColor = this.surface.color.getHSL({ h: 0, s: 0, l: 0 }).l > 0.35 ? '#694f39' : '#bfa98b';
     this.track.color.set(trackColor);
+    const grain = woodFinish ? (this.grain ??= createWoodFinish()) : null;
+    for (const material of [this.rim, this.surface]) {
+      if (material.map === grain) continue;
+      material.map = material.bumpMap = grain;
+      material.bumpScale = 0.013;
+      material.needsUpdate = true;
+    }
   }
 
   private clear(group: T.Group): void {
