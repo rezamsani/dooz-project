@@ -1,6 +1,7 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 import { DeviceStorage } from './device-storage';
+import { CoinService } from './coin.service';
 import type { ColorMode } from './dooz.types';
 import { PlayerStats } from './player-stats';
 import { NATIVE_TWELVE_BILLING, TwelveStoreStatus } from './twelve-billing';
@@ -23,6 +24,7 @@ export class InterfaceTheme {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly storage = inject(DeviceStorage);
   private readonly stats = inject(PlayerStats);
+  private readonly coins = inject(CoinService);
   private readonly billing = inject(NATIVE_TWELVE_BILLING);
   private preferred = this.browser ? this.storage.getItem(KEY) : null;
   private readonly ownedIds = signal<readonly string[]>([]);
@@ -30,35 +32,51 @@ export class InterfaceTheme {
   readonly available = signal(false);
   readonly busy = signal(false);
   readonly message = signal('');
+  readonly testing = this.coins.sandboxActive.asReadonly();
   readonly ready = this.initialize();
 
+  constructor() {
+    let previous: PremiumInterfaceTheme | null = null;
+    this.coins.registerSandboxParticipant(
+      () => { previous = this.active(); },
+      () => {
+        this.apply(previous, this.stats.colorMode());
+        if (!previous) this.applyPreferred();
+      },
+    );
+  }
+
   owns(theme: PremiumInterfaceTheme): boolean {
-    return this.ownedIds().includes(theme.id);
+    return this.testing() || this.ownedIds().includes(theme.id);
   }
 
   setBase(mode: ColorMode): void {
-    this.preferred = null;
-    if (this.browser) this.storage.removeItem(KEY);
+    if (!this.testing()) {
+      this.preferred = null;
+      if (this.browser) this.storage.removeItem(KEY);
+    }
     this.apply(null, mode);
   }
 
   select(theme: PremiumInterfaceTheme): boolean {
     if (!this.owns(theme)) return false;
-    this.preferred = theme.id;
-    this.storage.setItem(KEY, theme.id);
+    if (!this.testing()) {
+      this.preferred = theme.id;
+      this.storage.setItem(KEY, theme.id);
+    }
     this.apply(theme, theme.mode);
     return true;
   }
 
   async purchase(theme: PremiumInterfaceTheme): Promise<void> {
     const billing = this.billing;
-    if (!billing || !this.available() || this.busy() || this.select(theme)) return;
+    if (this.testing() || !billing || !this.available() || this.busy() || this.select(theme)) return;
     this.busy.set(true);
     this.message.set('');
     try {
       const status = await billing.purchase({ productId: theme.productId });
       this.updateOwnership(theme, status);
-      if (!this.select(theme)) this.message.set('خرید تم تأیید نشد.');
+      if (!this.testing() && !this.select(theme)) this.message.set('خرید تم تأیید نشد.');
     } catch (error) {
       const canceled = error && typeof error === 'object' && 'code' in error && error.code === 'CANCELED';
       this.message.set(canceled ? 'خرید لغو شد.' : 'اتصال به پرداخت فروشگاه برقرار نشد.');
@@ -69,7 +87,7 @@ export class InterfaceTheme {
 
   async restore(): Promise<void> {
     const billing = this.billing;
-    if (!billing || !this.available() || this.busy()) return;
+    if (this.testing() || !billing || !this.available() || this.busy()) return;
     this.busy.set(true);
     this.message.set('');
     try {
@@ -113,6 +131,7 @@ export class InterfaceTheme {
   }
 
   private applyPreferred(): void {
+    if (this.testing()) return;
     const theme = INTERFACE_THEMES.find(option => option.id === this.preferred && this.owns(option));
     if (theme) this.apply(theme, theme.mode);
     else if (this.active()) this.apply(null, this.stats.colorMode());

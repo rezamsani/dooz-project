@@ -353,12 +353,12 @@ describe('Game Economy, Stars, Store & Conditional Locks', () => {
     expect(store.qaPromptOpen()).toBe(false);
     expect(store.qaSheetOpen()).toBe(true);
 
-    store.qaUnlockAllForTest();
     expect(coins.balance()).toBeGreaterThanOrEqual(5000);
     expect(billing.canPlay()).toBe(true);
     expect(store.hasWonBot('NINE', 'simorgh')).toBe(true);
     expect(store.hasWonBot('TWELVE', 'simorgh')).toBe(true);
     expect(store.isOwned('board:imperial_palace')).toBe(true);
+    expect(TestBed.inject(ItemCatalog).items.every(item => store.isOwned(item.id))).toBe(true);
 
     store.qaAdvanceDaily();
     expect(coins.canClaimDaily()).toBe(true);
@@ -380,17 +380,26 @@ describe('Game Economy, Stars, Store & Conditional Locks', () => {
     // Real user progress before QA mode
     coins.credit(45, 'real-play');
     stats.recordMatchOutcome('WIN', 'real-match-1');
+    stats.setCustomColor('X', '#123456');
+    stats.setCustomColor('BOARD', '#abcdef');
+    const profile = TestBed.inject(PlayerProfile);
+    profile.useGravatar('player@example.com');
+    const realAvatar = profile.avatar();
     expect(coins.balance()).toBe(45);
     expect(stats.stats().wins).toBe(1);
 
     // Enter QA mode and grant massive test state + equip test cosmetic + record test win
     expect(store.unlockQa('dooz77')).toBe(true);
-    store.qaUnlockAllForTest();
     expect(coins.balance()).toBeGreaterThanOrEqual(5045);
     expect(billing.canPlay()).toBe(true);
     expect(store.isOwned('board:imperial_palace')).toBe(true);
     store.equipItem('board:imperial_palace');
     expect(stats.boardTheme()).toBe('imperial_palace');
+    expect(stats.customBoardColor()).toBeNull();
+    expect(store.equipItem('piece:imperial_gold')).toBe(true);
+    expect(store.activePieceStyle()).toBe('imperial_gold');
+    expect(stats.customXColor()).toBeNull();
+    expect(store.equipItem('avatar:svg_falcon')).toBe(true);
     stats.recordMatchOutcome('WIN', 'qa-test-match');
     expect(stats.stats().wins).toBe(2);
 
@@ -401,11 +410,18 @@ describe('Game Economy, Stars, Store & Conditional Locks', () => {
     expect(coins.balance()).toBe(45);
     expect(store.isOwned('board:imperial_palace')).toBe(false);
     expect(stats.boardTheme()).toBe('navy');
+    expect(store.activePieceStyle()).toBe('classic');
+    expect(stats.customXColor()).toBe('#123456');
+    expect(stats.customBoardColor()).toBe('#ABCDEF');
+    expect(profile.avatar()).toEqual(realAvatar);
     expect(stats.stats().wins).toBe(1);
 
     // Reloading from storage (simulating abrupt close during QA mode) still keeps ONLY real state
     store.unlockQa('dooz77');
-    store.qaUnlockAllForTest();
+    store.qaResetAll();
+    expect(coins.balance()).toBe(45);
+    store.unlockQa('dooz77');
+    store.equipItem('piece:imperial_gold');
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [

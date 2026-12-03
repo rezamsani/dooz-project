@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { DeviceStorage } from './device-storage';
+import { CoinService } from './coin.service';
 import { INTERFACE_THEMES, InterfaceTheme } from './interface-theme';
 import { PlayerStats } from './player-stats';
 import { NATIVE_TWELVE_BILLING, TwelveStoreStatus } from './twelve-billing';
@@ -67,5 +68,28 @@ describe('InterfaceTheme', () => {
     expect(restore).toHaveBeenCalledTimes(5);
     expect(themes.active()).toBe(jade);
     expect(themes.owns(cobalt)).toBe(false);
+  });
+
+  it('previews every paid theme in test mode and restores the real theme without billing', async () => {
+    memory.set(key, jade.id);
+    getStatus.mockImplementation(async options => status(options?.productId === jade.productId, options?.productId));
+    const themes = TestBed.inject(InterfaceTheme);
+    const coins = TestBed.inject(CoinService);
+    await themes.ready;
+    coins.enterSandbox();
+    for (const theme of INTERFACE_THEMES) {
+      expect(themes.select(theme)).toBe(true);
+      expect(document.documentElement.dataset['doozTheme']).toBe(theme.id);
+    }
+    await themes.purchase(cobalt);
+    await themes.restore();
+    expect(purchase).not.toHaveBeenCalled();
+    expect(restore).not.toHaveBeenCalled();
+    expect(memory.get(key)).toBe(jade.id);
+
+    coins.exitSandbox();
+    expect(themes.active()).toBe(jade);
+    expect(themes.owns(cobalt)).toBe(false);
+    expect(document.documentElement.dataset['doozTheme']).toBe(jade.id);
   });
 });

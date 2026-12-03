@@ -32,6 +32,7 @@ export const MESSAGES: Readonly<Record<string, readonly [string, string]>> = {
   "بخش‌های شخصی‌سازی": ["Customization categories", "فئات التخصيص"],
   "آیتم‌های شخصی‌سازی": ["Customization items", "عناصر التخصيص"],
   "بخش‌های پروفایل": ["Profile sections", "أقسام الملف الشخصي"],
+  "حالت تست": ["Test mode", "وضع الاختبار"],
   "کارنامه": ["Stats", "الإحصاءات"],
   "نشان‌ها": ["Badges", "الشارات"],
   "ویرایش و آواتار": ["Edit & avatar", "التعديل والصورة الرمزية"],

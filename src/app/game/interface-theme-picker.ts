@@ -33,7 +33,7 @@ import { PlayerStats } from './player-stats';
   template: `
     <header>
       <h2>{{ 'تم برنامه' | t }}</h2>
-      @if (themeStore.available()) {
+      @if (themeStore.available() && !themeStore.testing()) {
         <button type="button" class="restore" (click)="themeStore.restore()" [disabled]="themeStore.busy()">
           {{ 'بازیابی خرید تم‌ها' | t }}
         </button>
@@ -54,12 +54,12 @@ import { PlayerStats } from './player-stats';
           <span class="sample" aria-hidden="true"><span></span><span><app-dooz-icon name="style" /></span></span>
           <span class="theme-label">
             <strong>{{ theme.name | t }}</strong>
-            <small>{{ themeStore.owns(theme) ? ('خریداری‌شده' | t) : ('{0} تومان' | t: [price()]) }}</small>
+            <small>{{ themeStore.testing() ? ('حالت تست' | t) : themeStore.owns(theme) ? ('خریداری‌شده' | t) : ('{0} تومان' | t: [price()]) }}</small>
           </span>
         </button>
       }
     </div>
-    @if (!themeStore.available() && !themeStore.busy()) {
+    @if (!themeStore.testing() && !themeStore.available() && !themeStore.busy()) {
       <p class="store-note">{{ 'خرید تم در نسخهٔ اندروید بازار انجام می‌شود.' | t }}</p>
     }
     @if (themeStore.message()) {

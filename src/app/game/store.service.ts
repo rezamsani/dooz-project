@@ -137,11 +137,7 @@ export class StoreService {
   readonly qaSheetOpen = signal<boolean>(false);
 
   private preSandboxStore: StoreProgressState | null = null;
-  private preSandboxProfile: {
-    cartoon: CartoonAvatar;
-    gravatarHash: string | null;
-    customPhoto: string | null;
-  } | null = null;
+  private qaStartingBalance = 0;
 
   readonly collectionProgress = computed(() => {
     const owned = new Set(this.state().ownedIds);
@@ -385,10 +381,12 @@ export class StoreService {
 
     if (assistsUsed === 0) this.coins.claimAchievement('clean_win');
     if (variant === 'TWELVE') this.coins.claimAchievement('twelve_explorer');
-    this.storage.appendLog?.('bot_win', `${variant}:${bot.id}`, {
-      stars: result.stars,
-      earnedCoins: result.earnedCoins,
-    });
+    if (!this.qaUnlocked()) {
+      this.storage.appendLog?.('bot_win', `${variant}:${bot.id}`, {
+        stars: result.stars,
+        earnedCoins: result.earnedCoins,
+      });
+    }
 
     return result;
   }
@@ -485,7 +483,7 @@ export class StoreService {
     this.state.set(signed);
     this.persist(signed);
     this.equipItem(item.id);
-    this.storage.appendLog?.('store_buy', item.id, { price: item.price });
+    if (!this.qaUnlocked()) this.storage.appendLog?.('store_buy', item.id, { price: item.price });
     return { ok: true, message: `${item.name} خریداری و انتخاب شد!` };
   }
 
@@ -496,8 +494,13 @@ export class StoreService {
     if (item.category === 'avatar') {
       this.profile.useCartoon(item.assetId as CartoonAvatar);
     } else if (item.category === 'piece') {
+      if (this.qaUnlocked()) {
+        this.stats.setCustomColor('X', null);
+        this.stats.setCustomColor('O', null);
+      }
       this.stats.setPieceStyle(item.assetId as PieceStyle);
     } else {
+      if (this.qaUnlocked()) this.stats.setCustomColor('BOARD', null);
       this.stats.setBoardTheme(item.assetId as BoardTheme);
     }
     return true;
@@ -508,7 +511,7 @@ export class StoreService {
     if (!environment || (environment.tier && !this.isOwned(`environment:${id}`))) return false;
     this.stats.setEnvironment(id);
     const board = this.catalog.byAsset('board', environment.recommendedBoard);
-    if (board && this.isOwned(board.id)) this.stats.setBoardTheme(environment.recommendedBoard);
+    if (board) this.equipItem(board.id);
     return true;
   }
 
@@ -538,13 +541,11 @@ export class StoreService {
     if (hashQaPass(code) !== QA_PASS_HASH) return false;
     if (!this.qaUnlocked()) {
       this.preSandboxStore = this.state();
-      this.preSandboxProfile = {
-        ...this.profile.avatar(),
-        customPhoto: this.profile.customPhoto(),
-      };
+      this.qaStartingBalance = this.coins.balance();
       this.coins.enterSandbox();
+      this.qaUnlocked.set(true);
+      this.qaUnlockAllForTest();
     }
-    this.qaUnlocked.set(true);
     this.qaPromptOpen.set(false);
     this.qaSheetOpen.set(true);
     return true;
@@ -560,19 +561,13 @@ export class StoreService {
       this.preSandboxStore = null;
     }
     this.coins.exitSandbox(true);
-    if (this.preSandboxProfile) {
-      const prev = this.preSandboxProfile;
-      this.preSandboxProfile = null;
-      this.profile.useCartoon(prev.cartoon);
-      if (prev.customPhoto) this.profile.useCustomPhoto(prev.customPhoto);
-    }
     this.sanitizeEquipped();
   }
 
   qaUnlockAllForTest(): void {
     if (!this.qaUnlocked()) return;
     this.twelveBilling.setQaOverride(true);
-    this.qaGrantCoins(5000);
+    this.qaGrantCoins(5000 + this.qaStartingBalance - this.coins.balance());
     this.qaBeatAllBots('THREE');
     this.qaBeatAllBots('NINE');
     this.qaBeatAllBots('TWELVE');
@@ -581,7 +576,7 @@ export class StoreService {
 
   qaGrantCoins(amount: number): void {
     if (!this.qaUnlocked() || amount <= 0) return;
-    this.coins.credit(amount, 'تست توسعه‌دهنده (+سکه)', `qa:coins:${Date.now()}`);
+    this.coins.credit(amount, 'تست توسعه‌دهنده (+سکه)');
   }
 
   qaUnlockAllThreeBots(): void {
@@ -624,10 +619,14 @@ export class StoreService {
   qaUnlockAllItems(): void {
     if (!this.qaUnlocked()) return;
     const prev = this.state();
+    const achievements = new Set(prev.unlockedAchievements);
+    for (const { unlockCondition } of this.catalog.items) {
+      if (unlockCondition.type === 'achievement') achievements.add(unlockCondition.achievementId);
+    }
     const nextBase: Omit<StoreProgressState, 'signature'> = {
       ...prev,
       ownedIds: this.catalog.items.map((item) => item.id),
-      unlockedAchievements: ['clean_win', 'daily_3', 'daily_7', 'streak_5', 'twelve_explorer'],
+      unlockedAchievements: [...achievements],
     };
     const signed: StoreProgressState = { ...nextBase, signature: signStoreState(nextBase) };
     this.state.set(signed);
@@ -653,18 +652,7 @@ export class StoreService {
   }
 
   qaResetAll(): void {
-    this.twelveBilling.setQaOverride(false);
-    this.qaUnlocked.set(false);
-    this.qaPromptOpen.set(false);
-    this.qaSheetOpen.set(false);
-    this.preSandboxStore = null;
-    this.preSandboxProfile = null;
-    this.coins.exitSandbox(false);
-    this.coins.qaResetWallet();
-    const fresh = initialStoreState(this.starterIds);
-    this.state.set(fresh);
-    this.persist(fresh);
-    this.sanitizeEquipped();
+    if (this.qaUnlocked()) this.lockQa();
   }
 
   private persist(state: StoreProgressState): void {

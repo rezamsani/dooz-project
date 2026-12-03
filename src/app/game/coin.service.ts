@@ -133,6 +133,7 @@ export class CoinService {
 
   registerSandboxParticipant(onEnter: () => void, onExit: () => void): void {
     this.sandboxHooks.add({ onEnter, onExit });
+    if (this.sandboxActive()) onEnter();
   }
 
   enterSandbox(): void {

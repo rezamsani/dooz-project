@@ -39,6 +39,12 @@ export class PlayerStats {
     boardTheme: BoardTheme;
     pieceStyle: PieceStyle;
     environment: EnvironmentTheme;
+    colorMode: ColorMode;
+    viewMode: ViewMode;
+    aiStarterMode: AiStarterMode;
+    customXColor: string | null;
+    customOColor: string | null;
+    customBoardColor: string | null;
   } | null = null;
 
   readonly stats = signal<PersistentStats>(emptyRecord());
@@ -87,6 +93,12 @@ export class PlayerStats {
           boardTheme: this.boardTheme(),
           pieceStyle: this.pieceStyle(),
           environment: this.environment(),
+          colorMode: this.colorMode(),
+          viewMode: this.viewMode(),
+          aiStarterMode: this.aiStarterMode(),
+          customXColor: this.customXColor(),
+          customOColor: this.customOColor(),
+          customBoardColor: this.customBoardColor(),
         };
       },
       () => {
@@ -95,6 +107,13 @@ export class PlayerStats {
         this.boardTheme.set(this.preSandbox.boardTheme);
         this.pieceStyle.set(this.preSandbox.pieceStyle);
         this.environment.set(this.preSandbox.environment);
+        this.colorMode.set(this.preSandbox.colorMode);
+        this.viewMode.set(this.preSandbox.viewMode);
+        this.aiStarterMode.set(this.preSandbox.aiStarterMode);
+        this.customXColor.set(this.preSandbox.customXColor);
+        this.customOColor.set(this.preSandbox.customOColor);
+        this.customBoardColor.set(this.preSandbox.customBoardColor);
+        if (isPlatformBrowser(this.platformId)) this.applyColorModeClass(this.colorMode());
         this.preSandbox = null;
       },
     );
@@ -158,7 +177,7 @@ export class PlayerStats {
       this.customBoardColor.set(clean);
     }
 
-    if (!isPlatformBrowser(this.platformId)) return;
+    if (!isPlatformBrowser(this.platformId) || this.coins.sandboxActive()) return;
     try {
       if (clean) {
         this.storage.setItem(key, clean);

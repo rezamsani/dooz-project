@@ -604,10 +604,15 @@ describe('App', () => {
     app.onWindowKeyDown(new KeyboardEvent('keydown', { key: 'Q', ctrlKey: true, shiftKey: true }));
     expect(app.storeService.qaPromptOpen()).toBe(true);
     expect(app.storeService.unlockQa('dooz77')).toBe(true);
-    app.runGlobalQaAction('unlockEverything');
     expect(app.twelveBilling.canPlay()).toBe(true);
     expect(app.coinService.balance()).toBeGreaterThanOrEqual(5000);
+    storeFixture.detectChanges();
+    const paidPiece: HTMLButtonElement = storeFixture.nativeElement.querySelector('[data-item-id="piece:imperial_gold"] .btn-equip');
+    expect(paidPiece).not.toBeNull();
+    paidPiece.click();
+    expect(app.activePieceStyle()).toBe('imperial_gold');
     app.storeService.qaResetAll();
+    expect(app.activePieceStyle()).toBe('classic');
   });
 
   it('asks to keep match state on temporary exit and restores or discards cleanly', async () => {

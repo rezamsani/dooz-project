@@ -1202,7 +1202,8 @@ export class App {
       return;
     }
     this.soundFx.playClick();
-    this.playerStats.setBoardTheme(theme);
+    if (item) this.storeService.equipItem(item.id);
+    else this.playerStats.setBoardTheme(theme);
   }
 
   setColorMode(mode: ColorMode): void {
@@ -1229,7 +1230,8 @@ export class App {
       return;
     }
     this.soundFx.playClick();
-    this.playerStats.setPieceStyle(style);
+    if (item) this.storeService.equipItem(item.id);
+    else this.playerStats.setPieceStyle(style);
   }
 
   setViewMode(mode: ViewMode): void {
