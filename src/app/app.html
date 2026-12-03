@@ -826,6 +826,13 @@
       </div>
     } @else {
       <!-- ACTIVE PLAY & ROUND SUMMARY VIEW -->
+      @let xBotStage = botStageLabel('X');
+      @let oBotStage = botStageLabel('O');
+      @let turnHighlight = highlightedTurn();
+      @let turnLabel = highlightedTurnLabel();
+      @let cardTurn = gameMode() === 'LOCAL_2P' || isLanMode()
+        ? turnHighlight
+        : (gameState() === 'PLAYING' && !isWaitingForOnlineOpponent() ? activeTurn() : null);
       <section class="play-layout animate-panel-in grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         <!-- Board Arena (Primary Focal Anchor) -->
         <div
@@ -836,17 +843,28 @@
           [class.lg:col-span-12]="isFullscreenPlay()"
         >
           <div class="match-overview">
+          <span class="sr-only" role="status">
+            @if (turnHighlight) {
+              {{ turnLabel }} · {{ turnHighlight === 'X' ? playerXLabel() : playerOLabel() }}
+            }
+          </span>
           <!-- Compact Floating Fullscreen Cinema HUD Bar -->
           @if (isFullscreenPlay()) {
             <div class="animate-panel-in flex w-full max-w-[780px] flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-slate-900/10 bg-white/90 px-3.5 py-2 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#171717]/88">
               <!-- Compact Live Score Strip -->
-              <div class="flex items-center gap-3 text-xs font-bold tabular-nums">
-                <span class="text-rose-700 dark:text-rose-300">
-                  {{ playerXLabel() }}: {{ formatNumber(displayScores().X) }}
+              <div class="flex flex-wrap items-center gap-3 text-xs font-bold tabular-nums">
+                <span class="match-turn-score text-rose-700 dark:text-rose-300" [class.match-turn-highlight]="turnHighlight === 'X'">
+                  {{ playerXLabel() }}
+                  @if (xBotStage) { <span class="match-bot-stage">{{ xBotStage }}</span> }
+                  : {{ formatNumber(displayScores().X) }}
+                  @if (turnHighlight === 'X') { <span class="match-turn-badge">{{ turnLabel }}</span> }
                 </span>
                 <span class="text-slate-400 dark:text-slate-600">|</span>
-                <span class="text-teal-700 dark:text-teal-300">
-                  {{ playerOLabel() }}: {{ formatNumber(displayScores().O) }}
+                <span class="match-turn-score text-teal-700 dark:text-teal-300" [class.match-turn-highlight]="turnHighlight === 'O'">
+                  {{ playerOLabel() }}
+                  @if (oBotStage) { <span class="match-bot-stage">{{ oBotStage }}</span> }
+                  : {{ formatNumber(displayScores().O) }}
+                  @if (turnHighlight === 'O') { <span class="match-turn-badge">{{ turnLabel }}</span> }
                 </span>
               </div>
 
@@ -918,9 +936,29 @@
 
           @if (!isFullscreenPlay()) {
             <div class="match-players" [attr.aria-label]="'نتایج و نوبت بازیکن‌ها' | t">
-              <div [class.current]="activeTurn() === 'X' && gameState() === 'PLAYING'"><app-player-avatar [avatar]="avatarForPlayer('X')" [customPhoto]="customPhotoForPlayer('X')" [rivalLevel]="rivalLevelForPlayer('X')" [label]="playerXLabel()" /><span><strong>{{ playerXLabel() }}</strong><small>{{ '{0} برد' | t: [formatNumber(displayScores().X)] }} @if (isMorrisVariant()) { {{ '· {0} در دست' | t: [formatNumber(trayXInHand())] }} }</small></span></div>
+              <div [class.current]="cardTurn === 'X'" [class.match-turn-highlight]="turnHighlight === 'X'">
+                <app-player-avatar [avatar]="avatarForPlayer('X')" [customPhoto]="customPhotoForPlayer('X')" [rivalLevel]="rivalLevelForPlayer('X')" [label]="playerXLabel()" />
+                <span class="min-w-0">
+                  <span class="match-player-name">
+                    <strong>{{ playerXLabel() }}</strong>
+                    @if (xBotStage) { <span class="match-bot-stage">{{ xBotStage }}</span> }
+                  </span>
+                  @if (turnHighlight === 'X') { <span class="match-turn-badge">{{ turnLabel }}</span> }
+                  <small>{{ '{0} برد' | t: [formatNumber(displayScores().X)] }} @if (isMorrisVariant()) { {{ '· {0} در دست' | t: [formatNumber(trayXInHand())] }} }</small>
+                </span>
+              </div>
               <span class="match-versus">{{ '{0} مساوی' | t: [formatNumber(displayScores().draws)] }}</span>
-              <div [class.current]="activeTurn() === 'O' && gameState() === 'PLAYING'"><app-player-avatar [avatar]="avatarForPlayer('O')" [customPhoto]="customPhotoForPlayer('O')" [rivalLevel]="rivalLevelForPlayer('O')" [label]="playerOLabel()" /><span><strong>{{ playerOLabel() }}</strong><small>{{ '{0} برد' | t: [formatNumber(displayScores().O)] }} @if (isMorrisVariant()) { {{ '· {0} در دست' | t: [formatNumber(trayOInHand())] }} }</small></span></div>
+              <div [class.current]="cardTurn === 'O'" [class.match-turn-highlight]="turnHighlight === 'O'">
+                <app-player-avatar [avatar]="avatarForPlayer('O')" [customPhoto]="customPhotoForPlayer('O')" [rivalLevel]="rivalLevelForPlayer('O')" [label]="playerOLabel()" />
+                <span class="min-w-0">
+                  <span class="match-player-name">
+                    <strong>{{ playerOLabel() }}</strong>
+                    @if (oBotStage) { <span class="match-bot-stage">{{ oBotStage }}</span> }
+                  </span>
+                  @if (turnHighlight === 'O') { <span class="match-turn-badge">{{ turnLabel }}</span> }
+                  <small>{{ '{0} برد' | t: [formatNumber(displayScores().O)] }} @if (isMorrisVariant()) { {{ '· {0} در دست' | t: [formatNumber(trayOInHand())] }} }</small>
+                </span>
+              </div>
             </div>
           }
           @if (!isFullscreenPlay() && !replayActive() && isOnlineMode() && lanReady()) {
@@ -1171,11 +1209,13 @@
           <!-- Always-Visible Compact Piece Counter HUD (In-Hand, On-Board & Lost/Captured across all mobile & landscape sizes) -->
           @if (showSidePieceTrays()) {
             <div class="piece-hud-strip" role="region" [attr.aria-label]="'وضعیت مهره‌های مانده و از دست رفته' | t">
-              <div class="piece-hud-player hud-x" [class.hud-active]="gameState() === 'PLAYING' && !isWaitingForOnlineOpponent() && activeTurn() === 'X'">
+              <div class="piece-hud-player hud-x" [class.hud-active]="cardTurn === 'X'" [class.match-turn-highlight]="turnHighlight === 'X'">
                 <div class="hud-name">
                   <span class="hud-dot hud-dot-x" aria-hidden="true"></span>
                   <strong>{{ playerXLabel() }}</strong>
+                  @if (xBotStage) { <span class="match-bot-stage">{{ xBotStage }}</span> }
                 </div>
+                @if (turnHighlight === 'X') { <span class="match-turn-badge">{{ turnLabel }}</span> }
                 <div class="hud-pills">
                   @if (isMorrisVariant()) {
                     <span class="hud-pill hud-hand" [title]="'مهره‌های مانده در دست' | t">
@@ -1194,11 +1234,13 @@
                 </div>
               </div>
 
-              <div class="piece-hud-player hud-o" [class.hud-active]="gameState() === 'PLAYING' && !isWaitingForOnlineOpponent() && activeTurn() === 'O'">
+              <div class="piece-hud-player hud-o" [class.hud-active]="cardTurn === 'O'" [class.match-turn-highlight]="turnHighlight === 'O'">
                 <div class="hud-name">
                   <span class="hud-dot hud-dot-o" aria-hidden="true"></span>
                   <strong>{{ playerOLabel() }}</strong>
+                  @if (oBotStage) { <span class="match-bot-stage">{{ oBotStage }}</span> }
                 </div>
+                @if (turnHighlight === 'O') { <span class="match-turn-badge">{{ turnLabel }}</span> }
                 <div class="hud-pills">
                   @if (isMorrisVariant()) {
                     <span class="hud-pill hud-hand" [title]="'مهره‌های مانده در دست' | t">

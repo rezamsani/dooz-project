@@ -10,6 +10,25 @@ import { AdiveryAds, RewardedAdStatus } from './game/adivery-ads';
 import { StorePanel } from './game/store-panel';
 
 describe('App', () => {
+  it('moves the turn highlight after each local move in regular and fullscreen play', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    const root: HTMLElement = fixture.nativeElement;
+    app.setGameMode('LOCAL_2P');
+    app.startGame();
+    fixture.detectChanges();
+
+    expect(root.querySelector('.match-players .match-turn-highlight')?.textContent).toContain(app.playerXLabel());
+    app.onCellSelected(0);
+    fixture.detectChanges();
+    expect(root.querySelectorAll('.match-players .match-turn-highlight')).toHaveLength(1);
+    expect(root.querySelector('.match-players .match-turn-highlight')?.textContent).toContain(app.playerOLabel());
+
+    app.isFullscreen.set(true);
+    fixture.detectChanges();
+    expect(root.querySelector('.match-turn-score.match-turn-highlight')?.textContent).toContain(app.playerOLabel());
+  });
+
   it('changes the pieces, board and theme without resetting the active match', async () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
@@ -604,7 +623,8 @@ describe('App', () => {
     const client = TestBed.inject(OnlineClient);
     client.localMode.set(mode === 'LAN');
     const registered = vi.spyOn(client, 'onRoomState');
-    const app = TestBed.createComponent(App).componentInstance;
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
     const listener = registered.mock.calls[0][0];
     const room: RoomSnapshotDto = {
       code: 'ABCDE', roundId: 'unique-round', variant: 'THREE', boardRule: 'CLASSIC', allowFlying: false, turnTimeLimit: 0, status: 'FINISHED',
@@ -613,7 +633,20 @@ describe('App', () => {
     };
     const emit = (snapshot: RoomSnapshotDto) => { client.room.set(snapshot); client.yourRole.set('X'); listener(snapshot, 'X'); };
     emit(room); expect(app.playerStats.stats().wins).toBe(0);
-    emit({ ...room, status: 'PLAYING', winner: null });
+    client.connectionStatus.set('CONNECTED');
+    const playing: RoomSnapshotDto = { ...room, status: 'PLAYING', winner: null };
+    emit(playing);
+    if (mode === 'LAN') {
+      const root: HTMLElement = fixture.nativeElement;
+      fixture.detectChanges();
+      expect(root.querySelector('.match-players .match-turn-badge')?.textContent).toContain('نوبت شماست!');
+      emit({ ...playing, threeTurn: 'O' });
+      fixture.detectChanges();
+      expect(root.querySelector('.match-players .match-turn-badge')?.textContent).toContain('نوبت حریف است');
+      emit({ ...playing, players: { ...playing.players, O: { name: 'Opponent', connected: false } } });
+      fixture.detectChanges();
+      expect(root.querySelector('.match-players .match-turn-highlight')).toBeNull();
+    }
     emit(room); emit(room);
     expect(app.playerStats.stats()).toMatchObject(mode === 'LAN'
       ? { wins: 0 }

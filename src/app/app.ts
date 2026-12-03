@@ -452,6 +452,21 @@ export class App {
     return this.isMorrisVariant() ? this.morrisState().currentTurn : this.currentTurn();
   });
 
+  readonly highlightedTurn = computed<Player | null>(() => {
+    if (this.gameState() !== 'PLAYING' || this.replayActive()) return null;
+    if (this.gameMode() === 'LOCAL_2P' || (this.isLanMode() && this.lanReady())) {
+      return this.activeTurn();
+    }
+    return null;
+  });
+
+  readonly highlightedTurnLabel = computed(() => {
+    if (this.gameMode() === 'LOCAL_2P') return this.i18n.text('نوبت فعلی');
+    return this.highlightedTurn() === this.onlineRole()
+      ? this.i18n.text('نوبت شماست!')
+      : this.i18n.text('نوبت حریف است');
+  });
+
   readonly activeMoveCount = computed<number>(() => {
     if (this.replayActive()) {
       return this.replayStep();
@@ -1956,6 +1971,11 @@ export class App {
 
   rivalLevelForPlayer(player: Player): number | null {
     return this.gameMode() === 'AI' && player !== this.humanSymbol() ? this.journey.bot().level : null;
+  }
+
+  botStageLabel(player: Player): string | null {
+    const level = this.rivalLevelForPlayer(player);
+    return level === null ? null : this.i18n.text('مرحلهٔ {0}', [this.formatNumber(level)]);
   }
 
   customPhotoForPlayer(player: Player): string | null {
