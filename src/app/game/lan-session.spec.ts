@@ -139,9 +139,10 @@ describe('local host and guest', () => {
 
   it('validates a Morris placement using the same room rules', async () => {
     const {host, guest, hostEvents, guestEvents} = pairedSessions();
-    await host.host(setup('NINE'), () => {});
+    await host.host({ ...setup('NINE'), loseAtThree: true }, () => {});
     const {code} = snapshot(hostEvents);
     await guest.join({address:'192.168.43.1',port:45000,code},{type:'room:join',code,playerName:'Guest'});
+    expect(snapshot(guestEvents).morrisState).toMatchObject({ loseAtThree: true, allowFlying: false });
     await host.send({type:'room:morris_place',nodeId:0});
     await guest.send({type:'room:morris_place',nodeId:0});
     expect(snapshot(guestEvents).morrisState?.moveCount).toBe(1);

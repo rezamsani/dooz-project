@@ -6,6 +6,7 @@ const tables = new Map<string, Int8Array>();
 const loading = new Set<string>();
 
 export async function prepareMorrisEndgame(state: MorrisState): Promise<void> {
+  if (state.loseAtThree) return;
   const asset = morrisEndgameAsset(state.variant, state.allowFlying);
   if (tables.has(asset) || loading.has(asset) || state.inHand.X || state.inHand.O) return;
   const pieces = { X: 0, O: 0 };
@@ -29,7 +30,7 @@ export async function prepareMorrisEndgame(state: MorrisState): Promise<void> {
 }
 
 export function morrisEndgameValue(state: MorrisState, table?: Int8Array): number | undefined {
-  if (state.inHand.X || state.inHand.O || state.action !== 'MOVE') return undefined;
+  if (state.loseAtThree || state.inHand.X || state.inHand.O || state.action !== 'MOVE') return undefined;
   const values = table ?? tables.get(morrisEndgameAsset(state.variant, state.allowFlying));
   if (!values) return undefined;
   const own: number[] = [];

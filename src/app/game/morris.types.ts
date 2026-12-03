@@ -21,6 +21,7 @@ export type MorrisMill = readonly [number, number, number];
 export interface MorrisState {
   variant: MorrisVariant;
   allowFlying: boolean;
+  loseAtThree?: boolean;
   board: (Player | null)[];
   inHand: Record<Player, number>;
   captured: Record<Player, number>;

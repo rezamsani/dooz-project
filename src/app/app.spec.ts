@@ -10,6 +10,22 @@ import { AdiveryAds, RewardedAdStatus } from './game/adivery-ads';
 import { StorePanel } from './game/store-panel';
 
 describe('App', () => {
+  it('applies the optional three-piece loss rule from Morris match setup', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    app.openMatchSetup('LOCAL_2P');
+    app.setGameVariant('NINE');
+    fixture.detectChanges();
+
+    const root: HTMLElement = fixture.nativeElement;
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('.rule-group button'));
+    buttons.find(button => button.textContent?.includes('با ۳ مهره بباز'))!.click();
+    fixture.detectChanges();
+    expect(root.querySelector('.rules-summary-copy')?.textContent).toContain('با ۳ مهره بباز');
+    app.startGame();
+    expect(app.morrisState()).toMatchObject({ loseAtThree: true, allowFlying: false });
+  });
+
   it('switches the offline board from the match and confirms before discarding moves', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;

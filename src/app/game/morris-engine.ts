@@ -163,11 +163,13 @@ export function createInitialMorrisState(
   variant: MorrisVariant,
   starter: Player = 'X',
   allowFlying = true,
+  loseAtThree = false,
 ): MorrisState {
   const pieces = getInitialPieceCount(variant);
   return {
     variant,
-    allowFlying,
+    allowFlying: allowFlying && !loseAtThree,
+    ...(loseAtThree ? { loseAtThree } : {}),
     board: Array<Player | null>(24).fill(null),
     inHand: { X: pieces, O: pieces },
     captured: { X: 0, O: 0 },
@@ -193,7 +195,7 @@ export function countPiecesOnBoard(board: readonly (Player | null)[], player: Pl
 
 export function canPlayerFly(state: MorrisState, player: Player): boolean {
   return (
-    state.allowFlying &&
+    state.allowFlying && !state.loseAtThree &&
     state.inHand[player] === 0 &&
     countPiecesOnBoard(state.board, player) === 3
   );
@@ -270,12 +272,14 @@ export function getValidDestinationsForNode(state: MorrisState, fromNode: number
 }
 
 export function hasAnyLegalMove(state: MorrisState, player: Player): boolean {
-  if (state.inHand[player] > 0) {
-    return state.board.some((cell) => cell === null);
+  const inHand = state.inHand[player];
+  if (inHand > 0) {
+    return (!state.loseAtThree || countPiecesOnBoard(state.board, player) + inHand > 3)
+      && state.board.some((cell) => cell === null);
   }
   const onBoard = countPiecesOnBoard(state.board, player);
-  if (onBoard < 3) return false;
-  if (state.allowFlying && onBoard === 3) {
+  if (onBoard < (state.loseAtThree ? 4 : 3)) return false;
+  if (state.allowFlying && !state.loseAtThree && onBoard === 3) {
     return state.board.some((cell) => cell === null);
   }
   const adj = getMorrisAdjacency(state.variant);
@@ -307,8 +311,12 @@ function finalizeTurnTransition(next: MorrisState): MorrisState {
     };
   }
 
-  // Check if opponent lost by having fewer than 3 pieces after placing phase
-  if (next.inHand[opponent] === 0 && countPiecesOnBoard(next.board, opponent) < 3) {
+  const opponentInHand = next.inHand[opponent];
+  const opponentOnBoard = countPiecesOnBoard(next.board, opponent);
+  const lostByPieces = next.loseAtThree
+    ? opponentOnBoard + opponentInHand <= 3
+    : opponentInHand === 0 && opponentOnBoard < 3;
+  if (lostByPieces) {
     return {
       ...next,
       winner: next.currentTurn,
@@ -492,8 +500,9 @@ export function evaluateMorrisBoard(state: MorrisState, aiPlayer: Player): numbe
 
   // Mobility & junction control
   const adj = getMorrisAdjacency(state.variant);
-  const aiCanFly = state.allowFlying && aiOnBoard === 3;
-  const humanCanFly = state.allowFlying && humanOnBoard === 3;
+  const canFly = state.allowFlying && !state.loseAtThree;
+  const aiCanFly = canFly && aiOnBoard === 3;
+  const humanCanFly = canFly && humanOnBoard === 3;
   for (let i = 0; i < 24; i++) {
     const owner = state.board[i];
     if (!owner) continue;

@@ -342,6 +342,7 @@ export class App {
   readonly difficulty = computed<Difficulty>(() => this.journey.bot().difficulty);
   readonly boardRule = signal<BoardRule>('CLASSIC');
   readonly allowFlying = signal<boolean>(true);
+  readonly loseAtThree = signal(false);
   readonly turnTimeLimit = signal<TurnTimeLimit>(0);
   readonly humanSymbol = signal<Player>('X');
   readonly aiStarterMode = this.playerStats.aiStarterMode;
@@ -832,6 +833,9 @@ export class App {
     }
     if (this.isMorrisVariant()) {
       const reason = this.morrisState().winReason;
+      if (reason === 'PIECES' && this.morrisState().loseAtThree) {
+        return this.i18n.text('مهره‌های حریف به ۳ رسید و مهرهٔ {0} برنده شد.', [winner]);
+      }
       if (reason === 'BLOCKED') {
         return this.i18n.text("مهره‌های حریف کاملاً قفل شدند و مهره {0} برنده شد.", [winner]);
       }
@@ -1201,6 +1205,13 @@ export class App {
   setAllowFlying(allow: boolean): void {
     this.soundFx.playClick();
     this.allowFlying.set(allow);
+    this.loseAtThree.set(false);
+  }
+
+  setLoseAtThree(): void {
+    this.soundFx.playClick();
+    this.allowFlying.set(false);
+    this.loseAtThree.set(true);
   }
 
   setTurnTimeLimit(limit: TurnTimeLimit): void {
@@ -1552,6 +1563,7 @@ export class App {
     this.gameMode.set(snap.gameMode);
     this.boardRule.set(snap.boardRule);
     this.allowFlying.set(snap.allowFlying);
+    this.loseAtThree.set(snap.morrisState?.loseAtThree === true);
     this.humanSymbol.set(snap.humanSymbol);
     this.startingPlayer.set(snap.startingPlayer);
     if (snap.scores) {
@@ -1811,6 +1823,7 @@ export class App {
       boardRule: this.boardRule(),
       allowFlying: this.allowFlying(),
       turnTimeLimit: this.turnTimeLimit(),
+      loseAtThree: this.isMorrisVariant() && this.loseAtThree(),
     };
   }
 
@@ -2318,6 +2331,7 @@ export class App {
       const restored: MorrisState = {
         variant: currentVariant,
         allowFlying: this.allowFlying(),
+        ...(this.loseAtThree() ? { loseAtThree: true } : {}),
         board: [...snap.board],
         inHand: { ...snap.inHand },
         captured: { ...snap.captured },
@@ -2476,6 +2490,7 @@ export class App {
     this.gameVariant.set(room.variant);
     this.boardRule.set(room.boardRule);
     this.allowFlying.set(room.allowFlying);
+    this.loseAtThree.set(room.morrisState?.loseAtThree === true);
     this.turnTimeLimit.set(room.turnTimeLimit);
     this.clearHints();
     this.exitReplay();
@@ -2599,7 +2614,7 @@ export class App {
 
     if (this.isMorrisVariant()) {
       const mv: MorrisVariant = this.gameVariant() === 'TWELVE' ? 'TWELVE' : 'NINE';
-      const initial = createInitialMorrisState(mv, starter, this.allowFlying());
+      const initial = createInitialMorrisState(mv, starter, this.allowFlying(), this.loseAtThree());
       this.morrisState.set(initial);
       this.morrisHistory.set([]);
       this.morrisReplayFrames.set([initial]);

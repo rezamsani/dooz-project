@@ -312,7 +312,7 @@
                 </span>
                 <span class="rules-summary-copy">
                   <strong>{{ 'قوانین این مسابقه' | t }}</strong>
-                  <small>{{ (isMorrisVariant() ? (allowFlying() ? 'پرواز مجاز' : 'بدون پرواز') : (boardRule() === 'INFINITE' ? 'بی‌نهایت' : 'کلاسیک')) | t }} · {{ turnTimeLimit() ? ('{0} ثانیه برای هر نوبت' | t: [formatNumber(turnTimeLimit())]) : ('بدون محدودیت نوبت' | t) }}</small>
+                  <small>{{ (isMorrisVariant() ? (loseAtThree() ? 'با ۳ مهره بباز' : allowFlying() ? 'پرواز مجاز' : 'بدون پرواز') : (boardRule() === 'INFINITE' ? 'بی‌نهایت' : 'کلاسیک')) | t }} · {{ turnTimeLimit() ? ('{0} ثانیه برای هر نوبت' | t: [formatNumber(turnTimeLimit())]) : ('بدون محدودیت نوبت' | t) }}</small>
                 </span>
                 <span class="rules-summary-action" aria-hidden="true">
                   <span>{{ 'تنظیمات' | t }}</span>
@@ -343,17 +343,20 @@
               <div class="rule-group">
                 <div class="rule-group-head">
                   <span class="rule-group-ico" aria-hidden="true"><app-dooz-icon name="move" /></span>
-                  <span class="rule-group-title">{{ 'قانون پرش آزاد (با ۳ مهره)' | t }}</span>
+                  <span class="rule-group-title">{{ 'قانون ۳ مهره' | t }}</span>
                 </div>
                 <p class="rule-group-note">
-                  {{ allowFlying() ? ('با رسیدن به ۳ مهره، پرش به هر نقطه آزاد است' | t) : ('قانون سخت‌گیرانه بدون پرش' | t) }}
+                  {{ (loseAtThree() ? 'هرکس فقط ۳ مهره برایش بماند، همان‌جا می‌بازد.' : allowFlying() ? 'با رسیدن به ۳ مهره، پرش به هر نقطه آزاد است' : 'قانون سخت‌گیرانه بدون پرش') | t }}
                 </p>
-                <div class="rule-pills rule-pills-2" role="group" [attr.aria-label]="'قانون پرش آزاد (با ۳ مهره)' | t">
-                  <button type="button" (click)="setAllowFlying(true)" [class.chosen]="allowFlying()" [attr.aria-pressed]="allowFlying()">
-                    {{ 'فعال (استاندارد)' | t }}
+                <div class="rule-pills rule-pills-3" role="group" [attr.aria-label]="'قانون ۳ مهره' | t">
+                  <button type="button" (click)="setAllowFlying(true)" [class.chosen]="allowFlying() && !loseAtThree()" [attr.aria-pressed]="allowFlying() && !loseAtThree()">
+                    {{ 'پرش آزاد' | t }}
                   </button>
-                  <button type="button" (click)="setAllowFlying(false)" [class.chosen]="!allowFlying()" [attr.aria-pressed]="!allowFlying()">
-                    {{ 'غیرفعال' | t }}
+                  <button type="button" (click)="setAllowFlying(false)" [class.chosen]="!allowFlying() && !loseAtThree()" [attr.aria-pressed]="!allowFlying() && !loseAtThree()">
+                    {{ 'بدون پرش' | t }}
+                  </button>
+                  <button type="button" (click)="setLoseAtThree()" [class.chosen]="loseAtThree()" [attr.aria-pressed]="loseAtThree()">
+                    {{ 'با ۳ مهره بباز' | t }}
                   </button>
                 </div>
               </div>

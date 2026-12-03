@@ -155,6 +155,7 @@ export class OnlineClient {
       variant: params.variant,
       boardRule: params.boardRule,
       allowFlying: params.allowFlying,
+      loseAtThree: params.loseAtThree,
       turnTimeLimit: params.turnTimeLimit,
       targetWins: params.targetWins,
     });

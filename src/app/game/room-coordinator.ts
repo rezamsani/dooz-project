@@ -240,7 +240,8 @@ export class RoomCoordinator {
     const variant: GameVariant =
       msg.variant === 'NINE' || msg.variant === 'TWELVE' ? msg.variant : 'THREE';
     const boardRule: BoardRule = msg.boardRule === 'INFINITE' ? 'INFINITE' : 'CLASSIC';
-    const allowFlying = msg.allowFlying !== false;
+    const loseAtThree = variant !== 'THREE' && msg.loseAtThree === true;
+    const allowFlying = msg.allowFlying !== false && !loseAtThree;
     const turnTimeLimit: TurnTimeLimit =
       msg.turnTimeLimit === 15 || msg.turnTimeLimit === 30 || msg.turnTimeLimit === 60
         ? msg.turnTimeLimit
@@ -276,7 +277,7 @@ export class RoomCoordinator {
       morrisState:
         variant === 'THREE'
           ? null
-          : createInitialMorrisState(variant, 'X', allowFlying),
+          : createInitialMorrisState(variant, 'X', allowFlying, loseAtThree),
       winner: null,
       isDraw: false,
       endReason: null,
@@ -526,7 +527,7 @@ export class RoomCoordinator {
         room.threeDraw = false;
       } else {
         const mv: MorrisVariant = room.variant;
-        room.morrisState = createInitialMorrisState(mv, room.starter, room.allowFlying);
+        room.morrisState = createInitialMorrisState(mv, room.starter, room.allowFlying, room.morrisState?.loseAtThree);
       }
     }
 

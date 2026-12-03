@@ -61,6 +61,7 @@ export type ClientWsMessage =
       variant: GameVariant;
       boardRule: BoardRule;
       allowFlying: boolean;
+      loseAtThree?: boolean;
       turnTimeLimit: TurnTimeLimit;
     }
   | {
