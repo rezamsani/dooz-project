@@ -284,7 +284,8 @@ export class DoozPhysicalBoard {
     }
     const line = state.winningLine;
     if (line && points[line[0]] && points[line[line.length - 1]]) {
-      this.addTrack(this.guides, points[line[0]], points[line[line.length - 1]], 0.04, 0.031, this.highlight('#f4bf58'));
+      const height = state.variant === 'THREE' ? 0.36 : 0.031;
+      this.addTrack(this.guides, points[line[0]], points[line[line.length - 1]], 0.04, height, this.highlight('#f4bf58'));
     }
   }
 

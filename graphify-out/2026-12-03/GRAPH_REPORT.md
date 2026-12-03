@@ -1,17 +1,17 @@
 # Graph Report - dooz-project  (2026-12-03)
 
 ## Corpus Check
-- 128 files · ~127,466 words
+- 128 files · ~127,533 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 28 file(s) not represented in the graph (top: .xml 13, (none) 4, .bin 4)
 
 ## Summary
-- 1590 nodes · 3928 edges · 88 communities (52 shown, 36 thin omitted)
+- 1591 nodes · 3931 edges · 83 communities (53 shown, 30 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 38 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7ba21833`
+- Built from commit: `ca9b9298`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,7 +20,7 @@
 - OnlineClient
 - device-storage.ts
 - NPM Runtime Dependencies
-- runtime-config.ts
+- GameVariant
 - StoreService
 - Android LAN Framing & Unit Tests
 - NPM DevDependencies & Tooling
@@ -28,7 +28,7 @@
 - com.getcapacitor.PluginCall
 - PlayerStats
 - RoomCoordinator
-- .tick
+- DeviceStorage
 - LanTransportPlugin
 - .findWifiLink
 - dooz-engine.ts
@@ -36,35 +36,37 @@
 - play-timer.service.ts
 - server.ts
 - SoundFx WebAudio Synthesizer
-- room-coordinator.ts
+- Player
 - NPM Scripts & Workflows
 - build-mobile.mjs
 - PlayTimerModal
 - TypeScript Compiler Config
 - ESLint Configuration
-- .goToTitleMenu
+- GameMode
 - app.config.ts
 - Project Source ZIP Allowlist Exporter
 - Angular Serve & Proxy Targets
 - DoozAdsPlugin
-- RoundRecord
+- PlayerJourney
 - Angular Workspace Root Config
 - Angular Build Configurations
 - Angular SSR Build Options
 - Capacitor Mobile Build Budget
 - Project Settings & Env Overrides
 - CoinService
-- avatar.ts
+- iran-portrait.ts
 - DoozBoard
 - ChoiceSheet Bottom-Sheet UI
 - Angular Lint & Test Architects
-- morris-endgame.ts
+- avatar.ts
 - MainActivity.java
 - Angular App Project Metadata
-- app.spec.ts
+- item-catalog.ts
+- PlayerProfile
 - RivalryStore Atomic Persistence
-- TwelveBilling
+- app.spec.ts
 - generate-morris-endgames.mjs
+- PlayTimerNotifier
 - LanSession
 - ProfilePanel
 - dooz.types.ts
@@ -72,26 +74,21 @@
 - ColorPalettePicker
 - lan-session.spec.ts
 - DailyChallenge
-- server-rivalries.ts
+- MemoryStorage
 - dooz-history-panel.ts
 - online-client.ts
 - MemoryStorage
 - PlayTimerNotifyPlugin.java
 - dooz-physical-board.ts
-- ref_node_fs
-- twelve-billing.ts
+- TimerClockAdapter
 - play-timer-notifier.ts
 - @angular/core
 - store.service.ts
-- AdiveryPlugin
-- parseLanInvite
 - online-server.test.mjs
 - MorrisBoard
 - AppModals
 - CloudSyncAdapter
 - @capacitor/cli
-- RewardedAdAdapter
-- CoachReview
 - app.ts
 
 ## God Nodes (most connected - your core abstractions)
@@ -107,89 +104,85 @@
 10. `OnlineClient` - 34 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `personalityMorris()` --indirect_call--> `morrisEndgameValue()`  [INFERRED]
-  src/app/game/bot-personalities.ts → src/app/game/morris-endgame.ts
+- `SocketMeta` --references--> `Player`  [EXTRACTED]
+  src/app/game/room-coordinator.ts → src/app/game/dooz.types.ts
+- `Journey` --references--> `BotId`  [EXTRACTED]
+  src/app/game/player-journey.ts → src/app/game/bot-personalities.ts
 - `PhysicalBoardState` --references--> `CellValue`  [EXTRACTED]
   src/app/game/dooz-physical-board.ts → src/app/game/dooz.types.ts
 - `PhysicalBoardState` --references--> `GameVariant`  [EXTRACTED]
   src/app/game/dooz-physical-board.ts → src/app/game/dooz.types.ts
 - `PhysicalBoardState` --references--> `Player`  [EXTRACTED]
   src/app/game/dooz-physical-board.ts → src/app/game/dooz.types.ts
-- `DoozPhysicalBoard` --references--> `GameVariant`  [EXTRACTED]
-  src/app/game/dooz-physical-board.ts → src/app/game/dooz.types.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (88 total, 36 thin omitted)
+## Communities (83 total, 30 thin omitted)
 
 ### Community 0 - "morris-engine.ts"
-Cohesion: 0.10
-Nodes (28): createPreviewMorrisState(), ADJACENCY_NINE, ADJACENCY_TWELVE, applyDecision(), applyMorrisMove(), applyMorrisPlace(), applyMorrisRemove(), chooseMorrisBySearch() (+20 more)
+Cohesion: 0.05
+Nodes (72): createPreviewMorrisState(), PlayerAvatar, personalityMorris(), preparePersonalityMorris(), usesMorrisEndgame(), CoachReview, reviewMorris(), BoardRule (+64 more)
 
 ### Community 2 - "device-storage.ts"
-Cohesion: 0.07
-Nodes (22): @capacitor/preferences, AppLogEntry, DeviceStorage, FILE_PATH_BY_GROUP, FILE_STORAGE, FileStoragePlugin, GROUP_KEYS, GROUPS (+14 more)
+Cohesion: 0.13
+Nodes (17): @angular/common, @capacitor/preferences, AppLogEntry, FILE_PATH_BY_GROUP, FILE_STORAGE, FileStoragePlugin, GROUP_KEYS, GROUPS (+9 more)
 
 ### Community 3 - "NPM Runtime Dependencies"
-Cohesion: 0.07
-Nodes (40): dependencies, @angular/cdk@^21.0.0, @angular/common@^21.0.0, @angular/compiler@^21.0.0, @angular/core@^21.0.0, @angular/forms@^21.0.0, @angular/material@^21.0.0, @angular/platform-server@^21.0.0 (+32 more)
+Cohesion: 0.06
+Nodes (46): dependencies, @angular/cdk@^21.0.0, @angular/common@^21.0.0, @angular/compiler@^21.0.0, @angular/core@^21.0.0, @angular/forms@^21.0.0, @angular/material@^21.0.0, @angular/platform-server@^21.0.0 (+38 more)
 
-### Community 4 - "runtime-config.ts"
-Cohesion: 0.14
-Nodes (11): @capacitor/core@^8.6.3, @capacitor/filesystem@^8.0.0, @capacitor/share@^8.0.0, @capacitor/core, @capacitor/filesystem, @capacitor/share, challengeCode(), ShareCard (+3 more)
+### Community 4 - "GameVariant"
+Cohesion: 0.20
+Nodes (9): BotId, getBotById(), VariantEvolution, GameVariant, EconomyConfigShape, calculateTotalPoolByMode(), sum(), getBotModeMaxCoins() (+1 more)
 
 ### Community 5 - "StoreService"
-Cohesion: 0.06
-Nodes (17): BotId, VariantEvolution, GameVariant, EconomyConfigShape, initial(), Journey, PlayerJourney, MatchOutcome (+9 more)
+Cohesion: 0.12
+Nodes (6): deriveNineLevelFromRecords(), emptyVariantRecords(), hashQaPass(), initialStoreState(), signStoreState(), StoreService
 
 ### Community 6 - "Android LAN Framing & Unit Tests"
 Cohesion: 0.11
 Nodes (4): ExampleInstrumentedTest, LanFrames, ExampleUnitTest, LanFramesTest
 
 ### Community 7 - "NPM DevDependencies & Tooling"
-Cohesion: 0.08
-Nodes (25): devDependencies, @angular/build@^21.0.0, @angular/cli@^21.0.0, @angular/compiler-cli@^21.0.0, cross-env@^10.1.0, jsdom@^27.0.0, postcss@^8.5.3, tailwindcss@^4.1.12 (+17 more)
+Cohesion: 0.09
+Nodes (23): devDependencies, @angular/build@^21.0.0, @angular/cli@^21.0.0, @angular/compiler-cli@^21.0.0, cross-env@^10.1.0, jsdom@^27.0.0, postcss@^8.5.3, tailwindcss@^4.1.12 (+15 more)
 
 ### Community 9 - "com.getcapacitor.PluginCall"
 Cohesion: 0.16
 Nodes (5): DoozBillingPlugin, Action, OFFER, PURCHASE, RESTORE
 
 ### Community 10 - "PlayerStats"
-Cohesion: 0.14
-Nodes (3): ViewMode, emptyRecord(), PlayerStats
+Cohesion: 0.11
+Nodes (8): COINS_PER_ROUND, count(), emptyRecord(), MatchOutcome, MatchResult, PlayerRecord, restoreRecord(), PlayerStats
 
 ### Community 11 - "RoomCoordinator"
-Cohesion: 0.18
-Nodes (8): createEmptyBoard(), generateRoomCode(), randomHex(), RoomCoordinator, RoomIdentityStore, sanitizePlayerName(), sanitizeRoomCode(), sendJson()
+Cohesion: 0.16
+Nodes (9): createEmptyBoard(), generateRoomCode(), randomHex(), RoomCoordinator, RoomIdentityStore, sanitizePlayerName(), sanitizeRoomCode(), sendJson() (+1 more)
 
 ### Community 14 - ".findWifiLink"
 Cohesion: 0.15
 Nodes (3): LanAddresses, WifiLink, LanAddressesTest
 
 ### Community 15 - "dooz-engine.ts"
-Cohesion: 0.18
-Nodes (26): personalityMove(), win(), applyMove(), checkWinner(), chooseAiMove(), chooseInfiniteBySearch(), encodeQueue(), evaluateBoardHeuristic() (+18 more)
+Cohesion: 0.15
+Nodes (33): BotDefinition, personalityMove(), win(), SEARCH_BY_BOT, AppliedMove, applyMove(), checkWinner(), chooseAiMove() (+25 more)
 
 ### Community 17 - "item-catalog.ts"
-Cohesion: 0.10
-Nodes (10): ItemCategory, ItemTier, AVATAR_DETAILS, ItemCatalog, ItemPaletteSpec, STARTER_AVATAR_ITEMS, STORE_ITEMS, StoreItem (+2 more)
+Cohesion: 0.19
+Nodes (3): ItemTier, StoreItem, StorePanel
 
 ### Community 18 - "play-timer.service.ts"
 Cohesion: 0.17
-Nodes (13): PLAY_TIMER_CONFIG, PlayTimerConfigShape, PlayTimerPreset, TimerBackgroundBehavior, TimerEndBehavior, emptySessionStats(), PersistedPlayTimer, PlayTimerSettings (+5 more)
+Nodes (11): PlayTimerConfigShape, PlayTimerPreset, TimerBackgroundBehavior, TimerEndBehavior, emptySessionStats(), PersistedPlayTimer, PlayTimerSettings, PlayTimerStatus (+3 more)
 
 ### Community 19 - "server.ts"
-Cohesion: 0.18
-Nodes (7): angularApp, app, browserDistFolder, reqHandler, roomManager, OnlineRoomManager, settings
+Cohesion: 0.14
+Nodes (10): angularApp, app, browserDistFolder, reqHandler, GuestIdentity, Journal, Meeting, Rivalry (+2 more)
 
 ### Community 20 - "SoundFx WebAudio Synthesizer"
 Cohesion: 0.10
 Nodes (9): ImpactProfile, IMPACTS, PIECE_SOUNDS, PieceSound, renderImpact(), MUSIC_PATHS, MusicTrack, Note (+1 more)
-
-### Community 22 - "room-coordinator.ts"
-Cohesion: 0.14
-Nodes (24): PlayerAvatar, AppliedMove, InfiniteSearch, BoardRule, CellValue, Player, ScoreBoard, TurnTimeLimit (+16 more)
 
 ### Community 23 - "NPM Scripts & Workflows"
 Cohesion: 0.13
@@ -247,85 +240,93 @@ Nodes (12): { onlinePort }, rooms, server, settings, developmentSettings(), orig
 Cohesion: 0.19
 Nodes (5): CoinService, daysBetweenIso(), emptyWallet(), fnv1aHex(), signWalletState()
 
-### Community 40 - "avatar.ts"
-Cohesion: 0.08
-Nodes (27): AVATAR_IDS, CARTOON_AVATARS, cartoonAvatarUrl(), gravatarUrl(), hashGravatarEmail(), isSafeCustomAvatarDataUrl(), MAX_CUSTOM_AVATAR_BYTES, normalizeAvatar() (+19 more)
+### Community 40 - "iran-portrait.ts"
+Cohesion: 0.15
+Nodes (14): epicPortraitUrl(), LEGACY_PACK_IDS, RIVAL_HEADWEAR, CACHE, ERA_MARKS, FIGURE_MARKS, HAIRS, Headwear (+6 more)
 
 ### Community 43 - "Angular Lint & Test Architects"
 Cohesion: 0.29
 Nodes (7): architect, lint, test, builder, options, lintFilePatterns, builder
 
-### Community 44 - "morris-endgame.ts"
-Cohesion: 0.24
-Nodes (13): chooseMorrisEndgame(), EndgameIndex, getMorrisEndgameIndex(), MORRIS_TRIPLE_COUNT, morrisEndgameAsset(), morrisTripleRank(), loading, morrisEndgameValue() (+5 more)
+### Community 44 - "avatar.ts"
+Cohesion: 0.22
+Nodes (11): AVATAR_IDS, CARTOON_AVATARS, cartoonAvatarUrl(), gravatarUrl(), hashGravatarEmail(), MAX_CUSTOM_AVATAR_BYTES, normalizeAvatar(), REPLACEMENT_AVATARS (+3 more)
 
 ### Community 46 - "Angular App Project Metadata"
 Cohesion: 0.33
 Nodes (6): prefix, projectType, root, schematics, sourceRoot, app
 
+### Community 47 - "item-catalog.ts"
+Cohesion: 0.16
+Nodes (8): CartoonAvatar, ItemCategory, AVATAR_DETAILS, ItemCatalog, ItemPaletteSpec, STARTER_AVATAR_ITEMS, STORE_ITEMS, UnlockCondition
+
+### Community 51 - "app.spec.ts"
+Cohesion: 0.05
+Nodes (17): @capacitor/core@^8.6.3, @capacitor/core, AdiveryAds, AdiveryPlugin, plugin, RewardedAdStatus, TestSocket, NATIVE_TWELVE_BILLING (+9 more)
+
 ### Community 52 - "generate-morris-endgames.mjs"
-Cohesion: 0.17
-Nodes (11): {
+Cohesion: 0.14
+Nodes (13): typescript@~5.9.2, typescript, {
   applyDecision, createInitialMorrisState, generateLegalDecisions, getMorrisAdjacency, getMorrisMills,
 }, assetDir, better(), { chooseMorrisEndgame, morrisEndgameValue }, {
   getMorrisEndgameIndex, MORRIS_TRIPLE_COUNT: width, morrisEndgameAsset, morrisTripleRank,
-}, loadGameModule(), masks, modules (+3 more)
+}, loadGameModule() (+5 more)
 
 ### Community 55 - "LanSession"
-Cohesion: 0.22
-Nodes (3): LanPlugin, LanSession, ClientWsMessage
+Cohesion: 0.15
+Nodes (6): bytes(), LanPlugin, LanSession, Event, pairedSessions(), ClientWsMessage
 
 ### Community 57 - "dooz.types.ts"
+Cohesion: 0.14
+Nodes (25): BoardColorTokens, ColorSwatch, getDefaultPieceHex(), hexToRgb(), hexToRgba(), mixHex(), PieceShades, relativeLuminance() (+17 more)
+
+### Community 58 - "PlayTimerService"
 Cohesion: 0.12
-Nodes (32): BoardColorTokens, ColorSwatch, CURATED_COLOR_SWATCHES, getDefaultPieceHex(), hexToRgb(), hexToRgba(), mixHex(), normalizeHex() (+24 more)
+Nodes (4): clampMinutes(), defaultSettings(), hashPin(), PlayTimerService
 
-### Community 60 - "lan-session.spec.ts"
-Cohesion: 0.16
-Nodes (3): Event, LocalTestTransport, pairedSessions()
-
-### Community 67 - "server-rivalries.ts"
-Cohesion: 0.33
-Nodes (4): GuestIdentity, Journal, Meeting, Rivalry
+### Community 59 - "ColorPalettePicker"
+Cohesion: 0.20
+Nodes (4): CURATED_COLOR_SWATCHES, normalizeHex(), ColorPalettePicker, PaletteTarget
 
 ### Community 68 - "dooz-history-panel.ts"
-Cohesion: 0.15
-Nodes (10): DOOZ_BENEFITS, DoozBenefit, DoozHistoryPanel, HISTORY_ERAS, HistoryEra, VARIANT_EVOLUTION, EnvironmentOption, QuickEmote (+2 more)
+Cohesion: 0.22
+Nodes (8): DOOZ_BENEFITS, DoozBenefit, DoozHistoryPanel, HISTORY_ERAS, HistoryEra, VARIANT_EVOLUTION, QuickEmote, DoozIconName
 
 ### Community 69 - "online-client.ts"
-Cohesion: 0.09
-Nodes (17): QuickEmoteId, bytes(), checkLanStatus(), lanAvailable(), LanNetworkStatus, LanSettingsTarget, LocalEndpoint, LocalInvite (+9 more)
+Cohesion: 0.11
+Nodes (15): QuickEmoteId, checkLanStatus(), lanAvailable(), LanNetworkStatus, LanSettingsTarget, LocalEndpoint, LocalInvite, openLanSettings() (+7 more)
 
 ### Community 70 - "MemoryStorage"
-Cohesion: 0.12
-Nodes (4): createClock(), FakeNotifier, MemoryStorage, setup()
+Cohesion: 0.22
+Nodes (3): createClock(), FakeNotifier, setup()
 
 ### Community 71 - "PlayTimerNotifyPlugin.java"
 Cohesion: 0.09
 Nodes (3): PlayTimerNotifyPlugin, PlayTimerNotifyReceiver, DoozBillingPlugin
 
 ### Community 72 - "dooz-physical-board.ts"
-Cohesion: 0.10
-Nodes (9): Dooz3DStage, CAMERA_ELEVATION, createWoodFinish(), DoozPhysicalBoard, GRID, place(), Point, getMorrisEdges() (+1 more)
-
-### Community 74 - "twelve-billing.ts"
-Cohesion: 0.38
-Nodes (5): NATIVE_TWELVE_BILLING, Operation, plugin, native, TwelveStoreStatus
+Cohesion: 0.13
+Nodes (4): Dooz3DStage, createWoodFinish(), DoozPhysicalBoard, place()
 
 ### Community 75 - "play-timer-notifier.ts"
-Cohesion: 0.14
-Nodes (4): NativePlayTimerNotify, PLAY_TIMER_NOTIFY_PLUGIN, PlayTimerNotifier, PlayTimerNotifyPlugin
+Cohesion: 0.29
+Nodes (3): NativePlayTimerNotify, PLAY_TIMER_NOTIFY_PLUGIN, PlayTimerNotifyPlugin
 
 ### Community 76 - "@angular/core"
-Cohesion: 0.13
-Nodes (13): @angular/core, @angular/forms, plugin, QaActionId, PlayerAvatarComponent, I18n, Language, TITLES (+5 more)
+Cohesion: 0.11
+Nodes (16): @angular/core, @angular/forms, QaActionId, PLAY_TIMER_CONFIG, PlayerAvatarComponent, challengeCode(), ShareCard, I18n (+8 more)
 
 ### Community 77 - "store.service.ts"
-Cohesion: 0.11
-Nodes (26): @angular/common, CartoonAvatar, BotDefinition, BOTS, getBotById(), SEARCH_BY_BOT, CoinPackBillingAdapter, CoinTransaction (+18 more)
+Cohesion: 0.12
+Nodes (19): BOTS, CoinPackBillingAdapter, CoinTransaction, CoinWalletState, ECONOMY_CONFIG, StarRating, DailyResult, Journey (+11 more)
 
 ### Community 80 - "online-server.test.mjs"
-Cohesion: 0.18
-Nodes (3): ws@^8.23.0, ws, nextMessage()
+Cohesion: 0.14
+Nodes (3): nextMessage(), output, tracks
+
+### Community 81 - "MorrisBoard"
+Cohesion: 0.24
+Nodes (4): MorrisLesson, MorrisBoard, MorrisAiDecision, MorrisNodeCoord
 
 ### Community 84 - "@capacitor/cli"
 Cohesion: 0.50
@@ -333,27 +334,27 @@ Nodes (3): config, @capacitor/cli@^8.0.0, @capacitor/cli
 
 ### Community 89 - "app.ts"
 Cohesion: 0.09
-Nodes (23): ASSIST_WARNING_KEYS, AssistAction, HomeTab, personalityMorris(), preparePersonalityMorris(), usesMorrisEndgame(), MorrisLesson, reviewMorris() (+15 more)
+Nodes (23): ASSIST_WARNING_KEYS, AssistAction, HomeTab, AiStarterMode, ENVIRONMENT_THEMES, EnvironmentOption, EnvironmentTheme, GameState (+15 more)
 
 ## Knowledge Gaps
 - **3 isolated node(s):** `OFFER`, `PURCHASE`, `RESTORE`
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 483 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **36 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 482 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **30 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `App` connect `App` to `morris-engine.ts`, `RoundRecord`, `online-client.ts`, `StoreService`, `dooz-physical-board.ts`, `parseLanInvite`, `.onNativeBack`, `app.spec.ts`, `.resetRoundState`, `room-coordinator.ts`, `.startGame`, `.onNativeBack`, `app.ts`, `.goToTitleMenu`, `app.config.ts`?**
-  _High betweenness centrality (0.101) - this node is a cross-community bridge._
+- **Why does `App` connect `App` to `morris-engine.ts`, `GameVariant`, `online-client.ts`, `dooz-physical-board.ts`, `dooz-engine.ts`, `item-catalog.ts`, `app.spec.ts`, `.startGame`, `.resetRoundState`, `Player`, `app.ts`, `GameMode`, `app.config.ts`?**
+  _High betweenness centrality (0.099) - this node is a cross-community bridge._
 - **What connects `OFFER`, `PURCHASE`, `RESTORE` to the rest of the system?**
   _3 weakly-connected nodes found - possible missing edges._
 - **Should `morris-engine.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.10338680926916222 - nodes in this community are weakly interconnected._
-- **Why does `@angular/core` connect `@angular/core` to `device-storage.ts`, `NPM Runtime Dependencies`, `dooz-history-panel.ts`, `online-client.ts`, `runtime-config.ts`, `avatar.ts`, `twelve-billing.ts`, `play-timer-notifier.ts`, `store.service.ts`, `app.spec.ts`, `item-catalog.ts`, `play-timer.service.ts`, `SoundFx WebAudio Synthesizer`, `app.ts`, `app.config.ts`, `dooz.types.ts`?**
-  _High betweenness centrality (0.077) - this node is a cross-community bridge._
+  _Cohesion score 0.05239240844693932 - nodes in this community are weakly interconnected._
+- **Why does `@angular/core` connect `@angular/core` to `device-storage.ts`, `NPM Runtime Dependencies`, `dooz-history-panel.ts`, `online-client.ts`, `MemoryStorage`, `play-timer-notifier.ts`, `avatar.ts`, `store.service.ts`, `item-catalog.ts`, `MorrisBoard`, `play-timer.service.ts`, `app.spec.ts`, `SoundFx WebAudio Synthesizer`, `app.ts`, `ColorPalettePicker`, `app.config.ts`, `dooz.types.ts`?**
+  _High betweenness centrality (0.090) - this node is a cross-community bridge._
 - **Should `device-storage.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.07246376811594203 - nodes in this community are weakly interconnected._
-- **Why does `PlayTimerService` connect `PlayTimerService` to `app.ts`, `play-timer.service.ts`, `@angular/core`, `.tick`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
+- **Why does `SoundFx` connect `SoundFx WebAudio Synthesizer` to `app.ts`, `play-timer.service.ts`, `ColorPalettePicker`, `@angular/core`?**
+  _High betweenness centrality (0.052) - this node is a cross-community bridge._
 - **Should `NPM Runtime Dependencies` be split into smaller, more focused modules?**
-  _Cohesion score 0.06829268292682927 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.060129509713228495 - nodes in this community are weakly interconnected._
