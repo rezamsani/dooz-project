@@ -102,9 +102,18 @@
           {{ matchVariantShortTitle() }} <app-dooz-icon name="chevron" />
         </button>
       } @else {
-        <button class="brand" type="button" (click)="onBrandSecretTap()" [attr.aria-label]="'دوز، صفحهٔ اصلی' | t">
-          <span class="brand-mark" aria-hidden="true"><app-dooz-icon name="close" /><app-dooz-icon name="circle" /></span><span class="brand-title">{{ 'دوز' | t }}</span>
-        </button>
+        <div class="header-brand-group">
+          <button class="brand" type="button" (click)="onBrandSecretTap()" [attr.aria-label]="'دوز، صفحهٔ اصلی' | t">
+            <span class="brand-mark" aria-hidden="true"><app-dooz-icon name="close" /><app-dooz-icon name="circle" /></span><span class="brand-title">{{ 'دوز' | t }}</span>
+          </button>
+          @if (gameState() === 'TITLE_MENU') {
+            <span class="coin-chip header-coin-balance">
+              <app-dooz-icon name="coin" />
+              <span class="sr-only">{{ 'موجودی سکه' | t }}</span>
+              <bdi class="tabular-nums">{{ formatNumber(coinService.balance()) }}</bdi>
+            </span>
+          }
+        </div>
       }
       <div class="header-side header-end">
         @if (storeService.qaUnlocked()) {

@@ -48,6 +48,20 @@
   font-variant-numeric: tabular-nums;
 }
 
+.header-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mobile-header .header-coin-balance {
+  height: 30px;
+  padding-inline: 8px;
+  gap: 4px;
+  color: color-mix(in srgb, var(--gold) 58%, var(--ink));
+  white-space: nowrap;
+}
+
 .wifi-lobby .connection-primary {
   display: flex;
   width: 100%;
