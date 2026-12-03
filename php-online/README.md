@@ -6,7 +6,7 @@
 
 ۱. پوشهٔ `dooz-online` داخل فایل ZIP را در `public_html` دامنه قرار بده. اگر فایل‌ها را مستقیم از مخزن برمی‌داری، سه فایل PHP این پوشه را در `public_html/dooz-online` بارگذاری کن.
 
-۲. در مرورگر `https://YOUR-DOMAIN/dooz-online/index.php` را باز کن. پاسخ سالم این شکلی است.
+۲. بعد از اتصال `doozbadoost.ir` به هاست و فعال شدن HTTPS، در مرورگر `https://doozbadoost.ir/dooz-online/index.php` را باز کن. پاسخ سالم این شکلی است.
 
 ```json
 {"ok":true,"service":"dooz-online-php"}
@@ -16,12 +16,12 @@
 
 ## وصل کردن برنامه به هاست
 
-در فایل محلی `appsettings.json` مقدار زیر را به تنظیمات موجود `online` اضافه کن. آدرس دامنه را جایگزین کن.
+آدرس بازی آنلاین در بخش `online` فایل نمونهٔ `appsettings.example.json` آماده است. اگر فایل محلی `appsettings.json` را داری، مقدار زیر را به تنظیمات موجود `online` اضافه کن. اگر نداری، از فایل نمونه با نام `appsettings.json` کپی بگیر.
 
 ```json
 {
   "online": {
-    "phpServerUrl": "https://YOUR-DOMAIN"
+    "phpServerUrl": "https://doozbadoost.ir"
   }
 }
 ```
