@@ -222,14 +222,14 @@
             <h1 class="flow-heading">{{ 'با دوست' | t }}</h1>
             <div class="mode-options flow-options">
               <button type="button" (click)="openMatchSetup('LOCAL_2P')"><app-dooz-icon name="friends" /><strong>{{ 'روی یک گوشی' | t }}</strong></button>
-              <button type="button" (click)="openMatchSetup('LAN')"><app-dooz-icon name="wifi" /><strong>{{ 'دو گوشی با وای‌فای' | t }}</strong><small>{{ (onlineClient.localSupported ? 'بدون اینترنت' : 'برای بازی با وای‌فای، برنامهٔ دوز را روی گوشی اندرویدی باز کن.') | t }}</small></button>
+              <button type="button" (click)="openMatchSetup('LAN')"><app-dooz-icon name="wifi" /><strong>{{ 'دو گوشی با وای‌فای' | t }}</strong><small>{{ (showWifiSetup ? 'بدون اینترنت' : 'برای بازی با وای‌فای، برنامهٔ دوز را روی گوشی اندرویدی باز کن.') | t }}</small></button>
               <button type="button" aria-haspopup="dialog" (click)="soundFx.playClick(); onlineAvailabilityDialog.showModal()"><app-dooz-icon name="online" /><strong>{{ 'بازی با اینترنت' | t }}</strong><small>{{ 'فعلاً بسته است' | t }}</small></button>
             </div>
           </section>
         } @else if (homeTab() === 'connection') {
           <section class="home-play">
             <h1 class="flow-heading">{{ (isLanMode() ? 'دو گوشی با وای‌فای' : 'آنلاین با اینترنت') | t }}</h1>
-            @if (!isLanMode() || onlineClient.localSupported) {
+            @if (!isLanMode() || showWifiSetup) {
               @if (isLanMode()) {
                 <p class="flow-description">{{ 'هر دو گوشی را به یک وای‌فای وصل کنید. اینترنت لازم نیست.' | t }}</p>
               }
@@ -244,7 +244,7 @@
         } @else if (homeTab() === 'setup' || homeTab() === 'join') {
           <section class="home-play">
             <h1 class="flow-heading">{{ (homeTab() === 'join' ? 'ورود با کد دوست' : isOnlineMode() ? 'من بازی می‌سازم' : gameMode() === 'AI' ? 'با حریف هوشمند' : 'روی یک گوشی') | t }}</h1>
-            @if (isLanMode() && onlineClient.localSupported) {
+            @if (isLanMode() && showWifiSetup) {
               <p class="flow-description">{{ (homeTab() === 'join' ? 'هر دو گوشی را به یک وای‌فای وصل کنید. اینترنت لازم نیست.' : 'هر دو گوشی را به یک وای‌فای وصل کنید. بعد نوع بازی را انتخاب کن و کد بگیر.') | t }}</p>
             }
             @if (homeTab() === 'setup') {
@@ -413,7 +413,7 @@
             }
             @if (isLanMode()) {
               <section class="wifi-lobby" [attr.aria-label]="'با وای‌فای' | t">
-                @if (onlineClient.localSupported) {
+                @if (showWifiSetup) {
                   @if (onlineClient.localStatus(); as net) {
                     <div class="wifi-state" [class.wifi-state-warn]="net.vpnActive || !net.ready" [class.wifi-state-ok]="!net.vpnActive && net.ready">
                       <span>
@@ -433,17 +433,17 @@
                   <details class="wifi-guide" [open]="!!onlineClient.errorMessage() || onlineClient.localStatus()?.ready === false">
                     <summary>{{ 'کمک به اتصال' | t }}</summary>
                   <div class="wifi-shortcuts">
-                    <button type="button" class="wifi-shortcut" (click)="openWifiDeviceSettings('wifi')">{{ 'تنظیمات وای‌فای' | t }}</button>
-                    <button type="button" class="wifi-shortcut" (click)="openWifiDeviceSettings('hotspot')">{{ 'تنظیمات هات‌اسپات' | t }}</button>
-                    <button type="button" class="wifi-shortcut" (click)="refreshWifiStatus()">{{ 'بررسی مجدد' | t }}</button>
+                    <button type="button" class="wifi-shortcut" [disabled]="!onlineClient.localSupported" (click)="openWifiDeviceSettings('wifi')">{{ 'تنظیمات وای‌فای' | t }}</button>
+                    <button type="button" class="wifi-shortcut" [disabled]="!onlineClient.localSupported" (click)="openWifiDeviceSettings('hotspot')">{{ 'تنظیمات هات‌اسپات' | t }}</button>
+                    <button type="button" class="wifi-shortcut" [disabled]="!onlineClient.localSupported" (click)="refreshWifiStatus()">{{ 'بررسی مجدد' | t }}</button>
                   </div>
                   </details>
                   @if (homeTab() === 'join') {
                   <form (submit)="$event.preventDefault(); joinWifiRoom()">
-                    <button type="button" class="wifi-join connection-primary" [disabled]="onlineClient.connectionStatus() === 'CONNECTING'" (click)="pasteAndJoinWifiRoom()"><app-dooz-icon name="copy" />{{ 'چسباندن کد و ورود' | t }}</button>
+                    <button type="button" class="wifi-join connection-primary" [disabled]="!onlineClient.localSupported || onlineClient.connectionStatus() === 'CONNECTING'" (click)="pasteAndJoinWifiRoom()"><app-dooz-icon name="copy" />{{ 'چسباندن کد و ورود' | t }}</button>
                     <label>{{ 'کدی که دوستت فرستاده' | t }}<input dir="ltr" [formControl]="lanInviteControl" [placeholder]="'کد را اینجا بچسبان' | t" maxlength="48" autocapitalize="characters" autocomplete="off" spellcheck="false" /></label>
                     <div class="wifi-shortcuts">
-                      <button type="submit" class="wifi-join" [disabled]="!lanInviteControl.value.trim() || onlineClient.connectionStatus() === 'CONNECTING'">{{ 'ورود به بازی' | t }}</button>
+                      <button type="submit" class="wifi-join" [disabled]="!onlineClient.localSupported || !lanInviteControl.value.trim() || onlineClient.connectionStatus() === 'CONNECTING'">{{ 'ورود به بازی' | t }}</button>
                     </div>
                   </form>
                   }

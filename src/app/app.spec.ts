@@ -568,23 +568,33 @@ describe('App', () => {
     }
   });
 
-  it('shows the step-by-step Wi-Fi guide in LAN mode', () => {
+  it('previews the step-by-step Wi-Fi guide on web without enabling LAN actions', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
-    const client = TestBed.inject(OnlineClient);
-    Object.defineProperty(client, 'localSupported', { value: true });
+    expect(app.onlineClient.localSupported).toBe(false);
     app.openMatchSetup('LAN');
     fixture.detectChanges();
     const choices: NodeListOf<HTMLButtonElement> = fixture.nativeElement.querySelectorAll('.flow-options button');
     expect(choices[0].textContent).toContain('من بازی می‌سازم');
     expect(choices[1].textContent).toContain('دوستم بازی ساخته');
-    choices[1].click();
+    choices[0].click();
+    fixture.detectChanges();
+    const launchButton: HTMLButtonElement = fixture.nativeElement.querySelector('.launch-button');
+    expect(launchButton.textContent).toContain('ساخت بازی و گرفتن کد');
+    expect(launchButton.disabled).toBe(true);
+
+    app.openMatchSetup('LAN');
+    app.openHomeTab('join');
     fixture.detectChanges();
     const guide: HTMLElement | null = fixture.nativeElement.querySelector('.wifi-guide:has(ol)');
     expect(guide).toBeTruthy();
     expect(guide?.querySelectorAll('li')).toHaveLength(3);
     expect(guide?.textContent).toContain('متصل بمان');
-    expect(fixture.nativeElement.querySelector('.connection-primary').textContent).toContain('چسباندن کد و ورود');
+    const pasteButton: HTMLButtonElement = fixture.nativeElement.querySelector('.connection-primary');
+    expect(pasteButton.textContent).toContain('چسباندن کد و ورود');
+    expect(pasteButton.disabled).toBe(true);
+    app.lanInviteControl.setValue('192.168.1.2:9876/ABCDE');
+    fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.wifi-lobby button[type=submit]').disabled).toBe(true);
 
     app.openMatchSetup('ONLINE');

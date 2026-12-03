@@ -407,6 +407,11 @@ export class App {
   // ---------- DERIVED STATE ----------
 
   readonly isLanMode = computed(() => this.gameMode() === 'LAN');
+  // TODO(release): Set this to false to restore the Android-only Wi-Fi setup screen.
+  private readonly previewWifiSetupOnWeb = true;
+  get showWifiSetup(): boolean {
+    return this.onlineClient.localSupported || this.previewWifiSetupOnWeb;
+  }
   readonly isOnlineMode = computed(() => this.gameMode() === 'ONLINE' || this.isLanMode());
   readonly onlineRoom = computed<RoomSnapshotDto | null>(() => this.onlineClient.room());
   readonly onlineRole = computed<Player | null>(() => this.onlineClient.yourRole());
