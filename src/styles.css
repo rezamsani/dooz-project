@@ -648,6 +648,22 @@ html,body,.dooz-app{max-width:100%;overflow-x:clip}
     padding-block-end: 0;
   }
 
+  .game-entry-mark {
+    inset-block-start: 50%;
+    inset-inline-end: max(30px, 9%);
+    translate: 0 -50%;
+  }
+
+  .game-entry-mark app-dooz-icon {
+    inline-size: 46px;
+    block-size: 46px;
+    padding: 10px;
+  }
+
+  .game-entry-mark app-dooz-icon + app-dooz-icon {
+    margin-block-start: 8px;
+  }
+
   .home-table-showcase {
     flex: none;
     height: min(70dvh, 293px);
