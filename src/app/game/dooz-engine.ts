@@ -196,76 +196,105 @@ function evaluateBoardHeuristic(
 
 const PREFERRED_CELLS = [4, 0, 2, 6, 8, 1, 3, 5, 7];
 
-/**
- * Depth-limited Minimax with alpha-beta pruning for Infinite (max 3 pieces) mode.
- */
+interface InfiniteSearch {
+  aiPlayer: Player;
+  remaining: number;
+  deadline: number;
+  scores: Map<number, { score: number; bound: 'exact' | 'lower' | 'upper' }>;
+  preferredMoves: Map<number, number>;
+}
+
+function encodeQueue(queue: readonly number[]): number {
+  return ((queue[0] ?? -1) + 1) * 100 + ((queue[1] ?? -1) + 1) * 10 + (queue[2] ?? -1) + 1;
+}
+
 function minimaxInfinite(
   board: readonly CellValue[],
   xQueue: readonly number[],
   oQueue: readonly number[],
   depth: number,
-  maxDepth: number,
-  isMaximizing: boolean,
-  aiPlayer: Player,
-  humanPlayer: Player,
+  remainingDepth: number,
+  player: Player,
   alpha: number,
   beta: number,
-): number {
-  const win = checkWinner(board);
-  if (win) {
-    return win.winner === aiPlayer ? 100 - depth : depth - 100;
-  }
-  if (depth >= maxDepth) {
+  search: InfiniteSearch,
+): number | undefined {
+  const { aiPlayer } = search;
+  const winner = checkWinner(board)?.winner;
+  if (winner) return winner === aiPlayer ? 100 - depth : depth - 100;
+  if (remainingDepth <= 0) {
     return evaluateBoardHeuristic(board, aiPlayer, xQueue.length === 3 ? xQueue[0] : undefined,
       oQueue.length === 3 ? oQueue[0] : undefined);
   }
 
-  const available = PREFERRED_CELLS.filter(index => board[index] === null);
-  const activePlayer = isMaximizing ? aiPlayer : humanPlayer;
+  // The queues encode both occupancy and the order in which the pieces disappear.
+  const positionKey = (encodeQueue(xQueue) * 1000 + encodeQueue(oQueue)) * 2 + Number(player === 'O');
+  const key = positionKey + depth * 2_000_000;
+  // Each iteration uses a fresh table so depth also implies the remaining horizon.
+  const cached = search.scores.get(key);
+  if (cached && (cached.bound === 'exact' || (cached.bound === 'lower' && cached.score >= beta)
+    || (cached.bound === 'upper' && cached.score <= alpha))) return cached.score;
+  if (search.remaining-- <= 0 || (search.remaining % 256 === 0 && performance.now() >= search.deadline)) return undefined;
 
-  if (isMaximizing) {
-    let best = -Infinity;
-    for (const cellIdx of available) {
-      const next = applyMove(board, xQueue, oQueue, cellIdx, activePlayer, 'INFINITE');
-      const score = minimaxInfinite(
-        next.board,
-        next.xQueue,
-        next.oQueue,
-        depth + 1,
-        maxDepth,
-        false,
-        aiPlayer,
-        humanPlayer,
-        alpha,
-        beta,
-      );
-      if (score > best) best = score;
-      if (best > alpha) alpha = best;
-      if (beta <= alpha) break;
+  const originalAlpha = alpha;
+  const originalBeta = beta;
+  const maximizing = player === aiPlayer;
+  const preferred = search.preferredMoves.get(positionKey);
+  let bestCell: number | undefined;
+  let best = maximizing ? -Infinity : Infinity;
+  for (let index = -1; index < PREFERRED_CELLS.length; index++) {
+    const cell = index < 0 ? preferred : PREFERRED_CELLS[index];
+    if (cell === undefined || (index >= 0 && cell === preferred) || board[cell] !== null) continue;
+    const next = applyMove(board, xQueue, oQueue, cell, player, 'INFINITE');
+    const score = minimaxInfinite(next.board, next.xQueue, next.oQueue, depth + 1, remainingDepth - 1,
+      getOpponent(player), alpha, beta, search);
+    if (score === undefined) return undefined;
+    if (maximizing ? score > best : score < best) {
+      best = score;
+      bestCell = cell;
     }
-    return best;
-  } else {
-    let best = Infinity;
-    for (const cellIdx of available) {
-      const next = applyMove(board, xQueue, oQueue, cellIdx, activePlayer, 'INFINITE');
-      const score = minimaxInfinite(
-        next.board,
-        next.xQueue,
-        next.oQueue,
-        depth + 1,
-        maxDepth,
-        true,
-        aiPlayer,
-        humanPlayer,
-        alpha,
-        beta,
-      );
-      if (score < best) best = score;
-      if (best < beta) beta = best;
-      if (beta <= alpha) break;
-    }
-    return best;
+    if (maximizing) alpha = Math.max(alpha, best);
+    else beta = Math.min(beta, best);
+    if (alpha >= beta) break;
   }
+  if (bestCell !== undefined) search.preferredMoves.set(positionKey, bestCell);
+  search.scores.set(key, { score: best, bound: best <= originalAlpha ? 'upper' : best >= originalBeta ? 'lower' : 'exact' });
+  return best;
+}
+
+function chooseInfiniteBySearch(
+  board: readonly CellValue[], xQueue: readonly number[], oQueue: readonly number[], aiPlayer: Player, maxDepth: number,
+): number {
+  const moves = PREFERRED_CELLS.filter(cell => board[cell] === null)
+    .map(cell => ({ cell, ...applyMove(board, xQueue, oQueue, cell, aiPlayer, 'INFINITE') }));
+  const search: InfiniteSearch = {
+    aiPlayer,
+    remaining: 60000,
+    deadline: performance.now() + 180,
+    scores: new Map(),
+    preferredMoves: new Map(),
+  };
+  const opponent = getOpponent(aiPlayer);
+  let bestMoves = [moves[0].cell];
+  for (let depth = 1; depth <= maxDepth; depth++) {
+    search.scores.clear();
+    let bestScore = -Infinity;
+    const candidates: number[] = [];
+    for (const move of moves) {
+      // Scores are integers. Leave room to distinguish tied moves from worse moves.
+      const score = minimaxInfinite(move.board, move.xQueue, move.oQueue, 1, depth - 1, opponent, bestScore - 1, Infinity, search);
+      if (score === undefined) return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+      if (score > bestScore) {
+        bestScore = score;
+        candidates.length = 0;
+      }
+      if (score === bestScore) candidates.push(move.cell);
+    }
+    bestMoves = candidates;
+    if (Math.abs(bestScore) >= 100 - depth) break;
+    moves.sort((a, b) => Number(bestMoves.includes(b.cell)) - Number(bestMoves.includes(a.cell)));
+  }
+  return bestMoves[Math.floor(Math.random() * bestMoves.length)];
 }
 
 function findImmediateWinningMove(
@@ -332,32 +361,17 @@ export function chooseAiMove(
     }
   }
 
-  // Hard (and remaining Medium): run Minimax
+  if (rule === 'INFINITE') {
+    return chooseInfiniteBySearch(board, xQueue, oQueue, aiPlayer, searchDepth ?? 5);
+  }
+
   let bestScore = -Infinity;
   let bestMoves: number[] = [];
-
   for (const idx of available) {
-    let score: number;
-    if (rule === 'CLASSIC') {
-      const nextBoard = [...board];
-      nextBoard[idx] = aiPlayer;
-      score = minimaxClassic(nextBoard, 0, false, aiPlayer, humanPlayer, -Infinity, Infinity,
-        searchDepth === undefined ? Infinity : searchDepth - 1);
-    } else {
-      const next = applyMove(board, xQueue, oQueue, idx, aiPlayer, 'INFINITE');
-      score = minimaxInfinite(
-        next.board,
-        next.xQueue,
-        next.oQueue,
-        1,
-        searchDepth ?? 5,
-        false,
-        aiPlayer,
-        humanPlayer,
-        -Infinity,
-        Infinity,
-      );
-    }
+    const nextBoard = [...board];
+    nextBoard[idx] = aiPlayer;
+    const score = minimaxClassic(nextBoard, 0, false, aiPlayer, humanPlayer, -Infinity, Infinity,
+      searchDepth === undefined ? Infinity : searchDepth - 1);
 
     if (score > bestScore) {
       bestScore = score;

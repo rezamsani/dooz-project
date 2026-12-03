@@ -138,6 +138,8 @@ const ADJACENCY_TWELVE = buildAdjacency([...ORTHOGONAL_EDGES, ...DIAGONAL_EDGES]
 
 const MILLS_NINE: readonly MorrisMill[] = COMMON_MILLS;
 const MILLS_TWELVE: readonly MorrisMill[] = [...COMMON_MILLS, ...DIAGONAL_MILLS];
+const MILLS_BY_NODE_NINE = MORRIS_NODES.map(({ id }) => MILLS_NINE.filter(mill => mill.includes(id)));
+const MILLS_BY_NODE_TWELVE = MORRIS_NODES.map(({ id }) => MILLS_TWELVE.filter(mill => mill.includes(id)));
 
 export function getMorrisEdges(variant: MorrisVariant): readonly MorrisEdge[] {
   return variant === 'TWELVE'
@@ -203,10 +205,11 @@ export function findFormedMillAt(
   player: Player,
   variant: MorrisVariant,
 ): MorrisMill | null {
-  const mills = getMorrisMills(variant);
+  const byNode = variant === 'TWELVE' ? MILLS_BY_NODE_TWELVE : MILLS_BY_NODE_NINE;
+  const mills = byNode[nodeIndex];
+  if (!mills) return null;
   for (const mill of mills) {
     if (
-      (mill[0] === nodeIndex || mill[1] === nodeIndex || mill[2] === nodeIndex) &&
       board[mill[0]] === player &&
       board[mill[1]] === player &&
       board[mill[2]] === player
@@ -453,27 +456,44 @@ export function evaluateMorrisBoard(state: MorrisState, aiPlayer: Player): numbe
   if (state.winner === humanPlayer) return -10000;
   if (state.isDraw) return 0;
 
-  const aiTotal = state.inHand[aiPlayer] + countPiecesOnBoard(state.board, aiPlayer);
-  const humanTotal = state.inHand[humanPlayer] + countPiecesOnBoard(state.board, humanPlayer);
+  const aiOnBoard = countPiecesOnBoard(state.board, aiPlayer);
+  const humanOnBoard = countPiecesOnBoard(state.board, humanPlayer);
+  const aiTotal = state.inHand[aiPlayer] + aiOnBoard;
+  const humanTotal = state.inHand[humanPlayer] + humanOnBoard;
 
   let score = (aiTotal - humanTotal) * 65;
+  let aiThreats = 0;
+  let humanThreats = 0;
 
   const mills = getMorrisMills(state.variant);
   for (const mill of mills) {
     let aiCount = 0;
     let humanCount = 0;
+    let emptyNode = 0;
     for (const idx of mill) {
       if (state.board[idx] === aiPlayer) aiCount++;
       else if (state.board[idx] === humanPlayer) humanCount++;
+      else emptyNode = idx;
     }
     if (aiCount === 3) score += 28;
     else if (humanCount === 3) score -= 28;
-    else if (aiCount === 2 && humanCount === 0) score += 16;
-    else if (humanCount === 2 && aiCount === 0) score -= 18;
+    else if (aiCount === 2 && humanCount === 0) {
+      score += 16;
+      aiThreats |= 1 << emptyNode;
+    } else if (humanCount === 2 && aiCount === 0) {
+      score -= 16;
+      humanThreats |= 1 << emptyNode;
+    }
   }
+
+  // Two different open points force different blocks during placement.
+  if (state.inHand[aiPlayer] > 0 && (aiThreats & (aiThreats - 1))) score += 16;
+  if (state.inHand[humanPlayer] > 0 && (humanThreats & (humanThreats - 1))) score -= 16;
 
   // Mobility & junction control
   const adj = getMorrisAdjacency(state.variant);
+  const aiCanFly = state.allowFlying && aiOnBoard === 3;
+  const humanCanFly = state.allowFlying && humanOnBoard === 3;
   for (let i = 0; i < 24; i++) {
     const owner = state.board[i];
     if (!owner) continue;
@@ -482,7 +502,9 @@ export function evaluateMorrisBoard(state: MorrisState, aiPlayer: Player): numbe
     for (const nb of adj[i]) {
       if (state.board[nb] === null) emptyNeighbors++;
     }
-    const mobilityBonus = emptyNeighbors * 3 + degree * 1.5;
+    const mustSlide = state.inHand[owner] === 0 && !(owner === aiPlayer ? aiCanFly : humanCanFly);
+    const mobilityBonus = mustSlide ? emptyNeighbors * 5 - (emptyNeighbors === 0 ? 9 : 0)
+      : emptyNeighbors * 3 + degree * 1.5;
     score += owner === aiPlayer ? mobilityBonus : -mobilityBonus;
   }
 
@@ -536,12 +558,28 @@ export function applyDecision(state: MorrisState, decision: MorrisAiDecision): M
 interface MorrisSearchLimits {
   depth: number;
   maxPositions: number;
+  endgameValue?: (state: MorrisState) => number | undefined;
 }
 
 interface MorrisSearchPosition {
   decision: MorrisAiDecision;
   state: MorrisState;
   score: number;
+}
+
+interface MorrisSearch {
+  remaining: number;
+  nextClockCheck: number;
+  deadline: number;
+  endgameValue?: MorrisSearchLimits['endgameValue'];
+  scores: Map<number, { depth: number; score: number; bound: 'exact' | 'lower' | 'upper' }>;
+}
+
+function morrisSearchKey(state: MorrisState): number {
+  let board = 0;
+  for (const cell of state.board) board = board * 3 + (cell === 'X' ? 1 : cell === 'O' ? 2 : 0);
+  const action = state.action === 'PLACE' ? 0 : state.action === 'MOVE' ? 1 : 2;
+  return ((board * 13 + state.inHand.X) * 13 + state.inHand.O) * 6 + action * 2 + Number(state.currentTurn === 'O');
 }
 
 function orderedMorrisPositions(state: MorrisState, aiPlayer: Player, decisions: MorrisAiDecision[]): MorrisSearchPosition[] {
@@ -559,27 +597,44 @@ function orderedMorrisPositions(state: MorrisState, aiPlayer: Player, decisions:
 
 function searchMorris(
   state: MorrisState,
+  staticScore: number,
   depth: number,
   alpha: number,
   beta: number,
   aiPlayer: Player,
-  budget: { remaining: number },
+  search: MorrisSearch,
 ): number | undefined {
   if (state.winner) return state.winner === aiPlayer ? 10000 + depth : -10000 - depth;
-  if (depth === 0 || state.isDraw) return evaluateMorrisBoard(state, aiPlayer);
+  if (state.isDraw) return 0;
+  const endgame = search.endgameValue?.(state);
+  if (endgame !== undefined) {
+    const sign = Math.sign(endgame) * (state.currentTurn === aiPlayer ? 1 : -1);
+    return sign * (9900 + depth - Math.abs(endgame));
+  }
+  if (depth === 0) return staticScore;
 
+  const key = morrisSearchKey(state);
+  const cached = search.scores.get(key);
+  if (cached?.depth === depth && (cached.bound === 'exact' || (cached.bound === 'lower' && cached.score >= beta)
+    || (cached.bound === 'upper' && cached.score <= alpha))) return cached.score;
+  const originalAlpha = alpha;
+  const originalBeta = beta;
   const decisions = generateLegalDecisions(state);
-  if (decisions.length > budget.remaining) return undefined;
-  budget.remaining -= decisions.length;
+  if (decisions.length > search.remaining) return undefined;
+  search.remaining -= decisions.length;
+  if (search.remaining <= search.nextClockCheck) {
+    if (performance.now() >= search.deadline) return undefined;
+    search.nextClockCheck = search.remaining - 256;
+  }
   const positions = orderedMorrisPositions(state, aiPlayer, decisions);
-  if (positions.length === 0) return evaluateMorrisBoard(state, aiPlayer);
+  if (positions.length === 0) return staticScore;
 
   const maximizing = state.currentTurn === aiPlayer;
   let best = maximizing ? -Infinity : Infinity;
-  for (const { state: next } of positions) {
+  for (const { state: next, score: nextScore } of positions) {
     // Forming a mill and removing a piece together consume one turn.
     const nextDepth = next.currentTurn === state.currentTurn ? depth : depth - 1;
-    const score = searchMorris(next, nextDepth, alpha, beta, aiPlayer, budget);
+    const score = searchMorris(next, nextScore, nextDepth, alpha, beta, aiPlayer, search);
     if (score === undefined) return undefined;
     if (maximizing) {
       best = Math.max(best, score);
@@ -590,6 +645,7 @@ function searchMorris(
     }
     if (alpha >= beta) break;
   }
+  search.scores.set(key, { depth, score: best, bound: best <= originalAlpha ? 'upper' : best >= originalBeta ? 'lower' : 'exact' });
   return best;
 }
 
@@ -601,7 +657,13 @@ function chooseMorrisBySearch(
 ): MorrisAiDecision | null {
   const positions = orderedMorrisPositions(state, aiPlayer, decisions);
   if (positions.length === 0) return null;
-  const budget = { remaining: Math.max(0, limits.maxPositions - decisions.length) };
+  const search: MorrisSearch = {
+    remaining: Math.max(0, limits.maxPositions - decisions.length),
+    nextClockCheck: limits.maxPositions - 256,
+    deadline: performance.now() + 230,
+    endgameValue: limits.endgameValue,
+    scores: new Map(),
+  };
   let best = positions[0];
 
   // Keep the result of the last completed depth if a deeper search runs out of positions.
@@ -610,7 +672,7 @@ function chooseMorrisBySearch(
     let candidate = best;
     for (const position of positions) {
       const nextDepth = position.state.currentTurn === state.currentTurn ? depth : depth - 1;
-      const score = searchMorris(position.state, nextDepth, bestScore, Infinity, aiPlayer, budget);
+      const score = searchMorris(position.state, position.score, nextDepth, bestScore, Infinity, aiPlayer, search);
       if (score === undefined) return best.decision;
       if (score > bestScore) {
         bestScore = score;
@@ -618,6 +680,7 @@ function chooseMorrisBySearch(
       }
     }
     best = candidate;
+    if (bestScore >= 10000) break;
     // Search the principal move first at the next depth to improve alpha-beta pruning.
     positions.splice(positions.indexOf(best), 1);
     positions.unshift(best);

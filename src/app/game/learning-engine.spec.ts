@@ -29,15 +29,23 @@ describe('daily challenge and coach',()=>{
     for(let i=0;i<9;i++){const f=frames.at(-1)!;const move=bestClassicMoves(f.board,f.currentTurn)[0];if(move===undefined)break;frames.push({...applyMove(f.board,f.xQueue,f.oQueue,move,f.currentTurn,'CLASSIC'),currentTurn:f.currentTurn==='X'?'O':'X',lastMoveIndex:move});if(checkWinner(frames.at(-1)!.board))break;}
     expect(reviewThree(frames,'X','CLASSIC')).toBeNull();expect(reviewThree(frames,'O','CLASSIC')).toBeNull();
   });
-  it('Simin blocks danger and every bot makes legal Morris moves',()=>{
-    expect(personalityMove('simin',['X','X',null,'O',null,null,null,null,null],[0,1],[3],'O','CLASSIC')).toBe(2);
+  it('the early opponents can block an immediate Classic win', () => {
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.7);
+    try {
+      const board: CellValue[] = ['X', 'X', null, 'O', null, null, null, null, null];
+      expect(personalityMove('baran', board, [0, 1], [3], 'O', 'CLASSIC')).toBe(2);
+      expect(personalityMove('simin', board, [0, 1], [3], 'O', 'CLASSIC')).toBe(2);
+    } finally {
+      random.mockRestore();
+    }
+  });
+
+  it.each(BOTS)('$id makes legal decisions in both Morris variants', ({ id }) => {
     for (const variant of ['NINE', 'TWELVE'] as const) {
       const state = createInitialMorrisState(variant, 'X', true);
-      for (const { id } of BOTS) {
-        const move = personalityMorris(id, state, 'X');
-        expect(move).toBeTruthy();
-        expect(applyDecision(state, move!)).toBeTruthy();
-      }
+      const move = personalityMorris(id, state, 'X');
+      expect(move).toBeTruthy();
+      expect(applyDecision(state, move!)).toBeTruthy();
     }
   });
 

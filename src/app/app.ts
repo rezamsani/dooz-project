@@ -93,7 +93,7 @@ import { StoreService } from './game/store.service';
 import { DoozHistoryPanel } from './game/dooz-history-panel';
 import { CoachReview, MorrisLesson, reviewMorris } from './game/coach-review';
 import { RivalryPanel } from './game/rivalry-panel';
-import { BOTS, BotId, getBotById, personalityMove, personalityMorris } from './game/bot-personalities';
+import { BOTS, BotId, getBotById, personalityMove, personalityMorris, preparePersonalityMorris } from './game/bot-personalities';
 import { ThreeLesson, reviewThree, immediateWins } from './game/learning-engine';
 import { PlayerDashboard } from './game/player-dashboard';
 import { AppModals } from './game/app-modals';
@@ -2833,6 +2833,7 @@ export class App {
     this.isAiThinking.set(true);
 
     const current = this.morrisState();
+    preparePersonalityMorris(this.journey.bot().id, current);
     const delayMs = current.action === 'REMOVE' ? 540 : 480 + Math.floor(Math.random() * 220);
 
     this.aiTimerId = setTimeout(() => {
