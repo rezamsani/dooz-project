@@ -1,15 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { I18n, TranslatePipe } from '../i18n';
 import { DoozIcon } from '../ui/dooz-icon';
-import { CoinService } from './coin.service';
 import {
   BoardRule,
   Player,
-  RoundRecord,
   ScoreBoard,
 } from './dooz.types';
 import { RoomSnapshotDto } from './online.types';
-import { PlayerStats } from './player-stats';
 import { SoundFx } from './sound-fx';
 
 @Component({
@@ -170,75 +167,7 @@ import { SoundFx } from './sound-fx';
               </button>
             }
           </div>
-
         </div>
-
-        <div class="rounded-2xl border border-slate-900/10 bg-white/90 p-5 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#171717]/88">
-          <h2 class="mb-3 text-base font-bold text-slate-950 dark:text-white">{{ 'آمار بازیکن' | t }}</h2>
-          <div class="grid grid-cols-3 divide-x divide-x-reverse divide-slate-900/10 text-center text-xs dark:divide-white/10">
-            <div class="flex flex-col gap-1 px-2">
-              <span class="text-slate-500 dark:text-slate-400">{{ 'موجودی سکه' | t }}</span>
-              <span class="inline-flex items-center justify-center gap-1 text-lg font-extrabold text-amber-700 tabular-nums dark:text-amber-300">
-                <app-dooz-icon name="coin" />{{ n(coinService.balance()) }}
-              </span>
-            </div>
-            <div class="flex flex-col gap-1 px-2">
-              <span class="text-slate-500 dark:text-slate-400">{{ 'برد پیاپی' | t }}</span>
-              <span class="text-lg font-extrabold text-teal-700 tabular-nums dark:text-teal-300">{{ n(playerStats.stats().currentStreak) }}</span>
-            </div>
-            <div class="flex flex-col gap-1 px-2">
-              <span class="text-slate-500 dark:text-slate-400">{{ 'بهترین رکورد' | t }}</span>
-              <span class="text-lg font-extrabold text-amber-700 tabular-nums dark:text-amber-300">{{ n(playerStats.stats().bestStreak) }}</span>
-            </div>
-          </div>
-        </div>
-
-        @if (!isOnline()) {
-          <div class="rounded-2xl border border-slate-900/10 bg-white/90 p-5 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#171717]/88">
-            <div class="mb-3 flex items-center justify-between gap-3">
-              <h2 class="text-base font-bold text-slate-950 dark:text-white">{{ 'دست‌های اخیر' | t }}</h2>
-              @if (totalRounds() > 0) {
-                <button
-                  type="button"
-                  (click)="clearHistory.emit()"
-                  class="inline-flex items-center gap-1 whitespace-nowrap text-xs font-medium text-slate-500 transition-colors hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-300"
-                >
-                  <app-dooz-icon name="trash" class="!h-[16px] !w-[16px] !text-[16px]" />
-                  <span>{{ 'پاک کردن' | t }}</span>
-                </button>
-              }
-            </div>
-
-            @if (recentRounds().length === 0) {
-              <p class="py-2 text-sm text-slate-600 dark:text-slate-400">
-                {{ 'هنوز هیچ دستی به پایان نرسیده است. اولین حرکت را روی صفحه انجام دهید.' | t }}
-              </p>
-            } @else {
-              <ul class="divide-y divide-slate-900/10 text-sm dark:divide-white/10">
-                @for (round of recentRounds(); track round.id) {
-                  <li class="flex items-center justify-between gap-3 py-2.5">
-                    <div class="flex items-center gap-2">
-                      <span class="text-xs text-slate-500 tabular-nums">{{ 'دست {0}' | t: [n(round.id)] }}</span>
-                      <span aria-hidden="true" class="text-slate-400 dark:text-slate-600">·</span>
-                      <span
-                        class="font-semibold"
-                        [class.text-rose-700]="round.winner === 'X'"
-                        [class.dark:text-rose-300]="round.winner === 'X'"
-                        [class.text-teal-700]="round.winner === 'O'"
-                        [class.dark:text-teal-300]="round.winner === 'O'"
-                        [class.text-slate-600]="round.winner === 'DRAW'"
-                        [class.dark:text-slate-300]="round.winner === 'DRAW'"
-                      >
-                        {{ roundResultText(round) }}
-                      </span>
-                    </div>
-                    <span class="text-xs text-slate-500 tabular-nums dark:text-slate-400">{{ roundMetaText(round) }}</span>
-                  </li>
-                }
-              </ul>
-            }
-          </div>
-        }
       </div>
     </aside>
   `,
@@ -246,9 +175,7 @@ import { SoundFx } from './sound-fx';
 export class MatchExtrasSheet {
   private readonly i18n = inject(I18n);
   readonly n = this.i18n.digits;
-  readonly playerStats = inject(PlayerStats);
   readonly soundFx = inject(SoundFx);
-  readonly coinService = inject(CoinService);
 
   readonly playing = input.required<boolean>();
   readonly waitingOpponent = input.required<boolean>();
@@ -266,7 +193,6 @@ export class MatchExtrasSheet {
   readonly canHint = input<boolean>(false);
   readonly canUndo = input<boolean>(false);
   readonly isFullscreen = input<boolean>(false);
-  readonly recentRounds = input.required<readonly RoundRecord[]>();
 
   readonly closed = output<void>();
   readonly is3D = input(false);
@@ -278,22 +204,4 @@ export class MatchExtrasSheet {
   readonly restart = output<void>();
   readonly toggleFullscreen = output<void>();
   readonly leaveRoom = output<void>();
-  readonly clearHistory = output<void>();
-
-  roundResultText(record: RoundRecord): string {
-    if (record.winner === 'DRAW') return this.i18n.text('مساوی');
-    return this.i18n.text('برد {0}', [record.winner]);
-  }
-
-  roundMetaText(record: RoundRecord): string {
-    const variantLabel =
-      record.variant === 'NINE'
-        ? this.i18n.text('۹ تایی')
-        : record.variant === 'TWELVE'
-          ? this.i18n.text('۱۲ تایی')
-          : record.rule === 'CLASSIC'
-            ? this.i18n.text('۳ تایی کلاسیک')
-            : this.i18n.text('۳ تایی بی‌نهایت');
-    return this.i18n.text('{0} · {1} حرکت', [variantLabel, this.n(record.moves)]);
-  }
 }

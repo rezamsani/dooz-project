@@ -1526,7 +1526,6 @@
         [isFullscreen]="isFullscreen()"
         [is3D]="is3DView()"
         (toggleView)="toggleViewMode(); matchExtrasOpen.set(false)"
-        [recentRounds]="recentRounds()"
         (closed)="matchExtrasOpen.set(false)"
         (offerDraw)="offerOnlineDraw()"
         (resign)="resignOnlineMatch()"
@@ -1535,7 +1534,6 @@
         (restart)="requestRoundRestart()"
         (toggleFullscreen)="toggleFullscreen()"
         (leaveRoom)="requestMatchExit()"
-        (clearHistory)="requestHistoryClear()"
       />
     }
   }
