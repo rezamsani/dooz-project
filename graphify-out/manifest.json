@@ -152,9 +152,9 @@
     "semantic_hash": ""
   },
   "src/app/app.spec.ts": {
-    "mtime": 1796281699.3344815,
-    "seen": 1796281773.196978,
-    "ast_hash": "19fc565c9b5120407f539a2712906778",
+    "mtime": 1796282953.5224202,
+    "seen": 1796282971.1525028,
+    "ast_hash": "2a68c3b2cef842696f8c9b9e2ab87888",
     "semantic_hash": ""
   },
   "src/app/app.ts": {
@@ -218,9 +218,9 @@
     "semantic_hash": ""
   },
   "src/app/game/dooz-3d-stage.css": {
-    "mtime": 1796282792.0695634,
-    "seen": 1796282826.4185555,
-    "ast_hash": "fed7378606cf119c9a1b2b0afa02c3b9",
+    "mtime": 1796282927.292292,
+    "seen": 1796282971.1525028,
+    "ast_hash": "719ad2bfa04f7f0ea37b2424fc23add2",
     "semantic_hash": ""
   },
   "src/app/game/dooz-3d-stage.ts": {
@@ -518,9 +518,9 @@
     "semantic_hash": ""
   },
   "src/styles.css": {
-    "mtime": 1796282274.9950964,
-    "seen": 1796282293.982069,
-    "ast_hash": "6b059e6bc598bcf1e3abd9493a4fb3bb",
+    "mtime": 1796282926.5160472,
+    "seen": 1796282971.1525028,
+    "ast_hash": "2e414808e1376e4402e500e047ff4d08",
     "semantic_hash": ""
   },
   "tsconfig.app.json": {
@@ -623,9 +623,9 @@
     "semantic_hash": ""
   },
   "src/app/app.html": {
-    "mtime": 1796282684.5675328,
-    "seen": 1796282716.1078696,
-    "ast_hash": "e9791ea0e2fb99882c4facef2c6a074c",
+    "mtime": 1796282925.8356526,
+    "seen": 1796282971.1525028,
+    "ast_hash": "dfee3957954309f36b36ad6268bb7816",
     "semantic_hash": ""
   },
   "src/index.html": {

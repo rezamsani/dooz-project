@@ -164,7 +164,7 @@ describe('App', () => {
     const warningKey = 'dooz_skip_hint_warning_v1';
     const undoWarningKey = 'dooz_skip_undo_warning_v1';
     const storage = TestBed.inject(DeviceStorage);
-    app.requestSmartHint();
+    root.querySelector<HTMLButtonElement>('.match-assist-controls button[aria-label="راهنمایی"]')!.click();
     expect(dialog.open).toBe(true);
     expect(app.assistCoinChange()).toEqual({ before: 6, after: 4, reduction: 2 });
     fixture.detectChanges();
@@ -195,7 +195,8 @@ describe('App', () => {
     } finally {
       vi.useRealTimers();
     }
-    app.undoLastMove();
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('.match-assist-controls button[aria-label="برگشت"]')!.click();
     expect(app.pendingAssist()).toBe('undo');
     expect(dialog.open).toBe(true);
     expect(app.assistCoinChange()).toEqual({ before: 4, after: 2, reduction: 2 });

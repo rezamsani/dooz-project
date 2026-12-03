@@ -218,9 +218,9 @@
     "semantic_hash": ""
   },
   "src/app/game/dooz-3d-stage.css": {
-    "mtime": 1796282701.0166285,
-    "seen": 1796282716.1078696,
-    "ast_hash": "0ec9d16248d8406b0977a2a68346d8d0",
+    "mtime": 1796282792.0695634,
+    "seen": 1796282826.4185555,
+    "ast_hash": "fed7378606cf119c9a1b2b0afa02c3b9",
     "semantic_hash": ""
   },
   "src/app/game/dooz-3d-stage.ts": {
@@ -248,9 +248,9 @@
     "semantic_hash": ""
   },
   "src/app/game/dooz-piece-svg.ts": {
-    "mtime": 1796214159.8734527,
-    "seen": 1796214191.195033,
-    "ast_hash": "a27aa709bbaa49463ae0637241b6bc1b",
+    "mtime": 1796282793.6846864,
+    "seen": 1796282826.4185555,
+    "ast_hash": "fc5a00f00a38b9fa645dc1ca2baf1d62",
     "semantic_hash": ""
   },
   "src/app/game/dooz.types.ts": {
@@ -290,9 +290,9 @@
     "semantic_hash": ""
   },
   "src/app/game/morris-board.ts": {
-    "mtime": 1796028726.0,
-    "seen": 1796046849.8148181,
-    "ast_hash": "9df152d96d4c58ebc6d55a85e338ab10",
+    "mtime": 1796282806.4355016,
+    "seen": 1796282826.4185555,
+    "ast_hash": "6309220c8b2e50357fefd75d40fbb415",
     "semantic_hash": ""
   },
   "src/app/game/morris-engine.ts": {

@@ -1,7 +1,7 @@
 # Graph Report - dooz-project  (2026-12-03)
 
 ## Corpus Check
-- 127 files · ~124,203 words
+- 127 files · ~124,235 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 28 file(s) not represented in the graph (top: .xml 13, (none) 4, .bin 4)
 
@@ -364,17 +364,17 @@ Nodes (6): @angular/common@^21.0.0, @angular/common, NativePlayTimerNotify, PLAY
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `App` connect `App` to `GameVariant`, `online-client.ts`, `StoreItem`, `@angular/core`, `app.config.server.ts`, `bot-personalities.ts`, `.onNativeBack`, `app.spec.ts`, `.startGame`, `.resetRoundState`, `app.ts`, `parseLanInvite`, `.goToTitleMenu`, `I18n`?**
+- **Why does `@angular/core` connect `@angular/core` to `morris-engine.ts`, `NPM Runtime Dependencies`, `device-storage.ts`, `store.service.ts`, `bot-personalities.ts`, `economy.spec.ts`, `online-client.ts`, `SoundFx WebAudio Synthesizer`, `app.ts`, `play-timer.service.ts`, `I18n`, `avatar.ts`, `item-catalog.ts`, `app.spec.ts`, `app.spec.ts`, `player-journey.ts`, `dooz.types.ts`, `coin.service.ts`, `app.config.server.ts`, `dooz-history-panel.ts`, `play-timer.spec.ts`, `dooz.types.ts`, `journey-panel.ts`, `@angular/common`?**
   _High betweenness centrality (0.093) - this node is a cross-community bridge._
 - **What connects `OFFER`, `PURCHASE`, `RESTORE` to the rest of the system?**
   _3 weakly-connected nodes found - possible missing edges._
 - **Should `morris-engine.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.11290322580645161 - nodes in this community are weakly interconnected._
-- **Why does `@angular/core` connect `@angular/core` to `morris-engine.ts`, `NPM Runtime Dependencies`, `device-storage.ts`, `store.service.ts`, `bot-personalities.ts`, `economy.spec.ts`, `online-client.ts`, `SoundFx WebAudio Synthesizer`, `app.ts`, `play-timer.service.ts`, `I18n`, `avatar.ts`, `item-catalog.ts`, `app.spec.ts`, `app.spec.ts`, `player-journey.ts`, `dooz.types.ts`, `coin.service.ts`, `app.config.server.ts`, `dooz-history-panel.ts`, `play-timer.spec.ts`, `dooz.types.ts`, `journey-panel.ts`, `@angular/common`?**
-  _High betweenness centrality (0.083) - this node is a cross-community bridge._
+- **Why does `App` connect `App` to `GameVariant`, `online-client.ts`, `StoreItem`, `@angular/core`, `app.config.server.ts`, `bot-personalities.ts`, `.onNativeBack`, `app.spec.ts`, `.startGame`, `.resetRoundState`, `app.ts`, `parseLanInvite`, `.goToTitleMenu`, `I18n`?**
+  _High betweenness centrality (0.081) - this node is a cross-community bridge._
 - **Should `NPM Runtime Dependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.06183574879227053 - nodes in this community are weakly interconnected._
-- **Why does `PlayTimerService` connect `PlayTimerService` to `play-timer.service.ts`, `@angular/core`, `app.ts`, `play-timer.spec.ts`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+- **Why does `SoundFx` connect `SoundFx WebAudio Synthesizer` to `dooz.types.ts`, `@angular/core`, `online-client.ts`, `app.ts`, `dooz.types.ts`, `play-timer.service.ts`?**
+  _High betweenness centrality (0.053) - this node is a cross-community bridge._
 - **Should `device-storage.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.07030527289546716 - nodes in this community are weakly interconnected._
