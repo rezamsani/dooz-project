@@ -345,6 +345,23 @@ html,body,.dooz-app{max-width:100%;overflow-x:clip}
   .match-toolbar .match-assist-controls app-dooz-icon { color: #fff3d4; font-size: 19px; }
   .match-toolbar .match-assist-controls button > span { display: none; }
 
+  .match-scene .camera-picker {
+    inset: 7px auto auto;
+    inset-inline-end: 8px;
+    z-index: 3;
+  }
+
+  .match-scene .camera-picker button { min-height: 36px; }
+
+  @media (max-width: 740px) {
+    .match-scene { --stage-camera-space: 84px; }
+
+    .match-scene .camera-picker {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
   .play-stage-col:has(.match-assist-controls).has-stage-piece-hud .piece-hud-strip {
     inset-block-start: max(calc(var(--board-size) / 2), 155px);
   }

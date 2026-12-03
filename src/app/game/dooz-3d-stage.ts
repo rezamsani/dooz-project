@@ -272,7 +272,7 @@ const STAGE_ENV_CONFIG: Record<EnvironmentTheme, StageEnvironmentConfig> = {
         <button
           type="button"
           (click)="resetOrbit(); $event.stopPropagation()"
-          class="absolute top-3 left-3 z-10 inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-white/20 bg-slate-950/85 px-3 text-xs font-semibold text-slate-100 transition-colors hover:bg-slate-900"
+          class="orbit-reset absolute top-3 left-3 z-10 inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-white/20 bg-slate-950/85 px-3 text-xs font-semibold text-slate-100 transition-colors hover:bg-slate-900"
         >
           {{ 'بازنشانی زاویه' | t }}
         </button>

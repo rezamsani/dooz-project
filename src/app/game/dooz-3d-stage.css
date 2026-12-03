@@ -69,12 +69,19 @@
 
 @media (orientation: landscape) and (max-height: 540px) {
   .scene-tray { display: none; }
-  .scene-camera { padding-block: 4px 10px; }
-  .board-slab { max-inline-size: min(440px, calc(100cqh - 22px), calc(100cqw - 2 * var(--stage-assist-space, 0px))); }
+  .scene-camera { padding-block: 4px 26px; }
+  .orbit-reset {
+    inset: auto auto 8px;
+    inset-inline-end: 8px;
+  }
+  .board-slab {
+    --stage-side-space: max(var(--stage-assist-space, 0px), var(--stage-camera-space, 0px));
+    max-inline-size: min(440px, calc(100cqh - 22px), calc(100cqw - 2 * var(--stage-side-space)));
+  }
 
   @container (min-width: 520px) {
     .scene-table {
-      --tabletop-stretch: 1.28;
+      --tabletop-stretch: 1.18;
       scale: var(--tabletop-stretch) 1;
     }
     .board-slab {
@@ -82,13 +89,13 @@
         440px,
         calc(100cqh - 22px),
         56cqw,
-        calc((100cqw - 2 * max(var(--stage-counter-space, 0px), var(--stage-assist-space, 0px))) / var(--tabletop-stretch))
+        calc((100cqw - 2 * max(var(--stage-counter-space, 0px), var(--stage-side-space))) / var(--tabletop-stretch))
       );
     }
   }
 
   @container (min-width: 700px) {
-    .scene-table { --tabletop-stretch: 1.48; }
+    .scene-table { --tabletop-stretch: 1.25; }
   }
 }
 
