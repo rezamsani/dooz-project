@@ -60,6 +60,96 @@
   font-size: 14px;
 }
 
+.wifi-help {
+  display: grid;
+}
+
+.wifi-help .wifi-guide {
+  padding: 0;
+  border: 0;
+}
+
+.wifi-help .wifi-guide + .wifi-guide {
+  border-block-start: 1px solid var(--line);
+}
+
+.wifi-help .wifi-guide summary {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 16px;
+  justify-content: start;
+  gap: 10px;
+  min-height: 52px;
+  padding-block: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.wifi-help .wifi-guide summary:hover {
+  color: var(--accent);
+}
+
+.wifi-help .wifi-help-icon {
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--accent);
+}
+
+.wifi-help-chevron {
+  color: var(--muted);
+}
+
+.wifi-help .wifi-guide[open] .wifi-help-chevron {
+  transform: rotate(180deg);
+}
+
+.wifi-help-content {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+  margin-block-end: 8px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--soft) 55%, var(--surface));
+}
+
+.wifi-help .wifi-help-content ol {
+  margin: 0;
+  list-style: decimal;
+  font-size: 12px;
+}
+
+.wifi-help-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wifi-help-actions button {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.wifi-help-actions button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.wifi-help-actions button:disabled {
+  opacity: .6;
+}
+
+.wifi-help-actions .wifi-check-button {
+  border-color: transparent;
+  background: transparent;
+}
+
 html[dir="ltr"] app-dooz-icon.rtl-native { transform: scaleX(-1); }
 
 @keyframes strokeDraw {

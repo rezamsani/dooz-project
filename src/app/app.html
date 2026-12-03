@@ -430,14 +430,6 @@
                       }
                     </div>
                   }
-                  <details class="wifi-guide" [open]="!!onlineClient.errorMessage() || onlineClient.localStatus()?.ready === false">
-                    <summary>{{ 'کمک به اتصال' | t }}</summary>
-                  <div class="wifi-shortcuts">
-                    <button type="button" class="wifi-shortcut" [disabled]="!onlineClient.localSupported" (click)="openWifiDeviceSettings('wifi')">{{ 'تنظیمات وای‌فای' | t }}</button>
-                    <button type="button" class="wifi-shortcut" [disabled]="!onlineClient.localSupported" (click)="openWifiDeviceSettings('hotspot')">{{ 'تنظیمات هات‌اسپات' | t }}</button>
-                    <button type="button" class="wifi-shortcut" [disabled]="!onlineClient.localSupported" (click)="refreshWifiStatus()">{{ 'بررسی مجدد' | t }}</button>
-                  </div>
-                  </details>
                   @if (homeTab() === 'join') {
                   <form (submit)="$event.preventDefault(); joinWifiRoom()">
                     <button type="button" class="wifi-join connection-primary" [disabled]="!onlineClient.localSupported || onlineClient.connectionStatus() === 'CONNECTING'" (click)="pasteAndJoinWifiRoom()"><app-dooz-icon name="copy" />{{ 'چسباندن کد و ورود' | t }}</button>
@@ -447,10 +439,6 @@
                     </div>
                   </form>
                   }
-                  <details class="wifi-guide">
-                    <summary>{{ 'نامت را عوض کن' | t }}</summary>
-                    <label>{{ 'نام تو در بازی' | t }}<input [formControl]="playerNameControl" maxlength="18" autocomplete="nickname" /></label>
-                  </details>
                   @if (onlineClient.connectionStatus() === 'CONNECTING') {
                     <p role="status">{{ 'داریم گوشی‌ها را به هم وصل می‌کنیم…' | t }}</p>
                   }
@@ -458,14 +446,57 @@
                   <p>{{ 'برای بازی با وای‌فای، برنامهٔ دوز را روی گوشی اندرویدی باز کن.' | t }}</p>
                 }
                 @if (onlineClient.errorMessage(); as error) { <p class="wifi-error" role="alert">{{ error | t }}</p> }
-                <details class="wifi-guide">
-                  <summary><span>{{ 'وای‌فای ندارید؟' | t }}</span><app-dooz-icon name="chevron" aria-hidden="true" /></summary>
-                  <ol>
-                    <li>{{ 'در گوشی اول، هات‌اسپات (نقطهٔ اتصال) را روشن کن.' | t }}</li>
-                    <li>{{ 'در گوشی دوم، از فهرست وای‌فای به گوشی اول وصل شو.' | t }}</li>
-                    <li>{{ 'اگر گوشی گفت اینترنت ندارد، «متصل بمان» را بزن.' | t }}</li>
-                  </ol>
-                </details>
+                <div class="wifi-help">
+                  @if (showWifiSetup) {
+                    <details class="wifi-guide" [open]="!!onlineClient.errorMessage() || onlineClient.localStatus()?.ready === false">
+                      <summary>
+                        <app-dooz-icon class="wifi-help-icon" name="wifi" />
+                        <span>{{ 'وصل شدن به وای‌فای' | t }}</span>
+                        <app-dooz-icon class="wifi-help-chevron" name="chevron" />
+                      </summary>
+                      <div class="wifi-help-content">
+                        <p>{{ 'هر دو گوشی را به یک وای‌فای وصل کنید. اینترنت لازم نیست.' | t }}</p>
+                        <div class="wifi-help-actions">
+                          <button type="button" [disabled]="!onlineClient.localSupported" (click)="openWifiDeviceSettings('wifi')">{{ 'باز کردن تنظیمات وای‌فای' | t }}</button>
+                          @if (onlineClient.localSupported && (onlineClient.errorMessage() || onlineClient.localStatus()?.ready === false)) {
+                            <button type="button" class="wifi-check-button" (click)="refreshWifiStatus()">{{ 'دوباره بررسی کن' | t }}</button>
+                          }
+                        </div>
+                      </div>
+                    </details>
+                  }
+                  <details class="wifi-guide">
+                    <summary>
+                      <app-dooz-icon class="wifi-help-icon" name="link" />
+                      <span>{{ 'وصل شدن با هات‌اسپات' | t }}</span>
+                      <app-dooz-icon class="wifi-help-chevron" name="chevron" />
+                    </summary>
+                    <div class="wifi-help-content">
+                      <ol>
+                        <li>{{ 'در گوشی اول، هات‌اسپات (نقطهٔ اتصال) را روشن کن.' | t }}</li>
+                        <li>{{ 'در گوشی دوم، از فهرست وای‌فای به گوشی اول وصل شو.' | t }}</li>
+                        <li>{{ 'اگر گوشی گفت اینترنت ندارد، «متصل بمان» را بزن.' | t }}</li>
+                      </ol>
+                      @if (showWifiSetup) {
+                        <div class="wifi-help-actions">
+                          <button type="button" [disabled]="!onlineClient.localSupported" (click)="openWifiDeviceSettings('hotspot')">{{ 'باز کردن تنظیمات هات‌اسپات' | t }}</button>
+                        </div>
+                      }
+                    </div>
+                  </details>
+                  @if (showWifiSetup) {
+                    <details class="wifi-guide">
+                      <summary>
+                        <app-dooz-icon class="wifi-help-icon" name="profile" />
+                        <span>{{ 'نامت را عوض کن' | t }}</span>
+                        <app-dooz-icon class="wifi-help-chevron" name="chevron" />
+                      </summary>
+                      <div class="wifi-help-content">
+                        <label>{{ 'نام تو در بازی' | t }}<input [formControl]="playerNameControl" maxlength="18" autocomplete="nickname" /></label>
+                      </div>
+                    </details>
+                  }
+                </div>
               </section>
             } @else if (gameMode() === 'ONLINE') {
               <div class="space-y-4 border-t border-slate-900/10 pt-4 dark:border-white/10">
