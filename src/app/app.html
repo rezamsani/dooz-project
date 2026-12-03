@@ -290,7 +290,11 @@
             <div class="mode-options flow-options">
               <button type="button" (click)="openMatchSetup('LOCAL_2P')"><app-dooz-icon name="friends" /><strong>{{ 'روی یک گوشی' | t }}</strong></button>
               <button type="button" (click)="openMatchSetup('LAN')"><app-dooz-icon name="wifi" /><strong>{{ 'دو گوشی با وای‌فای' | t }}</strong><small>{{ (showWifiSetup ? 'بدون اینترنت' : 'برای بازی با وای‌فای، برنامهٔ دوز را روی گوشی اندرویدی باز کن.') | t }}</small></button>
-              <button type="button" aria-haspopup="dialog" (click)="soundFx.playClick(); onlineAvailabilityDialog.showModal()"><app-dooz-icon name="online" /><strong>{{ 'بازی با اینترنت' | t }}</strong><small>{{ 'فعلاً بسته است' | t }}</small></button>
+              @if (runtimeConfig.hasConfiguredOnlineServer) {
+                <button type="button" (click)="openMatchSetup('ONLINE')"><app-dooz-icon name="online" /><strong>{{ 'بازی با اینترنت' | t }}</strong></button>
+              } @else {
+                <button type="button" aria-haspopup="dialog" (click)="soundFx.playClick(); onlineAvailabilityDialog.showModal()"><app-dooz-icon name="online" /><strong>{{ 'بازی با اینترنت' | t }}</strong><small>{{ 'فعلاً بسته است' | t }}</small></button>
+              }
             </div>
           </section>
         } @else if (homeTab() === 'connection') {

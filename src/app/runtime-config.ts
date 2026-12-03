@@ -53,6 +53,10 @@ export class RuntimeConfig {
     return onlineSocketUrl(this.onlineServer, window.location.origin, this.isNative);
   }
 
+  get hasConfiguredOnlineServer(): boolean {
+    return Boolean(this.phpOnlineUrl || this.onlineServer);
+  }
+
   inviteLink(code: string): string | null {
     const origin = this.publicWeb ?? (this.isNative ? null : window.location.origin);
     if (!origin) return null;

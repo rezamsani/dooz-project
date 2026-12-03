@@ -245,6 +245,24 @@ describe('App', () => {
     expect(app.homeTab()).toBe('friends');
   });
 
+  it('opens the online setup from the friend menu when a PHP server is configured', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    app.runtimeConfig.phpOnlineUrl = 'https://play.example.com/dooz-online/index.php';
+    app.openHomeTab('friends');
+    fixture.detectChanges();
+
+    const root: HTMLElement = fixture.nativeElement;
+    const options = root.querySelectorAll<HTMLButtonElement>('.flow-options button');
+    const internet = Array.from(options).find(button => button.textContent?.includes('بازی با اینترنت'));
+    expect(internet?.textContent).not.toContain('فعلاً بسته است');
+    internet!.click();
+    fixture.detectChanges();
+    expect(app.gameMode()).toBe('ONLINE');
+    expect(app.homeTab()).toBe('connection');
+    expect(root.querySelector('.flow-options')?.textContent).toContain('من بازی می‌سازم');
+  });
+
   it('saves a timed match and requires parent authorization before play can resume', () => {
     let monoMs = 0;
     TestBed.overrideProvider(TIMER_CLOCK, { useValue: {
