@@ -278,7 +278,8 @@ app-player-dashboard{&{display:block;margin-bottom:18px}.dash{display:flex;flex-
 
 /* Coin & Scoring Guide + Profile App Prefs */
 .econ-guide{padding:0 14px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
-.econ-guide summary{min-height:46px;display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:800;color:var(--ink);cursor:pointer;list-style:none}
+.econ-guide summary,.econ-wallet-heading{min-height:46px;display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:800;color:var(--ink)}
+.econ-guide summary{cursor:pointer;list-style:none}
 .econ-guide summary::-webkit-details-marker{display:none}
 .econ-guide-title{display:inline-flex;align-items:center;gap:7px}
 .econ-guide-title app-dooz-icon{width:18px;height:18px;color:var(--accent)}
@@ -1256,7 +1257,7 @@ html,body,.dooz-app{max-width:100%;overflow-x:clip}
   width: 84%;
   border-radius: inherit;
   background: linear-gradient(90deg, #d78c47, #ffd292);
-  animation: startup-fill 850ms ease-out both;
+  animation: startup-fill 1.5s ease-out both;
   transition: width 160ms ease-out;
 }
 .startup-loaded .startup-progress span { width: 100%; }

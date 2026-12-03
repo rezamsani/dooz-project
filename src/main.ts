@@ -6,6 +6,7 @@ import { I18n } from './app/i18n';
 
 const screen = document.getElementById('startup-screen');
 const status = document.getElementById('startup-status');
+const minimumStartupDisplayMs = 1500;
 const startedAt = performance.now();
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -16,7 +17,7 @@ bootstrapApplication(App, appConfig).then(async (app) => {
   if (title) title.textContent = i18n.text('نوبت یه فکر تازه‌ست');
   if (status) status.textContent = i18n.text('داریم بازی رو آماده می‌کنیم…');
 
-  await wait(Math.max(0, 850 - (performance.now() - startedAt)));
+  await wait(Math.max(0, minimumStartupDisplayMs - (performance.now() - startedAt)));
   screen?.classList.add('startup-loaded');
   screen?.querySelector('[role="progressbar"]')?.setAttribute('aria-valuenow', '100');
   if (status) status.textContent = i18n.text('در حال ورود به بازی…');

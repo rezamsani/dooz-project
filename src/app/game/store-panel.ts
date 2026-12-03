@@ -20,11 +20,10 @@ import { TwelveBilling } from './twelve-billing';
   imports: [TranslatePipe, DoozIcon, DoozPieceSvg, AdSlotComponent],
   template: `
     <section class="store-shell" [attr.aria-label]="'آیتم‌های شخصی‌سازی' | t">
-      <details class="econ-guide">
-        <summary>
+      <section class="econ-guide">
+        <h4 class="econ-wallet-heading">
           <span class="econ-guide-title"><app-dooz-icon name="coin" />{{ 'موجودی سکه' | t }} · {{ n(coins.balance()) }}</span>
-          <app-dooz-icon name="chevron" class="econ-chev" />
-        </summary>
+        </h4>
         <div class="econ-guide-body">
           <!-- Wallet & Collection Progress Hero Card -->
           <div class="store-hero">
@@ -106,7 +105,7 @@ import { TwelveBilling } from './twelve-billing';
           }
 
         </div>
-      </details>
+      </section>
 
       @if (store.qaUnlocked()) {
         <section class="qa-toolbar" [attr.aria-label]="'ابزار تست توسعه‌دهنده' | t">
