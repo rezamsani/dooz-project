@@ -1376,11 +1376,17 @@
               </div>
             </div>
           } @else if (gameState() === 'ROUND_SUMMARY') {
-            <!-- Unobtrusive Round Summary Action Bar -->
-            <div class="animate-panel-in flex w-full max-w-[440px] flex-col gap-3 rounded-2xl border border-amber-500/40 bg-white/92 p-4 shadow-sm backdrop-blur-md dark:border-amber-400/30 dark:bg-[#171717]/92">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  {{ summaryDescription() }}
+            <section #roundResultCard class="round-result-card flex w-full max-w-[440px] flex-col gap-3 p-4"
+              [class.round-result-victory]="statusIcon() === 'trophy'" aria-labelledby="round-result-title">
+              <div class="round-result-header">
+                <div class="round-result-heading" role="status">
+                  <span class="round-result-icon" aria-hidden="true">
+                    <app-dooz-icon [name]="statusIcon()" />
+                  </span>
+                  <div>
+                    <h2 id="round-result-title">{{ statusHeadline() }}</h2>
+                    <p>{{ summaryDescription() }}</p>
+                  </div>
                 </div>
                 @if (roundCoins(); as earned) {
                   <span role="status" class="coin-award-pop inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold tabular-nums text-amber-900 shadow-xs dark:bg-amber-400/20 dark:text-amber-200">
@@ -1478,7 +1484,7 @@
                   <span>{{ 'بازگشت به منو' | t }}</span>
                 </button>
               </div>
-            </div>
+            </section>
             @for(badge of badgeCatalog;track badge.id){@if(freshBadges().includes(badge.id)){<p class="text-sm text-teal-700 dark:text-teal-300" role="status">{{ 'نشان تازه: {0}' | t: [(badge.name | t)] }}</p>}}
             @if (threeLesson() || morrisLesson()) {
               <details class="advanced-settings match-disclosure">

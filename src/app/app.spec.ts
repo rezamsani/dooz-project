@@ -456,6 +456,41 @@ describe('App', () => {
     expect(app.homeTab()).toBe('play');
   });
 
+  it('reveals a winning result once without scrolling again after replay', () => {
+    const scrollIntoView = vi.fn();
+    const originalScroll = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView');
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: scrollIntoView });
+
+    try {
+      const fixture = TestBed.createComponent(App);
+      const app = fixture.componentInstance;
+      app.setGameMode('LOCAL_2P');
+      app.startGame();
+      fixture.detectChanges();
+
+      for (const index of [0, 3, 1, 4, 2]) app.onCellSelected(index);
+      fixture.detectChanges();
+
+      const result = fixture.nativeElement.querySelector('.round-result-card');
+      expect(result.querySelector('h2').textContent).toContain('بازیکن X برنده شد!');
+      expect(result.classList.contains('round-result-victory')).toBe(true);
+      expect(result.classList.contains('round-result-arriving')).toBe(true);
+      expect(scrollIntoView.mock.contexts).toContain(result);
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+
+      app.startReplay();
+      fixture.detectChanges();
+      app.exitReplay();
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.round-result-card')).toBeTruthy();
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    } finally {
+      if (originalScroll) Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', originalScroll);
+      else Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
+    }
+  });
+
   it('does not award coins for local 2-player rounds (coins come only from bots)', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;

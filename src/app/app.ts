@@ -259,6 +259,7 @@ export class App {
   readonly skipAssistWarning = new FormControl(false, { nonNullable: true });
   private readonly assistDialog = viewChild<ElementRef<HTMLDialogElement>>('assistDialog');
   private readonly matchVariantDialog = viewChild<ElementRef<HTMLDialogElement>>('matchVariantDialog');
+  private readonly roundResultCard = viewChild<ElementRef<HTMLElement>>('roundResultCard');
   readonly navHistory = signal<readonly {
     tab: HomeTab;
     appearanceSubTab: AppearanceTab;
@@ -931,6 +932,19 @@ export class App {
       if (this.gameState() === 'ROUND_SUMMARY' && this.playTimer.status() === 'WAITING_ROUND_END') {
         untracked(() => this.playTimer.finishWaitingRound());
       }
+    });
+
+    effect(() => {
+      if (this.gameState() !== 'ROUND_SUMMARY' || !isPlatformBrowser(this.platformId)) return;
+
+      afterNextRender(() => {
+        const card = this.roundResultCard()?.nativeElement;
+        if (!card || this.gameState() !== 'ROUND_SUMMARY' || this.playTimer.summaryOpen()) return;
+
+        card.classList.add('round-result-arriving');
+        const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+        card.scrollIntoView?.({ behavior: reduceMotion ? 'instant' : 'smooth', block: 'nearest' });
+      }, { injector: this.injector });
     });
 
     effect(() => {

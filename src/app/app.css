@@ -288,3 +288,93 @@
   }
 
 }
+.round-result-card {
+  --result-accent: var(--accent);
+  scroll-margin-block: 70px 24px;
+  border: 1px solid color-mix(in srgb, var(--result-accent) 34%, var(--line));
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.round-result-victory {
+  --result-accent: var(--gold);
+}
+
+.round-result-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--result-accent) 12%, var(--surface));
+}
+
+.round-result-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 200px;
+}
+
+.round-result-heading h2 {
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+
+.round-result-heading p {
+  margin-block-start: 3px;
+  color: var(--muted);
+  font-size: .78rem;
+  line-height: 1.6;
+}
+
+.round-result-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--result-accent) 22%, var(--surface));
+  color: color-mix(in srgb, var(--result-accent) 65%, var(--ink));
+  font-size: 19px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .round-result-arriving {
+    animation: round-result-enter .45s cubic-bezier(.2, .75, .3, 1) both;
+  }
+
+  .round-result-arriving.round-result-victory .round-result-icon {
+    animation: round-result-trophy .65s .12s ease-out both;
+  }
+
+  .round-result-arriving.round-result-victory .round-result-icon::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: 0 0 0 2px var(--result-accent), 0 0 15px var(--result-accent);
+    animation: round-result-glow .75s .2s ease-out both;
+  }
+}
+
+@keyframes round-result-enter {
+  from { opacity: .55; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes round-result-trophy {
+  0%, 100% { transform: scale(1) rotate(0); }
+  45% { transform: scale(1.16) rotate(-9deg); }
+  70% { transform: scale(1.03) rotate(5deg); }
+}
+
+@keyframes round-result-glow {
+  from { opacity: .75; transform: scale(.95); }
+  to { opacity: 0; transform: scale(1.4); }
+}
