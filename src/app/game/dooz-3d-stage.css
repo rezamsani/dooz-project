@@ -144,8 +144,8 @@ app-dooz-3d-stage {
 
 .physical-board-active {
   .physical-board-canvas { visibility: visible; }
-  .scene-backdrop { opacity: .84; }
-  .scene-vignette { background: linear-gradient(rgb(20 17 13 / .14), rgb(20 17 13 / .28)); }
+  .scene-backdrop { opacity: .82; }
+  .scene-vignette { background: radial-gradient(ellipse at 50% 40%, rgb(18 14 12 / .12), rgb(18 14 12 / .43)); }
   .scene-camera { position: absolute; inset: 0; padding: 0; perspective: none; }
   .scene-table, .scene-table > div { display: contents; }
   :is(.scene-tray, .board-contact, .board-edge), .board-surface::after { display: none; }
