@@ -129,7 +129,7 @@ function createPreviewMorrisState(variant: MorrisVariant): MorrisState {
   return base;
 }
 
-type HomeTab = 'play' | 'store' | 'appearance' | 'stats' | 'daily' | 'history' | 'setup' | 'friends' | 'connection' | 'join' | 'settings';
+type HomeTab = 'play' | 'appearance' | 'stats' | 'daily' | 'history' | 'setup' | 'friends' | 'connection' | 'join' | 'settings';
 type AssistAction = 'hint' | 'undo';
 const ASSIST_WARNING_KEYS: Record<AssistAction, string> = {
   hint: 'dooz_skip_hint_warning_v1',
@@ -214,8 +214,7 @@ export class App {
     { id: 'board', label: 'صفحه', icon: 'grid' },
     { id: 'color', label: 'رنگ آزاد', icon: 'style' },
   ] as const;
-  readonly storeCategory = signal<StoreItem['category']>('piece');
-  readonly storeReturnItem = signal<string | null>(null);
+  readonly collectionFocusItem = signal<string | null>(null);
   readonly profileSubTab = signal<'stats' | 'badges' | 'edit'>('stats');
   protected readonly profileCategories = [
     { id: 'stats', label: 'کارنامه', icon: 'history' },
@@ -255,7 +254,6 @@ export class App {
     if (!prev) return this.i18n.text('بازگشت');
     const names: Partial<Record<HomeTab, string>> = {
       play: 'بازگشت به بازی',
-      store: 'بازگشت به فروشگاه',
       appearance: 'بازگشت به ظاهر',
       stats: 'بازگشت به پروفایل',
       daily: 'بازگشت به معمای روز',
@@ -870,11 +868,13 @@ export class App {
     });
 
     effect(() => {
-      const inStore = this.gameState() === 'TITLE_MENU' && this.homeTab() === 'store';
+      const customizing = this.gameState() === 'TITLE_MENU' &&
+        ((this.homeTab() === 'appearance' && (this.appearanceSubTab() === 'piece' || this.appearanceSubTab() === 'board')) ||
+          (this.homeTab() === 'stats' && this.profileSubTab() === 'edit'));
       const inHelp = this.showHelp();
       const inModal = this.playTimerModalOpen() || this.pendingAssist() !== null || this.resetConfirmOpen() || this.matchExitConfirmOpen();
       untracked(() => {
-        if (inStore) this.playTimer.pauseFor('store');
+        if (customizing) this.playTimer.pauseFor('store');
         else this.playTimer.resumeFrom('store');
         if (inHelp) this.playTimer.pauseFor('help');
         else this.playTimer.resumeFrom('help');
@@ -1123,9 +1123,10 @@ export class App {
     const item = this.itemCatalog.byAsset('board', theme);
     if (item && !this.storeService.isOwned(item.id)) {
       this.soundFx.playClick();
-      this.storeReturnItem.set(item.id);
       this.gameState.set('TITLE_MENU');
-      this.browseStore(item.category);
+      this.openHomeTab('appearance');
+      this.appearanceSubTab.set('board');
+      this.collectionFocusItem.set(item.id);
       return;
     }
     this.soundFx.playClick();
@@ -1158,9 +1159,10 @@ export class App {
     const item = this.itemCatalog.byAsset('piece', style);
     if (item && !this.storeService.isOwned(item.id)) {
       this.soundFx.playClick();
-      this.storeReturnItem.set(item.id);
       this.gameState.set('TITLE_MENU');
-      this.browseStore(item.category);
+      this.openHomeTab('appearance');
+      this.appearanceSubTab.set('piece');
+      this.collectionFocusItem.set(item.id);
       return;
     }
     this.soundFx.playClick();
@@ -1207,13 +1209,11 @@ export class App {
     });
   }
 
-  private storeTitleTapCount = 0;
-  private storeTitleTapMs = 0;
 
   openHomeTab(tab: HomeTab, recordHistory = true): void {
     const current = this.homeTab();
     if (current !== tab && this.onlineClient.connectionStatus() === 'CONNECTING') this.onlineClient.disconnect();
-    if (tab !== 'store') this.storeReturnItem.set(null);
+    if (tab !== 'appearance') this.collectionFocusItem.set(null);
     if (tab === 'play') {
       this.navHistory.set([]);
     } else if (recordHistory && current !== tab) {
@@ -1227,11 +1227,6 @@ export class App {
       ]);
     }
     this.homeTab.set(tab);
-  }
-
-  browseStore(category: StoreItem['category']): void {
-    this.storeCategory.set(category);
-    this.openHomeTab('store');
   }
 
   resetStatsOnly(): void {
@@ -1267,7 +1262,7 @@ export class App {
     if (this.onlineClient.connectionStatus() === 'CONNECTING') this.onlineClient.disconnect();
     this.navHistory.set(stack.slice(0, -1));
     this.soundFx.playClick();
-    if (prev.tab !== 'store') this.storeReturnItem.set(null);
+    if (prev.tab !== 'appearance') this.collectionFocusItem.set(null);
     this.appearanceSubTab.set(prev.appearanceSubTab);
     this.profileSubTab.set(prev.profileSubTab);
     this.homeTab.set(prev.tab);
@@ -1363,16 +1358,6 @@ export class App {
         this.storeService.qaResetAll();
         this.qaStatusMessage.set('حالت تست بسته و تمام داده‌های تست بازنشانی شد.');
         break;
-    }
-  }
-
-  onStoreHeadingTap(): void {
-    const now = Date.now();
-    this.storeTitleTapCount = now - this.storeTitleTapMs <= 1800 ? this.storeTitleTapCount + 1 : 1;
-    this.storeTitleTapMs = now;
-    if (this.storeTitleTapCount >= 7) {
-      this.storeTitleTapCount = 0;
-      this.storeService.openQaPrompt();
     }
   }
 

@@ -10,6 +10,7 @@ export const MESSAGES: Readonly<Record<string, readonly [string, string]>> = {
   "پرتره‌های کارتونی": ["Cartoon portraits", "صور كرتونية"],
   "دسته‌بندی فروشگاه": ["Store categories", "فئات المتجر"],
   "بخش‌های شخصی‌سازی": ["Customization categories", "فئات التخصيص"],
+  "آیتم‌های شخصی‌سازی": ["Customization items", "عناصر التخصيص"],
   "بخش‌های پروفایل": ["Profile sections", "أقسام الملف الشخصي"],
   "کارنامه": ["Stats", "الإحصاءات"],
   "نشان‌ها": ["Badges", "الشارات"],

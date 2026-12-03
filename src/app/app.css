@@ -51,27 +51,6 @@
   margin-block-end: 12px;
 }
 
-.collection-nav {
-  display: flex;
-  gap: 6px;
-  padding: 4px;
-  margin-block-end: 14px;
-  border-radius: 16px;
-  background: var(--track);
-}
-
-.collection-nav button {
-  flex: 1;
-  min-height: 44px;
-  border-radius: 12px;
-  font-weight: 750;
-}
-
-.collection-nav [aria-current="page"] {
-  background: var(--surface);
-  color: var(--accent);
-}
-
 .advanced-settings summary > small {
   text-align: end;
   font-size: .75rem;

@@ -540,9 +540,9 @@ describe('App', () => {
     expect(app.activeBoardTheme()).toBe('navy');
 
     app.setPieceStyle('imperial_gold');
-    expect(app.homeTab()).toBe('store');
-    expect(app.storeCategory()).toBe('piece');
-    expect(app.storeReturnItem()).toBe('piece:imperial_gold');
+    expect(app.homeTab()).toBe('appearance');
+    expect(app.appearanceSubTab()).toBe('piece');
+    expect(app.collectionFocusItem()).toBe('piece:imperial_gold');
     expect(app.activePieceStyle()).toBe('classic');
 
     const storeFixture = TestBed.createComponent(StorePanel);

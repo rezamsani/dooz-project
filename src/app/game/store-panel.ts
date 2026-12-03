@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, computed, inject, input, model, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, computed, inject, input, signal } from '@angular/core';
 import { I18n, TranslatePipe } from '../i18n';
 import { AdSlotComponent } from '../ui/ad-slot';
 import { AdiveryAds } from './adivery-ads';
@@ -19,105 +19,94 @@ import { TwelveBilling } from './twelve-billing';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslatePipe, DoozIcon, DoozPieceSvg, AdSlotComponent],
   template: `
-    <section class="store-shell" [attr.aria-label]="'فروشگاه دوز' | t">
-      <div class="store-tabs" role="tablist" [attr.aria-label]="'دسته‌بندی فروشگاه' | t">
-        @for (category of categories; track category.id) {
-          <button type="button" role="tab"
-            [attr.aria-selected]="tab() === category.id"
-            [class.active]="tab() === category.id"
-            (click)="selectTab(category.id)">
-            <app-dooz-icon [name]="category.icon" />
-            <span>{{ category.label | t }}</span>
-            <small class="tabular-nums">{{ n(countOwned(category.id)) }}/{{ n(countTotal(category.id)) }}</small>
-          </button>
-        }
-      </div>
-
-      <!-- Wallet & Collection Progress Hero Card -->
-      <div class="store-hero">
-        <div class="hero-top">
-          <div class="wallet-pill">
-            <span class="wallet-ico"><app-dooz-icon name="coin" /></span>
-            <div class="wallet-copy">
-              <span>{{ 'موجودی سکه' | t }}</span>
-              <strong class="tabular-nums">{{ n(coins.balance()) }}</strong>
-            </div>
-          </div>
-          <button type="button" class="collection-pill" (click)="onSecretHeaderTap()">
-            <app-dooz-icon name="sparkle" />
-            <span>{{ '{0} از {1} آیتم باز شده' | t: [n(store.collectionProgress().unlocked), n(store.collectionProgress().total)] }}</span>
-          </button>
-        </div>
-
-        <div class="progress-wrap">
-          <div
-            class="progress-fill"
-            [style.width.%]="store.collectionProgress().total ? (store.collectionProgress().unlocked / store.collectionProgress().total) * 100 : 0"
-          ></div>
-        </div>
-
-        <!-- Daily Login Reward Strip -->
-        <div class="daily-bar">
-          <div class="daily-info">
-            <span class="daily-ico"><app-dooz-icon name="gift" /></span>
-            <div>
-              <strong>{{ 'پاداش روزانه (روز {0} از ۷)' | t: [n(coins.nextDailyDay())] }}</strong>
-              <span>{{ coins.canClaimDaily() ? ('امروز +{0} سکه آمادهٔ دریافت است' | t: [n(coins.nextDailyAmount())]) : ('پاداش امروز دریافت شد؛ فردا برگرد!' | t) }}</span>
-            </div>
-          </div>
-          <button
-            type="button"
-            class="daily-btn"
-            [disabled]="!coins.canClaimDaily()"
-            (click)="claimDaily()"
-          >
-            {{ coins.canClaimDaily() ? ('+{0} دریافت' | t: [n(coins.nextDailyAmount())]) : ('دریافت شد' | t) }}
-          </button>
-        </div>
-      </div>
-
-      <!-- Clear Coin & Scoring Calculation Guide -->
+    <section class="store-shell" [attr.aria-label]="'آیتم‌های شخصی‌سازی' | t">
       <details class="econ-guide">
         <summary>
-          <span class="econ-guide-title"><app-dooz-icon name="help" />{{ 'راهنمای محاسبهٔ سکه و ستاره‌ها' | t }}</span>
+          <span class="econ-guide-title"><app-dooz-icon name="coin" />{{ 'موجودی سکه' | t }} · {{ n(coins.balance()) }}</span>
           <app-dooz-icon name="chevron" class="econ-chev" />
         </summary>
         <div class="econ-guide-body">
-          <div class="econ-row">
-            <strong>{{ 'ضریب نوع بازی' | t }}</strong>
-            <span>{{ '۳ تایی (×۰.۳) · ۹ تایی (×۱) · ۱۲ تایی (×۱.۵)' | t }}</span>
+          <!-- Wallet & Collection Progress Hero Card -->
+          <div class="store-hero">
+            <div class="hero-top">
+              <button type="button" class="collection-pill" (click)="onSecretHeaderTap()">
+                <app-dooz-icon name="sparkle" />
+                <span>{{ '{0} از {1} آیتم باز شده' | t: [n(store.collectionProgress().unlocked), n(store.collectionProgress().total)] }}</span>
+              </button>
+            </div>
+
+            <div class="progress-wrap">
+              <div
+                class="progress-fill"
+                [style.width.%]="store.collectionProgress().total ? (store.collectionProgress().unlocked / store.collectionProgress().total) * 100 : 0"
+              ></div>
+            </div>
+
+            <!-- Daily Login Reward Strip -->
+            <div class="daily-bar">
+              <div class="daily-info">
+                <span class="daily-ico"><app-dooz-icon name="gift" /></span>
+                <div>
+                  <strong>{{ 'پاداش روزانه (روز {0} از ۷)' | t: [n(coins.nextDailyDay())] }}</strong>
+                  <span>{{ coins.canClaimDaily() ? ('امروز +{0} سکه آمادهٔ دریافت است' | t: [n(coins.nextDailyAmount())]) : ('پاداش امروز دریافت شد؛ فردا برگرد!' | t) }}</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="daily-btn"
+                [disabled]="!coins.canClaimDaily()"
+                (click)="claimDaily()"
+              >
+                {{ coins.canClaimDaily() ? ('+{0} دریافت' | t: [n(coins.nextDailyAmount())]) : ('دریافت شد' | t) }}
+              </button>
+            </div>
           </div>
-          <div class="econ-row">
-            <strong>{{ 'ستاره و جریمهٔ کمک' | t }}</strong>
-            <span>{{ '۰ کمک: ۳★ (۱۰۰٪) · ۱–۲ کمک: ۲★ (۷۰٪) · ۳+ کمک: ۱★ (۴۰٪)' | t }}</span>
-          </div>
-          <div class="econ-row">
-            <strong>{{ 'ارتقای ستاره' | t }}</strong>
-            <span>{{ 'اگر همان حریف را بعداً با کمک کمتر ببری، اختلاف سکه اضافه می‌شود.' | t }}</span>
-          </div>
-          <div class="econ-row">
-            <strong>{{ 'درآمد روزانه و تبلیغ' | t }}</strong>
-            <span>{{ 'ورود ۷ روزه (۱۰ تا ۷۰ سکه) · دستاوردها · تبلیغ ۲ برابری (تا ۳ بار در روز)' | t }}</span>
-          </div>
+
+          <!-- Clear Coin & Scoring Calculation Guide -->
+          <details class="econ-guide">
+            <summary>
+              <span class="econ-guide-title"><app-dooz-icon name="help" />{{ 'راهنمای محاسبهٔ سکه و ستاره‌ها' | t }}</span>
+              <app-dooz-icon name="chevron" class="econ-chev" />
+            </summary>
+            <div class="econ-guide-body">
+              <div class="econ-row">
+                <strong>{{ 'ضریب نوع بازی' | t }}</strong>
+                <span>{{ '۳ تایی (×۰.۳) · ۹ تایی (×۱) · ۱۲ تایی (×۱.۵)' | t }}</span>
+              </div>
+              <div class="econ-row">
+                <strong>{{ 'ستاره و جریمهٔ کمک' | t }}</strong>
+                <span>{{ '۰ کمک: ۳★ (۱۰۰٪) · ۱–۲ کمک: ۲★ (۷۰٪) · ۳+ کمک: ۱★ (۴۰٪)' | t }}</span>
+              </div>
+              <div class="econ-row">
+                <strong>{{ 'ارتقای ستاره' | t }}</strong>
+                <span>{{ 'اگر همان حریف را بعداً با کمک کمتر ببری، اختلاف سکه اضافه می‌شود.' | t }}</span>
+              </div>
+              <div class="econ-row">
+                <strong>{{ 'درآمد روزانه و تبلیغ' | t }}</strong>
+                <span>{{ 'ورود ۷ روزه (۱۰ تا ۷۰ سکه) · دستاوردها · تبلیغ ۲ برابری (تا ۳ بار در روز)' | t }}</span>
+              </div>
+            </div>
+          </details>
+
+          @if (ads.hasRewarded()) {
+            <app-ad-slot
+              slotId="store-rewarded-coins"
+              variant="rewarded"
+              badgeText="تبلیغ جایزه‌دار"
+              title="سکه هدیه با تماشای تبلیغ"
+              subtitle="با تماشای کامل تبلیغ، روزی یک بار ۲۵ سکه بگیر."
+              [ctaLabel]="storeAdClaimed() ? 'امروز دریافت شد' : ads.isShowingRewarded() ? 'در حال باز کردن تبلیغ…' : '+۲۵ سکه هدیه'"
+              [disabled]="storeAdClaimed() || ads.isShowingRewarded()"
+              [dismissible]="false"
+              (action)="claimStoreAdBonus()"
+            />
+            @if (adFeedback(); as message) {
+              <p class="store-feedback" role="status">{{ message }}</p>
+            }
+          }
+
         </div>
       </details>
-
-      @if (ads.hasRewarded()) {
-        <app-ad-slot
-          slotId="store-rewarded-coins"
-          variant="rewarded"
-          badgeText="تبلیغ جایزه‌دار"
-          title="سکه هدیه با تماشای تبلیغ"
-          subtitle="با تماشای کامل تبلیغ، روزی یک بار ۲۵ سکه بگیر."
-          [ctaLabel]="storeAdClaimed() ? 'امروز دریافت شد' : ads.isShowingRewarded() ? 'در حال باز کردن تبلیغ…' : '+۲۵ سکه هدیه'"
-          [disabled]="storeAdClaimed() || ads.isShowingRewarded()"
-          [dismissible]="false"
-          (action)="claimStoreAdBonus()"
-        />
-        @if (adFeedback(); as message) {
-          <p class="store-feedback" role="status">{{ message }}</p>
-        }
-      }
 
       @if (store.qaUnlocked()) {
         <section class="qa-toolbar" [attr.aria-label]="'ابزار تست توسعه‌دهنده' | t">
@@ -183,6 +172,8 @@ import { TwelveBilling } from './twelve-billing';
               <span class="avatar-price tabular-nums" aria-hidden="true">
                 <app-dooz-icon name="coin" />{{ n(item.price) }}
               </span>
+            } @else if (item.tier === 'starter') {
+              <span class="avatar-price">{{ 'رایگان' | t }}</span>
             } @else if (milestone) {
               <span class="avatar-requirement">{{ item.subtitle | t }}</span>
             }
@@ -281,52 +272,6 @@ import { TwelveBilling } from './twelve-billing';
   `,
   styles: `
     :host { display: block; }
-    .store-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-    }
-    .store-tabs button {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      align-items: center;
-      justify-items: start;
-      gap: 2px 6px;
-      min-height: 60px;
-      padding: 8px clamp(6px, 2vw, 14px);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 13px;
-      font-weight: 800;
-      line-height: 1.35;
-      text-align: start;
-      overflow-wrap: anywhere;
-    }
-    .store-tabs button:hover { border-color: var(--accent); }
-    .store-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .store-tabs app-dooz-icon {
-      grid-row: span 2;
-      width: 19px;
-      height: 19px;
-      color: var(--accent);
-    }
-    .store-tabs small {
-      grid-column: 2;
-      padding: 1px 5px;
-      border-radius: 6px;
-      background: var(--canvas);
-      color: var(--muted);
-      font-size: 10px;
-    }
-    .store-tabs button.active {
-      border-color: var(--accent);
-      background: #155e91;
-      color: #fff;
-    }
-    .store-tabs button.active app-dooz-icon, .store-tabs button.active small { color: inherit; }
-    .store-tabs button.active small { background: rgb(255 255 255 / 16%); }
     .avatar-unlock-dialog { padding: 20px; }
     .avatar-unlock-dialog h2 { font-size: 1.125rem; font-weight: 800; }
     .avatar-unlock-dialog p { margin-block: 8px 12px; line-height: 1.7; }
@@ -421,22 +366,14 @@ export class StorePanel {
   private readonly sound = inject(SoundFx);
 
 
-  readonly tab = model<ItemCategory>('piece');
+  readonly tab = input<ItemCategory>('piece');
   readonly returnItem = input<string | null>(null);
-  protected readonly categories = [
-    { id: 'avatar', label: 'آواتار', icon: 'profile' },
-    { id: 'piece', label: 'مهره', icon: 'diamond' },
-    { id: 'board', label: 'صفحه', icon: 'grid' },
-  ] as const;
 
   constructor() {
-    afterNextRender(() => {
+    afterRenderEffect(() => {
       const itemId = this.returnItem();
-      if (!itemId) {
-        const view = this.host.nativeElement.ownerDocument.defaultView;
-        if (view?.scrollY) view.scrollTo({ top: 0 });
-        return;
-      }
+      if (!itemId) return;
+      this.tab();
       const cards = this.host.nativeElement.querySelectorAll<HTMLElement>('[data-item-id]');
       Array.from(cards).find(card => card.dataset['itemId'] === itemId)?.focus();
     });
@@ -543,19 +480,6 @@ export class StorePanel {
         this.feedback.set('کیف‌پول، آیتم‌ها و دسترسی تست به حالت اولیه بازنشانی شد.');
         break;
     }
-  }
-
-  selectTab(next: ItemCategory): void {
-    this.sound.playClick();
-    this.tab.set(next);
-  }
-
-  countOwned(category: ItemCategory): number {
-    return this.catalog.byCategory(category).filter((item) => this.store.isOwned(item.id)).length;
-  }
-
-  countTotal(category: ItemCategory): number {
-    return this.catalog.byCategory(category).length;
   }
 
   tierLabel(tier: ItemTier): string {

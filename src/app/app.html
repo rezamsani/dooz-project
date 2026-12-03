@@ -112,15 +112,9 @@
       <div class="home-shell">
         <nav class="home-navigation" [attr.aria-label]="'بخش‌های بازی' | t">
           <button type="button" [class.selected]="homeTab() === 'play'" [attr.aria-current]="homeTab() === 'play' ? 'page' : null" (click)="openHomeTab('play')"><app-dooz-icon name="play" />{{ 'بازی' | t }}</button>
-          <button type="button" [class.selected]="(homeTab() === 'appearance' || homeTab() === 'store')" [attr.aria-current]="(homeTab() === 'appearance' || homeTab() === 'store') ? 'page' : null" (click)="openHomeTab('appearance')"><app-dooz-icon name="style" />{{ 'شخصی‌سازی' | t }}</button>
+          <button type="button" [class.selected]="homeTab() === 'appearance'" [attr.aria-current]="homeTab() === 'appearance' ? 'page' : null" (click)="openHomeTab('appearance')"><app-dooz-icon name="style" />{{ 'شخصی‌سازی' | t }}</button>
           <button type="button" [class.selected]="homeTab() === 'stats'" [attr.aria-current]="homeTab() === 'stats' ? 'page' : null" (click)="openHomeTab('stats')"><app-dooz-icon name="profile" />{{ 'پروفایل' | t }}</button>
         </nav>
-        @if (homeTab() === 'appearance' || homeTab() === 'store') {
-          <nav class="collection-nav" [attr.aria-label]="'شخصی‌سازی' | t">
-            <button type="button" [attr.aria-current]="homeTab() === 'appearance' ? 'page' : null" (click)="openHomeTab('appearance')">{{ 'وسایل من' | t }}</button>
-            <button type="button" [attr.aria-current]="homeTab() === 'store' ? 'page' : null" (click)="openHomeTab('store')">{{ 'فروشگاه' | t }}</button>
-          </nav>
-        }
         @if (homeTab() === 'play') {
           <section class="home-play">
             <h1 class="flow-heading">{{ 'بازی' | t }}</h1>
@@ -486,19 +480,6 @@
             </div>
             }
           </section>
-        } @else if (homeTab() === 'store') {
-          <section class="home-store animate-panel-in" [attr.aria-label]="'فروشگاه سکه و آیتم‌ها' | t">
-            <div class="page-heading">
-              <span class="eyebrow">{{ 'فقط با سکهٔ مهارت' | t }}</span>
-              <h1><button type="button" class="appearance-none bg-transparent p-0 text-inherit [font:inherit]" (click)="onStoreHeadingTap()">{{ 'فروشگاه دوز' | t }}</button></h1>
-              <p>{{ 'آواتار، مهره و صفحه‌های تازه را به مجموعه‌ات اضافه کن.' | t }}</p>
-            </div>
-            @defer (when homeTab() === 'store') {
-              <app-store-panel [(tab)]="storeCategory" [returnItem]="storeReturnItem()" />
-            } @placeholder {
-              <p class="py-6 text-center text-xs text-slate-500">{{ 'در حال بارگذاری فروشگاه…' | t }}</p>
-            }
-          </section>
         } @else if (homeTab() === 'settings') {
           <section class="home-play">
             <h1 class="flow-heading">{{ 'تنظیمات' | t }}</h1>
@@ -539,7 +520,7 @@
           <div class="section-tabs appearance-tabs" role="tablist" [attr.aria-label]="'بخش‌های شخصی‌سازی' | t">
             @for (category of appearanceCategories; track category.id) {
               <button type="button" role="tab" [attr.aria-selected]="appearanceSubTab() === category.id"
-                (click)="appearanceSubTab.set(category.id)">
+                (click)="collectionFocusItem.set(null); appearanceSubTab.set(category.id)">
                 <app-dooz-icon [name]="category.icon" />
                 <span>{{ category.label | t }}</span>
               </button>
@@ -655,68 +636,10 @@
               }
             </div>
 
-            } @else if (appearanceSubTab() === 'piece') {
-            <!-- Owned Piece Styles -->
-            <div class="space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">{{ 'طرح مهره‌های بازشده' | t }}</div>
-                <button type="button" (click)="browseStore('piece')" class="text-[11px] font-bold text-teal-600 underline dark:text-teal-300">{{ 'فروشگاه مهره‌ها' | t }}</button>
-              </div>
-              <div class="grid grid-cols-2 gap-1.5">
-                @for (piece of ownedPieces(); track piece.id) {
-                  <button
-                    type="button"
-                    (click)="setPieceStyle($any(piece.assetId))"
-                    class="flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-start transition-colors"
-                    [class.border-teal-600]="playerStats.pieceStyle() === piece.assetId"
-                    [class.dark:border-teal-400]="playerStats.pieceStyle() === piece.assetId"
-                    [class.bg-teal-50]="playerStats.pieceStyle() === piece.assetId"
-                    [class.dark:bg-teal-500/15]="playerStats.pieceStyle() === piece.assetId"
-                    [class.border-slate-200]="playerStats.pieceStyle() !== piece.assetId"
-                    [class.dark:border-white/10]="playerStats.pieceStyle() !== piece.assetId"
-                    [class.bg-slate-50]="playerStats.pieceStyle() !== piece.assetId"
-                    [class.dark:bg-[#0E0E0E]]="playerStats.pieceStyle() !== piece.assetId"
-                  >
-                    <div class="min-w-0">
-                      <div class="truncate text-xs font-bold text-slate-800 dark:text-slate-200">{{ piece.name | t }}</div>
-                      <div class="truncate text-[10px] text-slate-500 dark:text-slate-400">{{ piece.subtitle | t }}</div>
-                    </div>
-                    <span class="flex shrink-0 items-center -space-x-1 space-x-reverse" aria-hidden="true">
-                      <span class="h-3.5 w-3.5 rounded-full border border-white/80 shadow-xs" [style.background-color]="piece.palette.xHex"></span>
-                      <span class="h-3.5 w-3.5 rounded-full border border-white/80 shadow-xs" [style.background-color]="piece.palette.oHex"></span>
-                    </span>
-                  </button>
-                }
-              </div>
-            </div>
-
-            } @else if (appearanceSubTab() === 'board') {
-            <!-- Owned Board Themes -->
-            <div class="space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">{{ 'صفحه‌های بازشده' | t }}</div>
-                <button type="button" (click)="browseStore('board')" class="text-[11px] font-bold text-teal-600 underline dark:text-teal-300">{{ 'فروشگاه صفحه‌ها' | t }}</button>
-              </div>
-              <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100 p-1.5 dark:bg-[#0E0E0E]">
-                @for (boardItem of ownedBoards(); track boardItem.id) {
-                  <button
-                    type="button"
-                    (click)="setBoardTheme($any(boardItem.assetId))"
-                    class="min-h-[34px] truncate rounded-lg px-2 text-[11px] font-semibold transition-colors"
-                    [class.bg-white]="playerStats.boardTheme() === boardItem.assetId"
-                    [class.dark:bg-[#2A2A2A]]="playerStats.boardTheme() === boardItem.assetId"
-                    [class.text-slate-950]="playerStats.boardTheme() === boardItem.assetId"
-                    [class.dark:text-white]="playerStats.boardTheme() === boardItem.assetId"
-                    [class.shadow-xs]="playerStats.boardTheme() === boardItem.assetId"
-                    [class.text-slate-500]="playerStats.boardTheme() !== boardItem.assetId"
-                    [class.dark:text-slate-400]="playerStats.boardTheme() !== boardItem.assetId"
-                  >
-                    {{ boardItem.name | t }}
-                  </button>
-                }
-              </div>
-            </div>
-
+            } @else if (appearanceSubTab() === 'piece' || appearanceSubTab() === 'board') {
+              @defer (when homeTab() === 'appearance') {
+                <app-store-panel [tab]="appearanceSubTab() === 'piece' ? 'piece' : 'board'" [returnItem]="collectionFocusItem()" />
+              }
             } @else {
             <!-- Full CSS Color Palette Picker -->
             @defer (when homeTab() === 'appearance') {

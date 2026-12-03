@@ -260,10 +260,11 @@ describe('Game Economy, Stars, Store & Conditional Locks', () => {
     expect(store.equipItem('piece:imperial_gold')).toBe(false);
     expect(store.activePieceStyle()).toBe('classic');
 
-    // ProfilePanel must only expose owned avatars
-    const profilePanel = TestBed.createComponent(ProfilePanel).componentInstance;
-    expect(profilePanel.ownedAvatars().every((a) => store.isOwned(a.id))).toBe(true);
-    expect(profilePanel.ownedAvatars()).toHaveLength(9);
+    const profileFixture = TestBed.createComponent(ProfilePanel);
+    profileFixture.detectChanges();
+    const root: HTMLElement = profileFixture.nativeElement;
+    expect(root.querySelector('.avatar-grid [data-item-id="avatar:mint"]')).not.toBeNull();
+    expect(root.querySelector('.avatar-grid .avatar-tile.locked')).not.toBeNull();
 
     // Locked 3x3 bot & locked TWELVE mode must grant 0 coins
     const lockedThree = store.recordBotWin('simorgh', 'THREE', 0);

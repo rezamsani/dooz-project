@@ -1,16 +1,14 @@
-import { I18n, TranslatePipe } from '../i18n';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { TranslatePipe } from '../i18n';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { cartoonAvatarUrl } from './avatar';
-import { ItemCatalog } from './item-catalog';
 import { PlayerProfile } from './player-profile';
 import { PlayerAvatarComponent } from './player-avatar';
-import { StoreService } from './store.service';
+import { StorePanel } from './store-panel';
 import { DoozIcon } from '../ui/dooz-icon';
 
 @Component({
   selector: 'app-profile-panel',
-  imports: [TranslatePipe, ReactiveFormsModule, PlayerAvatarComponent, DoozIcon],
+  imports: [TranslatePipe, ReactiveFormsModule, PlayerAvatarComponent, DoozIcon, StorePanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="profile-card" [attr.aria-label]="'پروفایل من' | t">
@@ -33,26 +31,6 @@ import { DoozIcon } from '../ui/dooz-icon';
           <button type="submit" class="primary-btn">{{ 'ذخیره' | t }}</button>
         </div>
       </form>
-
-      <fieldset>
-        <legend>{{ 'انتخاب آواتار' | t }}</legend>
-        <div class="avatar-options">
-          @for (item of ownedAvatars(); track item.id; let index = $index) {
-            @let isSelected = profile.avatar().cartoon === item.assetId && !profile.avatar().gravatarHash && !profile.customPhoto();
-            <button type="button" [class.selected]="isSelected"
-              [attr.aria-pressed]="isSelected"
-              [attr.aria-label]="'آواتار {0}' | t: [n(index + 1)]"
-              (click)="selectOwnedAvatar(item.id)">
-              <span class="avatar-preview">
-                <img [src]="cartoonUrl(item.assetId)" alt="" width="240" height="240" loading="lazy" />
-                @if (isSelected) {
-                  <span class="check-dot" aria-hidden="true"><app-dooz-icon name="check" /></span>
-                }
-              </span>
-            </button>
-          }
-        </div>
-      </fieldset>
 
       <!-- Custom Personal Photo Upload -->
       <div class="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5 dark:border-white/10 dark:bg-white/[0.03]">
@@ -114,83 +92,24 @@ import { DoozIcon } from '../ui/dooz-icon';
         </div>
       </details>
 
+      <section [attr.aria-label]="'انتخاب آواتار' | t">
+        <h3 class="mb-2 font-bold">{{ 'انتخاب آواتار' | t }}</h3>
+        <app-store-panel tab="avatar" />
+      </section>
+
       @if (feedback()) {
         <p class="feedback" role="status">{{ (feedback() | t) }}</p>
       }
     </section>
   `,
-  styles: `
-    :host { display: block; }
-    .avatar-options {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      max-width: 360px;
-      margin-inline: auto;
-      gap: 6px;
-    }
-    .avatar-options button {
-      display: grid;
-      place-items: center;
-      padding: 7px 3px;
-      border-radius: 14px;
-    }
-    .avatar-options button:hover, .avatar-options .selected {
-      background: var(--soft);
-    }
-    .avatar-preview {
-      position: relative;
-      display: block;
-      width: min(100%, 72px);
-      aspect-ratio: 1;
-      border-radius: 50%;
-      background: var(--canvas);
-      box-shadow: 0 0 0 1px var(--line);
-    }
-    .avatar-preview img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      border-radius: inherit;
-      object-fit: cover;
-    }
-    .selected .avatar-preview {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-    .check-dot {
-      position: absolute;
-      inset-block-end: 0;
-      inset-inline-end: 0;
-      display: grid;
-      place-items: center;
-      width: 21px;
-      height: 21px;
-      border: 2px solid var(--surface);
-      border-radius: 50%;
-      background: var(--accent);
-      color: #fff;
-    }
-    .check-dot app-dooz-icon { width: 12px; height: 12px; }
-  `,
+  styles: `:host { display: block; }`,
 })
 export class ProfilePanel {
-  protected readonly n = inject(I18n).digits;
   readonly profile = inject(PlayerProfile);
-  private readonly store = inject(StoreService);
-  private readonly catalog = inject(ItemCatalog);
-  readonly ownedAvatars = computed(() =>
-    this.catalog.byCategory('avatar').filter((item) => this.store.isOwned(item.id)),
-  );
-  protected readonly cartoonUrl = cartoonAvatarUrl;
   readonly nameControl = new FormControl(this.profile.name(), { nonNullable: true });
   readonly emailControl = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email, Validators.maxLength(254)] });
   readonly feedback = signal<string | null>(null);
   readonly uploadingPhoto = signal<boolean>(false);
-  selectOwnedAvatar(itemId: string): void {
-    if (this.store.equipItem(itemId)) {
-      this.feedback.set('آواتار انتخاب شد.');
-    }
-  }
   saveName(): void { this.profile.setName(this.nameControl.value); this.nameControl.setValue(this.profile.name()); this.feedback.set('نام بازیکن ذخیره شد.'); }
   async onCustomPhotoSelected(event: Event, input: HTMLInputElement): Promise<void> {
     const file = (event.target as HTMLInputElement | null)?.files?.[0];
