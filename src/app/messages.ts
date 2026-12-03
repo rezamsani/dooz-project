@@ -42,6 +42,7 @@ export const MESSAGES: Readonly<Record<string, readonly [string, string]>> = {
   "وصل نشد. اینترنت گوشی‌ات را چک کن و دوباره بزن.": ["Couldn’t connect. Check your internet and try again.","تعذّر الاتصال. تحقق من الإنترنت وحاول مجددًا."],
   "گلبهی": ["Peach", "خوخي"],
   "یاقوت آتشی": ["Ember Ruby", "ياقوت جمري"],
+  "دودی و طلایی": ["Smoke & Gold", "دخاني وذهبي"],
   "تم برنامه": ["App theme", "مظهر التطبيق"],
   "یشم ایرانی": ["Persian jade", "اليشم الفارسي"],
   "لاجورد شب": ["Midnight lapis", "لازورد الليل"],

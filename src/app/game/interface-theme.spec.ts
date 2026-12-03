@@ -9,6 +9,7 @@ const jade = INTERFACE_THEMES[0];
 const cobalt = INTERFACE_THEMES[1];
 const peach = INTERFACE_THEMES.find(theme => theme.id === 'peach')!;
 const rubyEmber = INTERFACE_THEMES.find(theme => theme.id === 'ruby-ember')!;
+const smokeGold = INTERFACE_THEMES.find(theme => theme.id === 'smoke-gold')!;
 const status = (owned: boolean, productId?: string): TwelveStoreStatus => ({ store: 'bazaar', configured: true, owned, productId });
 const key = 'dooz_interface_theme_v1';
 type BillingOperation = (options?: { productId: string }) => Promise<TwelveStoreStatus>;
@@ -37,7 +38,7 @@ describe('InterfaceTheme', () => {
 
   afterEach(() => { delete document.documentElement.dataset['doozTheme']; });
 
-  it.each([peach, rubyEmber])('unlocks only $id after purchase and keeps base modes selectable', async (theme) => {
+  it.each([peach, rubyEmber, smokeGold])('unlocks only $id after purchase and keeps base modes selectable', async (theme) => {
     const themes = TestBed.inject(InterfaceTheme);
     await themes.ready;
     expect(themes.select(theme)).toBe(false);

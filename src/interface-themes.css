@@ -43,6 +43,19 @@
   --theme-gradient: radial-gradient(ellipse at 15% 0%, #a53b41, transparent 58%),
     linear-gradient(145deg, #6f2534, #39212b 64%, #201820);
 }
+:where(html[data-dooz-theme='smoke-gold'], [data-theme-sample='smoke-gold']) {
+  --theme-canvas: #111317;
+  --theme-surface: #1c1f24;
+  --theme-card: #292b30;
+  --theme-ink: #fff6e5;
+  --theme-muted: #c8c2b6;
+  --theme-line: #615748;
+  --theme-soft: #39342d;
+  --theme-accent: #e8c87c;
+  --theme-gold: #f3cc71;
+  --theme-gradient: radial-gradient(ellipse at 12% 0%, #786037, transparent 65%),
+    linear-gradient(145deg, #514536, #2c2b2f 58%, #202227);
+}
 
 html[data-dooz-theme] { background-color: var(--theme-canvas); color: var(--theme-ink); }
 
