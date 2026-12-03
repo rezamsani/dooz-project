@@ -1382,6 +1382,11 @@
                 <div class="round-result-heading" role="status">
                   <span class="round-result-icon" aria-hidden="true">
                     <app-dooz-icon [name]="statusIcon()" />
+                    @if (statusIcon() === 'trophy') {
+                      <span class="round-result-confetti">
+                        <i></i><i></i><i></i><i></i><i></i><i></i>
+                      </span>
+                    }
                   </span>
                   <div>
                     <h2 id="round-result-title">{{ statusHeadline() }}</h2>

@@ -343,13 +343,17 @@
   font-size: 19px;
 }
 
+.round-result-confetti {
+  display: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .round-result-arriving {
     animation: round-result-enter .45s cubic-bezier(.2, .75, .3, 1) both;
   }
 
   .round-result-arriving.round-result-victory .round-result-icon {
-    animation: round-result-trophy .65s .12s ease-out both;
+    animation: round-result-trophy .78s .12s ease-out both;
   }
 
   .round-result-arriving.round-result-victory .round-result-icon::after {
@@ -361,6 +365,30 @@
     box-shadow: 0 0 0 2px var(--result-accent), 0 0 15px var(--result-accent);
     animation: round-result-glow .75s .2s ease-out both;
   }
+
+  .round-result-arriving .round-result-confetti {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+
+  .round-result-confetti i {
+    grid-area: 1 / 1;
+    width: 5px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--confetti-color, #eeb544);
+    animation: round-result-confetti .75s var(--confetti-delay, .23s) ease-out both;
+  }
+
+  .round-result-confetti i:nth-child(1) { --x: -31px; --y: -23px; --spin: -105deg; }
+  .round-result-confetti i:nth-child(2) { --x: -13px; --y: -37px; --spin: 75deg; --confetti-color: #2dd4bf; }
+  .round-result-confetti i:nth-child(3) { --x: 12px; --y: -34px; --spin: 130deg; --confetti-delay: .29s; }
+  .round-result-confetti i:nth-child(4) { --x: 30px; --y: -20px; --spin: 95deg; --confetti-color: #38bdf8; }
+  .round-result-confetti i:nth-child(5) { --x: 28px; --y: 12px; --spin: 150deg; --confetti-delay: .29s; --confetti-color: #fb7185; }
+  .round-result-confetti i:nth-child(6) { --x: -29px; --y: 13px; --spin: -135deg; --confetti-color: #38bdf8; }
 }
 
 @keyframes round-result-enter {
@@ -377,4 +405,11 @@
 @keyframes round-result-glow {
   from { opacity: .75; transform: scale(.95); }
   to { opacity: 0; transform: scale(1.4); }
+}
+
+@keyframes round-result-confetti {
+  from { opacity: 0; transform: scale(.4); }
+  25% { opacity: 1; }
+  72% { opacity: .85; }
+  to { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--spin)); }
 }
