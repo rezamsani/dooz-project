@@ -762,7 +762,7 @@
         <!-- Board Arena (Primary Focal Anchor) -->
         <div
           class="play-stage-col flex flex-col items-center gap-4"
-          [class.has-stage-piece-hud]="is3DView() && showSidePieceTrays()"
+          [class.has-stage-piece-hud]="showSidePieceTrays()"
           [class.lg:col-span-8]="!isFullscreenPlay() && is3DView()"
           [class.lg:col-span-7]="!isFullscreenPlay() && !is3DView()"
           [class.lg:col-span-12]="isFullscreenPlay()"

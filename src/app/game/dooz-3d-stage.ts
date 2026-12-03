@@ -2,14 +2,20 @@ import { TranslatePipe } from '../i18n';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
   computed,
   effect,
+  inject,
   input,
   output,
   signal,
+  viewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { resolveBoardColorTokens } from './color-palette';
+import { resolveBoardColorTokens, resolvePieceShades } from './color-palette';
+import type { DoozPhysicalBoard, PhysicalBoardState } from './dooz-physical-board';
 import {
   BoardTheme,
   CellValue,
@@ -22,8 +28,9 @@ import {
   WinResult,
 } from './dooz.types';
 import { DoozBoard } from './dooz-board';
+import { getOpponent } from './dooz-engine';
 import { MorrisBoard } from './morris-board';
-import { MorrisAiDecision } from './morris-engine';
+import { getRemovableOpponentNodes, getValidDestinationsForNode, MorrisAiDecision } from './morris-engine';
 import { MorrisState } from './morris.types';
 import { PieceTray } from './piece-tray';
 
@@ -110,6 +117,7 @@ const STAGE_ENV_CONFIG: Record<EnvironmentTheme, StageEnvironmentConfig> = {
   styleUrl: './dooz-3d-stage.css',
   template: `
     <div
+      #stageRoot
       class="scene relative h-full w-full overflow-hidden select-none"
       [class.studio]="environment() === 'simple'"
       [class.studio-light]="colorMode() === 'light'"
@@ -144,6 +152,7 @@ const STAGE_ENV_CONFIG: Record<EnvironmentTheme, StageEnvironmentConfig> = {
         [style.background]="envConfig().lightTint"
       ></div>
       <div class="scene-vignette pointer-events-none absolute inset-0"></div>
+      <canvas #physicalCanvas class="physical-board-canvas" aria-hidden="true"></canvas>
 
       <!-- 3D Perspective Viewport -->
       <div
@@ -343,6 +352,10 @@ export class Dooz3DStage {
   private startPitch = 0;
   private startYaw = 0;
   private activePointerId: number | null = null;
+  private readonly stageRoot = viewChild.required<ElementRef<HTMLElement>>('stageRoot');
+  private readonly physicalCanvas = viewChild.required<ElementRef<HTMLCanvasElement>>('physicalCanvas');
+  private readonly physicalBoard = signal<DoozPhysicalBoard | null>(null);
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
     effect(() => {
@@ -351,7 +364,67 @@ export class Dooz3DStage {
       this.dragPitchDelta.set(0);
       this.dragYawDelta.set(0);
     });
+    afterNextRender(async () => {
+      try {
+        const { DoozPhysicalBoard } = await import('./dooz-physical-board');
+        if (this.destroyRef.destroyed) return;
+        const board = new DoozPhysicalBoard(this.stageRoot().nativeElement, this.physicalCanvas().nativeElement);
+        this.destroyRef.onDestroy(() => board.dispose());
+        this.physicalBoard.set(board);
+      } catch {
+        // The CSS tabletop stays available when the browser cannot create WebGL.
+      }
+    });
+    effect(() => this.physicalBoard()?.update(this.physicalState()));
   }
+
+  private readonly physicalColors = computed(() => resolveBoardColorTokens(
+    this.boardTheme(), this.colorMode(), this.customBoardColor(),
+  ));
+  private readonly physicalPieces = computed(() => ({
+    X: resolvePieceShades('X', this.pieceStyle(), this.customXColor()),
+    O: resolvePieceShades('O', this.pieceStyle(), this.customOColor()),
+  }));
+  private readonly physicalGuide = computed(() => {
+    const guide = new Map<number, string>();
+    if (this.variant() === 'THREE') {
+      const expiring = this.expiringIndex();
+      const hint = this.threeHintIndex();
+      if (expiring !== null) guide.set(expiring, '#e7a45d');
+      if (hint !== null) guide.set(hint, '#72d4ed');
+      return guide;
+    }
+
+    const state = this.morrisState();
+    if (state.selectedNode !== null) {
+      guide.set(state.selectedNode, '#f4cf88');
+      for (const target of getValidDestinationsForNode(state, state.selectedNode)) guide.set(target, '#68cdb3');
+    }
+    if (state.action === 'REMOVE' && !this.disabled()) {
+      for (const target of getRemovableOpponentNodes(state.board, getOpponent(state.currentTurn), state.variant)) {
+        guide.set(target, '#ff9b84');
+      }
+    }
+    const hint = this.morrisHint();
+    if (hint?.type === 'MOVE') guide.set(hint.from, '#72d4ed');
+    if (hint) guide.set(hint.type === 'REMOVE' ? hint.target : hint.to, '#72d4ed');
+    return guide;
+  });
+  private readonly physicalState = computed<PhysicalBoardState>(() => {
+    const variant = this.variant();
+    return {
+      variant,
+      cells: variant === 'THREE' ? this.threeBoard() : this.morrisState().board,
+      colors: this.physicalColors(),
+      neutralStarter: this.boardTheme() === 'navy' && !this.customBoardColor() ? this.colorMode() : null,
+      pieces: this.physicalPieces(),
+      guide: this.physicalGuide(),
+      winningLine: variant === 'THREE' ? this.threeWin()?.cells ?? null : this.morrisState().lastMill,
+      preset: this.cameraPreset(),
+      yaw: this.dragYawDelta(),
+      pitch: this.dragPitchDelta(),
+    };
+  });
 
   readonly activeEnvOption = computed(
     () =>
@@ -373,7 +446,6 @@ export class Dooz3DStage {
 
     let basePitch = cfg.pitchDeg;
     let baseRoll = cfg.rollDeg;
-    let baseYaw = 0;
     let offsetX = cfg.offsetX;
     let offsetY = cfg.offsetY;
     let scale = cfg.tableScale;
@@ -385,10 +457,9 @@ export class Dooz3DStage {
       offsetY = 0;
       scale = 0.97;
     } else if (preset === 'CINEMA') {
-      basePitch = Math.min(47, cfg.pitchDeg + 13);
-      baseYaw = -9;
-      baseRoll = -4;
-      offsetX = Math.max(-2, Math.min(2, offsetX));
+      basePitch = 45;
+      baseRoll = 0;
+      offsetX = 0;
       offsetY = 3;
       scale = Math.min(0.96, cfg.tableScale + 0.16);
     } else {
@@ -398,7 +469,7 @@ export class Dooz3DStage {
     }
 
     const pitch = Math.max(0, Math.min(50, basePitch + this.dragPitchDelta()));
-    const yaw = baseYaw + this.dragYawDelta();
+    const yaw = this.dragYawDelta();
 
     return { pitch, roll: baseRoll, yaw, offsetX, offsetY, scale };
   });

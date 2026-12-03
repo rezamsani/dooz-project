@@ -31,9 +31,6 @@ app-dooz-3d-stage {
   background: radial-gradient(ellipse at 43% 37%, transparent 34%, rgb(8 10 12 / .36) 100%),
     linear-gradient(0deg, rgb(10 9 7 / .48), transparent 34%);
 }
-.scene[data-camera='CINEMA'] .scene-vignette {
-  background: radial-gradient(ellipse at 42% 37%, transparent 27%, rgb(8 8 12 / .64) 95%);
-}
 .scene-camera { perspective: var(--camera-distance); perspective-origin: 50% 44%; }
 .scene[data-camera='TOP'] .scene-camera { perspective-origin: center; }
 .board-slab {
@@ -66,9 +63,6 @@ app-dooz-3d-stage {
   box-shadow: 7px 13px 19px 7px var(--contact-tint), 2px 4px 6px 2px rgb(0 0 0 / .58);
   background: rgb(0 0 0 / .44);
 }
-.scene[data-camera='CINEMA'] .board-contact {
-  box-shadow: 19px 19px 28px 5px var(--contact-tint), 4px 5px 8px 2px rgb(0 0 0 / .61);
-}
 .board-edge {
   inset: 0 1px;
   border-radius: 16px;
@@ -80,11 +74,6 @@ app-dooz-3d-stage {
   background: linear-gradient(var(--key-angle), #d6bf91, #6f5c40 48%, #a78c60);
 }
 .board-surface { position: relative; }
-.board-surface [role='gridcell'] {
-  background-image: linear-gradient(var(--key-angle), rgb(0 0 0 / .22), transparent 47%, rgb(255 241 214 / .13));
-  box-shadow: inset 0 2px 5px rgb(0 0 0 / .31), inset 0 -1px rgb(255 238 198 / .22), 0 1px 1px rgb(255 238 198 / .2);
-}
-.board-surface .tabletop-track + line { stroke: rgb(255 235 205 / .32); }
 .board-surface svg[data-tabletop] > ellipse:first-of-type { opacity: var(--piece-penumbra); }
 .board-surface::after {
   content: '';
@@ -139,5 +128,64 @@ app-dooz-3d-stage {
 
 @media (prefers-reduced-motion: reduce) {
   .scene-table, .scene-backdrop { transition: none; }
+}
+
+.physical-board-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.physical-board-active {
+  .physical-board-canvas { visibility: visible; }
+  .scene-backdrop { opacity: .49; }
+  .scene-vignette { background: linear-gradient(rgb(20 17 13 / .14), rgb(20 17 13 / .28)); }
+  .scene-camera { position: absolute; inset: 0; padding: 0; perspective: none; }
+  .scene-table, .scene-table > div { display: contents; }
+  :is(.scene-tray, .board-contact, .board-edge), .board-surface::after { display: none; }
+  .board-slab {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 400px;
+    height: 400px;
+    max-inline-size: none;
+    transform-origin: 0 0;
+    transform: var(--board-projection);
+  }
+  .board-surface > div {
+    padding: 0;
+    border: 0;
+    background: transparent !important;
+    box-shadow: none;
+    backdrop-filter: none;
+    overflow: visible;
+  }
+  app-dooz-board > div > :not([role='grid']),
+  app-morris-board > div > :not(svg),
+  app-morris-board > div > svg > :not([role='button']),
+  app-morris-board [role='button'] > :not(:first-child),
+  app-dooz-board [role='gridcell'] > * {
+    opacity: 0;
+    pointer-events: none;
+  }
+  app-dooz-board [role='grid'] { gap: 0; }
+  app-dooz-board [role='gridcell'] {
+    border-color: transparent !important;
+    background: transparent !important;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  app-dooz-board [role='gridcell']:focus-visible {
+    outline: 3px solid #f7d594;
+    outline-offset: -7px;
+  }
+  app-morris-board [role='button'] > circle:first-child { r: 25px; }
+  app-morris-board [role='button']:focus-visible > circle:first-child {
+    stroke: #f7d594;
+    stroke-width: 3px;
+  }
 }
 }
