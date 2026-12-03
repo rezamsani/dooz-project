@@ -474,7 +474,7 @@ export class StorePanel {
       if (status !== 'rewarded') {
         this.adFeedback.set(this.i18n.text(status === 'dismissed'
           ? 'برای دریافت سکه، تماشای تبلیغ را کامل کنید.'
-          : 'تبلیغ فعلاً در دسترس نیست. دوباره امتحان کنید.'));
+          : status === 'limit' ? 'سقف نمایش تبلیغ امروز پر شده است.' : 'تبلیغ فعلاً در دسترس نیست. دوباره امتحان کنید.'));
         return;
       }
       const bonus = this.coins.claimRewardedAdBonus(claimId, 25);

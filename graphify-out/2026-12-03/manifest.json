@@ -158,9 +158,9 @@
     "semantic_hash": ""
   },
   "src/app/app.ts": {
-    "mtime": 1796278178.732528,
-    "seen": 1796279292.4590547,
-    "ast_hash": "583cefa330c839632804cd140d4fbf90",
+    "mtime": 1796279657.8207896,
+    "seen": 1796279706.6823957,
+    "ast_hash": "ff4efe699fe2cb4f26ece4160ac39153",
     "semantic_hash": ""
   },
   "src/app/game/avatar.spec.ts": {
@@ -176,9 +176,9 @@
     "semantic_hash": ""
   },
   "src/app/game/bot-personalities.ts": {
-    "mtime": 1796279223.7299378,
-    "seen": 1796279292.4590547,
-    "ast_hash": "6bbd75191fd034784ec45a14b7a6d06e",
+    "mtime": 1796279642.566126,
+    "seen": 1796279706.6823957,
+    "ast_hash": "19d901eb72db577f1b5d37e5c168491a",
     "semantic_hash": ""
   },
   "src/app/game/coach-review.ts": {
@@ -296,9 +296,9 @@
     "semantic_hash": ""
   },
   "src/app/game/morris-engine.ts": {
-    "mtime": 1796279313.585618,
-    "seen": 1796279341.614544,
-    "ast_hash": "36b3c463eeee36f204ad143b6aecd0de",
+    "mtime": 1796279641.848585,
+    "seen": 1796279706.6823957,
+    "ast_hash": "b6296b21c1882609288fcc7401029fa3",
     "semantic_hash": ""
   },
   "src/app/game/morris.types.ts": {
@@ -1292,6 +1292,24 @@
     "mtime": 1796278178.7217236,
     "seen": 1796279292.4600546,
     "ast_hash": "47fc4791b4da84d798ab838ccc39ecb0",
+    "semantic_hash": ""
+  },
+  "scripts/generate-morris-endgames.mjs": {
+    "mtime": 1796279681.769723,
+    "seen": 1796279706.6823957,
+    "ast_hash": "904ddfcb3f3cb7308f6917e1d9865f91",
+    "semantic_hash": ""
+  },
+  "src/app/game/morris-endgame-index.ts": {
+    "mtime": 1796279542.0027435,
+    "seen": 1796279706.6823957,
+    "ast_hash": "a0dd01a6dc157c73cbc2a38b6e2d7cb6",
+    "semantic_hash": ""
+  },
+  "src/app/game/morris-endgame.ts": {
+    "mtime": 1796279658.4808946,
+    "seen": 1796279706.6823957,
+    "ast_hash": "ec6cc4dc8efb953492d3bccb63dd5f02",
     "semantic_hash": ""
   }
 }

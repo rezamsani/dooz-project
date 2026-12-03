@@ -1,11 +1,11 @@
 import { Injectable, signal } from '@angular/core';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 
-export type RewardedAdStatus = 'rewarded' | 'dismissed' | 'unavailable';
+export type RewardedAdStatus = 'rewarded' | 'dismissed' | 'unavailable' | 'limit';
 
 interface AdiveryPlugin {
-  getCapabilities(): Promise<{ rewarded: boolean; banner: boolean }>;
-  showStartup(): Promise<void>;
+  getCapabilities(): Promise<{ rewarded: boolean; banner: boolean; interstitial: boolean }>;
+  showBetweenRounds(): Promise<void>;
   showRewarded(): Promise<{ status: RewardedAdStatus }>;
   setBannerVisible(options: { visible: boolean }): Promise<void>;
 }
@@ -14,7 +14,7 @@ const plugin = registerPlugin<AdiveryPlugin>('DoozAds');
 
 @Injectable({ providedIn: 'root' })
 export class AdiveryAds {
-  private readonly capabilities = signal({ rewarded: false, banner: false });
+  private readonly capabilities = signal({ rewarded: false, banner: false, interstitial: false });
   private readonly busy = signal(false);
   readonly isShowingRewarded = this.busy.asReadonly();
 
@@ -27,9 +27,9 @@ export class AdiveryAds {
   readonly hasRewarded = () => this.capabilities().rewarded;
   readonly hasBanner = () => this.capabilities().banner;
 
-  async showStartup(): Promise<void> {
-    if (Capacitor.getPlatform() !== 'android' || !Capacitor.isPluginAvailable('DoozAds')) return;
-    await plugin.showStartup().catch(() => {});
+  showBetweenRounds(): Promise<void> | undefined {
+    if (this.capabilities().interstitial) return plugin.showBetweenRounds().catch(() => {});
+    return undefined;
   }
 
   async showRewarded(): Promise<RewardedAdStatus> {

@@ -10,6 +10,26 @@ import { AdiveryAds, RewardedAdStatus } from './game/adivery-ads';
 import { StorePanel } from './game/store-panel';
 
 describe('App', () => {
+  it('waits for one optional ad before starting the next offline round', async () => {
+    let closeAd!: () => void;
+    const showBetweenRounds = vi.fn(() => new Promise<void>(resolve => { closeAd = resolve; }));
+    TestBed.overrideProvider(AdiveryAds, { useValue: {
+      hasBanner: () => false, isShowingRewarded: () => false, showBetweenRounds,
+    } });
+    const app = TestBed.createComponent(App).componentInstance;
+    app.setGameMode('LOCAL_2P');
+    app.startGame();
+    app.gameState.set('ROUND_SUMMARY');
+
+    const transition = app.nextRound();
+    await app.nextRound();
+    expect(showBetweenRounds).toHaveBeenCalledTimes(1);
+    expect(app.gameState()).toBe('ROUND_SUMMARY');
+    closeAd();
+    await transition;
+    expect(app.gameState()).toBe('PLAYING');
+  });
+
   beforeEach(async () => {
     localStorage.clear();
     await TestBed.configureTestingModule({
@@ -28,6 +48,7 @@ describe('App', () => {
       .mockResolvedValueOnce('dismissed').mockResolvedValueOnce('rewarded');
     TestBed.overrideProvider(AdiveryAds, { useValue: {
       hasRewarded: () => true, hasBanner: () => false, isShowingRewarded: () => false, showRewarded,
+      showBetweenRounds: () => undefined,
     } });
     vi.useFakeTimers();
     const random = vi.spyOn(Math, 'random').mockReturnValue(0.99);

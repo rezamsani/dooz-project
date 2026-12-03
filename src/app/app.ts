@@ -1623,7 +1623,7 @@ export class App {
         if (this.offlineMatchId === roundId) {
           this.roundAdFeedback.set(status === 'dismissed'
             ? 'برای دریافت سکه، تماشای تبلیغ را کامل کنید.'
-            : 'تبلیغ فعلاً در دسترس نیست. دوباره امتحان کنید.');
+            : status === 'limit' ? 'سقف نمایش تبلیغ امروز پر شده است.' : 'تبلیغ فعلاً در دسترس نیست. دوباره امتحان کنید.');
         }
         return;
       }
@@ -1963,11 +1963,29 @@ export class App {
     this.resetRoundState(starter);
   }
 
-  nextRound(): void {
+  private waitingForRoundAd = false;
+
+  async nextRound(): Promise<void> {
+    if (this.waitingForRoundAd) return;
     if (!this.canStartTimedPlay()) return;
     if (this.isOnlineMode()) {
       this.requestOnlineRematch();
       return;
+    }
+    if (this.gameState() === 'ROUND_SUMMARY' && !this.ads.isShowingRewarded()) {
+      const transitionAd = this.ads.showBetweenRounds();
+      if (transitionAd) {
+        const completedRound = this.offlineMatchId;
+        this.waitingForRoundAd = true;
+        this.playTimer.pauseFor('ad');
+        try {
+          await transitionAd;
+        } finally {
+          this.waitingForRoundAd = false;
+          this.playTimer.resumeFrom('ad');
+        }
+        if (this.gameState() !== 'ROUND_SUMMARY' || this.offlineMatchId !== completedRound || !this.canStartTimedPlay()) return;
+      }
     }
     this.soundFx.playClick();
     const nextStarter: Player =

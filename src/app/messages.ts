@@ -794,6 +794,7 @@ export const MESSAGES: Readonly<Record<string, readonly [string, string]>> = {
   "در حال باز کردن تبلیغ…": ["Opening ad…", "جارٍ فتح الإعلان…"],
   "برای دریافت سکه، تماشای تبلیغ را کامل کنید.": ["Finish watching the ad to earn coins.", "أكمل مشاهدة الإعلان للحصول على العملات."],
   "تبلیغ فعلاً در دسترس نیست. دوباره امتحان کنید.": ["The ad is unavailable. Try again.", "الإعلان غير متاح حاليًا. حاول مرة أخرى."],
+  "سقف نمایش تبلیغ امروز پر شده است.": ["Today's ad limit has been reached.", "تم بلوغ الحد اليومي للإعلانات."],
   "تبلیغ جایزه‌دار": ["Rewarded ad", "إعلان بمكافأة"],
   "سکه هدیه با تماشای تبلیغ": ["Earn coins by watching an ad", "اكسب عملات بمشاهدة إعلان"],
   "با تماشای کامل تبلیغ، روزی یک بار ۲۵ سکه بگیر.": ["Watch an entire ad to earn 25 coins once a day.", "شاهد إعلانًا كاملاً لتحصل على ٢٥ عملة مرة يوميًا."],
