@@ -317,7 +317,10 @@ export class App {
   readonly qaCodeError = signal<string | null>(null);
   readonly qaStatusMessage = signal<string | null>(null);
 
-  readonly quickEmotes = QUICK_EMOTES;
+  readonly quickEmoteGroups = [
+    { title: 'کل‌کل دوستانه', messages: QUICK_EMOTES.filter(emote => emote.banter) },
+    { title: 'پیام‌های معمولی', messages: QUICK_EMOTES.filter(emote => !emote.banter) },
+  ];
   readonly quickEmoteById = new Map(QUICK_EMOTES.map(emote => [emote.id, emote]));
   readonly chatTextLimit = CHAT_TEXT_LIMIT;
   readonly environmentThemes = ENVIRONMENT_THEMES;

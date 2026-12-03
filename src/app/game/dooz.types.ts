@@ -167,12 +167,14 @@ export const PIECE_STYLES: readonly PieceStyleOption[] = [
 ];
 
 export type QuickEmoteId = 'salam' | 'nice' | 'wow' | 'gg' | 'hurry'
-  | 'ready' | 'yourTurn' | 'closeOne' | 'comeback' | 'surprise' | 'rematch' | 'respect';
+  | 'ready' | 'yourTurn' | 'closeOne' | 'comeback' | 'surprise' | 'rematch' | 'respect'
+  | 'bestShot' | 'secretPlan' | 'chase' | 'tooSoon' | 'myTurn' | 'deal' | 'plotTwist' | 'stillHere';
 
 export interface QuickEmote {
   id: QuickEmoteId;
   label: string;
   icon: DoozIconName;
+  banter?: true;
 }
 
 export const QUICK_EMOTES: readonly QuickEmote[] = [
@@ -181,13 +183,21 @@ export const QUICK_EMOTES: readonly QuickEmote[] = [
   { id: 'wow', label: 'عجب حرکتی!', icon: 'sparkle' },
   { id: 'gg', label: 'بازی خوبی بود', icon: 'gamepad' },
   { id: 'hurry', label: 'نوبت شماست!', icon: 'hourglass' },
-  { id: 'ready', label: 'آماده‌ای؟ تازه شروع شده!', icon: 'gamepad' },
-  { id: 'yourTurn', label: 'ببینم چه نقشه‌ای داری!', icon: 'strategy' },
+  { id: 'ready', label: 'آماده‌ای؟ تازه شروع شده!', icon: 'gamepad', banter: true },
+  { id: 'yourTurn', label: 'ببینم چه نقشه‌ای داری!', icon: 'strategy', banter: true },
   { id: 'closeOne', label: 'اوه، نزدیک بود!', icon: 'sparkle' },
-  { id: 'comeback', label: 'هنوز برای برگشت وقت دارم!', icon: 'replay' },
-  { id: 'surprise', label: 'این حرکت رو پیش‌بینی کرده بودی؟', icon: 'hint' },
-  { id: 'rematch', label: 'یه دست دیگه؟ این بار جبران می‌کنم!', icon: 'restart' },
+  { id: 'comeback', label: 'هنوز برای برگشت وقت دارم!', icon: 'replay', banter: true },
+  { id: 'surprise', label: 'این حرکت رو پیش‌بینی کرده بودی؟', icon: 'hint', banter: true },
+  { id: 'rematch', label: 'یه دست دیگه؟ این بار جبران می‌کنم!', icon: 'restart', banter: true },
   { id: 'respect', label: 'رقابت باهات کیف می‌ده!', icon: 'thumbsUp' },
+  { id: 'bestShot', label: 'بهترین حرکتت رو رو کن!', icon: 'epic', banter: true },
+  { id: 'secretPlan', label: 'یه حرکت تو آستین دارم!', icon: 'strategy', banter: true },
+  { id: 'chase', label: 'این دست حسابی نفس‌گیره!', icon: 'flame', banter: true },
+  { id: 'tooSoon', label: 'برای جشن گرفتن هنوز زوده!', icon: 'hourglass', banter: true },
+  { id: 'myTurn', label: 'حالا نوبت غافلگیری منه!', icon: 'sparkle', banter: true },
+  { id: 'deal', label: 'ببینیم آخرش جام دست کیه!', icon: 'trophy', banter: true },
+  { id: 'plotTwist', label: 'این یکی رو توی نقشه‌ات ندیده بودی!', icon: 'hint', banter: true },
+  { id: 'stillHere', label: 'هنوز یه برگ برنده دارم!', icon: 'gamepad', banter: true },
 ];
 
 export interface WinLineGeometry {
