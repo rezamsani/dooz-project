@@ -21,7 +21,8 @@ import {
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ColorPalettePicker } from './game/color-palette-picker';
-import { CameraPreset, Dooz3DStage } from './game/dooz-3d-stage';
+import { Dooz3DStage } from './game/dooz-3d-stage';
+import type { CameraPreset } from './game/dooz-3d-stage';
 import { DoozBoard } from './game/dooz-board';
 import {
   applyMove,

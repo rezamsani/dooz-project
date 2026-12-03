@@ -7,6 +7,7 @@ import {
   input,
   output,
   signal,
+  ViewEncapsulation,
 } from '@angular/core';
 import { resolveBoardColorTokens } from './color-palette';
 import {
@@ -104,6 +105,7 @@ const STAGE_ENV_CONFIG: Record<EnvironmentTheme, StageEnvironmentConfig> = {
 @Component({
   selector: 'app-dooz-3d-stage',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
   imports: [TranslatePipe, DoozBoard, MorrisBoard, PieceTray],
   styleUrl: './dooz-3d-stage.css',
   template: `
@@ -111,6 +113,7 @@ const STAGE_ENV_CONFIG: Record<EnvironmentTheme, StageEnvironmentConfig> = {
       class="scene relative h-full w-full overflow-hidden select-none"
       [class.studio]="environment() === 'simple'"
       [class.studio-light]="colorMode() === 'light'"
+      [attr.data-camera]="cameraPreset()"
       [class.cursor-grab]="!isDragging()"
       [class.cursor-grabbing]="isDragging()"
       [style.background]="activeEnvOption().fallbackGradient"
@@ -159,6 +162,7 @@ const STAGE_ENV_CONFIG: Record<EnvironmentTheme, StageEnvironmentConfig> = {
             style="transform-style: preserve-3d;"
             [style.--slab-edge]="slabEdgeColor()"
             [style.--contact-tint]="envConfig().shadowTint"
+            [style.--key-angle]="lightAngle()"
           >
             <!-- Right Side Tray (Player X) -->
             @if (showSideDishes()) {
@@ -189,13 +193,13 @@ const STAGE_ENV_CONFIG: Record<EnvironmentTheme, StageEnvironmentConfig> = {
             <div
               class="board-slab relative w-full min-w-0 flex-1 rounded-2xl"
               [attr.data-material]="boardTheme()"
-              [style.--light-angle]="lightAngle()"
               [style.--piece-shadow-x]="pieceShadowOffset()"
             >
               <div class="board-contact" aria-hidden="true"></div>
               @for (depth of slabLayers; track depth) {
                 <div class="board-edge" aria-hidden="true"
-                  [class.inlay]="depth === 4"
+                  [class.inlay]="depth === 5"
+                  [class.foot]="depth === 17"
                   [style.transform]="'translateZ(-' + depth + 'px)'"></div>
               }
               @if (variant() === 'THREE') {
@@ -323,9 +327,15 @@ export class Dooz3DStage {
   // Interactive drag-orbit offsets
   private readonly dragPitchDelta = signal<number>(0);
   private readonly dragYawDelta = signal<number>(0);
-  readonly slabLayers = [12, 10, 8, 6, 4, 2];
-  readonly lightAngle = computed(() => (135 - this.dragYawDelta()) + 'deg');
-  readonly pieceShadowOffset = computed(() => (-this.dragYawDelta() * 0.18) + 'px');
+  readonly slabLayers = [17, 15, 13, 11, 9, 7, 5, 3, 1];
+  readonly lightAngle = computed(() => {
+    const sceneAngle = this.cameraPreset() === 'CINEMA' ? 112 : 145;
+    return `${sceneAngle - this.dragYawDelta()}deg`;
+  });
+  readonly pieceShadowOffset = computed(() => {
+    const offset = this.cameraPreset() === 'CINEMA' ? 4 : 0;
+    return `${offset - this.dragYawDelta() * 0.22}px`;
+  });
   readonly isDragging = signal<boolean>(false);
 
   private pointerDownX = 0;
@@ -363,6 +373,7 @@ export class Dooz3DStage {
 
     let basePitch = cfg.pitchDeg;
     let baseRoll = cfg.rollDeg;
+    let baseYaw = 0;
     let offsetX = cfg.offsetX;
     let offsetY = cfg.offsetY;
     let scale = cfg.tableScale;
@@ -371,20 +382,23 @@ export class Dooz3DStage {
       basePitch = 0;
       baseRoll = 0;
       offsetX = 0;
-      offsetY = 2;
-      scale = Math.min(0.98, cfg.tableScale + 0.18);
+      offsetY = 0;
+      scale = 0.97;
     } else if (preset === 'CINEMA') {
-      basePitch = Math.min(43, cfg.pitchDeg + 8);
-      baseRoll = -6;
-      scale = Math.min(0.94, cfg.tableScale + 0.07);
+      basePitch = Math.min(47, cfg.pitchDeg + 13);
+      baseYaw = -9;
+      baseRoll = -4;
+      offsetX = Math.max(-2, Math.min(2, offsetX));
+      offsetY = 3;
+      scale = Math.min(0.96, cfg.tableScale + 0.16);
     } else {
-      basePitch = Math.min(30, basePitch);
-      offsetY = Math.min(6, offsetY);
+      basePitch = Math.min(34, basePitch);
+      offsetY = Math.min(4, offsetY);
       scale = Math.min(0.96, scale + 0.16);
     }
 
     const pitch = Math.max(0, Math.min(50, basePitch + this.dragPitchDelta()));
-    const yaw = this.dragYawDelta();
+    const yaw = baseYaw + this.dragYawDelta();
 
     return { pitch, roll: baseRoll, yaw, offsetX, offsetY, scale };
   });
