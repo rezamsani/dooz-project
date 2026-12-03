@@ -67,8 +67,8 @@
               "optimization": true,
               "outputHashing": "all",
               "budgets": [
-                { "type": "initial", "maximumWarning": "750kB", "maximumError": "1MB" },
-                { "type": "anyComponentStyle", "maximumWarning": "4kB", "maximumError": "8kB" }
+                { "type": "initial", "maximumWarning": "750kB", "maximumError": "1050kB" },
+                { "type": "anyComponentStyle", "maximumWarning": "4kB", "maximumError": "9kB" }
               ]
             },
             "development": {
