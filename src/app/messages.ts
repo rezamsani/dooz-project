@@ -107,6 +107,7 @@ export const MESSAGES: Readonly<Record<string, readonly [string, string]>> = {
   "برای تغییر سقف روزانه، رمز والدین را وارد کن.": ["Enter the parent PIN to change the daily limit.", "أدخل رمز الوالدين لتغيير الحد اليومي."],
   "زمان جدید بدون ریست بازی اعمال شد.": ["The new time limit is active. Your match continues.", "تم تطبيق الحد الزمني الجديد وستستمر المباراة."],
   "شخصی‌سازی": ["Customize", "تخصيص"],
+  "ظاهر بازی": ["Game appearance", "مظهر اللعبة"],
   "وسایل من": ["My items", "مقتنياتي"],
   "با دوست": ["With a friend", "مع صديق"],
   "دو گوشی با وای‌فای": ["Two phones over Wi-Fi", "هاتفان عبر واي فاي"],

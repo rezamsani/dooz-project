@@ -10,6 +10,52 @@ import { AdiveryAds, RewardedAdStatus } from './game/adivery-ads';
 import { StorePanel } from './game/store-panel';
 
 describe('App', () => {
+  it('changes the pieces, board and theme without resetting the active match', async () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    app.setGameMode('LOCAL_2P');
+    app.startGame();
+    app.onCellSelected(0);
+    app.onCellSelected(4);
+    const board = app.board();
+    const turn = app.currentTurn();
+    fixture.detectChanges();
+
+    const root: HTMLElement = fixture.nativeElement;
+    const dialog = root.querySelector<HTMLDialogElement>('dialog[aria-labelledby="match-appearance-title"]')!;
+    Object.assign(dialog, {
+      showModal: () => { dialog.open = true; },
+      close: () => { dialog.open = false; },
+    });
+    const trigger = root.querySelector<HTMLButtonElement>('.match-toolbar [aria-haspopup="dialog"]')!;
+    trigger.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    dialog.querySelector<HTMLButtonElement>('[data-item-id="piece:paper_sketch"] .btn-equip')!.click();
+    expect(app.activePieceStyle()).toBe('paper_sketch');
+    const tabs = dialog.querySelectorAll<HTMLButtonElement>('[aria-pressed]');
+    tabs[1].click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    dialog.querySelector<HTMLButtonElement>('[data-item-id="board:paper_grid"] .btn-equip')!.click();
+    expect(app.activeBoardTheme()).toBe('paper_grid');
+    tabs[2].click();
+    fixture.detectChanges();
+    const colorMode = app.playerStats.colorMode() === 'dark' ? 'light' : 'dark';
+    dialog.querySelectorAll<HTMLButtonElement>('.base-modes .mode')[colorMode === 'light' ? 0 : 1].click();
+    expect(app.playerStats.colorMode()).toBe(colorMode);
+
+    app.onNativeBack();
+    expect(dialog.open).toBe(false);
+    expect(app.gameState()).toBe('PLAYING');
+    expect(app.board()).toBe(board);
+    expect(app.currentTurn()).toBe(turn);
+    expect(app.moveCount()).toBe(2);
+  });
+
   it('applies the optional three-piece loss rule from Morris match setup', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;

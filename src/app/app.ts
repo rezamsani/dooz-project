@@ -213,6 +213,8 @@ export class App {
   readonly lastBotReward = signal<BotWinRewardResult | null>(null);
   readonly botSheetOpen = signal<boolean>(false);
   readonly matchExtrasOpen = signal<boolean>(false);
+  readonly matchAppearanceOpen = signal(false);
+  readonly matchAppearanceTab = signal<'piece' | 'board' | 'theme'>('piece');
   readonly appearanceSubTab = signal<AppearanceTab>('env');
   protected readonly appearanceCategories = [
     { id: 'env', label: 'محیط', icon: 'leaf' },
@@ -221,6 +223,9 @@ export class App {
     { id: 'color', label: 'رنگ آزاد', icon: 'style' },
     { id: 'theme', label: 'تم برنامه', icon: 'sparkle' },
   ] as const;
+  protected readonly matchAppearanceCategories = this.appearanceCategories.filter(
+    category => category.id === 'piece' || category.id === 'board' || category.id === 'theme',
+  );
   readonly collectionFocusItem = signal<string | null>(null);
   readonly profileSubTab = signal<'stats' | 'badges' | 'edit'>('stats');
   protected readonly profileCategories = [
@@ -260,6 +265,7 @@ export class App {
   readonly skipAssistWarning = new FormControl(false, { nonNullable: true });
   private readonly assistDialog = viewChild<ElementRef<HTMLDialogElement>>('assistDialog');
   private readonly matchVariantDialog = viewChild<ElementRef<HTMLDialogElement>>('matchVariantDialog');
+  private readonly matchAppearanceDialog = viewChild<ElementRef<HTMLDialogElement>>('matchAppearanceDialog');
   private readonly roundResultCard = viewChild<ElementRef<HTMLElement>>('roundResultCard');
   readonly navHistory = signal<readonly {
     tab: HomeTab;
@@ -283,6 +289,7 @@ export class App {
 
   closeAllSheets(): void {
     this.closeMatchVariantPicker();
+    this.closeMatchAppearance();
     this.drawerOpen.set(false);
     this.botSheetOpen.set(false);
     this.matchExtrasOpen.set(false);
@@ -897,7 +904,7 @@ export class App {
     });
 
     effect(() => {
-      const customizing = this.gameState() === 'TITLE_MENU' &&
+      const customizing = (this.matchAppearanceOpen() && !this.isOnlineMode()) || this.gameState() === 'TITLE_MENU' &&
         ((this.homeTab() === 'appearance' && (this.appearanceSubTab() === 'piece' || this.appearanceSubTab() === 'board')) ||
           (this.homeTab() === 'stats' && this.profileSubTab() === 'edit'));
       const inHelp = this.showHelp();
@@ -1045,6 +1052,10 @@ export class App {
   }
 
   onNativeBack(): void {
+    if (this.matchAppearanceOpen()) {
+      this.closeMatchAppearance();
+      return;
+    }
     if (this.matchVariantPickerOpen()) {
       this.closeMatchVariantPicker();
       return;
@@ -1090,6 +1101,23 @@ export class App {
     this.matchVariantPickerOpen.set(false);
     this.pendingMatchVariant.set(null);
     const dialog = this.matchVariantDialog()?.nativeElement;
+    if (dialog?.open) dialog.close();
+  }
+
+  openMatchAppearance(): void {
+    const dialog = this.matchAppearanceDialog()?.nativeElement;
+    if (!dialog || dialog.open || this.replayActive() || this.gameState() === 'TITLE_MENU') return;
+    this.soundFx.playClick();
+    this.matchAppearanceOpen.set(true);
+    dialog.showModal();
+    afterNextRender(() => {
+      if (dialog.open) dialog.querySelector<HTMLButtonElement>('[autofocus]')?.focus();
+    }, { injector: this.injector });
+  }
+
+  closeMatchAppearance(): void {
+    this.matchAppearanceOpen.set(false);
+    const dialog = this.matchAppearanceDialog()?.nativeElement;
     if (dialog?.open) dialog.close();
   }
 
@@ -1457,6 +1485,7 @@ export class App {
   goToTitleMenu(): void {
     this.closeAssistWarning();
     this.closeMatchVariantPicker();
+    this.closeMatchAppearance();
     this.matchExitConfirmOpen.set(false);
     this.playTimer.finishWaitingRound();
     this.clearAiTimer();
@@ -2393,7 +2422,7 @@ export class App {
 
   onWindowKeyDown(event: KeyboardEvent): void {
     if (!isPlatformBrowser(this.platformId)) return;
-    if (this.pendingAssist() || this.matchVariantPickerOpen()) return;
+    if (this.pendingAssist() || this.matchVariantPickerOpen() || this.matchAppearanceOpen()) return;
     if (document.querySelector('.choice-panel[open], .online-info-dialog[open]')) return;
 
     if (event.key === 'Escape') {
@@ -2880,6 +2909,7 @@ export class App {
         return;
       }
       if (this.pendingAssist() || this.matchExitConfirmOpen() || this.matchVariantPickerOpen()) return;
+      if (this.matchAppearanceOpen() && !this.isOnlineMode()) return;
       const next = this.remainingSeconds() - 1;
       this.remainingSeconds.set(Math.max(0, next));
 

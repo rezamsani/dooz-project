@@ -20,6 +20,7 @@ import { TwelveBilling } from './twelve-billing';
   imports: [TranslatePipe, DoozIcon, DoozPieceSvg, AdSlotComponent],
   template: `
     <section class="store-shell" [attr.aria-label]="'آیتم‌های شخصی‌سازی' | t">
+      @if (showRewards()) {
       <section class="econ-guide">
         <h4 class="econ-wallet-heading">
           <span class="econ-guide-title"><app-dooz-icon name="coin" />{{ 'موجودی سکه' | t }} · {{ n(coins.balance()) }}</span>
@@ -106,6 +107,7 @@ import { TwelveBilling } from './twelve-billing';
 
         </div>
       </section>
+      }
 
       @if (store.qaUnlocked()) {
         <section class="qa-toolbar" [attr.aria-label]="'ابزار تست توسعه‌دهنده' | t">
@@ -367,6 +369,7 @@ export class StorePanel {
 
   readonly tab = input<ItemCategory>('piece');
   readonly returnItem = input<string | null>(null);
+  readonly showRewards = input(true);
 
   constructor() {
     afterRenderEffect(() => {

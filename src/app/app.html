@@ -21,6 +21,37 @@
       <button type="button" class="assist-confirm" (click)="confirmAssist()">{{ (pendingAssist() === 'undo' ? 'حرکت را برگردان' : 'راهنمایی را نشان بده') | t }}</button>
     </div>
   </dialog>
+  <dialog #matchAppearanceDialog class="game-dialog" aria-labelledby="match-appearance-title"
+    (cancel)="$event.preventDefault(); closeMatchAppearance()" (keydown.escape)="$event.stopPropagation()">
+    @if (matchAppearanceOpen()) {
+      <div class="border-b border-slate-900/10 p-3 dark:border-white/10">
+        <div class="mb-2 flex items-center justify-between gap-2">
+          <h2 id="match-appearance-title" class="text-base font-extrabold">{{ 'ظاهر بازی' | t }}</h2>
+          <button type="button" class="icon-button" autofocus [attr.aria-label]="'بستن' | t" (click)="closeMatchAppearance()">
+            <app-dooz-icon name="close" />
+          </button>
+        </div>
+        <div class="grid grid-cols-3 gap-2" role="group" [attr.aria-label]="'بخش‌های شخصی‌سازی' | t">
+          @for (category of matchAppearanceCategories; track category.id) {
+            <button type="button" class="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-current/15 px-1 text-xs font-bold aria-pressed:bg-teal-700 aria-pressed:text-white"
+              [attr.aria-pressed]="matchAppearanceTab() === category.id" (click)="matchAppearanceTab.set(category.id)">
+              <app-dooz-icon [name]="category.icon" />
+              {{ category.label | t }}
+            </button>
+          }
+        </div>
+      </div>
+      <div class="appearance-controls max-h-[min(65dvh,540px)] overflow-y-auto p-3">
+        @if (matchAppearanceTab() === 'theme') {
+          <app-interface-theme-picker />
+        } @else {
+          @defer (when matchAppearanceOpen()) {
+            <app-store-panel [tab]="matchAppearanceTab() === 'piece' ? 'piece' : 'board'" [showRewards]="false" />
+          }
+        }
+      </div>
+    }
+  </dialog>
   <dialog #matchVariantDialog class="game-dialog assist-dialog match-variant-dialog"
     aria-labelledby="match-variant-title"
     (cancel)="$event.preventDefault(); closeMatchVariantPicker()">
@@ -866,14 +897,13 @@
                 >
                   <app-dooz-icon [name]="soundFx.muted() ? 'mute' : 'sound'" class="!h-[18px] !w-[18px] !text-[18px]" />
                 </button>
-                <button
-                  type="button"
-                  (click)="toggleColorMode()"
-                  [attr.aria-label]="playerStats.colorMode() === 'dark' ? ('تم روشن' | t) : ('تم تاریک' | t)"
-                  class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-300 bg-slate-100 text-slate-800 transition-colors hover:bg-slate-200 dark:border-white/10 dark:bg-[#202020] dark:text-slate-100 dark:hover:bg-[#2E2E2E]"
-                >
-                  <app-dooz-icon [name]="playerStats.colorMode() === 'dark' ? 'day' : 'night'" class="!h-[18px] !w-[18px] !text-[18px]" />
-                </button>
+                @if (!replayActive()) {
+                  <button type="button" aria-haspopup="dialog" (click)="openMatchAppearance()"
+                    class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-100 px-2 text-xs font-bold dark:border-white/10 dark:bg-[#202020]">
+                    <app-dooz-icon name="style" />
+                    {{ 'ظاهر بازی' | t }}
+                  </button>
+                }
                 <button
                   type="button"
                   (click)="exitFullscreen()"
@@ -1367,6 +1397,7 @@
                 </div>
               }
               <button type="button" (click)="matchExtrasOpen.set(true)"><app-dooz-icon name="settings" /><span>{{ 'گزینه‌های بازی' | t }}</span></button>
+              <button type="button" aria-haspopup="dialog" (click)="openMatchAppearance()"><app-dooz-icon name="style" /><span>{{ 'ظاهر بازی' | t }}</span></button>
             </div>
           }
           <!-- Step-by-Step Replay Controls -->
