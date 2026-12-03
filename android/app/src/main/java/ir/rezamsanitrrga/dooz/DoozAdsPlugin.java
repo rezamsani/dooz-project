@@ -29,12 +29,15 @@ import java.util.TimeZone;
 
 @CapacitorPlugin(name = "DoozAds")
 public class DoozAdsPlugin extends Plugin {
+    private static final String APP_OPEN_ID = BuildConfig.ADIVERY_APP_OPEN_ID;
+    private static final String FIRST_LAUNCH_HANDLED = "first_launch_ad_handled";
     private static final String INTERSTITIAL_ID = BuildConfig.ADIVERY_INTERSTITIAL_ID;
     private static final int DAILY_LIMIT = 5;
     private static final String REWARDED_ID = BuildConfig.ADIVERY_REWARDED_ID;
     private static final String BANNER_ID = BuildConfig.ADIVERY_BANNER_ID;
     private static boolean configured;
     private final Handler main = new Handler(Looper.getMainLooper());
+    private final Runnable appOpenTimeout = this::resolveAppOpen;
     private final Runnable interstitialTimeout = this::resolveInterstitial;
     private final Runnable bannerTimeout = this::removeBanner;
     private final Runnable bannerRetry = this::tryBanner;
@@ -43,6 +46,10 @@ public class DoozAdsPlugin extends Plugin {
     private final Runnable rewardTimeout = () -> resolveReward("unavailable");
     private SharedPreferences impressions;
     private boolean foreground = true;
+    private boolean appOpenListening;
+    private boolean appOpenShowing;
+    private boolean appOpenImpressed;
+    private PluginCall appOpenCall;
     private boolean interstitialListening;
     private boolean interstitialShowing;
     private boolean interstitialImpressed;
@@ -61,13 +68,14 @@ public class DoozAdsPlugin extends Plugin {
     @Override
     public void load() {
         if (BuildConfig.ADIVERY_APP_ID.isEmpty() ||
-            (INTERSTITIAL_ID.isEmpty() && REWARDED_ID.isEmpty() && BANNER_ID.isEmpty())) return;
+            (APP_OPEN_ID.isEmpty() && INTERSTITIAL_ID.isEmpty() && REWARDED_ID.isEmpty() && BANNER_ID.isEmpty())) return;
         if (!configured) {
             Adivery.configure(getActivity().getApplication(), BuildConfig.ADIVERY_APP_ID);
             configured = true;
         }
         adDay.setTimeZone(TimeZone.getTimeZone("Asia/Tehran"));
         impressions = getContext().getSharedPreferences("dooz_ad_impressions", Context.MODE_PRIVATE);
+        if (!APP_OPEN_ID.isEmpty() && !impressions.getBoolean(FIRST_LAUNCH_HANDLED, false)) prepareAppOpen();
         if (!INTERSTITIAL_ID.isEmpty() && impressionCount() == 0) prepareInterstitial();
         if (REWARDED_ID.isEmpty()) return;
         Adivery.addPlacementListener(REWARDED_ID, new AdiveryListener() {
@@ -96,6 +104,77 @@ public class DoozAdsPlugin extends Plugin {
         });
         listening = true;
         if (impressionCount() < DAILY_LIMIT) prepareRewarded();
+    }
+
+    private void prepareAppOpen() {
+        try {
+            Adivery.addPlacementListener(APP_OPEN_ID, new AdiveryListener() {
+                @Override
+                public void onAppOpenAdLoaded(@NonNull String placementId) {
+                    if (APP_OPEN_ID.equals(placementId)) main.post(DoozAdsPlugin.this::tryAppOpen);
+                }
+
+                @Override
+                public void onAppOpenAdShown(@NonNull String placementId) {
+                    if (!APP_OPEN_ID.equals(placementId)) return;
+                    main.post(() -> {
+                        if (!appOpenShowing || appOpenImpressed) return;
+                        appOpenImpressed = true;
+                        recordImpression();
+                        main.removeCallbacks(appOpenTimeout);
+                        main.postDelayed(appOpenTimeout, 45_000);
+                    });
+                }
+
+                @Override
+                public void onAppOpenAdClosed(@NonNull String placementId) {
+                    if (APP_OPEN_ID.equals(placementId)) main.post(DoozAdsPlugin.this::resolveAppOpen);
+                }
+            });
+            appOpenListening = true;
+            Adivery.prepareAppOpenAd(getActivity(), APP_OPEN_ID);
+        } catch (RuntimeException ignored) {
+            // App-open ads may be unavailable on the first launch.
+        }
+    }
+
+    @PluginMethod
+    public void showFirstLaunchAd(PluginCall call) {
+        main.post(() -> {
+            if (!appOpenListening || impressions.getBoolean(FIRST_LAUNCH_HANDLED, false)) {
+                call.resolve();
+                return;
+            }
+            impressions.edit().putBoolean(FIRST_LAUNCH_HANDLED, true).apply();
+            appOpenCall = call;
+            main.postDelayed(appOpenTimeout, 750);
+            tryAppOpen();
+        });
+    }
+
+    private void tryAppOpen() {
+        if (appOpenCall == null || appOpenShowing) return;
+        if (!activityReady()) {
+            resolveAppOpen();
+            return;
+        }
+        try {
+            if (!Adivery.isLoaded(APP_OPEN_ID)) return;
+            appOpenShowing = true;
+            main.removeCallbacks(appOpenTimeout);
+            main.postDelayed(appOpenTimeout, 3000);
+            Adivery.showAppOpenAd(getActivity(), APP_OPEN_ID);
+        } catch (RuntimeException ignored) {
+            resolveAppOpen();
+        }
+    }
+
+    private void resolveAppOpen() {
+        main.removeCallbacks(appOpenTimeout);
+        appOpenShowing = false;
+        PluginCall call = appOpenCall;
+        appOpenCall = null;
+        if (call != null) call.resolve();
     }
 
     private void prepareRewarded() {
@@ -358,6 +437,7 @@ public class DoozAdsPlugin extends Plugin {
     @Override
     protected void handleOnPause() {
         foreground = false;
+        if (!appOpenShowing) resolveAppOpen();
         main.removeCallbacks(bannerRetry);
         removeBanner();
     }
@@ -372,6 +452,9 @@ public class DoozAdsPlugin extends Plugin {
     protected void handleOnDestroy() {
         main.removeCallbacksAndMessages(null);
         bannerWanted = false;
+        if (appOpenListening) Adivery.removePlacementListener(APP_OPEN_ID);
+        appOpenListening = false;
+        resolveAppOpen();
         if (interstitialListening) Adivery.removePlacementListener(INTERSTITIAL_ID);
         interstitialListening = false;
         resolveInterstitial();

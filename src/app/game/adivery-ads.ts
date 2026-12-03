@@ -6,6 +6,7 @@ export type RewardedAdStatus = 'rewarded' | 'dismissed' | 'unavailable' | 'limit
 interface AdiveryPlugin {
   getCapabilities(): Promise<{ rewarded: boolean; banner: boolean; interstitial: boolean }>;
   showBetweenRounds(): Promise<void>;
+  showFirstLaunchAd(): Promise<void>;
   showRewarded(): Promise<{ status: RewardedAdStatus }>;
   setBannerVisible(options: { visible: boolean }): Promise<void>;
 }
@@ -26,6 +27,12 @@ export class AdiveryAds {
 
   readonly hasRewarded = () => this.capabilities().rewarded;
   readonly hasBanner = () => this.capabilities().banner;
+
+  async showFirstLaunchAd(): Promise<void> {
+    if (Capacitor.getPlatform() === 'android' && Capacitor.isPluginAvailable('DoozAds')) {
+      await plugin.showFirstLaunchAd().catch(() => {});
+    }
+  }
 
   showBetweenRounds(): Promise<void> | undefined {
     if (this.capabilities().interstitial) return plugin.showBetweenRounds().catch(() => {});

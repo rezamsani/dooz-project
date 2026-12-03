@@ -49,6 +49,7 @@ android {
         versionName "1.0"
         buildConfigField 'String', 'BILLING_PRODUCT_ID', '"' + productId + '"'
         buildConfigField 'String', 'ADIVERY_APP_ID', adiveryId('appId', 'DOOZ_ADIVERY_APP_ID')
+        buildConfigField 'String', 'ADIVERY_APP_OPEN_ID', adiveryId('appOpenPlacementId', 'DOOZ_ADIVERY_APP_OPEN_PLACEMENT_ID')
         buildConfigField 'String', 'ADIVERY_INTERSTITIAL_ID', adiveryId('interstitialPlacementId', 'DOOZ_ADIVERY_INTERSTITIAL_PLACEMENT_ID')
         buildConfigField 'String', 'ADIVERY_REWARDED_ID', adiveryId('rewardedPlacementId', 'DOOZ_ADIVERY_REWARDED_PLACEMENT_ID')
         buildConfigField 'String', 'ADIVERY_BANNER_ID', adiveryId('bannerPlacementId', 'DOOZ_ADIVERY_BANNER_PLACEMENT_ID')

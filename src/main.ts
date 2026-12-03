@@ -3,6 +3,7 @@ import type { ComponentRef } from '@angular/core';
 import {App} from './app/app';
 import {appConfig} from './app/app.config';
 import { I18n } from './app/i18n';
+import { AdiveryAds } from './app/game/adivery-ads';
 
 const screen = document.getElementById('startup-screen');
 const status = document.getElementById('startup-status');
@@ -22,6 +23,7 @@ bootstrapApplication(App, appConfig).then(async (app) => {
   screen?.querySelector('[role="progressbar"]')?.setAttribute('aria-valuenow', '100');
   if (status) status.textContent = i18n.text('در حال ورود به بازی…');
   await wait(180);
+  if (screen) await app.injector.get(AdiveryAds).showFirstLaunchAd();
 
   const root: ComponentRef<App> | undefined = app.components[0];
   screen?.remove();
