@@ -12,7 +12,6 @@ import {
   GameVariant,
   Player,
   QUICK_EMOTES,
-  QuickEmoteId,
   ScoreBoard,
   TurnTimeLimit,
   WinResult,
@@ -26,6 +25,7 @@ import {
 import { MorrisState, MorrisVariant } from './morris.types';
 import {
   ClientWsMessage,
+  normalizeChatText,
   RoomSnapshotDto,
   ServerWsMessage,
 } from './online.types';
@@ -136,6 +136,7 @@ function sendJson(peer: RoomPeer | null, payload: ServerWsMessage): void {
 export class RoomCoordinator {
   private readonly rooms = new Map<string, ActiveRoom>();
   private readonly socketMeta = new WeakMap<RoomPeer, SocketMeta>();
+  private readonly chatTimestamps = new WeakMap<RoomPeer, number[]>();
 
   constructor(
     private readonly rivalries: RoomIdentityStore,
@@ -216,7 +217,8 @@ export class RoomCoordinator {
         this.handleRematch(ws);
         return;
       case 'room:emote':
-        this.handleEmote(ws, msg.emoteId);
+      case 'room:chat':
+        this.handleChat(ws, msg);
         return;
     }
   }
@@ -531,19 +533,33 @@ export class RoomCoordinator {
     this.broadcastRoomState(room);
   }
 
-  private handleEmote(ws: RoomPeer, emoteId: unknown): void {
+  private handleChat(ws: RoomPeer, message: Extract<ClientWsMessage, { type: 'room:emote' | 'room:chat' }>): void {
     const ctx = this.getRoomAndRole(ws);
     if (!ctx) return;
-    if (typeof emoteId !== 'string' || !ALLOWED_EMOTE_IDS.has(emoteId)) return;
-
     const { room, role } = ctx;
-    const senderName = room.players[role]?.name ?? (role === 'X' ? 'بازیکن X' : 'بازیکن O');
+    const sender = room.players[role];
+    if (sender?.socket !== ws || !room.players[getOpponent(role)]?.socket) return;
+
+    let content: Extract<ClientWsMessage, { type: 'room:emote' | 'room:chat' }>;
+    if (message.type === 'room:chat') {
+      const text = normalizeChatText(message.text);
+      if (!text) return;
+      content = { type: 'room:chat', text };
+    } else {
+      if (typeof message.emoteId !== 'string' || !ALLOWED_EMOTE_IDS.has(message.emoteId)) return;
+      content = { type: 'room:emote', emoteId: message.emoteId };
+    }
+
+    const timestamp = Date.now();
+    const recent = this.chatTimestamps.get(ws)?.filter(time => timestamp - time < 5000) ?? [];
+    if (recent.length >= 8) return;
+    this.chatTimestamps.set(ws, [...recent, timestamp]);
+
     const payload: ServerWsMessage = {
-      type: 'room:emote',
+      ...content,
       from: role,
-      senderName,
-      emoteId: emoteId as QuickEmoteId,
-      timestamp: Date.now(),
+      senderName: sender.name,
+      timestamp,
     };
     sendJson(room.players.X?.socket ?? null, payload);
     sendJson(room.players.O?.socket ?? null, payload);

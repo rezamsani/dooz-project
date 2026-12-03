@@ -80,7 +80,24 @@ export type ClientWsMessage =
   | { type: 'room:draw_respond'; accept: boolean }
   | { type: 'room:rematch' }
   | { type: 'room:emote'; emoteId: QuickEmoteId }
+  | { type: 'room:chat'; text: string }
   | { type: 'room:leave' };
+
+export const CHAT_TEXT_LIMIT = 120;
+
+export function normalizeChatText(raw: unknown): string {
+  if (typeof raw !== 'string' || raw.length > CHAT_TEXT_LIMIT) return '';
+  return raw.replace(/\p{Bidi_Control}/gu, '').replace(/[\s\p{Cc}]+/gu, ' ').trim();
+}
+
+export type RoomChatMessage = {
+  from: Player;
+  senderName: string;
+  timestamp: number;
+} & (
+  | { type: 'room:emote'; emoteId: QuickEmoteId }
+  | { type: 'room:chat'; text: string }
+);
 
 export type ServerWsMessage =
   | {type:'session:welcome';token:string;playerId:string}
@@ -89,13 +106,7 @@ export type ServerWsMessage =
       room: RoomSnapshotDto;
       yourRole: Player;
     }
-  | {
-      type: 'room:emote';
-      from: Player;
-      senderName: string;
-      emoteId: QuickEmoteId;
-      timestamp: number;
-    }
+  | RoomChatMessage
   | {
       type: 'room:error';
       message: string;

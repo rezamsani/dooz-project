@@ -145,8 +145,13 @@
   }
   @if (activeReaction(); as reaction) {
     <div role="status" class="pointer-events-none fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-30 mx-auto flex max-w-[300px] items-center gap-3 rounded-2xl border border-teal-500/30 bg-white p-3 shadow-xl dark:bg-[#1a2422]">
-      <app-dooz-icon [name]="reaction.icon" aria-hidden="true" class="reaction-mark" [attr.data-reaction]="reaction.id" />
-      <span class="min-w-0"><bdi class="block truncate text-[11px] opacity-75">{{ reaction.senderName }}</bdi><strong class="block text-sm leading-6">{{ (reaction.label | t) }}</strong></span>
+      <app-dooz-icon [name]="reaction.preset?.icon ?? 'friends'" class="reaction-mark" [attr.data-reaction]="reaction.preset?.id" />
+      <span class="min-w-0">
+        <bdi class="block truncate text-[11px] opacity-75">{{ reaction.message.senderName }}</bdi>
+        <bdi class="block text-sm font-bold leading-6 [overflow-wrap:anywhere]">
+          {{ reaction.message.type === 'room:chat' ? reaction.message.text : (reaction.preset?.label ?? '' | t) }}
+        </bdi>
+      </span>
     </div>
   }
   <!-- Main Workspace -->
@@ -1297,14 +1302,35 @@
             </div>
             @if (isOnlineMode() && lanReady()) {
               <details class="match-reactions advanced-settings">
-                <summary>{{ 'واکنش‌های سریع' | t }}</summary>
-                <div class="advanced-content flex flex-wrap gap-2">
-                  @for (em of quickEmotes; track em.id) {
-                    <button type="button" class="reaction-button inline-flex min-h-11 items-center gap-2 rounded-xl border px-2 py-1 text-xs font-semibold" (click)="sendQuickEmote(em.id)">
-                      <app-dooz-icon [name]="em.icon" aria-hidden="true" class="reaction-mark" [attr.data-reaction]="em.id" />
-                      <span>{{ em.label | t }}</span>
-                    </button>
+                <summary>{{ 'گفت‌وگو با حریف' | t }}</summary>
+                <div class="advanced-content space-y-3">
+                  <form class="flex items-end gap-2" (submit)="$event.preventDefault(); sendChatMessage(chatInput)">
+                    <label class="grid min-w-0 flex-1 gap-1.5 text-xs font-semibold">
+                      {{ 'پیامت را بنویس' | t }}
+                      <input #chatInput class="min-h-11 w-full rounded-xl border border-slate-300 px-3 text-base dark:border-white/20"
+                        type="text" dir="auto" [maxLength]="chatTextLimit" required autocomplete="off" enterkeyhint="send" />
+                    </label>
+                    <button type="submit" class="min-h-11 rounded-xl bg-teal-700 px-3 text-sm font-bold text-white">{{ 'ارسال پیام' | t }}</button>
+                  </form>
+                  @if (onlineClient.chatMessages().length) {
+                    <ul class="grid max-h-36 gap-2 overflow-y-auto rounded-xl bg-slate-100 p-2 text-xs dark:bg-white/5" [attr.aria-label]="'پیام‌های اخیر' | t">
+                      @for (message of onlineClient.chatMessages(); track message) {
+                        <li class="grid gap-0.5">
+                          <bdi class="font-bold">{{ message.senderName }}</bdi>
+                          <bdi class="[overflow-wrap:anywhere]">{{ message.type === 'room:chat' ? message.text : (quickEmoteById.get(message.emoteId)?.label ?? '' | t) }}</bdi>
+                        </li>
+                      }
+                    </ul>
                   }
+                  <div class="text-xs font-semibold">{{ 'پیام‌های آماده' | t }}</div>
+                  <div class="flex flex-wrap gap-2">
+                    @for (em of quickEmotes; track em.id) {
+                      <button type="button" class="reaction-button inline-flex min-h-11 items-center gap-2 rounded-xl border px-2 py-1 text-xs font-semibold" (click)="sendQuickEmote(em.id)">
+                        <app-dooz-icon [name]="em.icon" class="reaction-mark" [attr.data-reaction]="em.id" />
+                        <span>{{ em.label | t }}</span>
+                      </button>
+                    }
+                  </div>
                 </div>
               </details>
             }

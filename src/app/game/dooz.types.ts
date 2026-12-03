@@ -166,7 +166,8 @@ export const PIECE_STYLES: readonly PieceStyleOption[] = [
   { id: 'aurora_crystal', label: 'کریستال شفق', subtitle: 'نور قطبی' },
 ];
 
-export type QuickEmoteId = 'salam' | 'nice' | 'wow' | 'gg' | 'hurry';
+export type QuickEmoteId = 'salam' | 'nice' | 'wow' | 'gg' | 'hurry'
+  | 'ready' | 'yourTurn' | 'closeOne' | 'comeback' | 'surprise' | 'rematch' | 'respect';
 
 export interface QuickEmote {
   id: QuickEmoteId;
@@ -180,6 +181,13 @@ export const QUICK_EMOTES: readonly QuickEmote[] = [
   { id: 'wow', label: 'عجب حرکتی!', icon: 'sparkle' },
   { id: 'gg', label: 'بازی خوبی بود', icon: 'gamepad' },
   { id: 'hurry', label: 'نوبت شماست!', icon: 'hourglass' },
+  { id: 'ready', label: 'آماده‌ای؟ تازه شروع شده!', icon: 'gamepad' },
+  { id: 'yourTurn', label: 'ببینم چه نقشه‌ای داری!', icon: 'strategy' },
+  { id: 'closeOne', label: 'اوه، نزدیک بود!', icon: 'sparkle' },
+  { id: 'comeback', label: 'هنوز برای برگشت وقت دارم!', icon: 'replay' },
+  { id: 'surprise', label: 'این حرکت رو پیش‌بینی کرده بودی؟', icon: 'hint' },
+  { id: 'rematch', label: 'یه دست دیگه؟ این بار جبران می‌کنم!', icon: 'restart' },
+  { id: 'respect', label: 'رقابت باهات کیف می‌ده!', icon: 'thumbsUp' },
 ];
 
 export interface WinLineGeometry {

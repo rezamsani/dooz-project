@@ -113,6 +113,19 @@ test('online server: health, create room, join and synchronize moves', { timeout
   const [hostRoom, guestRoom] = await Promise.all([hostJoined, guestJoined]);
   assert.equal(guestRoom.yourRole, 'O');
   assert.equal(hostRoom.room.status, 'PLAYING');
+
+  const hostChat = nextMessage(host, (msg) => msg.type === 'room:chat');
+  const guestChat = nextMessage(guest, (msg) => msg.type === 'room:chat');
+  guest.send(JSON.stringify({ type: 'room:chat', text: '  Nice   move!  ', senderName: 'Host', from: 'X' }));
+  const [receivedChat, echoedChat] = await Promise.all([hostChat, guestChat]);
+  assert.deepEqual(receivedChat, { type: 'room:chat', text: 'Nice move!', senderName: 'Guest', from: 'O', timestamp: receivedChat.timestamp });
+  assert.deepEqual(echoedChat, receivedChat);
+
+  const presetChat = nextMessage(guest, (msg) => msg.type === 'room:emote');
+  host.send(JSON.stringify({ type: 'room:emote', emoteId: 'comeback' }));
+  const receivedPreset = await presetChat;
+  assert.equal(receivedPreset.emoteId, 'comeback');
+  assert.equal(receivedPreset.from, 'X');
   assert.equal('roundRatings' in hostRoom.room, false);
   assert.deepEqual(hostRoom.room.players.O.avatar, {cartoon:'lilac',gravatarHash:null});
   assert.deepEqual(hostRoom.room, guestRoom.room);

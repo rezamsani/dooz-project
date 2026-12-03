@@ -118,6 +118,25 @@ describe('local host and guest', () => {
     await host.close();
   });
 
+  it('shares preset and custom chat between the local host and guest', async () => {
+    const { host, guest, hostEvents, guestEvents } = pairedSessions();
+    await host.host(setup(), () => {});
+    const { code } = snapshot(hostEvents);
+    await guest.join({ address: '192.168.43.1', port: 45000, code }, { type: 'room:join', code, playerName: 'Guest' });
+
+    await host.send({ type: 'room:emote', emoteId: 'comeback' });
+    expect(guestEvents.at(-1)).toMatchObject({ type: 'room:emote', emoteId: 'comeback', from: 'X' });
+    await guest.send({ type: 'room:chat', text: '  حرکت   خوبی بود!  ' });
+    const received = hostEvents.at(-1);
+    expect(received).toMatchObject({ type: 'room:chat', text: 'حرکت خوبی بود!', senderName: 'Guest', from: 'O' });
+    expect(guestEvents.at(-1)).toEqual(received);
+
+    for (const text of ['  ', 'x'.repeat(121)]) await guest.send({ type: 'room:chat', text });
+    expect(hostEvents.at(-1)).toBe(received);
+    await guest.close();
+    await host.close();
+  });
+
   it('validates a Morris placement using the same room rules', async () => {
     const {host, guest, hostEvents, guestEvents} = pairedSessions();
     await host.host(setup('NINE'), () => {});

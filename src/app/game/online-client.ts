@@ -10,16 +10,11 @@ import {
 } from './dooz.types';
 import {
   ClientWsMessage,
+  normalizeChatText,
+  RoomChatMessage,
   RoomSnapshotDto,
   ServerWsMessage,
 } from './online.types';
-
-export interface EmoteBanner {
-  from: Player;
-  senderName: string;
-  emoteId: QuickEmoteId;
-  timestamp: number;
-}
 
 type CreateOptions = Omit<Extract<ClientWsMessage, { type: 'room:create' }>, 'type'>;
 
@@ -32,7 +27,7 @@ export class OnlineClient {
 
   private ws: WebSocket | null = null;
   private pendingQueue: ClientWsMessage[] = [];
-  private emoteTimerId: ReturnType<typeof setTimeout> | null = null;
+  private chatTimerId: ReturnType<typeof setTimeout> | null = null;
   private stateListener: ((room: RoomSnapshotDto, role: Player) => void) | null = null;
   private localAttempt = 0;
   private localStatusRequest = 0;
@@ -43,7 +38,8 @@ export class OnlineClient {
   readonly room = signal<RoomSnapshotDto | null>(null);
   readonly yourRole = signal<Player | null>(null);
   readonly errorMessage = signal<string | null>(null);
-  readonly activeEmote = signal<EmoteBanner | null>(null);
+  readonly activeChat = signal<RoomChatMessage | null>(null);
+  readonly chatMessages = signal<readonly RoomChatMessage[]>([]);
   readonly localMode = signal(false);
   readonly localSupported = lanAvailable();
   readonly localStatus = signal<LanNetworkStatus | null>(null);
@@ -216,6 +212,13 @@ export class OnlineClient {
     this.send({ type: 'room:emote', emoteId });
   }
 
+  sendChat(raw: string): boolean {
+    const text = normalizeChatText(raw);
+    if (!text || this.connectionStatus() !== 'CONNECTED' || !this.room()) return false;
+    this.send({ type: 'room:chat', text });
+    return true;
+  }
+
   leaveRoom(): void {
     if (this.localMode()) {
       this.disconnect();
@@ -227,7 +230,7 @@ export class OnlineClient {
     this.room.set(null);
     this.yourRole.set(null);
     this.errorMessage.set(null);
-    this.activeEmote.set(null);
+    this.clearChat();
   }
 
   disconnect(): void {
@@ -236,10 +239,7 @@ export class OnlineClient {
     if (this.localMode()) void this.lan.close();
     this.localMode.set(false);
     this.localEndpoint.set('');
-    if (this.emoteTimerId !== null) {
-      clearTimeout(this.emoteTimerId);
-      this.emoteTimerId = null;
-    }
+    this.clearChat();
     if (this.ws) {
       try {
         this.ws.close();
@@ -252,7 +252,6 @@ export class OnlineClient {
     this.connectionStatus.set('IDLE');
     this.room.set(null);
     this.yourRole.set(null);
-    this.activeEmote.set(null);
     this.errorMessage.set(null);
   }
 
@@ -344,6 +343,7 @@ export class OnlineClient {
         if (/^[a-f0-9]{64}$/.test(msg.token)) this.storage.setItem('dooz_online_session_v1',msg.token);
         return;
       case 'room:state':
+        if (this.room()?.code !== msg.room.code) this.clearChat();
         this.errorMessage.set(null);
         this.room.set(msg.room);
         this.yourRole.set(msg.yourRole);
@@ -352,27 +352,31 @@ export class OnlineClient {
         }
         return;
       case 'room:emote':
-        this.activeEmote.set({
-          from: msg.from,
-          senderName: msg.senderName,
-          emoteId: msg.emoteId,
-          timestamp: msg.timestamp,
-        });
-        if (this.emoteTimerId !== null) {
-          clearTimeout(this.emoteTimerId);
-        }
-        this.emoteTimerId = setTimeout(() => {
-          this.activeEmote.set(null);
-          this.emoteTimerId = null;
-        }, 3200);
+      case 'room:chat':
+        if (!this.room()) return;
+        this.chatMessages.update(messages => [msg, ...messages.slice(0, 19)]);
+        this.activeChat.set(msg);
+        if (this.chatTimerId !== null) clearTimeout(this.chatTimerId);
+        this.chatTimerId = setTimeout(() => {
+          this.activeChat.set(null);
+          this.chatTimerId = null;
+        }, msg.type === 'room:chat' ? 5500 : 3200);
         return;
       case 'room:error':
         this.errorMessage.set(msg.message);
         return;
       case 'room:left':
+        this.clearChat();
         this.room.set(null);
         this.yourRole.set(null);
         return;
     }
+  }
+
+  private clearChat(): void {
+    if (this.chatTimerId !== null) clearTimeout(this.chatTimerId);
+    this.chatTimerId = null;
+    this.activeChat.set(null);
+    this.chatMessages.set([]);
   }
 }

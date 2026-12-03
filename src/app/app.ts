@@ -72,7 +72,7 @@ import {
 } from './game/morris-engine';
 import { MorrisSnapshot, MorrisState, MorrisVariant } from './game/morris.types';
 import { OnlineClient } from './game/online-client';
-import { RoomSnapshotDto } from './game/online.types';
+import { CHAT_TEXT_LIMIT, RoomSnapshotDto } from './game/online.types';
 import { PieceTray } from './game/piece-tray';
 import { PlayerStats } from './game/player-stats';
 import { TwelveBilling } from './game/twelve-billing';
@@ -318,6 +318,8 @@ export class App {
   readonly qaStatusMessage = signal<string | null>(null);
 
   readonly quickEmotes = QUICK_EMOTES;
+  readonly quickEmoteById = new Map(QUICK_EMOTES.map(emote => [emote.id, emote]));
+  readonly chatTextLimit = CHAT_TEXT_LIMIT;
   readonly environmentThemes = ENVIRONMENT_THEMES;
   readonly pieceStyles = PIECE_STYLES;
 
@@ -838,10 +840,12 @@ export class App {
   readonly roundCoins = signal(0);
 
   readonly activeReaction = computed(() => {
-    const em = this.onlineClient.activeEmote();
-    if (!em) return null;
-    const found = QUICK_EMOTES.find((item) => item.id === em.emoteId);
-    return found ? { ...found, senderName: em.senderName } : null;
+    const message = this.onlineClient.activeChat();
+    if (!message) return null;
+    return {
+      message,
+      preset: message.type === 'room:emote' ? this.quickEmoteById.get(message.emoteId) : undefined,
+    };
   });
 
   readonly hasVotedRematch = computed<boolean>(() => {
@@ -1921,9 +1925,15 @@ export class App {
   }
 
   sendQuickEmote(emoteId: QuickEmoteId): void {
-    if (!this.isOnlineMode() || !this.onlineRoom()) return;
+    if (!this.isOnlineMode() || !this.lanReady()) return;
     this.soundFx.playClick();
     this.onlineClient.sendEmote(emoteId);
+  }
+
+  sendChatMessage(input: HTMLInputElement): void {
+    if (!this.isOnlineMode() || !this.lanReady() || !this.onlineClient.sendChat(input.value)) return;
+    input.value = '';
+    this.soundFx.playClick();
   }
 
   resignOnlineMatch(): void {
