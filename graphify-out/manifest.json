@@ -13,8 +13,8 @@
     "semantic_hash": ""
   },
   "android/app/capacitor.build.gradle": {
-    "mtime": 1796217206.0250864,
-    "seen": 1796279292.4590547,
+    "mtime": 1796280670.9907167,
+    "seen": 1796281092.5239785,
     "ast_hash": "6810f91dd0198aa0493b0ad4aa11777a",
     "semantic_hash": ""
   },
@@ -37,8 +37,8 @@
     "semantic_hash": "ca5f0fa0ea4c3997363777d8a2b6467b"
   },
   "android/capacitor.settings.gradle": {
-    "mtime": 1796217206.0240872,
-    "seen": 1796279292.4590547,
+    "mtime": 1796280670.9907167,
+    "seen": 1796281092.5239785,
     "ast_hash": "0f53464d06f66dbd8e57349dd3dcffa0",
     "semantic_hash": ""
   },
@@ -518,9 +518,9 @@
     "semantic_hash": ""
   },
   "src/styles.css": {
-    "mtime": 1796278178.7646828,
-    "seen": 1796279292.4590547,
-    "ast_hash": "d7c5662b949cb123af01b21735b899d1",
+    "mtime": 1796281472.2786129,
+    "seen": 1796281476.9709532,
+    "ast_hash": "d245da830741bcdf94feb0fc556066d2",
     "semantic_hash": ""
   },
   "tsconfig.app.json": {
@@ -623,8 +623,8 @@
     "semantic_hash": ""
   },
   "src/app/app.html": {
-    "mtime": 1796278178.726724,
-    "seen": 1796279292.4590547,
+    "mtime": 1796281289.8826768,
+    "seen": 1796281300.8851142,
     "ast_hash": "737d782c86bc409a46660c4f8f6e3785",
     "semantic_hash": ""
   },

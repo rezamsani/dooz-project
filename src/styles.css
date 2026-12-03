@@ -568,6 +568,31 @@ html,body,.dooz-app{max-width:100%;overflow-x:clip}
   flex-direction: column;
 }
 
+@media (orientation: landscape) and (max-height: 540px) {
+  .home-shell:has(> .home-play .home-table-showcase) {
+    padding-block-end: 0;
+  }
+
+  .home-table-showcase {
+    flex: none;
+    height: min(70dvh, 293px);
+    min-height: 0;
+    max-height: none;
+    background: radial-gradient(ellipse at 86% 0%, #393418, transparent 56%), #041a10;
+  }
+
+  .home-table-showcase img {
+    position: static;
+    width: auto;
+    max-width: 100%;
+    height: 100%;
+    margin-inline: auto;
+    object-fit: contain;
+    object-position: center;
+    mask-image: linear-gradient(90deg, transparent, black 8%, black 97%, transparent);
+  }
+}
+
 .dooz-app.environment-live {
   isolation: isolate;
 }
