@@ -60,7 +60,7 @@ public class DoozBillingPlugin extends Plugin {
     private static final String KEY_DATA_SIGNATURE_LIST = "INAPP_DATA_SIGNATURE_LIST";
     private static final String KEY_CONTINUATION_TOKEN = "INAPP_CONTINUATION_TOKEN";
 
-    private static final String PRODUCT = BuildConfig.BILLING_PRODUCT_ID;
+    private static final String LEGACY_PRODUCT = BuildConfig.BILLING_PRODUCT_ID;
     private static final String RECEIPT = "receipt";
     private static final String SIGNATURE = "signature";
 
@@ -82,8 +82,12 @@ public class DoozBillingPlugin extends Plugin {
 
     @PluginMethod
     public void getStatus(PluginCall call) {
+        String product = requestedProduct(call);
+        if (product == null) return;
         SharedPreferences preferences = preferences();
-        call.resolve(status(isValid(preferences.getString(RECEIPT, ""), preferences.getString(SIGNATURE, ""))));
+        String receipt = preferences.getString(receiptKey(RECEIPT, product), "");
+        String signature = preferences.getString(receiptKey(SIGNATURE, product), "");
+        call.resolve(status(product, isValid(product, receipt, signature)));
     }
 
     @PluginMethod
@@ -101,7 +105,29 @@ public class DoozBillingPlugin extends Plugin {
         connect(call, Action.PURCHASE);
     }
 
+    private String requestedProduct(PluginCall call) {
+        String product = call.getString("productId");
+        if (product == null || LEGACY_PRODUCT.equals(product)) return LEGACY_PRODUCT;
+        switch (product) {
+            case "dooz_theme_jade":
+            case "dooz_theme_cobalt":
+            case "dooz_theme_pomegranate":
+            case "dooz_theme_parchment":
+            case "dooz_theme_mist":
+                return product;
+            default:
+                call.reject("Unknown billing product", "UNKNOWN_PRODUCT");
+                return null;
+        }
+    }
+
+    private static String receiptKey(String key, String product) {
+        return LEGACY_PRODUCT.equals(product) ? key : key + ":" + product;
+    }
+
     private void connect(PluginCall call, Action action) {
+        String product = requestedProduct(call);
+        if (product == null) return;
         getActivity().runOnUiThread(() -> {
             if (BuildConfig.BILLING_PUBLIC_KEY.isEmpty()) {
                 call.reject("Billing public key is missing", "NOT_CONFIGURED");
@@ -117,7 +143,7 @@ public class DoozBillingPlugin extends Plugin {
                 public void onServiceConnected(ComponentName name, IBinder binder) {
                     if (serviceConnection != this) return;
                     IInAppBillingService service = IInAppBillingService.Stub.asInterface(binder);
-                    executor.execute(() -> runAction(call, this, service, action));
+                    executor.execute(() -> runAction(call, this, service, action, product));
                 }
 
                 @Override
@@ -145,7 +171,7 @@ public class DoozBillingPlugin extends Plugin {
         });
     }
 
-    private void runAction(PluginCall call, ServiceConnection connection, IInAppBillingService service, Action action) {
+    private void runAction(PluginCall call, ServiceConnection connection, IInAppBillingService service, Action action, String product) {
         String packageName = getContext().getPackageName();
         try {
             if (service.isBillingSupported(BILLING_API_VERSION, packageName, ITEM_TYPE_INAPP) != RESPONSE_OK) {
@@ -153,10 +179,10 @@ public class DoozBillingPlugin extends Plugin {
                 return;
             }
             if (action == Action.PURCHASE) {
-                Bundle buyIntentBundle = service.getBuyIntent(BILLING_API_VERSION, packageName, PRODUCT, ITEM_TYPE_INAPP, "");
+                Bundle buyIntentBundle = service.getBuyIntent(BILLING_API_VERSION, packageName, product, ITEM_TYPE_INAPP, "");
                 int code = buyIntentBundle == null ? -1 : buyIntentBundle.getInt(KEY_RESPONSE_CODE, -1);
                 if (code == RESPONSE_ITEM_ALREADY_OWNED) {
-                    query(call, connection, service, false);
+                    query(call, connection, service, false, product);
                     return;
                 }
                 @SuppressWarnings("deprecation")
@@ -177,13 +203,13 @@ public class DoozBillingPlugin extends Plugin {
                 });
                 return;
             }
-            query(call, connection, service, action == Action.OFFER);
+            query(call, connection, service, action == Action.OFFER, product);
         } catch (RemoteException | RuntimeException exception) {
             postFail(call, connection, "UNAVAILABLE");
         }
     }
 
-    private void query(PluginCall call, ServiceConnection connection, IInAppBillingService service, boolean includePrice) {
+    private void query(PluginCall call, ServiceConnection connection, IInAppBillingService service, boolean includePrice, String product) {
         String packageName = getContext().getPackageName();
         try {
             String ownedData = null;
@@ -201,7 +227,7 @@ public class DoozBillingPlugin extends Plugin {
                     for (int i = 0; i < dataList.size(); i++) {
                         String data = dataList.get(i);
                         String sig = sigList != null && i < sigList.size() ? sigList.get(i) : "";
-                        if (isProductReceipt(data)) {
+                        if (isProductReceipt(product, data)) {
                             ownedData = data;
                             ownedSignature = sig;
                             break;
@@ -213,19 +239,19 @@ public class DoozBillingPlugin extends Plugin {
 
             boolean isOwned = false;
             if (ownedData != null) {
-                if (!saveReceipt(ownedData, ownedSignature)) {
+                if (!saveReceipt(product, ownedData, ownedSignature)) {
                     postFail(call, connection, "VERIFICATION_FAILED");
                     return;
                 }
                 isOwned = true;
-            } else if (!preferences().edit().remove(RECEIPT).remove(SIGNATURE).commit()) {
+            } else if (!preferences().edit().remove(receiptKey(RECEIPT, product)).remove(receiptKey(SIGNATURE, product)).commit()) {
                 postFail(call, connection, "STORAGE_FAILED");
                 return;
             }
 
-            JSObject response = status(isOwned);
+            JSObject response = status(product, isOwned);
             if (includePrice) {
-                String price = fetchProductPrice(service, packageName);
+                String price = fetchProductPrice(service, packageName, product);
                 if (price != null && !price.isEmpty()) {
                     response.put("price", price);
                 }
@@ -236,9 +262,9 @@ public class DoozBillingPlugin extends Plugin {
         }
     }
 
-    private String fetchProductPrice(IInAppBillingService service, String packageName) throws RemoteException {
+    private String fetchProductPrice(IInAppBillingService service, String packageName, String product) throws RemoteException {
         Bundle querySkus = new Bundle();
-        querySkus.putStringArrayList(KEY_ITEM_ID_LIST, new ArrayList<>(Collections.singletonList(PRODUCT)));
+        querySkus.putStringArrayList(KEY_ITEM_ID_LIST, new ArrayList<>(Collections.singletonList(product)));
         Bundle detailsBundle = service.getSkuDetails(BILLING_API_VERSION, packageName, ITEM_TYPE_INAPP, querySkus);
         if (detailsBundle == null || detailsBundle.getInt(KEY_RESPONSE_CODE, -1) != RESPONSE_OK) {
             return null;
@@ -248,7 +274,7 @@ public class DoozBillingPlugin extends Plugin {
         for (String itemJson : detailsList) {
             try {
                 JSONObject item = new JSONObject(itemJson);
-                if (PRODUCT.equals(item.optString("productId"))) {
+                if (product.equals(item.optString("productId"))) {
                     return item.optString("price", null);
                 }
             } catch (JSONException ignored) {
@@ -274,10 +300,11 @@ public class DoozBillingPlugin extends Plugin {
         int code = data.getIntExtra(KEY_RESPONSE_CODE, -1);
         String purchaseData = data.getStringExtra(KEY_PURCHASE_DATA);
         String signature = data.getStringExtra(KEY_DATA_SIGNATURE);
+        String product = requestedProduct(call);
         if (code == RESPONSE_USER_CANCELED) {
             fail(call, "CANCELED");
-        } else if (code == RESPONSE_OK && purchaseData != null && saveReceipt(purchaseData, signature)) {
-            resolve(call, status(true));
+        } else if (code == RESPONSE_OK && purchaseData != null && saveReceipt(product, purchaseData, signature)) {
+            resolve(call, status(product, true));
         } else if (code == RESPONSE_ITEM_ALREADY_OWNED) {
             restoreAfterAlreadyOwned(call);
         } else {
@@ -291,27 +318,27 @@ public class DoozBillingPlugin extends Plugin {
         connect(call, Action.RESTORE);
     }
 
-    private boolean isProductReceipt(String data) {
+    private boolean isProductReceipt(String product, String data) {
         if (data == null || data.isEmpty()) return false;
         try {
-            return PRODUCT.equals(new JSONObject(data).optString("productId"));
+            return product.equals(new JSONObject(data).optString("productId"));
         } catch (JSONException exception) {
             return false;
         }
     }
 
-    private boolean saveReceipt(String data, String signature) {
-        return isValid(data, signature) && preferences().edit().putString(RECEIPT, data)
-            .putString(SIGNATURE, signature).commit();
+    private boolean saveReceipt(String product, String data, String signature) {
+        return isValid(product, data, signature) && preferences().edit().putString(receiptKey(RECEIPT, product), data)
+            .putString(receiptKey(SIGNATURE, product), signature).commit();
     }
 
-    private boolean isValid(String data, String signature) {
+    private boolean isValid(String product, String data, String signature) {
         if (BuildConfig.BILLING_PUBLIC_KEY.isEmpty() || data == null || data.isEmpty() || signature == null || signature.isEmpty()) {
             return false;
         }
         try {
             JSONObject receipt = new JSONObject(data);
-            return PRODUCT.equals(receipt.optString("productId"))
+            return product != null && product.equals(receipt.optString("productId"))
                 && getContext().getPackageName().equals(receipt.optString("packageName"))
                 && receipt.optInt("purchaseState", -1) == 0
                 && !receipt.optString("token", receipt.optString("purchaseToken")).isEmpty()
@@ -338,9 +365,9 @@ public class DoozBillingPlugin extends Plugin {
         return getContext().getSharedPreferences("dooz_billing_" + BuildConfig.FLAVOR, Context.MODE_PRIVATE);
     }
 
-    private JSObject status(boolean owned) {
+    private JSObject status(String product, boolean owned) {
         return new JSObject().put("store", BuildConfig.FLAVOR)
-            .put("configured", !BuildConfig.BILLING_PUBLIC_KEY.isEmpty()).put("owned", owned);
+            .put("configured", !BuildConfig.BILLING_PUBLIC_KEY.isEmpty()).put("owned", owned).put("productId", product);
     }
 
     private void postResolve(PluginCall call, ServiceConnection connection, JSObject response) {

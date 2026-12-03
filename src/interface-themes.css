@@ -1,0 +1,92 @@
+:where(html[data-dooz-theme='jade'], [data-theme-sample='jade']) {
+  --theme-canvas: #0c1e19; --theme-surface: #142a23; --theme-card: #19352b; --theme-ink: #f1f9f2;
+  --theme-muted: #aec6b9; --theme-line: #36584a; --theme-soft: #244739; --theme-accent: #80dfb0;
+  --theme-gold: #ebc687; --theme-gradient: linear-gradient(135deg, #276b50, #124836);
+}
+:where(html[data-dooz-theme='cobalt'], [data-theme-sample='cobalt']) {
+  --theme-canvas: #101a31; --theme-surface: #182743; --theme-card: #1e3153; --theme-ink: #f1f6ff;
+  --theme-muted: #b2c3df; --theme-line: #475b85; --theme-soft: #263d66; --theme-accent: #aecaff;
+  --theme-gold: #f3cb83; --theme-gradient: linear-gradient(135deg, #3e63a4, #263e73);
+}
+:where(html[data-dooz-theme='pomegranate'], [data-theme-sample='pomegranate']) {
+  --theme-canvas: #251522; --theme-surface: #351f30; --theme-card: #46283b; --theme-ink: #fff2f5;
+  --theme-muted: #dfb9ca; --theme-line: #704a60; --theme-soft: #56324a; --theme-accent: #ffacc8;
+  --theme-gold: #f4ca91; --theme-gradient: linear-gradient(135deg, #923e63, #602842);
+}
+:where(html[data-dooz-theme='parchment'], [data-theme-sample='parchment']) {
+  --theme-canvas: #f3e8d6; --theme-surface: #fff8ea; --theme-card: #fbefd9; --theme-ink: #372617;
+  --theme-muted: #6d5740; --theme-line: #cdb99d; --theme-soft: #efddbd; --theme-accent: #8a4526;
+  --theme-gold: #825612; --theme-gradient: linear-gradient(135deg, #994e2c, #70371f);
+}
+:where(html[data-dooz-theme='mist'], [data-theme-sample='mist']) {
+  --theme-canvas: #e8eff0; --theme-surface: #f8fbfb; --theme-card: #eff6f5; --theme-ink: #24373b;
+  --theme-muted: #4e6367; --theme-line: #adbec0; --theme-soft: #dae8e8; --theme-accent: #2b656d;
+  --theme-gold: #79571e; --theme-gradient: linear-gradient(135deg, #3e737a, #28525a);
+}
+
+html[data-dooz-theme] { background-color: var(--theme-canvas); color: var(--theme-ink); }
+
+html[data-dooz-theme] body app-root {
+  --canvas: var(--theme-canvas); --surface: var(--theme-surface); --card: var(--theme-card);
+  --ink: var(--theme-ink); --muted: var(--theme-muted); --line: var(--theme-line);
+  --soft: var(--theme-soft); --track: var(--theme-soft); --accent: var(--theme-accent);
+  --accent-2: var(--theme-accent); --gold: var(--theme-gold); --grad: var(--theme-gradient);
+  --shadow: 0 2px 4px #0001, 0 8px 24px color-mix(in srgb, var(--theme-canvas) 50%, #0001);
+  --color-slate-100: var(--theme-soft); --color-slate-200: var(--theme-line);
+  --color-slate-400: var(--theme-muted); --color-slate-500: var(--theme-muted);
+}
+
+html[data-dooz-theme].dark app-root {
+  --color-slate-100: var(--theme-ink); --color-slate-200: var(--theme-ink);
+  --color-slate-300: var(--theme-muted); --color-slate-700: var(--theme-line);
+  --color-slate-800: var(--theme-soft); --color-slate-900: var(--theme-card);
+  --color-slate-950: var(--theme-canvas);
+}
+
+html[data-dooz-theme]:not(.dark) app-root {
+  --color-slate-50: var(--theme-surface); --color-slate-600: var(--theme-muted);
+  --color-slate-700: var(--theme-ink); --color-slate-800: var(--theme-ink);
+  --color-slate-900: var(--theme-ink); --color-slate-950: var(--theme-ink);
+}
+
+html[data-dooz-theme] app-root :is(.appearance-controls, .piece-hud-player, .match-status, .game-dialog, .ux-sheet,
+  .profile-sheet-card, .pref-row, .flow-options button, .daily-entry, .home-navigation) {
+  background-color: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+html[data-dooz-theme].dark app-root :is([class~='dark:bg-[#171717]/90'], [class~='dark:bg-[#171717]/95'],
+  [class~='dark:bg-[#121212]'], [class~='dark:bg-[#0E0E0E]'], [class~='dark:bg-[#0D1A2B]']) {
+  background-color: var(--surface);
+}
+
+html[data-dooz-theme]:not(.dark) app-root :is([class~='bg-white/90'], [class~='bg-white/95']) {
+  background-color: var(--surface);
+}
+
+html[data-dooz-theme] app-root :is(.game-entry, .challenge-hero) {
+  background: var(--grad);
+  color: #fff;
+}
+
+html[data-dooz-theme] app-root .game-entry-friends {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--theme-accent) 26%, #20202a), #21232e);
+}
+
+html[data-dooz-theme] app-root .match-environment > div:last-child {
+  background-color: color-mix(in srgb, var(--canvas) 74%, transparent);
+}
+
+html[data-dooz-theme] app-root .camera-picker button[aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--ink);
+}
+
+html[data-dooz-theme] app-root .section-tabs button[aria-selected='true'] {
+  border-color: var(--accent);
+  background: var(--grad);
+  color: white;
+}
+
+html[data-dooz-theme] app-root .assist-confirm:not(:disabled) { background: var(--grad); color: white; }

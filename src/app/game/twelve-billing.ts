@@ -7,13 +7,14 @@ export interface TwelveStoreStatus {
   configured: boolean;
   owned: boolean;
   price?: string;
+  productId?: string;
 }
 
 interface TwelveBillingPlugin {
-  getStatus(): Promise<TwelveStoreStatus>;
-  getOffer(): Promise<TwelveStoreStatus>;
-  restore(): Promise<TwelveStoreStatus>;
-  purchase(): Promise<TwelveStoreStatus>;
+  getStatus(options?: { productId: string }): Promise<TwelveStoreStatus>;
+  getOffer(options?: { productId: string }): Promise<TwelveStoreStatus>;
+  restore(options?: { productId: string }): Promise<TwelveStoreStatus>;
+  purchase(options?: { productId: string }): Promise<TwelveStoreStatus>;
 }
 
 const plugin = registerPlugin<TwelveBillingPlugin>('DoozBilling');

@@ -532,7 +532,7 @@
                     <span class="pref-label"><app-dooz-icon name="stopwatch" />{{ 'محدودیت زمان بازی' | t }}</span>
                     <button type="button" class="pref-btn" (click)="openPlayTimerModal()">{{ 'تنظیم زمان' | t }}</button>
                   </div>
-              <div class="pref-row"><span>{{ 'ظاهر' | t }}</span><button type="button" class="pref-btn" (click)="toggleColorMode()">{{ (playerStats.colorMode() === 'dark' ? 'ظاهر روشن' : 'ظاهر تیره') | t }}</button></div>
+              <div class="pref-row"><span>{{ 'ظاهر' | t }}</span><button type="button" class="pref-btn" (click)="openHomeTab('appearance'); appearanceSubTab.set('theme')">{{ 'تم برنامه' | t }}</button></div>
               <div class="pref-row"><span>{{ 'صدا' | t }}</span><button type="button" class="pref-btn" (click)="soundFx.toggleMute()" [attr.aria-pressed]="!soundFx.muted()">{{ (soundFx.muted() ? 'صدا خاموش' : 'صدا روشن') | t }}</button></div>
               <div class="choice-field"><span>{{ 'صدای مهره‌ها' | t }}</span><app-choice-sheet [label]="'صدای مهره‌ها' | t" [options]="soundOptions()" [value]="soundFx.style()" (changed)="soundFx.setStyle($event)" /></div>
               <div class="choice-field"><span>{{ 'موسیقی پس‌زمینه' | t }}</span><app-choice-sheet [label]="'موسیقی پس‌زمینه' | t" [options]="musicOptions()" [value]="soundFx.music()" (changed)="soundFx.setMusic($event)" /></div>
@@ -583,7 +583,7 @@
                   [colorMode]="playerStats.colorMode()"
                   [customXColor]="playerStats.customXColor()"
                   [customOColor]="playerStats.customOColor()"
-                  [customBoardColor]="playerStats.customBoardColor()"
+                  [customBoardColor]="themedBoardColor()"
                   [disabled]="true"
                   [showCellNumbers]="false"
                 />
@@ -596,7 +596,7 @@
                     [colorMode]="playerStats.colorMode()"
                     [customXColor]="playerStats.customXColor()"
                     [customOColor]="playerStats.customOColor()"
-                    [customBoardColor]="playerStats.customBoardColor()"
+                    [customBoardColor]="themedBoardColor()"
                     [disabled]="true"
                   />
                 }
@@ -609,7 +609,7 @@
                     [colorMode]="playerStats.colorMode()"
                     [customXColor]="playerStats.customXColor()"
                     [customOColor]="playerStats.customOColor()"
-                    [customBoardColor]="playerStats.customBoardColor()"
+                    [customBoardColor]="themedBoardColor()"
                     [disabled]="true"
                   />
                 }
@@ -635,6 +635,8 @@
               @defer (when homeTab() === 'appearance') {
                 <app-store-panel [tab]="appearanceSubTab() === 'piece' ? 'piece' : 'board'" [returnItem]="collectionFocusItem()" />
               }
+            } @else if (appearanceSubTab() === 'theme') {
+              <app-interface-theme-picker />
             } @else {
             <!-- Full CSS Color Palette Picker -->
             @defer (when homeTab() === 'appearance') {
@@ -1104,7 +1106,7 @@
                   [colorMode]="playerStats.colorMode()"
                   [customXColor]="playerStats.customXColor()"
                   [customOColor]="playerStats.customOColor()"
-                  [customBoardColor]="playerStats.customBoardColor()"
+                  [customBoardColor]="themedBoardColor()"
                   [cameraPreset]="cameraPreset()"
                   (threeCellSelected)="onCellSelected($event)"
                   (morrisNodeSelected)="onMorrisNodeSelected($event)"
@@ -1159,7 +1161,7 @@
                   [pieceStyle]="activePieceStyle()"
                   [colorMode]="playerStats.colorMode()"
                   [customPieceColor]="playerStats.customXColor()"
-                  [customBoardColor]="playerStats.customBoardColor()"
+                  [customBoardColor]="themedBoardColor()"
                   [expanded]="isFullscreenPlay()"
                 />
               }
@@ -1176,7 +1178,7 @@
                       [colorMode]="playerStats.colorMode()"
                       [customXColor]="playerStats.customXColor()"
                       [customOColor]="playerStats.customOColor()"
-                      [customBoardColor]="playerStats.customBoardColor()"
+                      [customBoardColor]="themedBoardColor()"
                       [hintDecision]="morrisHintDecision()"
                       [expanded]="isFullscreenPlay()"
                       [disabled]="isBoardLocked()"
@@ -1196,7 +1198,7 @@
                     [colorMode]="playerStats.colorMode()"
                     [customXColor]="playerStats.customXColor()"
                     [customOColor]="playerStats.customOColor()"
-                    [customBoardColor]="playerStats.customBoardColor()"
+                    [customBoardColor]="themedBoardColor()"
                     [hintIndex]="threeHintIndex()"
                     [expanded]="isFullscreenPlay()"
                     [disabled]="isBoardLocked()"
@@ -1223,7 +1225,7 @@
                   [pieceStyle]="activePieceStyle()"
                   [colorMode]="playerStats.colorMode()"
                   [customPieceColor]="playerStats.customOColor()"
-                  [customBoardColor]="playerStats.customBoardColor()"
+                  [customBoardColor]="themedBoardColor()"
                   [expanded]="isFullscreenPlay()"
                 />
               }

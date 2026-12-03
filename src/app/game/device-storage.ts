@@ -23,6 +23,7 @@ const GROUP_KEYS: Record<StorageFileGroup, readonly string[]> = {
     'dooz_language_v1',
     'dooz_board_theme_v1',
     'dooz_color_mode_v1',
+    'dooz_interface_theme_v1',
     'dooz_environment_theme_v1',
     'dooz_piece_style_v1',
     'dooz_view_mode_v1',

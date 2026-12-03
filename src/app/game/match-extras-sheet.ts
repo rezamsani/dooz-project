@@ -4,6 +4,7 @@ import { DoozIcon } from '../ui/dooz-icon';
 import { CoinService } from './coin.service';
 import { ColorPalettePicker } from './color-palette-picker';
 import { EnvironmentPicker } from './environment-picker';
+import { InterfaceTheme } from './interface-theme';
 import {
   BoardRule,
   BoardTheme,
@@ -113,7 +114,7 @@ import { SoundFx } from './sound-fx';
             <h2 class="text-base font-bold text-slate-950 dark:text-white">{{ 'کنترل‌های بازی' | t }}</h2>
             <button
               type="button"
-              (click)="playerStats.toggleColorMode()"
+              (click)="interfaceTheme.setBase(playerStats.colorMode() === 'dark' ? 'light' : 'dark')"
               class="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-100 px-2.5 text-xs font-semibold text-slate-800 transition-colors hover:border-teal-500 dark:border-white/15 dark:bg-[#202020] dark:text-slate-100 dark:hover:border-teal-400"
             >
               <app-dooz-icon [name]="playerStats.colorMode() === 'dark' ? 'day' : 'night'" class="!h-[16px] !w-[16px] !text-[16px]" />
@@ -315,6 +316,7 @@ export class MatchExtrasSheet {
   private readonly i18n = inject(I18n);
   readonly n = this.i18n.digits;
   readonly playerStats = inject(PlayerStats);
+  readonly interfaceTheme = inject(InterfaceTheme);
   readonly soundFx = inject(SoundFx);
   readonly coinService = inject(CoinService);
 

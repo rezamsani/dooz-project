@@ -1,5 +1,6 @@
 @import '@fontsource-variable/vazirmatn';
 @import "tailwindcss";
+@import './interface-themes.css';
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {

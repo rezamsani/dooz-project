@@ -89,6 +89,8 @@ import { DailyChallenge } from './game/daily-challenge';
 import { CoinService } from './game/coin.service';
 import { ItemCatalog, StoreItem } from './game/item-catalog';
 import { EnvironmentPicker } from './game/environment-picker';
+import { InterfaceTheme } from './game/interface-theme';
+import { InterfaceThemePicker } from './game/interface-theme-picker';
 import { BotWinRewardResult, calculateBotWinReward } from './game/reward-calculator';
 import { StorePanel } from './game/store-panel';
 import { StoreService } from './game/store.service';
@@ -133,6 +135,7 @@ function createPreviewMorrisState(variant: MorrisVariant): MorrisState {
 
 type HomeTab = 'play' | 'appearance' | 'stats' | 'daily' | 'history' | 'setup' | 'friends' | 'connection' | 'join' | 'settings';
 type AssistAction = 'hint' | 'undo';
+type AppearanceTab = 'env' | 'piece' | 'board' | 'color' | 'theme';
 const ASSIST_WARNING_KEYS: Record<AssistAction, string> = {
   hint: 'dooz_skip_hint_warning_v1',
   undo: 'dooz_skip_undo_warning_v1',
@@ -153,7 +156,7 @@ const ASSIST_WARNING_KEYS: Record<AssistAction, string> = {
     ProfilePanel,
     PlayerAvatarComponent,
     PlayerDashboard, BotRoster, JourneyPanel, DailyChallenge, DoozHistoryPanel, CoachReview, RivalryPanel, StorePanel,
-    AppModals, MatchExtrasSheet, PlayTimerRing, PlayTimerModal, PlaySessionSummary, EnvironmentPicker,
+    AppModals, MatchExtrasSheet, PlayTimerRing, PlayTimerModal, PlaySessionSummary, EnvironmentPicker, InterfaceThemePicker,
   ],
   templateUrl: './app.html',
   styleUrls: ['./app.css', './visual-refresh.css'],
@@ -209,12 +212,13 @@ export class App {
   readonly lastBotReward = signal<BotWinRewardResult | null>(null);
   readonly botSheetOpen = signal<boolean>(false);
   readonly matchExtrasOpen = signal<boolean>(false);
-  readonly appearanceSubTab = signal<'env' | 'piece' | 'board' | 'color'>('env');
+  readonly appearanceSubTab = signal<AppearanceTab>('env');
   protected readonly appearanceCategories = [
     { id: 'env', label: 'محیط', icon: 'leaf' },
     { id: 'piece', label: 'مهره', icon: 'diamond' },
     { id: 'board', label: 'صفحه', icon: 'grid' },
     { id: 'color', label: 'رنگ آزاد', icon: 'style' },
+    { id: 'theme', label: 'تم برنامه', icon: 'sparkle' },
   ] as const;
   readonly collectionFocusItem = signal<string | null>(null);
   readonly profileSubTab = signal<'stats' | 'badges' | 'edit'>('stats');
@@ -257,7 +261,7 @@ export class App {
   private readonly matchVariantDialog = viewChild<ElementRef<HTMLDialogElement>>('matchVariantDialog');
   readonly navHistory = signal<readonly {
     tab: HomeTab;
-    appearanceSubTab: 'env' | 'piece' | 'board' | 'color';
+    appearanceSubTab: AppearanceTab;
     profileSubTab: 'stats' | 'badges' | 'edit';
   }[]>([]);
   readonly canGoBack = computed(() => this.navHistory().length > 0 || this.homeTab() !== 'play');
@@ -320,6 +324,9 @@ export class App {
   readonly homeTab = signal<HomeTab>('play');
   readonly drawerOpen = signal(false);
   readonly activeBoardTheme = computed<BoardTheme>(() => this.storeService.activeBoardTheme());
+  readonly interfaceTheme = inject(InterfaceTheme);
+  readonly themedBoardColor = computed(() => this.playerStats.customBoardColor() ??
+    (this.activeBoardTheme() === 'navy' ? this.interfaceTheme.active()?.board ?? null : null));
   readonly activePieceStyle = computed<PieceStyle>(() => this.storeService.activePieceStyle());
   private sortCatalogAsc(items: readonly StoreItem[]): StoreItem[] {
     const order: Record<string, number> = { starter: 0, common: 1, rare: 2, special: 3, milestone: 4 };
@@ -1200,12 +1207,11 @@ export class App {
 
   setColorMode(mode: ColorMode): void {
     this.soundFx.playClick();
-    this.playerStats.setColorMode(mode);
+    this.interfaceTheme.setBase(mode);
   }
 
   toggleColorMode(): void {
-    this.soundFx.playClick();
-    this.playerStats.toggleColorMode();
+    this.setColorMode(this.playerStats.colorMode() === 'dark' ? 'light' : 'dark');
   }
 
   setEnvironment(env: EnvironmentTheme): void {

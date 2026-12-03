@@ -1,0 +1,71 @@
+import { TestBed } from '@angular/core/testing';
+import { DeviceStorage } from './device-storage';
+import { INTERFACE_THEMES, InterfaceTheme } from './interface-theme';
+import { PlayerStats } from './player-stats';
+import { NATIVE_TWELVE_BILLING, TwelveStoreStatus } from './twelve-billing';
+
+const jade = INTERFACE_THEMES[0];
+const cobalt = INTERFACE_THEMES[1];
+const status = (owned: boolean, productId?: string): TwelveStoreStatus => ({ store: 'bazaar', configured: true, owned, productId });
+const key = 'dooz_interface_theme_v1';
+type BillingOperation = (options?: { productId: string }) => Promise<TwelveStoreStatus>;
+
+describe('InterfaceTheme', () => {
+  let memory: Map<string, string>;
+  let purchase: ReturnType<typeof vi.fn<BillingOperation>>;
+  let restore: typeof purchase;
+  let getStatus: typeof purchase;
+
+  beforeEach(() => {
+    memory = new Map<string, string>();
+    purchase = vi.fn<BillingOperation>(async () => status(false));
+    restore = vi.fn<BillingOperation>(async () => status(false));
+    getStatus = vi.fn<BillingOperation>(async options => status(false, options?.productId));
+    TestBed.configureTestingModule({ providers: [
+      { provide: DeviceStorage, useValue: {
+        canReadStats: () => true,
+        getItem: (id: string) => memory.get(id) ?? null,
+        setItem: (id: string, value: string) => memory.set(id, value),
+        removeItem: (id: string) => memory.delete(id),
+      } },
+      { provide: NATIVE_TWELVE_BILLING, useValue: { getStatus, restore, purchase } },
+    ] });
+  });
+
+  afterEach(() => { delete document.documentElement.dataset['doozTheme']; });
+
+  it('unlocks only the purchased SKU and keeps both base modes selectable', async () => {
+    const themes = TestBed.inject(InterfaceTheme);
+    await themes.ready;
+    expect(themes.select(jade)).toBe(false);
+    purchase.mockResolvedValueOnce(status(true, jade.productId));
+    await themes.purchase(jade);
+    expect(purchase).toHaveBeenCalledWith({ productId: jade.productId });
+    expect(themes.active()).toBe(jade);
+    expect(themes.owns(cobalt)).toBe(false);
+    expect(document.documentElement.dataset['doozTheme']).toBe('jade');
+
+    themes.setBase('light');
+    expect(TestBed.inject(PlayerStats).colorMode()).toBe('light');
+    expect(memory.has(key)).toBe(false);
+    expect(document.documentElement.dataset['doozTheme']).toBeUndefined();
+    expect(themes.select(jade)).toBe(true);
+    expect(purchase).toHaveBeenCalledTimes(1);
+  });
+
+  it('requires verified ownership before applying a saved theme and restores by product ID', async () => {
+    memory.set(key, jade.id);
+    const themes = TestBed.inject(InterfaceTheme);
+    await themes.ready;
+    expect(themes.active()).toBeNull();
+    purchase.mockRejectedValueOnce({ code: 'CANCELED' });
+    await themes.purchase(jade);
+    expect(themes.owns(jade)).toBe(false);
+    expect(themes.message()).toBe('خرید لغو شد.');
+    restore.mockImplementation(async options => status(options?.productId === jade.productId, options?.productId));
+    await themes.restore();
+    expect(restore).toHaveBeenCalledTimes(5);
+    expect(themes.active()).toBe(jade);
+    expect(themes.owns(cobalt)).toBe(false);
+  });
+});

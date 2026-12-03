@@ -1,5 +1,18 @@
 // Persian source messages with English and Arabic translations. {0}, {1}, … are positional values.
 export const MESSAGES: Readonly<Record<string, readonly [string, string]>> = {
+  "تم برنامه": ["App theme", "مظهر التطبيق"],
+  "یشم ایرانی": ["Persian jade", "اليشم الفارسي"],
+  "لاجورد شب": ["Midnight lapis", "لازورد الليل"],
+  "شب انار": ["Pomegranate night", "ليل الرمان"],
+  "کاغذ و مس": ["Paper and copper", "الورق والنحاس"],
+  "مه نقره‌ای": ["Silver mist", "الضباب الفضي"],
+  "{0} تومان": ["{0} toman", "{0} تومان"],
+  "خریداری‌شده": ["Purchased", "تم الشراء"],
+  "بازیابی خرید تم‌ها": ["Restore theme purchases", "استعادة مشتريات المظاهر"],
+  "خرید تم در نسخهٔ اندروید بازار انجام می‌شود.": ["Themes are sold in the Bazaar Android edition.", "تُباع المظاهر في نسخة أندرويد من بازار."],
+  "خرید تم تأیید نشد.": ["The theme purchase could not be verified.", "تعذّر التحقق من شراء المظهر."],
+  "خریدهای تم بازیابی شدند.": ["Theme purchases restored.", "تمت استعادة مشتريات المظاهر."],
+  "خرید تم برای این حساب پیدا نشد.": ["No theme purchases found for this account.", "لم يُعثر على مشتريات مظاهر لهذا الحساب."],
   "ایوان سنگی": ["Stone terrace", "شرفة حجرية"],
   "میز گردوی تیره": ["Dark walnut table", "طاولة جوز داكنة"],
   "گلیم زعفرانی": ["Saffron kilim", "بساط زعفراني"],

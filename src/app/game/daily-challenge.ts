@@ -9,6 +9,7 @@ import { bestClassicMoves, canForceWin, dailyPuzzle, tehranDay } from './learnin
 import { checkWinner } from './dooz-engine';
 import { CellValue } from './dooz.types';
 import { ShareCard, challengeCode } from './share-card';
+import { InterfaceTheme } from './interface-theme';
 import { DoozIcon } from '../ui/dooz-icon';
 
 @Component({
@@ -41,6 +42,7 @@ import { DoozIcon } from '../ui/dooz-icon';
           [theme]="stats.boardTheme()"
           [pieceStyle]="stats.pieceStyle()"
           [colorMode]="stats.colorMode()"
+          [customBoardColor]="stats.customBoardColor() ?? (stats.boardTheme() === 'navy' ? interfaceTheme.active()?.board ?? null : null)"
           [disabled]="status() !== 'PLAYING'"
           [showCellNumbers]="false"
           [winResult]="win()"
@@ -169,6 +171,7 @@ export class DailyChallenge {
   readonly back = output<void>();
   readonly journey = inject(PlayerJourney);
   readonly stats = inject(PlayerStats);
+  readonly interfaceTheme = inject(InterfaceTheme);
   private readonly sound = inject(SoundFx);
   private readonly cards = inject(ShareCard);
   readonly today = signal(tehranDay());
