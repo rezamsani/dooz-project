@@ -78,6 +78,7 @@ function publicRuntimeSettings(settings = readProjectSettings(), options = {}) {
   return {
     onlineServerUrl: origin(onlineServerUrl, 'online server URL', mobile),
     publicWebUrl: origin(publicWebUrl, 'public web URL', mobile),
+    ...(online?.phpServerUrl ? { phpServerUrl: origin(online.phpServerUrl, 'online.phpServerUrl', mobile) } : {}),
   };
 }
 

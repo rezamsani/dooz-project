@@ -39,11 +39,16 @@ describe('mobile and web connection settings', () => {
     vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ onlineServerUrl: 'https://play.example.com', publicWebUrl: 'https://dooz.example.com' }),
+      json: async () => ({
+        onlineServerUrl: 'https://play.example.com',
+        publicWebUrl: 'https://dooz.example.com',
+        phpServerUrl: 'https://shared.example.com',
+      }),
     }));
     const config = TestBed.inject(RuntimeConfig);
     await config.load();
     expect(config.socketUrl).toBe('wss://play.example.com/api/ws');
+    expect(config.phpOnlineUrl).toBe('https://shared.example.com/dooz-online/index.php');
     expect(config.inviteLink('ABCDE')).toBe('https://dooz.example.com/?room=ABCDE');
   });
 });

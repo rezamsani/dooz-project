@@ -1,6 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { DestroyRef, Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { RuntimeConfig } from '../runtime-config';
+import { OnlineHttp } from './online-http';
 import { PlayerAvatar } from './avatar';
 import { DeviceStorage } from './device-storage';
 import { LanNetworkStatus, LanSession, LanSettingsTarget, checkLanStatus, lanAvailable, openLanSettings, parseLanInvite } from './lan-session';
@@ -34,7 +35,7 @@ export class OnlineClient {
   private readonly config = inject(RuntimeConfig);
   private readonly storage = inject(DeviceStorage);
 
-  private ws: WebSocket | null = null;
+  private ws: WebSocket | OnlineHttp | null = null;
   private pendingQueue: ClientWsMessage[] = [];
   private chatTimerId: ReturnType<typeof setTimeout> | null = null;
   private stateListener: ((room: RoomSnapshotDto, role: Player) => void) | null = null;
@@ -345,7 +346,8 @@ export class OnlineClient {
       return;
     }
 
-    const url = this.config.socketUrl;
+    const phpUrl = this.config.phpOnlineUrl;
+    const url = phpUrl ?? this.config.socketUrl;
     if (!url) {
       this.pendingQueue = [];
       this.connectionStatus.set('ERROR');
@@ -355,9 +357,9 @@ export class OnlineClient {
     }
     this.connectionStatus.set('CONNECTING');
 
-    let socket: WebSocket;
+    let socket: WebSocket | OnlineHttp;
     try {
-      socket = new WebSocket(url);
+      socket = phpUrl ? new OnlineHttp(phpUrl) : new WebSocket(url);
     } catch {
       this.pendingQueue = [];
       this.connectionStatus.set('ERROR');
@@ -378,7 +380,7 @@ export class OnlineClient {
       }
     };
 
-    socket.onmessage = (event) => {
+    socket.onmessage = (event: { data: unknown }) => {
       if (this.ws !== socket) return;
       try {
         const parsed = JSON.parse(String(event.data)) as ServerWsMessage;

@@ -29,17 +29,20 @@ export class RuntimeConfig {
   readonly isNative = Capacitor.isNativePlatform();
   private onlineServer: string | null = null;
   private publicWeb: string | null = null;
+  phpOnlineUrl: string | null = null;
 
   async load(): Promise<void> {
     if (!isPlatformBrowser(this.platformId)) return;
     try {
       const response = await fetch('/runtime-config.json', { cache: 'no-store', signal: AbortSignal.timeout(5000) });
       if (!response.ok) throw new Error('Runtime configuration unavailable');
-      const config = await response.json() as { onlineServerUrl?: unknown; publicWebUrl?: unknown };
+      const config = await response.json() as { onlineServerUrl?: unknown; publicWebUrl?: unknown; phpServerUrl?: unknown };
       const onlineServer = serverOrigin(config.onlineServerUrl, this.isNative);
       const publicWeb = serverOrigin(config.publicWebUrl, this.isNative);
+      const phpServer = serverOrigin(config.phpServerUrl, this.isNative);
       this.onlineServer = onlineServer;
       this.publicWeb = publicWeb;
+      this.phpOnlineUrl = phpServer ? new URL('/dooz-online/index.php', phpServer).href : null;
     } catch (error) {
       // Local play stays available even if online configuration cannot be loaded.
       console.warn('Online configuration unavailable', error);

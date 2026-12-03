@@ -1,0 +1,89 @@
+import type { ClientWsMessage, ServerWsMessage } from './online.types';
+
+interface PollResponse {
+  messages: ServerWsMessage[];
+  revision?: string;
+  cursor?: number;
+}
+
+/** HTTP transport for PHP hosts. One request at a time preserves action order. */
+export class OnlineHttp {
+  readyState: number = WebSocket.CONNECTING;
+  onopen?: () => void;
+  onmessage?: (event: { data: string }) => void;
+  onerror?: () => void;
+  onclose?: () => void;
+  private token = '';
+  private room = '';
+  private revision = '';
+  private cursor = 0;
+  private busy = false;
+  private timer?: ReturnType<typeof setTimeout>;
+  private readonly lifetime = new AbortController();
+  private readonly queue: ClientWsMessage[] = [];
+
+  constructor(private readonly endpoint: string) {
+    queueMicrotask(() => {
+      if (this.lifetime.signal.aborted) return;
+      this.readyState = WebSocket.OPEN;
+      this.onopen?.();
+    });
+  }
+
+  send(data: string): void {
+    if (this.readyState !== WebSocket.OPEN) return;
+    this.queue.push(JSON.parse(data) as ClientWsMessage);
+    clearTimeout(this.timer);
+    void this.exchange();
+  }
+
+  close(): void {
+    clearTimeout(this.timer);
+    this.lifetime.abort();
+    this.readyState = WebSocket.CLOSED;
+    this.onclose?.();
+  }
+
+  private async exchange(): Promise<void> {
+    if (this.busy || this.lifetime.signal.aborted) return;
+    const command = this.queue.shift();
+    if (!command && !this.room) return;
+    this.busy = true;
+    try {
+      const response = await fetch(this.endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          command: command ?? { type: 'room:poll' },
+          token: this.token, room: this.room, revision: this.revision, cursor: this.cursor,
+        }),
+        signal: AbortSignal.any([this.lifetime.signal, AbortSignal.timeout(7000)]),
+      });
+      if (!response.ok) throw new Error('Online PHP request failed');
+      const result = await response.json() as PollResponse;
+      this.revision = result.revision ?? this.revision;
+      this.cursor = result.cursor ?? this.cursor;
+      for (const message of result.messages) {
+        if (message.type === 'session:welcome') this.token = message.token;
+        if (message.type === 'room:state') this.room = message.room.code;
+        if (message.type === 'room:left') {
+          this.room = '';
+          this.revision = '';
+          this.cursor = 0;
+        }
+        this.onmessage?.({ data: JSON.stringify(message) });
+      }
+    } catch {
+      if (!this.lifetime.signal.aborted) {
+        this.onerror?.();
+        this.close();
+      }
+    } finally {
+      this.busy = false;
+      if (!this.lifetime.signal.aborted) {
+        if (this.queue.length) void this.exchange();
+        else if (this.room) this.timer = setTimeout(() => void this.exchange(), 1200);
+      }
+    }
+  }
+}
