@@ -36,6 +36,8 @@ export const MESSAGES: Readonly<Record<string, readonly [string, string]>> = {
   "کپی کد بازی": ["Copy game code","انسخ رمز اللعبة"],
   "دوباره وصل شو": ["Reconnect","أعد الاتصال"],
   "اول کدی را که دوستت فرستاده کپی کن.": ["Copy the code your friend sent first.","انسخ الرمز الذي أرسله صديقك أولًا."],
+  "کد داخل کلیپ‌بورد برای این بازی معتبر نیست.": ["The copied code isn’t valid for this game.", "الرمز المنسوخ غير صالح لهذه اللعبة."],
+  "کد را در کادر بچسبان و «ورود به بازی» را بزن.": ["Paste the code in the field and tap Join game.", "ألصق الرمز في الحقل واضغط على الانضمام إلى اللعبة."],
   "کد را در کادر بنویس و «ورود به بازی» را بزن.": ["Type the code in the box and tap “Join the game.”","اكتب الرمز في الخانة واضغط «انضم إلى اللعبة»."],
   "کد درست نیست. همهٔ کدی را که دوستت فرستاده کپی کن.": ["That code doesn’t look right. Copy the full code your friend sent.","الرمز غير صحيح. انسخ الرمز الكامل الذي أرسله صديقك."],
   "وصل نشد. ببین هر دو گوشی به یک وای‌فای وصل‌اند و دوباره بزن.": ["Couldn’t connect. Check both phones are on the same Wi-Fi and try again.","تعذّر الاتصال. تأكد أن الهاتفين على شبكة واي فاي واحدة وحاول مجددًا."],

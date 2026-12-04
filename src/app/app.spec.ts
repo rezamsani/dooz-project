@@ -866,6 +866,52 @@ describe('App', () => {
     expect(fixture.nativeElement.querySelector('.flow-description').textContent).toContain('این بازی اینترنت می‌خواهد');
   });
 
+  it('joins from a copied online link or a Wi-Fi invite with Persian digits', async () => {
+    const descriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    const readText = vi.fn()
+      .mockResolvedValueOnce('https://example.com/?room=ab2d3')
+      .mockResolvedValueOnce('۱۹۲.۱۶۸.۴۳.۱:۴۵۰۰۰/ab۲d۳');
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { readText } });
+    try {
+      const fixture = TestBed.createComponent(App);
+      const app = fixture.componentInstance;
+      const joinOnline = vi.spyOn(app.onlineClient, 'joinRoom').mockImplementation(() => {});
+      const joinWifi = vi.spyOn(app.onlineClient, 'joinLocal').mockResolvedValue(undefined);
+
+      app.openMatchSetup('ONLINE');
+      app.openHomeTab('join');
+      fixture.detectChanges();
+      const pasteButton: HTMLButtonElement = fixture.nativeElement.querySelector('.connection-primary');
+      pasteButton.click();
+      await fixture.whenStable();
+      expect(app.joinCodeControl.value).toBe('AB2D3');
+      expect(joinOnline.mock.calls[0]?.[0]).toBe('AB2D3');
+
+      app.openMatchSetup('LAN');
+      app.openHomeTab('join');
+      await app.pasteAndJoinRoom(document.createElement('input'));
+      expect(app.lanInviteControl.value).toBe('192.168.43.1:45000/AB2D3');
+      expect(joinWifi.mock.calls[0]?.[0]).toBe('192.168.43.1:45000/AB2D3');
+    } finally {
+      if (descriptor) Object.defineProperty(navigator, 'clipboard', descriptor);
+      else Reflect.deleteProperty(navigator, 'clipboard');
+    }
+  });
+
+  it('extracts the room code when an invite link is pasted directly into the online field', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    app.openMatchSetup('ONLINE');
+    app.openHomeTab('join');
+    fixture.detectChanges();
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('#join-room-code');
+    const paste = new Event('paste', { cancelable: true });
+    Object.defineProperty(paste, 'clipboardData', { value: { getData: () => 'https://example.com/?room=ab2d3' } });
+    input.dispatchEvent(paste);
+    expect(paste.defaultPrevented).toBe(true);
+    expect(input.value).toBe('AB2D3');
+  });
+
   it('prevents cosmetic bypass in the store and environment and supports Ctrl+Shift+Q QA test unlock', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;

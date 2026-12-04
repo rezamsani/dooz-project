@@ -83,7 +83,7 @@
   white-space: nowrap;
 }
 
-.wifi-lobby .connection-primary {
+.wifi-join.connection-primary {
   display: flex;
   width: 100%;
   align-items: center;

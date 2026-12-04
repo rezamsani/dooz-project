@@ -1,4 +1,5 @@
 import { I18n, TranslatePipe } from './i18n';
+import { parseOnlineInvite, readInviteClipboard, writeInviteClipboard } from './game/invite-clipboard';
 import { ChoiceOption, ChoiceSheet } from './ui/choice-sheet';
 import { DoozIcon, DoozIconName } from './ui/dooz-icon';
 import { AdiveryAds } from './game/adivery-ads';
@@ -1002,11 +1003,11 @@ export class App {
     if (isPlatformBrowser(this.platformId)) {
       const params = new URLSearchParams(window.location.search);
       if (params.has('puzzle')) this.homeTab.set('daily');
-      const invitedCode = params.get('room');
-      if (!params.has('puzzle') && invitedCode && /^[A-Za-z2-9]{5}$/.test(invitedCode.trim())) {
+      const invitedCode = parseOnlineInvite(params.get('room') ?? '');
+      if (!params.has('puzzle') && invitedCode) {
         this.gameMode.set('ONLINE');
         this.homeTab.set('join');
-        this.joinCodeControl.setValue(invitedCode.trim().toUpperCase());
+        this.joinCodeControl.setValue(invitedCode);
       }
       const onVis = () => {
         this.soundFx.setAppActive(!document.hidden);
@@ -1929,21 +1930,44 @@ export class App {
     void this.onlineClient.refreshLocalStatus();
   }
 
-  async pasteAndJoinWifiRoom(): Promise<void> {
+  async pasteAndJoinRoom(input: HTMLInputElement): Promise<void> {
     if (!isPlatformBrowser(this.platformId)) return;
-    this.soundFx.playClick();
+    const local = this.isLanMode();
+    const stillJoining = () => this.homeTab() === 'join' && this.isLanMode() === local;
     try {
-      const clip = (await navigator.clipboard?.readText?.()) ?? '';
-      const invite = parseLanInvite(clip);
-      if (!invite) {
-        this.onlineClient.errorMessage.set('اول کدی را که دوستت فرستاده کپی کن.');
+      const clip = await readInviteClipboard();
+      if (!stillJoining()) return;
+      if (!this.setJoinInvite(clip)) {
+        this.onlineClient.errorMessage.set(clip.trim() ? 'کد داخل کلیپ‌بورد برای این بازی معتبر نیست.' : 'اول کدی را که دوستت فرستاده کپی کن.');
+        input.focus();
         return;
       }
-      this.lanInviteControl.setValue(`${invite.address}:${invite.port}/${invite.code}`);
-      this.joinWifiRoom();
+      if (local) this.joinWifiRoom();
+      else this.joinOnlineRoom();
     } catch {
-      this.onlineClient.errorMessage.set('کد را در کادر بنویس و «ورود به بازی» را بزن.');
+      if (!stillJoining()) return;
+      this.onlineClient.errorMessage.set('کد را در کادر بچسبان و «ورود به بازی» را بزن.');
+      input.focus();
     }
+  }
+
+  pasteJoinCode(event: ClipboardEvent): void {
+    const text = event.clipboardData?.getData('text/plain');
+    if (text && this.setJoinInvite(text)) event.preventDefault();
+  }
+
+  private setJoinInvite(text: string): boolean {
+    if (this.isLanMode()) {
+      const invite = parseLanInvite(text);
+      if (!invite) return false;
+      this.lanInviteControl.setValue(`${invite.address}:${invite.port}/${invite.code}`);
+    } else {
+      const code = parseOnlineInvite(text);
+      if (!code) return false;
+      this.joinCodeControl.setValue(code);
+    }
+    this.onlineClient.errorMessage.set(null);
+    return true;
   }
 
   joinOnlineRoom(): void {
@@ -1951,7 +1975,11 @@ export class App {
     if (this.onlineClient.connectionStatus() === 'CONNECTING') return;
     if (!this.playerStats.storage.canReadStats()) return;
     this.soundFx.playClick();
-    const code = this.joinCodeControl.value.trim().toUpperCase();
+    const code = parseOnlineInvite(this.joinCodeControl.value);
+    if (!code) {
+      this.onlineClient.errorMessage.set('کد اتاق باید ۵ حرف یا عدد معتبر باشد.');
+      return;
+    }
     this.joinCodeControl.setValue(code);
     this.gameMode.set('ONLINE');
     this.lastOnlineStatus = null;
@@ -3062,7 +3090,7 @@ export class App {
 
   private async copyToClipboard(text: string, feedback: string): Promise<void> {
     try {
-      await navigator.clipboard.writeText(text);
+      await writeInviteClipboard(text);
       this.copiedToast.set(feedback);
       if (this.copyToastTimerId !== null) {
         clearTimeout(this.copyToastTimerId);
