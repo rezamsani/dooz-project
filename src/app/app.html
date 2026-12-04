@@ -372,6 +372,10 @@
         } @else if (homeTab() === 'setup' || homeTab() === 'join') {
           <section class="home-play">
             <h1 class="flow-heading">{{ (homeTab() === 'join' ? 'ورود با کد دوست' : isOnlineMode() ? 'من بازی می‌سازم' : gameMode() === 'AI' ? 'با حریف هوشمند' : 'روی یک گوشی') | t }}</h1>
+            <div class="rule-pills rule-pills-2 mb-3" role="group" [attr.aria-label]="'نمای بازی' | t">
+              <button type="button" [class.chosen]="is3DView()" [attr.aria-pressed]="is3DView()" (click)="setViewMode('3d')">{{ 'سه‌بعدی' | t }}</button>
+              <button type="button" [class.chosen]="!is3DView()" [attr.aria-pressed]="!is3DView()" (click)="setViewMode('2d')">{{ 'دوبعدی' | t }}</button>
+            </div>
             @if (isLanMode() && showWifiSetup) {
               <p class="flow-description">{{ (homeTab() === 'join' ? 'هر دو گوشی را به یک وای‌فای وصل کنید. اینترنت لازم نیست.' : 'هر دو گوشی را به یک وای‌فای وصل کنید. بعد نوع بازی را انتخاب کن و کد بگیر.') | t }}</p>
             }

@@ -49,10 +49,10 @@ export class PlayerStats {
 
   readonly stats = signal<PersistentStats>(emptyRecord());
   readonly boardTheme = signal<BoardTheme>('navy');
-  readonly colorMode = signal<ColorMode>('dark');
+  readonly colorMode = signal<ColorMode>('light');
   readonly environment = signal<EnvironmentTheme>('simple');
   readonly pieceStyle = signal<PieceStyle>('classic');
-  readonly viewMode = signal<ViewMode>('2d');
+  readonly viewMode = signal<ViewMode>('3d');
   readonly aiStarterMode = signal<AiStarterMode>('HUMAN');
   readonly customXColor = signal<string | null>(null);
   readonly customOColor = signal<string | null>(null);
