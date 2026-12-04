@@ -71,7 +71,7 @@ export type ClientWsMessage =
       avatar?: PlayerAvatar;
       allowTwelve?: boolean;
     }
-  | { type: 'room:move_three'; index: number }
+  | { type: 'room:move_three'; index: number; from?: number }
   | { type: 'room:morris_place'; nodeId: number }
   | { type: 'room:morris_move'; from: number; to: number }
   | { type: 'room:morris_remove'; target: number }

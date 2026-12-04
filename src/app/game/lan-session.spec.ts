@@ -98,6 +98,24 @@ describe('local host and guest', () => {
     await host.close();
   });
 
+  it('synchronizes a selected source piece and rejects moving an opponent piece', async () => {
+    const { host, guest, hostEvents, guestEvents } = pairedSessions();
+    await host.host({ ...setup(), boardRule: 'INFINITE' }, () => {});
+    const { code } = snapshot(hostEvents);
+    await guest.join({ address: '192.168.43.1', port: 45000, code }, { type: 'room:join', code, playerName: 'مهمان' });
+    for (const [session, index] of [[host, 0], [guest, 3], [host, 1], [guest, 6], [host, 4], [guest, 8]] as const) {
+      await session.send({ type: 'room:move_three', index });
+    }
+
+    await host.send({ type: 'room:move_three', index: 2, from: 3 });
+    expect(snapshot(guestEvents).threeMoveCount).toBe(6);
+    await host.send({ type: 'room:move_three', index: 2, from: 4 });
+    expect(snapshot(guestEvents).threeBoard).toEqual(['X', 'X', 'X', 'O', null, null, 'O', null, 'O']);
+    expect(snapshot(guestEvents).winner).toBe('X');
+    await guest.close();
+    await host.close();
+  });
+
   it('reports a failed guest write once and resumes from the host board on retry', async () => {
     const { host, guest, hostEvents, guestEvents, guestDropped, second } = pairedSessions();
     await host.host(setup(), () => {});

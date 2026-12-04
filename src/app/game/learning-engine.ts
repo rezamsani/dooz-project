@@ -1,5 +1,5 @@
 import { CellValue, Player, BoardRule } from './dooz.types';
-import { applyMove, checkWinner, getAvailableCells, getOpponent } from './dooz-engine';
+import { applyMove, checkWinner, findThreeWinningMove, getAvailableCells, getOpponent, getThreeDecisions } from './dooz-engine';
 
 const solved = new Map<string,number>();
 export function classicValue(board: readonly CellValue[], turn: Player): number {
@@ -46,12 +46,15 @@ export function tehranDay(now=new Date()):string{
   return `${part('year')}-${part('month')}-${part('day')}`;
 }
 export interface ReviewPosition {board:CellValue[];currentTurn:Player;xQueue:number[];oQueue:number[];lastMoveIndex:number|null;}
-export interface ThreeLesson {board:CellValue[];player:Player;played:number;better:number;rule:BoardRule;xQueue:number[];oQueue:number[];message:string;exact:boolean;}
+export interface ThreeLesson {board:CellValue[];player:Player;played:number;better:number;betterFrom?:number;rule:BoardRule;xQueue:number[];oQueue:number[];message:string;exact:boolean;}
 export function reviewThree(frames:readonly ReviewPosition[],hero:Player,rule:BoardRule):ThreeLesson|null{
   for(let i=0;i<frames.length-1;i++){
     const before=frames[i],after=frames[i+1],played=after.lastMoveIndex;
     if(before.currentTurn!==hero||played===null||checkWinner(before.board))continue;
     let better:number|undefined;
+    let betterFrom:number|undefined;
+    let missedWin=false;
+    let danger=false;
     if(rule==='CLASSIC'){
       const choices=bestClassicMoves(before.board,hero);
       const actual=-classicValue(after.board,getOpponent(hero));
@@ -59,18 +62,22 @@ export function reviewThree(frames:readonly ReviewPosition[],hero:Player,rule:Bo
       if(potential<=actual)continue;
       better=choices[0];
     }else{
-      const wins=getAvailableCells(before.board).filter(index=>checkWinner(applyMove(before.board,before.xQueue,before.oQueue,index,hero,rule).board)?.winner===hero);
-      if(wins.length&&!wins.includes(played))better=wins[0];
-      else {
-        const danger=getAvailableCells(after.board).some(index=>checkWinner(applyMove(after.board,after.xQueue,after.oQueue,index,getOpponent(hero),rule).board)?.winner===getOpponent(hero));
-        if(danger)better=getAvailableCells(before.board).find(index=>{
-          const next=applyMove(before.board,before.xQueue,before.oQueue,index,hero,rule);
-          return !getAvailableCells(next.board).some(j=>checkWinner(applyMove(next.board,next.xQueue,next.oQueue,j,getOpponent(hero),rule).board)?.winner===getOpponent(hero));
-        });
-      }
+      if (checkWinner(after.board)?.winner === hero) continue;
+      const enemy = getOpponent(hero);
+      const win = findThreeWinningMove(before.board, before.xQueue, before.oQueue, hero, rule);
+      missedWin = win !== null;
+      danger = findThreeWinningMove(after.board, after.xQueue, after.oQueue, enemy, rule) !== null;
+      const queue = hero === 'X' ? before.xQueue : before.oQueue;
+      const safer = (win || !danger) ? undefined : getThreeDecisions(before.board, queue, rule).find(move => {
+        const next = applyMove(before.board, before.xQueue, before.oQueue, move.index, hero, rule, move.from);
+        return !findThreeWinningMove(next.board, next.xQueue, next.oQueue, enemy, rule);
+      });
+      better = (win ?? safer)?.index;
+      betterFrom = (win ?? safer)?.from;
     }
-    if(better===undefined||better===played)continue;
-    return {...before,player:hero,played,better,rule,message:immediateWins(before.board,hero).includes(better)?'اینجا یک برد آماده داشتی. دوباره امتحان کن.':immediateWins(after.board,getOpponent(hero)).length?'این حرکت راه دوز حریف را باز گذاشت. راه امن‌تر را پیدا کن.':'اینجا فرصت نتیجهٔ بهتری وجود داشت. حرکت بهتر را پیدا کن.',exact:rule==='CLASSIC'};
+    const playedFrom = before.board.findIndex((cell, index) => cell === hero && after.board[index] === null);
+    if(better===undefined||(better===played&&(betterFrom??-1)===playedFrom))continue;
+    return {...before,player:hero,played,better,betterFrom,rule,message:missedWin||immediateWins(before.board,hero).includes(better)?'اینجا یک برد آماده داشتی. دوباره امتحان کن.':danger||immediateWins(after.board,getOpponent(hero)).length?'این حرکت راه دوز حریف را باز گذاشت. راه امن‌تر را پیدا کن.':'اینجا فرصت نتیجهٔ بهتری وجود داشت. حرکت بهتر را پیدا کن.',exact:rule==='CLASSIC'};
   }
   return null;
 }

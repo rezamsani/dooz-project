@@ -200,8 +200,8 @@ export class OnlineClient {
     });
   }
 
-  sendThreeMove(index: number): void {
-    this.send({ type: 'room:move_three', index });
+  sendThreeMove(index: number, from?: number): void {
+    this.send({ type: 'room:move_three', index, from });
   }
 
   sendMorrisPlace(nodeId: number): void {

@@ -1067,6 +1067,11 @@
                 <span aria-hidden="true">·</span>
                 <span class="tabular-nums">{{ 'حرکت {0}' | t: [formatNumber(activeMoveCount())] }}</span>
               </div>
+              @if (threeRelocationPlayer()) {
+                <p class="three-move-instruction text-xs font-bold text-amber-800 dark:text-amber-200" aria-live="polite">
+                  {{ (threeSelectedIndex() === null ? 'یکی از مهره‌های خودت را برای جابه‌جایی انتخاب کن.' : 'خانهٔ خالی مقصد را انتخاب کن.') | t }}
+                </p>
+              }
             </div>
 
             <div class="flex shrink-0 items-center gap-2">
@@ -1301,7 +1306,8 @@
                   [currentTurn]="activeTurn()"
                   [threeWin]="displayThreeWin()"
                   [threeHintIndex]="threeHintIndex()"
-                  [expiringIndex]="expiringIndex()"
+                  [threeRelocationPlayer]="threeRelocationPlayer()"
+                  [threeSelectedIndex]="threeSelectedIndex()"
                   [lastMoveIndex]="displayThreeLastMove()"
                   [showCellNumbers]="false"
                   [morrisState]="displayMorrisState()"
@@ -1419,7 +1425,8 @@
                     [hintIndex]="threeHintIndex()"
                     [expanded]="isFullscreenPlay()"
                     [disabled]="isBoardLocked()"
-                    [expiringIndex]="expiringIndex()"
+                    [relocationPlayer]="threeRelocationPlayer()"
+                    [selectedIndex]="threeSelectedIndex()"
                     [lastMoveIndex]="displayThreeLastMove()"
                     [showCellNumbers]="false"
                     (cellSelected)="onCellSelected($event)"

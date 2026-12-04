@@ -1,5 +1,5 @@
 import { BoardRule, CellValue, Difficulty, Player } from './dooz.types';
-import { applyMove, checkWinner, chooseAiMove, getAvailableCells, getOpponent } from './dooz-engine';
+import { chooseAiMove, findThreeWinningMove, getAvailableCells, getOpponent, ThreeDecision } from './dooz-engine';
 import { MorrisState } from './morris.types';
 import { chooseMorrisAiDecision } from './morris-engine';
 import { chooseMorrisEndgame, morrisEndgameValue, prepareMorrisEndgame } from './morris-endgame';
@@ -51,24 +51,25 @@ export function personalityMove(
   o: number[],
   player: Player,
   rule: BoardRule,
-): number | null {
+): ThreeDecision | null {
   const available = getAvailableCells(board);
   if (!available.length) return null;
-  const win = (p: Player) => available.find((i) => checkWinner(applyMove(board, x, o, i, p, rule).board)?.winner === p);
+  const win = (p: Player) => findThreeWinningMove(board, x, o, p, rule);
 
   const attack = win(player);
-  if (attack !== undefined) return attack;
+  if (attack) return attack;
   if (id === 'baran') {
     if (Math.random() >= 0.78) return chooseAiMove(board, x, o, player, 'EASY', rule);
-    return win(getOpponent(player)) ?? chooseAiMove(board, x, o, player, 'HARD', rule, rule === 'CLASSIC' ? 2 : 3);
+    const block = rule === 'CLASSIC' ? win(getOpponent(player)) : null;
+    return block ?? chooseAiMove(board, x, o, player, 'HARD', rule, rule === 'CLASSIC' ? 2 : 3);
   }
 
-  // In Infinite a disappearing piece can change the reply, so let deeper bots search it.
+  // In Infinite the source piece can change the reply, so let deeper bots search it.
   if (id === 'simin' || id === 'rostam') {
-    const block = rule === 'CLASSIC' ? win(getOpponent(player)) : undefined;
-    if (block !== undefined) return block;
+    const block = rule === 'CLASSIC' ? win(getOpponent(player)) : null;
+    if (block) return block;
     const randomChance = id === 'simin' ? 0.30 : 0.12;
-    if (Math.random() < randomChance && (rule === 'CLASSIC' || win(getOpponent(player)) === undefined)) {
+    if (Math.random() < randomChance && (rule === 'CLASSIC' || !win(getOpponent(player)))) {
       return chooseAiMove(board, x, o, player, 'EASY', rule);
     }
     const depth = rule === 'CLASSIC' ? (id === 'simin' ? 3 : 4) : (id === 'simin' ? 4 : 6);

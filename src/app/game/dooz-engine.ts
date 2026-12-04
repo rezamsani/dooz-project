@@ -76,6 +76,20 @@ export interface AppliedMove {
   removedIndex: number | null;
 }
 
+export interface ThreeDecision {
+  readonly index: number;
+  readonly from?: number;
+}
+
+export function getThreeDecisions(
+  board: readonly CellValue[], queue: readonly number[], rule: BoardRule,
+): ThreeDecision[] {
+  const cells = getAvailableCells(board);
+  return rule === 'INFINITE' && queue.length >= 3
+    ? cells.flatMap(index => queue.map(from => ({ index, from })))
+    : cells.map(index => ({ index }));
+}
+
 export function applyMove(
   board: readonly CellValue[],
   xQueue: readonly number[],
@@ -83,6 +97,7 @@ export function applyMove(
   index: number,
   player: Player,
   rule: BoardRule,
+  from?: number,
 ): AppliedMove {
   const nextBoard = [...board];
   const nextX = [...xQueue];
@@ -92,11 +107,14 @@ export function applyMove(
   if (rule === 'INFINITE') {
     const activeQueue = player === 'X' ? nextX : nextO;
     if (activeQueue.length >= 3) {
-      const oldest = activeQueue.shift();
-      if (oldest !== undefined) {
-        nextBoard[oldest] = null;
-        removedIndex = oldest;
+      const source = from ?? activeQueue[0];
+      const sourcePosition = activeQueue.indexOf(source);
+      if (sourcePosition < 0 || board[source] !== player) {
+        throw new RangeError('The moving piece must belong to the current player');
       }
+      activeQueue.splice(sourcePosition, 1);
+      nextBoard[source] = null;
+      removedIndex = source;
     }
     activeQueue.push(index);
   } else {
@@ -171,11 +189,9 @@ function minimaxClassic(
  * Heuristic evaluator for Infinite (3-piece max) mode at depth limit.
  */
 function evaluateBoardHeuristic(
-  board: readonly CellValue[], aiPlayer: Player, fadingX?: number, fadingO?: number,
+  board: readonly CellValue[], aiPlayer: Player,
 ): number {
   const humanPlayer = getOpponent(aiPlayer);
-  const aiFading = aiPlayer === 'X' ? fadingX : fadingO;
-  const humanFading = aiPlayer === 'X' ? fadingO : fadingX;
   let score = 0;
   for (const line of WINNING_LINES) {
     let aiCount = 0;
@@ -184,8 +200,8 @@ function evaluateBoardHeuristic(
       if (board[idx] === aiPlayer) aiCount++;
       else if (board[idx] === humanPlayer) humanCount++;
     }
-    if (aiCount === 2 && humanCount === 0) score += line.cells.some(index => index === aiFading) ? 2 : 12;
-    else if (humanCount === 2 && aiCount === 0) score -= line.cells.some(index => index === humanFading) ? 2 : 14;
+    if (aiCount === 2 && humanCount === 0) score += 12;
+    else if (humanCount === 2 && aiCount === 0) score -= 14;
     else if (aiCount === 1 && humanCount === 0) score += 2;
     else if (humanCount === 1 && aiCount === 0) score -= 2;
   }
@@ -201,11 +217,11 @@ interface InfiniteSearch {
   remaining: number;
   deadline: number;
   scores: Map<number, { score: number; bound: 'exact' | 'lower' | 'upper' }>;
-  preferredMoves: Map<number, number>;
+  preferredMoves: Map<number, ThreeDecision>;
 }
 
-function encodeQueue(queue: readonly number[]): number {
-  return ((queue[0] ?? -1) + 1) * 100 + ((queue[1] ?? -1) + 1) * 10 + (queue[2] ?? -1) + 1;
+function positionCode(board: readonly CellValue[]): number {
+  return board.reduce((code, cell) => code * 3 + (cell === 'X' ? 1 : cell === 'O' ? 2 : 0), 0);
 }
 
 function minimaxInfinite(
@@ -223,13 +239,11 @@ function minimaxInfinite(
   const winner = checkWinner(board)?.winner;
   if (winner) return winner === aiPlayer ? 100 - depth : depth - 100;
   if (remainingDepth <= 0) {
-    return evaluateBoardHeuristic(board, aiPlayer, xQueue.length === 3 ? xQueue[0] : undefined,
-      oQueue.length === 3 ? oQueue[0] : undefined);
+    return evaluateBoardHeuristic(board, aiPlayer);
   }
 
-  // The queues encode both occupancy and the order in which the pieces disappear.
-  const positionKey = (encodeQueue(xQueue) * 1000 + encodeQueue(oQueue)) * 2 + Number(player === 'O');
-  const key = positionKey + depth * 2_000_000;
+  const positionKey = positionCode(board) * 2 + Number(player === 'O');
+  const key = positionKey + depth * 40_000;
   // Each iteration uses a fresh table so depth also implies the remaining horizon.
   const cached = search.scores.get(key);
   if (cached && (cached.bound === 'exact' || (cached.bound === 'lower' && cached.score >= beta)
@@ -240,33 +254,37 @@ function minimaxInfinite(
   const originalBeta = beta;
   const maximizing = player === aiPlayer;
   const preferred = search.preferredMoves.get(positionKey);
-  let bestCell: number | undefined;
+  let bestMove: ThreeDecision | undefined;
   let best = maximizing ? -Infinity : Infinity;
-  for (let index = -1; index < PREFERRED_CELLS.length; index++) {
-    const cell = index < 0 ? preferred : PREFERRED_CELLS[index];
-    if (cell === undefined || (index >= 0 && cell === preferred) || board[cell] !== null) continue;
-    const next = applyMove(board, xQueue, oQueue, cell, player, 'INFINITE');
+  const moves = getThreeDecisions(board, player === 'X' ? xQueue : oQueue, 'INFINITE');
+  if (preferred) {
+    const preferredIndex = moves.findIndex(move => move.index === preferred.index && move.from === preferred.from);
+    if (preferredIndex > 0) [moves[0], moves[preferredIndex]] = [moves[preferredIndex], moves[0]];
+  }
+  for (const move of moves) {
+    const next = applyMove(board, xQueue, oQueue, move.index, player, 'INFINITE', move.from);
     const score = minimaxInfinite(next.board, next.xQueue, next.oQueue, depth + 1, remainingDepth - 1,
       getOpponent(player), alpha, beta, search);
     if (score === undefined) return undefined;
     if (maximizing ? score > best : score < best) {
       best = score;
-      bestCell = cell;
+      bestMove = move;
     }
     if (maximizing) alpha = Math.max(alpha, best);
     else beta = Math.min(beta, best);
     if (alpha >= beta) break;
   }
-  if (bestCell !== undefined) search.preferredMoves.set(positionKey, bestCell);
+  if (bestMove) search.preferredMoves.set(positionKey, bestMove);
   search.scores.set(key, { score: best, bound: best <= originalAlpha ? 'upper' : best >= originalBeta ? 'lower' : 'exact' });
   return best;
 }
 
 function chooseInfiniteBySearch(
   board: readonly CellValue[], xQueue: readonly number[], oQueue: readonly number[], aiPlayer: Player, maxDepth: number,
-): number {
-  const moves = PREFERRED_CELLS.filter(cell => board[cell] === null)
-    .map(cell => ({ cell, ...applyMove(board, xQueue, oQueue, cell, aiPlayer, 'INFINITE') }));
+): ThreeDecision {
+  const moves = getThreeDecisions(board, aiPlayer === 'X' ? xQueue : oQueue, 'INFINITE')
+    .sort((a, b) => PREFERRED_CELLS.indexOf(a.index) - PREFERRED_CELLS.indexOf(b.index))
+    .map(decision => ({ decision, ...applyMove(board, xQueue, oQueue, decision.index, aiPlayer, 'INFINITE', decision.from) }));
   const search: InfiniteSearch = {
     aiPlayer,
     remaining: 60000,
@@ -275,11 +293,11 @@ function chooseInfiniteBySearch(
     preferredMoves: new Map(),
   };
   const opponent = getOpponent(aiPlayer);
-  let bestMoves = [moves[0].cell];
+  let bestMoves = [moves[0].decision];
   for (let depth = 1; depth <= maxDepth; depth++) {
     search.scores.clear();
     let bestScore = -Infinity;
-    const candidates: number[] = [];
+    const candidates: ThreeDecision[] = [];
     for (const move of moves) {
       // Scores are integers. Leave room to distinguish tied moves from worse moves.
       const score = minimaxInfinite(move.board, move.xQueue, move.oQueue, 1, depth - 1, opponent, bestScore - 1, Infinity, search);
@@ -288,28 +306,27 @@ function chooseInfiniteBySearch(
         bestScore = score;
         candidates.length = 0;
       }
-      if (score === bestScore) candidates.push(move.cell);
+      if (score === bestScore) candidates.push(move.decision);
     }
     bestMoves = candidates;
     if (Math.abs(bestScore) >= 100 - depth) break;
-    moves.sort((a, b) => Number(bestMoves.includes(b.cell)) - Number(bestMoves.includes(a.cell)));
+    moves.sort((a, b) => Number(bestMoves.includes(b.decision)) - Number(bestMoves.includes(a.decision)));
   }
   return bestMoves[Math.floor(Math.random() * bestMoves.length)];
 }
 
-function findImmediateWinningMove(
+export function findThreeWinningMove(
   board: readonly CellValue[],
   xQueue: readonly number[],
   oQueue: readonly number[],
   player: Player,
   rule: BoardRule,
-): number | null {
-  const available = getAvailableCells(board);
-  for (const idx of available) {
-    const next = applyMove(board, xQueue, oQueue, idx, player, rule);
+): ThreeDecision | null {
+  for (const move of getThreeDecisions(board, player === 'X' ? xQueue : oQueue, rule)) {
+    const next = applyMove(board, xQueue, oQueue, move.index, player, rule, move.from);
     const win = checkWinner(next.board);
     if (win && win.winner === player) {
-      return idx;
+      return move;
     }
   }
   return null;
@@ -323,41 +340,45 @@ export function chooseAiMove(
   difficulty: Difficulty,
   rule: BoardRule,
   searchDepth?: number,
-): number | null {
+): ThreeDecision | null {
   const available = getAvailableCells(board);
   if (available.length === 0) return null;
 
   const humanPlayer = getOpponent(aiPlayer);
+  const randomMove = (): ThreeDecision => {
+    const moves = getThreeDecisions(board, aiPlayer === 'X' ? xQueue : oQueue, rule);
+    return moves[Math.floor(Math.random() * moves.length)] ?? moves[0];
+  };
 
   // Instant opening optimization for empty classic board
   if (available.length === 9 && difficulty === 'HARD' && (rule === 'CLASSIC' || searchDepth === undefined)) {
     const strongOpenings = [4, 0, 2, 6, 8];
-    return strongOpenings[Math.floor(Math.random() * strongOpenings.length)] ?? 4;
+    return { index: strongOpenings[Math.floor(Math.random() * strongOpenings.length)] ?? 4 };
   }
 
   // Easy: mostly playful random, 35% chance to take an obvious win
   if (difficulty === 'EASY') {
     if (Math.random() < 0.35) {
-      const winNow = findImmediateWinningMove(board, xQueue, oQueue, aiPlayer, rule);
+      const winNow = findThreeWinningMove(board, xQueue, oQueue, aiPlayer, rule);
       if (winNow !== null) return winNow;
     }
-    return available[Math.floor(Math.random() * available.length)] ?? available[0];
+    return randomMove();
   }
 
   // Always take immediate winning move on MEDIUM and HARD
-  const immediateWin = findImmediateWinningMove(board, xQueue, oQueue, aiPlayer, rule);
+  const immediateWin = findThreeWinningMove(board, xQueue, oQueue, aiPlayer, rule);
   if (immediateWin !== null) {
     return immediateWin;
   }
 
   // Medium: blocks opponent 75% of the time, otherwise mixes smart & random moves
   if (difficulty === 'MEDIUM') {
-    if (Math.random() < 0.78) {
-      const blockMove = findImmediateWinningMove(board, xQueue, oQueue, humanPlayer, rule);
+    if (rule === 'CLASSIC' && Math.random() < 0.78) {
+      const blockMove = findThreeWinningMove(board, xQueue, oQueue, humanPlayer, rule);
       if (blockMove !== null) return blockMove;
     }
     if (Math.random() < 0.45) {
-      return available[Math.floor(Math.random() * available.length)] ?? available[0];
+      return randomMove();
     }
   }
 
@@ -381,5 +402,5 @@ export function chooseAiMove(
     }
   }
 
-  return bestMoves[Math.floor(Math.random() * bestMoves.length)] ?? available[0];
+  return { index: bestMoves[Math.floor(Math.random() * bestMoves.length)] ?? available[0] };
 }

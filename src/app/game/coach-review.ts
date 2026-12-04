@@ -31,7 +31,10 @@ export function reviewMorris(frames: readonly MorrisState[], hero: Player): Morr
     <div class="coach-body">
       @if (three(); as lesson) {
         <p>{{ (lesson.message | t) }}</p>
-        <app-dooz-board [board]="practiceBoard() ?? lesson.board" [currentTurn]="lesson.player" [showCellNumbers]="false" [hintIndex]="revealed() ? lesson.better : null" [disabled]="done()" [winResult]="practiceWin()" pieceStyle="classic" (cellSelected)="tryThree($event)" />
+        <app-dooz-board [board]="practiceBoard() ?? lesson.board" [currentTurn]="lesson.player"
+          [relocationPlayer]="lesson.betterFrom !== undefined ? lesson.player : null" [selectedIndex]="practiceThreeSource()"
+          [showCellNumbers]="false" [hintIndex]="revealed() ? lesson.better : null" [disabled]="done()"
+          [winResult]="practiceWin()" pieceStyle="classic" (cellSelected)="tryThree($event)" />
       } @else if (morris(); as lesson) {
         <p>{{ (lesson.message | t) }}</p>
         @defer (when morris() !== null) {
@@ -43,7 +46,7 @@ export function reviewMorris(frames: readonly MorrisState[], hero: Player): Morr
       @if (three() || morris()) {
         <p class="feedback" role="status">{{ (feedback() | t) }}</p>
         <div class="actions">
-          <button type="button" class="primary" (click)="revealed.set(true); feedback.set('حرکت پیشنهادی روی صفحه مشخص شد.')">{{ 'نشان دادن پیشنهاد' | t }}</button>
+          <button type="button" class="primary" (click)="showSuggestion()">{{ 'نشان دادن پیشنهاد' | t }}</button>
           <button type="button" (click)="reset()">{{ 'تمرین دوباره' | t }}</button>
         </div>
       }
@@ -83,17 +86,30 @@ export class CoachReview {
   readonly three = input<ThreeLesson | null>(null);
   readonly morris = input<MorrisLesson | null>(null);
   readonly practiceBoard = signal<CellValue[] | null>(null);
+  readonly practiceThreeSource = signal<number | null>(null);
   readonly practiceState = signal<MorrisState | null>(null);
   readonly revealed = signal(false);
   readonly done = signal(false);
   readonly feedback = signal('یک حرکت دیگر را در همین موقعیت امتحان کن.');
   readonly practiceWin = computed(() => this.practiceBoard() ? checkWinner(this.practiceBoard()!) : null);
-  reset(): void { this.practiceBoard.set(null); this.practiceState.set(null); this.done.set(false); this.revealed.set(false); this.feedback.set('یک حرکت دیگر را امتحان کن.'); }
+  reset(): void { this.practiceBoard.set(null); this.practiceThreeSource.set(null); this.practiceState.set(null); this.done.set(false); this.revealed.set(false); this.feedback.set('یک حرکت دیگر را امتحان کن.'); }
+  showSuggestion(): void {
+    this.revealed.set(true);
+    this.practiceThreeSource.set(this.three()?.betterFrom ?? null);
+    this.feedback.set('حرکت پیشنهادی روی صفحه مشخص شد.');
+  }
   tryThree(index: number): void {
-    const l = this.three(); if (!l || this.done() || l.board[index] !== null) return;
-    const accepted = l.rule === 'CLASSIC' ? bestClassicMoves(l.board, l.player).includes(index) : index === l.better;
+    const l = this.three(); if (!l || this.done()) return;
+    if (l.betterFrom !== undefined && l.board[index] === l.player) {
+      this.practiceThreeSource.set(this.practiceThreeSource() === index ? null : index);
+      this.revealed.set(false);
+      return;
+    }
+    if (l.board[index] !== null) return;
+    const from = this.practiceThreeSource() ?? undefined;
+    const accepted = l.rule === 'CLASSIC' ? bestClassicMoves(l.board, l.player).includes(index) : index === l.better && from === l.betterFrom;
     if (!accepted) { this.feedback.set('این مسیر پیشنهاد مربی نیست؛ یک انتخاب دیگر را بررسی کن.'); return; }
-    this.practiceBoard.set(applyMove(l.board, l.xQueue, l.oQueue, index, l.player, l.rule).board); this.done.set(true); this.feedback.set('آفرین؛ این انتخاب فرصت بهتری می‌سازد.');
+    this.practiceBoard.set(applyMove(l.board, l.xQueue, l.oQueue, index, l.player, l.rule, from).board); this.done.set(true); this.feedback.set('آفرین؛ این انتخاب فرصت بهتری می‌سازد.');
   }
   tryMorris(node: number): void {
     const l = this.morris(); if (!l || this.done()) return; const state = this.practiceState() ?? l.state;

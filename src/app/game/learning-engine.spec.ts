@@ -33,8 +33,8 @@ describe('daily challenge and coach',()=>{
     const random = vi.spyOn(Math, 'random').mockReturnValue(0.7);
     try {
       const board: CellValue[] = ['X', 'X', null, 'O', null, null, null, null, null];
-      expect(personalityMove('baran', board, [0, 1], [3], 'O', 'CLASSIC')).toBe(2);
-      expect(personalityMove('simin', board, [0, 1], [3], 'O', 'CLASSIC')).toBe(2);
+      expect(personalityMove('baran', board, [0, 1], [3], 'O', 'CLASSIC')?.index).toBe(2);
+      expect(personalityMove('simin', board, [0, 1], [3], 'O', 'CLASSIC')?.index).toBe(2);
     } finally {
       random.mockRestore();
     }
@@ -62,7 +62,7 @@ describe('daily challenge and coach',()=>{
       seen.add(key);
       const available = getAvailableCells(board);
       if (!available.length) return;
-      const moves = turn === bot ? [personalityMove('simorgh', board, [], [], bot, 'CLASSIC')!] : available;
+      const moves = turn === bot ? [personalityMove('simorgh', board, [], [], bot, 'CLASSIC')!.index] : available;
       for (const move of moves) {
         expect(board[move]).toBeNull();
         const next = [...board];
@@ -87,8 +87,8 @@ describe('daily challenge and coach',()=>{
     expect(applyDecision(removal, capture!)?.winner).toBe('X');
   });
 
-  it('uses the fading piece order to find a real win in infinite Dooz', () => {
+  it('can move the newest piece to complete a winning line in Infinite Dooz', () => {
     const board: CellValue[] = ['X', 'X', null, 'O', 'X', null, 'O', null, 'O'];
-    expect(personalityMove('simorgh', board, [0, 1, 4], [3, 6, 8], 'X', 'INFINITE')).toBe(7);
+    expect(personalityMove('simorgh', board, [0, 1, 4], [3, 6, 8], 'X', 'INFINITE')).toEqual({ index: 2, from: 4 });
   });
 });

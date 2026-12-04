@@ -190,7 +190,7 @@ export class RoomCoordinator {
         sendJson(ws, { type: 'room:left' });
         return;
       case 'room:move_three':
-        this.handleThreeMove(ws, msg.index);
+        this.handleThreeMove(ws, msg.index, msg.from);
         return;
       case 'room:morris_place':
         this.handleMorrisAction(ws, { type: 'PLACE', nodeId: msg.nodeId });
@@ -355,7 +355,7 @@ export class RoomCoordinator {
     return { room, role: meta.role };
   }
 
-  private handleThreeMove(ws: RoomPeer, index: unknown): void {
+  private handleThreeMove(ws: RoomPeer, index: unknown, from: unknown): void {
     const ctx = this.getRoomAndRole(ws);
     if (!ctx) return;
     const { room, role } = ctx;
@@ -363,6 +363,11 @@ export class RoomCoordinator {
     if (room.threeTurn !== role) return;
     if (typeof index !== 'number' || !Number.isInteger(index) || index < 0 || index > 8) return;
     if (room.threeBoard[index] !== null) return;
+    const queue = role === 'X' ? room.threeXQueue : room.threeOQueue;
+    if (from !== undefined && (
+      room.boardRule !== 'INFINITE' || queue.length !== 3 ||
+      typeof from !== 'number' || !queue.includes(from) || room.threeBoard[from] !== role
+    )) return;
 
     const applied = applyMove(
       room.threeBoard,
@@ -371,6 +376,7 @@ export class RoomCoordinator {
       index,
       role,
       room.boardRule,
+      typeof from === 'number' ? from : undefined,
     );
 
     room.threeBoard = applied.board;

@@ -377,6 +377,7 @@ export class App {
 
   // Smart hint highlights
   readonly threeHintIndex = signal<number | null>(null);
+  readonly threeSelectedIndex = signal<number | null>(null);
   readonly morrisHintDecision = signal<MorrisAiDecision | null>(null);
 
   // Step-by-step Match Replay
@@ -583,23 +584,10 @@ export class App {
     return false;
   });
 
-  readonly expiringIndex = computed<number | null>(() => {
-    if (
-      this.replayActive() ||
-      this.isMorrisVariant() ||
-      this.boardRule() !== 'INFINITE' ||
-      this.gameState() !== 'PLAYING'
-    ) {
-      return null;
-    }
-    const queue = this.isOnlineMode()
-      ? this.activeTurn() === 'X'
-        ? (this.onlineRoom()?.threeXQueue ?? [])
-        : (this.onlineRoom()?.threeOQueue ?? [])
-      : this.currentTurn() === 'X'
-        ? this.xQueue()
-        : this.oQueue();
-    return queue.length >= 3 ? (queue[0] ?? null) : null;
+  readonly threeRelocationPlayer = computed<Player | null>(() => {
+    if (this.isMorrisVariant() || this.boardRule() !== 'INFINITE' || this.isBoardLocked()) return null;
+    const player = this.activeTurn();
+    return this.displayThreeBoard().filter(cell => cell === player).length === 3 ? player : null;
   });
 
   readonly canUndo = computed<boolean>(() => {
@@ -2246,7 +2234,7 @@ export class App {
       return;
     }
 
-    const bestCell = chooseAiMove(
+    const bestMove = chooseAiMove(
       this.board(),
       this.xQueue(),
       this.oQueue(),
@@ -2254,7 +2242,8 @@ export class App {
       'HARD',
       this.boardRule(),
     );
-    this.threeHintIndex.set(bestCell);
+    this.threeHintIndex.set(bestMove?.index ?? null);
+    this.threeSelectedIndex.set(bestMove?.from ?? null);
   }
 
   // ---------- STEP-BY-STEP REPLAY ----------
@@ -2307,15 +2296,25 @@ export class App {
 
   onCellSelected(index: number): void {
     if (this.isMorrisVariant() || this.isBoardLocked()) return;
-    if (this.displayThreeBoard()[index] !== null) return;
+    const board = this.displayThreeBoard();
+    const player = this.threeRelocationPlayer();
+    const source = this.threeSelectedIndex();
+    if (player && board[index] === player) {
+      this.clearHints();
+      this.threeSelectedIndex.set(source === index ? null : index);
+      this.soundFx.playClick();
+      return;
+    }
+    if (board[index] !== null || (player && (source === null || board[source] !== player))) return;
+    const from = player ? source ?? undefined : undefined;
 
     this.playTimer.markFirstMove();
     this.clearHints();
     if (this.isOnlineMode()) {
-      this.onlineClient.sendThreeMove(index);
+      this.onlineClient.sendThreeMove(index, from);
       return;
     }
-    this.commitThreeMove(index);
+    this.commitThreeMove(index, from);
   }
 
   onMorrisNodeSelected(nodeId: number): void {
@@ -2665,6 +2664,7 @@ export class App {
 
   private clearHints(): void {
     this.threeHintIndex.set(null);
+    this.threeSelectedIndex.set(null);
     this.morrisHintDecision.set(null);
   }
 
@@ -2772,7 +2772,7 @@ export class App {
     }
   }
 
-  private commitThreeMove(index: number): void {
+  private commitThreeMove(index: number, from?: number): void {
     const player = this.currentTurn();
     const currentBoard = this.board();
     if (currentBoard[index] !== null) return;
@@ -2794,6 +2794,7 @@ export class App {
       index,
       player,
       this.boardRule(),
+      from,
     );
 
     this.board.set(applied.board);
@@ -3006,7 +3007,7 @@ export class App {
         this.boardRule(),
       );
       if (aiMove !== null) {
-        this.commitThreeMove(aiMove);
+        this.commitThreeMove(aiMove.index, aiMove.from);
       }
     }, delayMs);
   }

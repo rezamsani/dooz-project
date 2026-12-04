@@ -48,15 +48,21 @@ function node(mixed $value, int $limit): bool
     return is_int($value) && $value >= 0 && $value < $limit;
 }
 
-function moveThree(array &$room, string $role, mixed $index): bool
+function moveThree(array &$room, string $role, mixed $index, mixed $from = null): bool
 {
     if (!node($index, 9) || $room['threeBoard'][$index] !== null) {
         return false;
     }
     $board = &$room['threeBoard'];
     $queue = &$room["three{$role}Queue"];
-    if ($room['boardRule'] === 'INFINITE' && count($queue) >= 3) {
-        $board[array_shift($queue)] = null;
+    $relocating = $room['boardRule'] === 'INFINITE' && count($queue) === 3;
+    if ($from !== null && (!$relocating || !node($from, 9) || !in_array($from, $queue, true) || $board[$from] !== $role)) {
+        return false;
+    }
+    if ($relocating) {
+        $source = $from ?? $queue[0];
+        $board[$source] = null;
+        array_splice($queue, array_search($source, $queue, true), 1);
     }
     $queue[] = $index;
     $board[$index] = $role;

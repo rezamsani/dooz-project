@@ -129,7 +129,8 @@ let nextDoozBoardUid = 1;
           <button
             type="button"
             role="gridcell"
-            [disabled]="disabled() || cell !== null"
+            [disabled]="!canSelect($index)"
+            [attr.aria-selected]="relocationPlayer() && cell === relocationPlayer() ? isSelectedCell($index) : null"
             [attr.aria-label]="getCellAriaLabel($index, cell)"
             (click)="onSelect($index)"
             class="group relative flex aspect-square min-h-0 w-full items-center justify-center rounded-xl border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
@@ -139,8 +140,10 @@ let nextDoozBoardUid = 1;
             [class.shadow-[inset_0_2px_6px_rgba(0,0,0,0.34)]]="!isLightNeutral() && !customBoardColor() && theme() !== 'glass'"
             [class.shadow-[inset_0_1px_1px_rgba(255,255,255,0.38)]]="theme() === 'glass'"
             [class.shadow-xs]="isLightNeutral() && !customBoardColor()"
-            [class.hover:brightness-110]="!disabled() && cell === null"
-            [class.border-dashed]="isExpiringCell($index) || isHintCell($index)"
+            [class.hover:brightness-110]="canSelect($index)"
+            [class.border-dashed]="isHintCell($index)"
+            [class.ring-2]="isSelectedCell($index)"
+            [class.ring-amber-400]="isSelectedCell($index)"
             [class.opacity-45]="winResult() !== null && !isWinningCell($index)"
           >
             @if (showCellNumbers() && cell === null && !disabled()) {
@@ -162,16 +165,15 @@ let nextDoozBoardUid = 1;
                 [style]="pieceStyle()"
                 [customColor]="cell === 'X' ? customXColor() : customOColor()"
                 class="absolute inset-[10%] h-[80%] w-[80%] transition-opacity duration-150"
-                [class.opacity-45]="isExpiringCell($index)"
               ></svg>
             }
 
-            @if (isExpiringCell($index)) {
+            @if (isSelectedCell($index)) {
               <span
                 dir="auto"
                 class="pointer-events-none absolute bottom-1.5 text-[10px] font-semibold text-amber-600 dark:text-amber-300"
               >
-                {{ 'حذف بعدی' | t }}
+                {{ 'انتخاب شده' | t }}
               </span>
             } @else if (isHintCell($index)) {
               <span
@@ -180,6 +182,8 @@ let nextDoozBoardUid = 1;
               >
                 {{ 'پیشنهاد' | t }}
               </span>
+            } @else if (isRelocationTarget($index)) {
+              <span class="pointer-events-none size-2.5 rounded-full bg-teal-400" aria-hidden="true"></span>
             }
           </button>
         }
@@ -240,7 +244,8 @@ export class DoozBoard {
   readonly currentTurn = input.required<Player>();
   readonly winResult = input<WinResult | null>(null);
   readonly disabled = input<boolean>(false);
-  readonly expiringIndex = input<number | null>(null);
+  readonly relocationPlayer = input<Player | null>(null);
+  readonly selectedIndex = input<number | null>(null);
   readonly lastMoveIndex = input<number | null>(null);
   readonly hintIndex = input<number | null>(null);
   readonly theme = input<BoardTheme>('navy');
@@ -286,23 +291,28 @@ export class DoozBoard {
   getCellBackground(index: number): string {
     if (this.isWinningCell(index)) return 'rgba(251, 191, 36, 0.22)';
     if (this.isHintCell(index)) return 'rgba(56, 189, 248, 0.2)';
-    if (this.isExpiringCell(index)) return 'rgba(245, 158, 11, 0.14)';
+    if (this.isSelectedCell(index)) return 'rgba(245, 158, 11, 0.22)';
     return this.boardTokens().cellBg;
   }
 
   getCellBorderColor(index: number): string {
     if (this.isWinningCell(index)) return '#FBBF24';
     if (this.isHintCell(index)) return '#38BDF8';
-    if (this.isExpiringCell(index)) return 'rgba(251, 191, 36, 0.72)';
+    if (this.isSelectedCell(index)) return '#FBBF24';
+    if (this.isRelocationTarget(index)) return '#2DD4BF';
     if (this.lastMoveIndex() === index) return '#14B8A6';
     return this.boardTokens().borderColor;
   }
 
   onSelect(index: number): void {
-    if (this.disabled() || this.board()[index] !== null) {
-      return;
-    }
-    this.cellSelected.emit(index);
+    if (this.canSelect(index)) this.cellSelected.emit(index);
+  }
+
+  canSelect(index: number): boolean {
+    if (this.disabled()) return false;
+    const cell = this.board()[index];
+    const player = this.relocationPlayer();
+    return cell === null ? player === null || this.selectedIndex() !== null : cell === player;
   }
 
   isWinningCell(index: number): boolean {
@@ -310,8 +320,12 @@ export class DoozBoard {
     return win !== null && win.cells.includes(index);
   }
 
-  isExpiringCell(index: number): boolean {
-    return this.winResult() === null && this.expiringIndex() === index;
+  isSelectedCell(index: number): boolean {
+    return !this.disabled() && this.relocationPlayer() !== null && this.selectedIndex() === index;
+  }
+
+  isRelocationTarget(index: number): boolean {
+    return !this.disabled() && this.relocationPlayer() !== null && this.selectedIndex() !== null && this.board()[index] === null;
   }
 
   isHintCell(index: number): boolean {
@@ -335,8 +349,8 @@ export class DoozBoard {
     const row = Math.floor(index / 3) + 1;
     const col = (index % 3) + 1;
     const stateText = value === null ? this.i18n.text("خالی") : this.i18n.text("مهره {0}", [value]);
-    const expireNote = this.isExpiringCell(index) ? this.i18n.text("، در حرکت بعدی حذف می‌شود") : '';
+    const selectionNote = this.isSelectedCell(index) ? this.i18n.text("، مهرهٔ انتخاب‌شده") : '';
     const hintNote = this.isHintCell(index) ? this.i18n.text("، حرکت پیشنهادی") : '';
-    return this.i18n.text("خانه {0}، ردیف {1} ستون {2}، {3}{4}{5}", [this.i18n.digits(index + 1), this.i18n.digits(row), this.i18n.digits(col), stateText, expireNote, hintNote]);
+    return this.i18n.text("خانه {0}، ردیف {1} ستون {2}، {3}{4}{5}", [this.i18n.digits(index + 1), this.i18n.digits(row), this.i18n.digits(col), stateText, selectionNote, hintNote]);
   }
 }

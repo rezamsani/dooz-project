@@ -236,7 +236,8 @@ const STAGE_ENV_CONFIG: Record<EnvironmentTheme, StageEnvironmentConfig> = {
                   [hintIndex]="threeHintIndex()"
                   [expanded]="false"
                   [disabled]="disabled()"
-                  [expiringIndex]="expiringIndex()"
+                  [relocationPlayer]="threeRelocationPlayer()"
+                  [selectedIndex]="threeSelectedIndex()"
                   [lastMoveIndex]="lastMoveIndex()"
                   [showCellNumbers]="showCellNumbers()"
                   (cellSelected)="threeCellSelected.emit($event)"
@@ -309,7 +310,8 @@ export class Dooz3DStage {
   readonly currentTurn = input<Player>('X');
   readonly threeWin = input<WinResult | null>(null);
   readonly threeHintIndex = input<number | null>(null);
-  readonly expiringIndex = input<number | null>(null);
+  readonly threeRelocationPlayer = input<Player | null>(null);
+  readonly threeSelectedIndex = input<number | null>(null);
   readonly lastMoveIndex = input<number | null>(null);
   readonly showCellNumbers = input<boolean>(true);
   readonly morrisState = input.required<MorrisState>();
@@ -401,9 +403,14 @@ export class Dooz3DStage {
   private readonly physicalGuide = computed(() => {
     const guide = new Map<number, string>();
     if (this.variant() === 'THREE') {
-      const expiring = this.expiringIndex();
+      const selected = this.threeRelocationPlayer() ? this.threeSelectedIndex() : null;
       const hint = this.threeHintIndex();
-      if (expiring !== null) guide.set(expiring, '#e7a45d');
+      if (selected !== null) {
+        guide.set(selected, '#f4cf88');
+        this.threeBoard().forEach((cell, index) => {
+          if (cell === null) guide.set(index, '#68cdb3');
+        });
+      }
       if (hint !== null) guide.set(hint, '#72d4ed');
       return guide;
     }

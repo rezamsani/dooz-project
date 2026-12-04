@@ -10,6 +10,33 @@ import { AdiveryAds, RewardedAdStatus } from './game/adivery-ads';
 import { StorePanel } from './game/store-panel';
 
 describe('App', () => {
+  it('lets the current player choose any of their three pieces before moving in Infinite Dooz', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    app.setGameMode('LOCAL_2P');
+    app.setBoardRule('INFINITE');
+    app.playerStats.setViewMode('2d');
+    app.startGame();
+    for (const cell of [0, 3, 1, 6, 4, 8]) app.onCellSelected(cell);
+    fixture.detectChanges();
+
+    const root: HTMLElement = fixture.nativeElement;
+    const cells = root.querySelectorAll<HTMLButtonElement>('app-dooz-board [role="gridcell"]');
+    expect(cells[3].disabled).toBe(true);
+    expect(cells[2].disabled).toBe(true);
+    app.onCellSelected(2);
+    expect(app.moveCount()).toBe(6);
+    cells[4].click();
+    fixture.detectChanges();
+    expect(cells[4].getAttribute('aria-selected')).toBe('true');
+    expect(cells[2].disabled).toBe(false);
+    cells[2].click();
+
+    expect(app.board()).toEqual(['X', 'X', 'X', 'O', null, null, 'O', null, 'O']);
+    expect(app.xQueue()).toEqual([0, 1, 2]);
+    expect(app.winResult()?.winner).toBe('X');
+  });
+
   it('opens the same coin history from the profile and from regular and fullscreen headers', async () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;

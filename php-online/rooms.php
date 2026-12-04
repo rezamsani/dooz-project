@@ -130,7 +130,7 @@ function roomCommand(array &$room, string $role, array $command, int $now): ?arr
         return null;
     }
     $moved = $room['variant'] === 'THREE'
-        ? $type === 'room:move_three' && moveThree($room, $role, $command['index'] ?? null)
+        ? $type === 'room:move_three' && moveThree($room, $role, $command['index'] ?? null, $command['from'] ?? null)
         : str_starts_with($type, 'room:morris_') && moveMorris($room, $role, $command);
     if ($moved) {
         $room['turnStarted'] = $now;
