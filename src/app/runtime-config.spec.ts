@@ -50,5 +50,18 @@ describe('mobile and web connection settings', () => {
     expect(config.socketUrl).toBe('wss://play.example.com/api/ws');
     expect(config.phpOnlineUrl).toBe('https://shared.example.com/dooz-online/index.php');
     expect(config.inviteLink('ABCDE')).toBe('https://dooz.example.com/?room=ABCDE');
+    expect(config.inviteLink('192.168.1.2:9876/ABCDE', true))
+      .toBe('https://shared.example.com/dooz-online/invite.php#wifi=192.168.1.2%3A9876%2FABCDE');
+  });
+
+  it('uses the PHP invite page when the native app has no separate web frontend', async () => {
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ phpServerUrl: 'https://doozbadoost.ir' }),
+    }));
+    const config = TestBed.inject(RuntimeConfig);
+    await config.load();
+    expect(config.inviteLink('ABCDE')).toBe('https://doozbadoost.ir/dooz-online/invite.php?room=ABCDE');
   });
 });

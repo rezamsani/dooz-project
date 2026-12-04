@@ -80,6 +80,7 @@ import { TwelveBilling } from './game/twelve-billing';
 import { SoundFx } from './game/sound-fx';
 import { PIECE_SOUNDS } from './game/audio-materials';
 import { App as NativeApp } from '@capacitor/app';
+import { Share } from '@capacitor/share';
 import { RuntimeConfig } from './runtime-config';
 import { PlayerProfile } from './game/player-profile';
 import { ProfilePanel } from './game/profile-panel';
@@ -205,6 +206,7 @@ export class App {
   readonly playTimer = inject(PlayTimerService);
   readonly ads = inject(AdiveryAds);
   readonly startupComplete = signal(!isPlatformBrowser(this.platformId) || !document.getElementById('startup-screen'));
+  private readonly pendingInvite = signal<{ code: string; local: boolean } | null>(null);
   readonly roundAdFeedback = signal<string | null>(null);
   readonly playTimerModalOpen = signal<boolean>(false);
   readonly badgeCatalog = BADGES;
@@ -888,6 +890,12 @@ export class App {
 
   constructor() {
     if (this.runtimeConfig.isNative && isPlatformBrowser(this.platformId)) {
+      this.registerNativeListener(NativeApp.addListener('appUrlOpen', ({ url }) => {
+        this.zone.run(() => this.receiveNativeInvite(url));
+      }));
+      void NativeApp.getLaunchUrl().then((launch) => {
+        if (launch?.url && !this.destroyRef.destroyed) this.zone.run(() => this.receiveNativeInvite(launch.url));
+      }).catch(() => undefined);
       this.registerNativeListener(
         NativeApp.addListener('backButton', () => {
           if (this.startupComplete()) this.zone.run(() => this.onNativeBack());
@@ -907,6 +915,13 @@ export class App {
     }
     this.onlineClient.onRoomState((room, role) => {
       this.syncFromOnlineRoom(room, role);
+    });
+
+    effect(() => {
+      const invite = this.pendingInvite();
+      if (!invite || !this.startupComplete()) return;
+      this.pendingInvite.set(null);
+      untracked(() => this.joinFromInvite(invite.code, invite.local));
     });
 
     effect(() => {
@@ -1005,9 +1020,7 @@ export class App {
       if (params.has('puzzle')) this.homeTab.set('daily');
       const invitedCode = parseOnlineInvite(params.get('room') ?? '');
       if (!params.has('puzzle') && invitedCode) {
-        this.gameMode.set('ONLINE');
-        this.homeTab.set('join');
-        this.joinCodeControl.setValue(invitedCode);
+        this.pendingInvite.set({ code: invitedCode, local: false });
       }
       const onVis = () => {
         this.soundFx.setAppActive(!document.hidden);
@@ -1869,6 +1882,57 @@ export class App {
 
   // ---------- ONLINE MULTIPLAYER ACTIONS ----------
 
+  private receiveNativeInvite(value: string): void {
+    let url: URL;
+    try {
+      url = new URL(value);
+    } catch {
+      return;
+    }
+    const wifi = new URLSearchParams(url.hash.slice(1)).get('wifi');
+    const local = wifi !== null;
+    const expected = this.runtimeConfig.inviteLink('', local);
+    const web = expected ? new URL(expected) : null;
+    const isAppLink = url.protocol === 'https:' && url.origin === web?.origin && url.pathname === web.pathname;
+    const isAppScheme = url.protocol === 'dooz:' && url.host === 'invite' && (url.pathname === '' || url.pathname === '/');
+    if (!isAppLink && !isAppScheme) return;
+
+    if (local) {
+      const invite = parseLanInvite(wifi);
+      if (invite) this.pendingInvite.set({ code: `${invite.address}:${invite.port}/${invite.code}`, local: true });
+    } else {
+      const code = parseOnlineInvite(url.searchParams.get('room') ?? '');
+      if (code) this.pendingInvite.set({ code, local: false });
+    }
+  }
+
+  private joinFromInvite(code: string, local: boolean): void {
+    if (this.onlineClient.connectionStatus() === 'CONNECTING' || !this.canStartTimedPlay()) return;
+    const paused = this.onlineClient.pausedRoom();
+    const currentCode = this.isLanMode()
+      ? this.onlineClient.localInvite() || this.lastLanInvite
+      : this.onlineRoom()?.code;
+    if (this.onlineRoom() && local === this.isLanMode() && currentCode === code) return;
+    if (paused?.local === local && (local ? paused.invitation : paused.code) === code) {
+      this.resumePausedMultiplayer();
+      return;
+    }
+    if (paused || this.gameState() !== 'TITLE_MENU') {
+      if (!window.confirm(this.i18n.text('از بازی فعلی خارج می‌شوی. وارد بازی دوستت می‌شوی؟'))) return;
+      if (this.gameState() !== 'TITLE_MENU') this.goToTitleMenu();
+      if (this.onlineClient.pausedRoom()) this.onlineClient.forgetPausedRoom();
+    }
+    this.setGameMode(local ? 'LAN' : 'ONLINE');
+    this.openHomeTab('join');
+    if (local) {
+      this.lanInviteControl.setValue(code);
+      this.joinWifiRoom();
+    } else {
+      this.joinCodeControl.setValue(code);
+      this.joinOnlineRoom();
+    }
+  }
+
   createOnlineRoom(): void {
     if (!this.canStartTimedPlay()) return;
     if (!this.requireVariantAccess() || !this.playerStats.storage.canReadStats()) return;
@@ -1958,7 +2022,7 @@ export class App {
 
   private setJoinInvite(text: string): boolean {
     if (this.isLanMode()) {
-      const invite = parseLanInvite(text);
+      const invite = parseLanInvite(text) ?? parseLanInvite(new URLSearchParams(text.split('#')[1]).get('wifi') ?? '');
       if (!invite) return false;
       this.lanInviteControl.setValue(`${invite.address}:${invite.port}/${invite.code}`);
     } else {
@@ -2021,11 +2085,34 @@ export class App {
   }
 
   async copyInviteLink(): Promise<void> {
-    const code = this.onlineRoom()?.code;
+    const local = this.isLanMode();
+    const code = local ? this.onlineClient.localInvite() : this.onlineRoom()?.code;
     if (!code || !isPlatformBrowser(this.platformId)) return;
     this.soundFx.playClick();
-    const url = this.runtimeConfig.inviteLink(code);
-    await this.copyToClipboard(url ?? code, url ? this.i18n.text("لینک دعوت کپی شد") : this.i18n.text("کد اتاق کپی شد"));
+    const url = this.runtimeConfig.inviteLink(code, local);
+    await this.copyToClipboard(url ?? code, url ? 'لینک دعوت کپی شد' : 'کد اتاق کپی شد');
+  }
+
+  async shareRoomInvite(): Promise<void> {
+    const local = this.isLanMode();
+    const code = local ? this.onlineClient.localInvite() : this.onlineRoom()?.code;
+    if (!code || !isPlatformBrowser(this.platformId)) return;
+    const url = this.runtimeConfig.inviteLink(code, local);
+    const title = this.i18n.text('دعوت به بازی دوز');
+    this.soundFx.playClick();
+    try {
+      if (this.runtimeConfig.isNative) {
+        await Share.share({ title, text: url ? title : `${title}\n${code}`, url: url ?? undefined, dialogTitle: title });
+        return;
+      }
+      if (typeof navigator.share === 'function') {
+        await navigator.share({ title, text: url ? title : `${title}\n${code}`, url: url ?? undefined });
+        return;
+      }
+    } catch (error) {
+      if (error instanceof Error && (error.name === 'AbortError' || error.message === 'Share canceled')) return;
+    }
+    await this.copyToClipboard(url ?? code, url ? 'لینک دعوت کپی شد' : 'کد اتاق کپی شد');
   }
 
   sendQuickEmote(emoteId: QuickEmoteId): void {

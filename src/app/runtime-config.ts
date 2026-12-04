@@ -57,9 +57,15 @@ export class RuntimeConfig {
     return Boolean(this.phpOnlineUrl || this.onlineServer);
   }
 
-  inviteLink(code: string): string | null {
+  inviteLink(code: string, local = false): string | null {
+    const phpInvite = this.phpOnlineUrl && new URL('invite.php', this.phpOnlineUrl);
+    if (phpInvite && (local || !this.publicWeb)) {
+      if (local) phpInvite.hash = new URLSearchParams({ wifi: code }).toString();
+      else phpInvite.searchParams.set('room', code);
+      return phpInvite.href;
+    }
     const origin = this.publicWeb ?? (this.isNative ? null : window.location.origin);
-    if (!origin) return null;
+    if (!origin || local) return null;
     const url = new URL('/', origin);
     url.searchParams.set('room', code);
     return url.href;

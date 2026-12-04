@@ -912,6 +912,28 @@ describe('App', () => {
     expect(input.value).toBe('AB2D3');
   });
 
+  it('waits for startup before auto-joining an invitation and accepts a Wi-Fi invite while running', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    const joinOnline = vi.spyOn(app.onlineClient, 'joinRoom').mockImplementation(() => {});
+    const joinWifi = vi.spyOn(app.onlineClient, 'joinLocal').mockResolvedValue(undefined);
+    app.startupComplete.set(false);
+    app['receiveNativeInvite']('dooz://invite?room=AB2D3');
+    fixture.detectChanges();
+    expect(joinOnline).not.toHaveBeenCalled();
+
+    app.startupComplete.set(true);
+    fixture.detectChanges();
+    expect(app.homeTab()).toBe('join');
+    expect(app.joinCodeControl.value).toBe('AB2D3');
+    expect(joinOnline.mock.calls[0]?.[0]).toBe('AB2D3');
+
+    app['receiveNativeInvite']('dooz://invite#wifi=192.168.1.2%3A9876%2FABCDE');
+    fixture.detectChanges();
+    expect(app.lanInviteControl.value).toBe('192.168.1.2:9876/ABCDE');
+    expect(joinWifi.mock.calls[0]?.[0]).toBe('192.168.1.2:9876/ABCDE');
+  });
+
   it('prevents cosmetic bypass in the store and environment and supports Ctrl+Shift+Q QA test unlock', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;

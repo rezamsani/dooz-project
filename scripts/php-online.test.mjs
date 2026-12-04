@@ -31,6 +31,12 @@ test('PHP serves authoritative games to two HTTP clients', async (t) => {
   await ready;
   const endpoint = `http://127.0.0.1:${port}/dooz-online/index.php`;
   assert.equal((await (await fetch(endpoint)).json()).ok, true);
+  const inviteUrl = new URL('invite.php?room=ab2d3', endpoint);
+  const invite = await fetch(inviteUrl);
+  assert.equal(invite.status, 200);
+  assert.match(await invite.text(), /href="dooz:\/\/invite\?room=AB2D3"/);
+  inviteUrl.searchParams.set('room', '<script>alert(1)</script>');
+  assert.doesNotMatch(await (await fetch(inviteUrl)).text(), /alert\(1\)/);
 
   const source = readFileSync(new URL('../src/app/game/online-http.ts', import.meta.url), 'utf8');
   const { outputText } = ts.transpileModule(source, {
