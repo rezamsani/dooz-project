@@ -73,6 +73,26 @@ npm run android:open
 
 پروژهٔ `android` را در Android Studio اجرا کنید. اگر پوشهٔ Android موجود نبود، ابتدا `npm run android:init` را اجرا کنید. پس از تغییر کد Angular، دوباره `npm run android:sync` بزنید تا فایل‌های تازه داخل پروژهٔ Android کپی شوند. دستور `npm run build:mobile` فقط بستهٔ وب موبایل را در `dist/mobile/browser` می‌سازد و به SDK اندروید نیاز ندارد.
 
+### ساخت APK از ریشهٔ مخزن
+
+در هر سیستم بعد از `npm ci`، مسیر JDK 21 را در `JAVA_HOME` و مسیر Android SDK را در `ANDROID_HOME` تنظیم کنید. Gradle Wrapper همراه مخزن است. دستور ساخت، همگام‌سازی Capacitor را هم انجام می‌دهد.
+
+| خروجی | دستور | فایل |
+| --- | --- | --- |
+| نصب مستقیم، Release امضاشده | `npm run android:build` | `dist/apk/dooz-release.apk` |
+| انتشار در بازار، Release امضاشده | `npm run android:build -- --bazaar` | `dist/apk/dooz-bazaar-release.apk` |
+| نصب آزمایشی، Debug | `npm run android:build -- --debug` | `dist/apk/dooz-debug.apk` |
+
+برای Release، فایل keystore موجود را به‌صورت امن به سیستم جدید منتقل کنید و مقادیر زیر را در محیط سیستم یا فایل محلی `.env.android` در ریشهٔ مخزن قرار دهید.
+
+```dotenv
+DOOZ_ANDROID_KEYSTORE="android/dooz-release.keystore"
+DOOZ_ANDROID_KEY_ALIAS="dooz-release"
+DOOZ_ANDROID_KEYSTORE_PASSWORD="رمز keystore"
+```
+
+اگر رمز کلید با رمز keystore فرق دارد، `DOOZ_ANDROID_KEY_PASSWORD` را هم تنظیم کنید. مسیر نسبی keystore از ریشهٔ مخزن محاسبه می‌شود. در ویندوز، دستور می‌تواند از رمز محافظت‌شدهٔ موجود در `android/keystore.properties` هم استفاده کند. این رمز با حساب ویندوزی که آن را ساخته باز می‌شود. فایل تنظیمات، رمز و کلید امضا را خارج از Git نگه دارید.
+
 ### تنظیم بازی آنلاین موبایل
 
 کافه‌بازار محل انتشار برنامه است و سرور بازی آنلاین را میزبانی نمی‌کند. بدون سرور، بازی آفلاین قابل استفاده است و تلاش برای اتصال آنلاین پیام در دسترس نبودن بازی آنلاین را نشان می‌دهد.
@@ -100,14 +120,10 @@ npm run android:open
 
 کلید عمومی RSA پنل کافه‌بازار را در `android.billing.bazaar.publicKey` قرار دهید. ساخت release به این کلید عمومی نیاز دارد.
 
-```powershell
-npm run android:sync
-cd android
-.\gradlew.bat :app:assembleBazaarRelease
+```bash
+npm run android:build -- --bazaar
 ```
 
-خروجی در `android/app/build/outputs/apk/bazaar` قرار می‌گیرد. برای نصب یا انتشار، خروجی را طبق تنظیمات امضای برنامه امضا کنید. `:app:assembleStandaloneDebug` نسخهٔ Android بدون فروشگاه را می‌سازد. خرید و بازی دوز ۱۲ تایی در نسخهٔ بازار انجام می‌شود.
+خروجی امضاشده در `dist/apk/dooz-bazaar-release.apk` قرار می‌گیرد. خرید و بازی دوز ۱۲ تایی در نسخهٔ بازار انجام می‌شود.
 
 روی گوشی، خرید و لغو خرید را در کافه‌بازار امتحان کنید. سپس بازی آفلاین و بازیابی پس از نصب دوباره را با همان حساب بازار بررسی کنید. این پیاده‌سازی از سرویس استاندارد AIDL کافه‌بازار (`ir.cafebazaar.pardakht.InAppBillingService.BIND`) استفاده می‌کند.
-
-این مرحله پروژهٔ Android و بستهٔ موبایل را آماده می‌کند؛ ساخت APK امضاشده، تست روی دستگاه و انتشار فروشگاهی مراحل جداگانه‌اند.

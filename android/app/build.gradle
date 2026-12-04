@@ -38,6 +38,12 @@ if (!(productId instanceof String) || !(productId ==~ /[a-z0-9_.]+/)) {
     throw new GradleException('android.billing.productId must contain only lowercase letters, digits, underscores or periods')
 }
 
+def releaseStoreFile = providers.environmentVariable('DOOZ_ANDROID_KEYSTORE').orNull
+def releaseStorePassword = providers.environmentVariable('DOOZ_ANDROID_KEYSTORE_PASSWORD').orNull
+def releaseKeyAlias = providers.environmentVariable('DOOZ_ANDROID_KEY_ALIAS').orNull
+def releaseKeyPassword = providers.environmentVariable('DOOZ_ANDROID_KEY_PASSWORD').orElse(releaseStorePassword ?: '').get()
+def signRelease = releaseStoreFile && releaseStorePassword && releaseKeyAlias
+
 android {
     namespace = "ir.rezamsanitrrga.dooz"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -60,8 +66,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (signRelease) {
+            release {
+                storeFile rootProject.file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
     buildTypes {
         release {
+            if (signRelease) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

@@ -223,12 +223,13 @@ dooz_online_session_v1      dooz_sound_muted            dooz_sound_style_v1
 | `app/src/main/AndroidManifest.xml` | مجوزها/پیکربندی |
 | `capacitor.config.ts` (ریشه) | شناسه و webDir |
 
-ساخت فروشگاهی:
-```powershell
-cd android
-.\gradlew.bat :app:assembleBazaarRelease
-.\gradlew.bat :app:assembleStandaloneDebug
+ساخت APK از ریشهٔ مخزن:
+```bash
+npm run android:build -- --bazaar
+npm run android:build -- --debug
 ```
+
+خروجی‌ها در `dist/apk/` قرار می‌گیرند. [تنظیم کلید امضا](../README.md#ساخت-apk-از-ریشهٔ-مخزن)
 
 ---
 

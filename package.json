@@ -11,6 +11,7 @@
     "build:mobile": "node scripts/build-mobile.mjs",
     "android:init": "npm run build:mobile && cap add android",
     "android:sync": "npm run build:mobile && cap sync android",
+    "android:build": "node scripts/build-android.mjs",
     "android:open": "cap open android",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
