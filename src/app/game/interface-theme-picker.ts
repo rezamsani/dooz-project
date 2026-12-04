@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { I18n, TranslatePipe } from '../i18n';
+import { TranslatePipe } from '../i18n';
 import { DoozIcon } from '../ui/dooz-icon';
-import { INTERFACE_THEMES, InterfaceTheme, PremiumInterfaceTheme } from './interface-theme';
+import { INTERFACE_THEMES, InterfaceTheme } from './interface-theme';
 import { PlayerStats } from './player-stats';
 
 @Component({
@@ -29,13 +29,17 @@ import { PlayerStats } from './player-stats';
     .theme-label small, .store-note { color: var(--muted); font-size: 11px; }
     .store-note { margin-block-start: 10px; }
     .restore { min-height: 36px; padding-inline: 8px; color: var(--accent); font-size: 11px; font-weight: 750; }
+    .bundle { margin-block-end: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; }
+    .bundle p { margin-block: 0 8px; font-size: 12px; }
+    .bundle button { min-height: 42px; width: 100%; padding: 6px; color: white; background: #116888; font-size: 13px; font-weight: 750; }
+    button:disabled { opacity: .7; }
   `,
   template: `
     <header>
       <h2>{{ 'تم برنامه' | t }}</h2>
       @if (themeStore.available() && !themeStore.testing()) {
         <button type="button" class="restore" (click)="themeStore.restore()" [disabled]="themeStore.busy()">
-          {{ 'بازیابی خرید تم‌ها' | t }}
+          {{ 'بازیابی خرید' | t }}
         </button>
       }
     </header>
@@ -45,22 +49,33 @@ import { PlayerStats } from './player-stats';
       <button type="button" class="mode" (click)="themeStore.setBase('dark')"
         [attr.aria-pressed]="!themeStore.active() && stats.colorMode() === 'dark'">{{ 'تم تاریک' | t }}</button>
     </div>
+    @if (!themeStore.testing() && !themeStore.bundle.ownsPurchase()) {
+      <div class="bundle">
+        <p>{{ 'با یک خرید، دوز ۱۲تایی و همهٔ تم‌های پولی برنامه باز می‌شوند.' | t }}</p>
+        @if (themeStore.available()) {
+          <button type="button" (click)="themeStore.purchaseBundle()" [disabled]="themeStore.busy()">
+            {{ 'خرید بسته' | t }}
+            @if (themeStore.bundle.price(); as price) { <span> · {{ price }}</span> }
+          </button>
+        }
+      </div>
+    }
     <div class="themes" [attr.aria-busy]="themeStore.busy()">
       @for (theme of themes; track theme.id) {
-        <button class="theme" type="button" (click)="choose(theme)"
-          [disabled]="!themeStore.owns(theme) && (!themeStore.available() || themeStore.busy())"
+        <button class="theme" type="button" (click)="themeStore.select(theme)"
+          [disabled]="!themeStore.owns(theme)"
           [attr.aria-pressed]="themeStore.active()?.id === theme.id"
           [attr.data-theme-sample]="theme.id">
           <span class="sample" aria-hidden="true"><span></span><span><app-dooz-icon name="style" /></span></span>
           <span class="theme-label">
             <strong>{{ theme.name | t }}</strong>
-            <small>{{ themeStore.testing() ? ('حالت تست' | t) : themeStore.owns(theme) ? ('خریداری‌شده' | t) : ('{0} تومان' | t: [price(theme)]) }}</small>
+            <small>{{ themeStore.testing() ? ('حالت تست' | t) : themeStore.owns(theme) ? ('خریداری‌شده' | t) : ('در بسته' | t) }}</small>
           </span>
         </button>
       }
     </div>
     @if (!themeStore.testing() && !themeStore.available() && !themeStore.busy()) {
-      <p class="store-note">{{ 'خرید تم در نسخهٔ اندروید بازار انجام می‌شود.' | t }}</p>
+      <p class="store-note">{{ 'خرید بسته در نسخهٔ اندروید بازار انجام می‌شود.' | t }}</p>
     }
     @if (themeStore.message()) {
       <p class="store-note" role="status">{{ themeStore.message() | t }}</p>
@@ -70,12 +85,9 @@ import { PlayerStats } from './player-stats';
 export class InterfaceThemePicker {
   protected readonly themeStore = inject(InterfaceTheme);
   protected readonly stats = inject(PlayerStats);
-  private readonly i18n = inject(I18n);
   protected readonly themes = INTERFACE_THEMES;
-  protected readonly price = (theme: PremiumInterfaceTheme) =>
-    new Intl.NumberFormat(this.i18n.language()).format(theme.priceToman);
 
-  protected choose(theme: PremiumInterfaceTheme): void {
-    if (!this.themeStore.select(theme)) void this.themeStore.purchase(theme);
+  constructor() {
+    this.themeStore.bundle.prepareOffer();
   }
 }

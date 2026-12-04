@@ -474,8 +474,8 @@ describe('App', () => {
     const prepareOffer = vi.fn();
     const purchase = vi.fn(async () => { canPlay.set(true); });
     TestBed.overrideProvider(TwelveBilling, { useValue: {
-      canPlay, prepareOffer, purchase, restore: vi.fn(), busy: signal(null), storefrontRequired: () => false,
-      message: signal(''), price: signal('۵۰٬۰۰۰ ریال'), storeName: () => 'بازار',
+      canPlay, ownsPurchase: canPlay, prepareOffer, purchase, restore: vi.fn(), busy: signal(null), storefrontRequired: () => false,
+      message: signal(''), price: signal('۳۴۰٬۰۰۰ ریال'),
       status: signal<TwelveStoreStatus>({ store: 'bazaar', configured: true, owned: false }),
     } });
     const fixture = TestBed.createComponent(App);
@@ -486,9 +486,10 @@ describe('App', () => {
     expect(app.gameState()).toBe('TITLE_MENU');
     expect(prepareOffer).toHaveBeenCalled();
     expect(fixture.nativeElement.querySelector('.launch-button').disabled).toBe(true);
-    const offer: HTMLElement = fixture.nativeElement.querySelector('[aria-label="باز کردن دوز ۱۲ تایی"]');
-    expect(offer.textContent).toContain('خرید از بازار');
-    expect(offer.textContent).toContain('۵۰٬۰۰۰ ریال');
+    const offer: HTMLElement = fixture.nativeElement.querySelector('[aria-label="بستهٔ دوز ۱۲تایی و تم‌ها"]');
+    expect(offer.textContent).toContain('خرید بسته');
+    expect(offer.textContent).toContain('۳۴۰٬۰۰۰ ریال');
+    expect(offer.textContent).toContain('همهٔ تم‌های پولی برنامه');
     offer.querySelector('button')?.click();
     fixture.detectChanges();
     expect(purchase).toHaveBeenCalledOnce();

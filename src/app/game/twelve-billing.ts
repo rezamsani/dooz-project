@@ -33,8 +33,8 @@ export class TwelveBilling {
   readonly message = signal('');
   readonly price = signal<string | null>(null);
   readonly qaOverride = signal<boolean>(false);
-  readonly canPlay = computed(() => this.qaOverride() || (!!this.native && !!this.status()?.owned));
-  readonly storeName = computed(() => this.status()?.store === 'bazaar' ? 'بازار' : 'فروشگاه');
+  readonly ownsPurchase = computed(() => !!this.native && !!this.status()?.owned);
+  readonly canPlay = computed(() => this.qaOverride() || this.ownsPurchase());
   readonly ready = this.native ? this.loadStatus(this.native) : Promise.resolve();
 
   readonly storefrontRequired = computed(() => !this.qaOverride() && (!this.native || this.status()?.store === 'standalone'));
@@ -82,7 +82,7 @@ export class TwelveBilling {
       const status = await this.native[operation]();
       this.status.set(status);
       if (status.price) this.price.set(status.price);
-      if (!background && operation === 'restore' && !status.owned) this.message.set('خریدی برای دوز ۱۲ تایی در این حساب پیدا نشد.');
+      if (!background && operation === 'restore' && !status.owned) this.message.set('خرید بسته در این حساب پیدا نشد.');
     } catch (error) {
       if (background) return;
       const code = error && typeof error === 'object' && 'code' in error ? error.code : undefined;

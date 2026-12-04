@@ -9,8 +9,6 @@ import { NATIVE_TWELVE_BILLING, TwelveStoreStatus } from './twelve-billing';
 const jade = INTERFACE_THEMES[0];
 const cobalt = INTERFACE_THEMES[1];
 const peach = INTERFACE_THEMES.find(theme => theme.id === 'peach')!;
-const rubyEmber = INTERFACE_THEMES.find(theme => theme.id === 'ruby-ember')!;
-const smokeGold = INTERFACE_THEMES.find(theme => theme.id === 'smoke-gold')!;
 const pureGold = INTERFACE_THEMES.find(theme => theme.id === 'pure-gold')!;
 const status = (owned: boolean, productId?: string): TwelveStoreStatus => ({ store: 'bazaar', configured: true, owned, productId });
 const key = 'dooz_interface_theme_v1';
@@ -34,39 +32,42 @@ describe('InterfaceTheme', () => {
         setItem: (id: string, value: string) => memory.set(id, value),
         removeItem: (id: string) => memory.delete(id),
       } },
-      { provide: NATIVE_TWELVE_BILLING, useValue: { getStatus, restore, purchase } },
+      { provide: NATIVE_TWELVE_BILLING, useValue: {
+        getStatus, restore, purchase, getOffer: async () => ({ ...status(false), price: '۳۴٬۰۰۰ تومان' }),
+      } },
     ] });
   });
 
   afterEach(() => { delete document.documentElement.dataset['doozTheme']; });
 
-  it('shows the price of each theme in the picker', async () => {
+  it('shows one store price for the whole bundle in the picker', async () => {
     const fixture = TestBed.createComponent(InterfaceThemePicker);
     await TestBed.inject(InterfaceTheme).ready;
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
-    const format = new Intl.NumberFormat('fa');
-    expect(root.querySelector('[data-theme-sample="pure-gold"] small')?.textContent).toContain(format.format(30_000));
-    expect(root.querySelector('[data-theme-sample="smoke-gold"] small')?.textContent).toContain(format.format(20_000));
+    expect(root.querySelector('.bundle button')?.textContent).toContain('۳۴٬۰۰۰ تومان');
+    expect(root.querySelector('[data-theme-sample="pure-gold"] small')?.textContent).toContain('در بسته');
+    expect(root.querySelector('[data-theme-sample="smoke-gold"] small')?.textContent).not.toContain('تومان');
   });
 
-  it.each([peach, rubyEmber, smokeGold, pureGold])('unlocks only $id after purchase and keeps base modes selectable', async (theme) => {
+  it('unlocks 12-piece play and all premium themes after one purchase and keeps base modes selectable', async () => {
     const themes = TestBed.inject(InterfaceTheme);
     await themes.ready;
-    expect(themes.select(theme)).toBe(false);
-    purchase.mockResolvedValueOnce(status(true, theme.productId));
-    await themes.purchase(theme);
-    expect(purchase).toHaveBeenCalledWith({ productId: theme.productId });
-    expect(themes.active()).toBe(theme);
-    expect(TestBed.inject(PlayerStats).colorMode()).toBe(theme.mode);
-    expect(themes.owns(cobalt)).toBe(false);
-    expect(document.documentElement.dataset['doozTheme']).toBe(theme.id);
+    expect(themes.select(pureGold)).toBe(false);
+    purchase.mockResolvedValueOnce(status(true, 'dooz_twelve_unlock'));
+    await themes.purchaseBundle();
+    expect(purchase).toHaveBeenCalledWith();
+    expect(themes.bundle.canPlay()).toBe(true);
+    expect(INTERFACE_THEMES.every(theme => themes.owns(theme))).toBe(true);
+    expect(themes.select(pureGold)).toBe(true);
+    expect(themes.active()).toBe(pureGold);
+    expect(document.documentElement.dataset['doozTheme']).toBe(pureGold.id);
 
     themes.setBase('light');
     expect(TestBed.inject(PlayerStats).colorMode()).toBe('light');
     expect(memory.has(key)).toBe(false);
     expect(document.documentElement.dataset['doozTheme']).toBeUndefined();
-    expect(themes.select(theme)).toBe(true);
+    expect(themes.select(cobalt)).toBe(true);
     expect(purchase).toHaveBeenCalledTimes(1);
   });
 
@@ -76,15 +77,27 @@ describe('InterfaceTheme', () => {
     await themes.ready;
     expect(themes.active()).toBeNull();
     purchase.mockRejectedValueOnce({ code: 'CANCELED' });
-    await themes.purchase(jade);
+    await themes.purchaseBundle();
     expect(themes.owns(jade)).toBe(false);
     expect(themes.message()).toBe('خرید لغو شد.');
     restore.mockImplementation(async options => status(options?.productId === jade.productId, options?.productId));
     await themes.restore();
-    expect(restore).toHaveBeenCalledTimes(INTERFACE_THEMES.length);
+    expect(restore).toHaveBeenCalledTimes(INTERFACE_THEMES.length + 1);
     expect(restore).toHaveBeenCalledWith({ productId: peach.productId });
     expect(themes.active()).toBe(jade);
     expect(themes.owns(cobalt)).toBe(false);
+  });
+
+  it('restores a previous 12-piece purchase and reapplies a saved premium theme', async () => {
+    memory.set(key, pureGold.id);
+    const themes = TestBed.inject(InterfaceTheme);
+    await themes.ready;
+    expect(themes.active()).toBeNull();
+    restore.mockResolvedValueOnce(status(true, 'dooz_twelve_unlock'));
+    await themes.restore();
+    expect(restore).toHaveBeenCalledExactlyOnceWith();
+    expect(themes.active()).toBe(pureGold);
+    expect(INTERFACE_THEMES.every(theme => themes.owns(theme))).toBe(true);
   });
 
   it('previews every paid theme in test mode and restores the real theme without billing', async () => {
@@ -98,7 +111,7 @@ describe('InterfaceTheme', () => {
       expect(themes.select(theme)).toBe(true);
       expect(document.documentElement.dataset['doozTheme']).toBe(theme.id);
     }
-    await themes.purchase(cobalt);
+    await themes.purchaseBundle();
     await themes.restore();
     expect(purchase).not.toHaveBeenCalled();
     expect(restore).not.toHaveBeenCalled();
