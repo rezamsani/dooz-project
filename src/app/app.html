@@ -314,29 +314,28 @@
                 }
               </div>
               <div class="home-launch-actions">
-                <div class="entry-options">
-                  <button type="button" class="game-entry game-entry-epic" (click)="openMatchSetup('AI')">
-                    <span class="game-entry-icon"><app-dooz-icon name="epic" /></span>
-                    <span class="game-entry-copy">
-                      <strong>{{ 'با حریف هوشمند' | t }}</strong>
-                      <small>{{ 'از آسان تا حرفه‌ای' | t }}</small>
-                    </span>
-                    <app-dooz-icon class="game-entry-arrow leading-arrow" name="arrow" />
-                  </button>
-                  <button type="button" class="game-entry game-entry-friends" (click)="openHomeTab('friends')">
-                    <span class="game-entry-icon"><app-dooz-icon name="friends" /></span>
-                    <span class="game-entry-copy">
-                      <strong>{{ 'با دوست' | t }}</strong>
-                      <small>{{ 'روی یک گوشی یا دو گوشی' | t }}</small>
-                    </span>
-                    <app-dooz-icon class="game-entry-arrow leading-arrow" name="arrow" />
-                  </button>
-                </div>
-                <button type="button" class="home-daily-action" (click)="openHomeTab('daily')">
-                  <span class="home-daily-icon"><app-dooz-icon name="puzzle" /></span>
-                  <strong>{{ 'معمای امروز' | t }}</strong>
-                  <app-dooz-icon class="leading-arrow" name="arrow" />
-                </button>
+                @defer (on immediate) {
+                  <app-home-hero extras (daily)="openHomeTab('daily')" (guide)="openHelp()" (history)="openHomeTab('history')">
+                    <div class="entry-options">
+                      <button type="button" class="game-entry game-entry-epic" (click)="openMatchSetup('AI')">
+                        <span class="game-entry-icon"><app-dooz-icon name="epic" /></span>
+                        <span class="game-entry-copy">
+                          <strong>{{ 'با حریف هوشمند' | t }}</strong>
+                          <small>{{ 'از آسان تا حرفه‌ای' | t }}</small>
+                        </span>
+                        <app-dooz-icon class="game-entry-arrow leading-arrow" name="arrow" />
+                      </button>
+                      <button type="button" class="game-entry game-entry-friends" (click)="openHomeTab('friends')">
+                        <span class="game-entry-icon"><app-dooz-icon name="friends" /></span>
+                        <span class="game-entry-copy">
+                          <strong>{{ 'با دوست' | t }}</strong>
+                          <small>{{ 'روی یک گوشی یا دو گوشی' | t }}</small>
+                        </span>
+                        <app-dooz-icon class="game-entry-arrow leading-arrow" name="arrow" />
+                      </button>
+                    </div>
+                  </app-home-hero>
+                }
               </div>
             </div>
 
