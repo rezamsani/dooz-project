@@ -46,7 +46,7 @@ describe('InterfaceTheme', () => {
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
     expect(root.querySelector('.bundle button')?.textContent).toContain('۳۴٬۰۰۰ تومان');
-    expect(root.querySelector('[data-theme-sample="pure-gold"] small')?.textContent).toContain('در بسته');
+    expect(root.querySelector('[data-theme-sample="pure-gold"] small')?.textContent).toContain('با خرید دوز ۱۲تایی');
     expect(root.querySelector('[data-theme-sample="smoke-gold"] small')?.textContent).not.toContain('تومان');
   });
 

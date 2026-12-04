@@ -345,7 +345,7 @@
               @if (gameVariant() === 'TWELVE' && !twelveBilling.canPlay()) {
                 <section class="mt-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4" [attr.aria-label]="'بستهٔ دوز ۱۲تایی و تم‌ها' | t">
                   <h3 class="flex items-center gap-2 text-sm font-bold"><app-dooz-icon name="lock" />{{ 'بستهٔ دوز ۱۲تایی و تم‌ها' | t }}</h3>
-                  <p class="my-2 text-sm">{{ 'با یک خرید، دوز ۱۲تایی و همهٔ تم‌های پولی برنامه باز می‌شوند.' | t }}</p>
+                  <p class="my-2 text-sm">{{ 'با پرداخت یک‌باره، دوز ۱۲تایی فعال می‌شود و همهٔ تم‌های پولی برنامه هم باز می‌شوند.' | t }}</p>
                   @if (twelveBilling.storefrontRequired()) {
                     <p class="mt-2 text-sm">{{ 'برای خرید و بازی، نسخهٔ Android دوز را از بازار نصب کن.' | t }}</p>
                   } @else if (twelveBilling.status()?.configured) {

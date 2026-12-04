@@ -51,7 +51,7 @@ import { PlayerStats } from './player-stats';
     </div>
     @if (!themeStore.testing() && !themeStore.bundle.ownsPurchase()) {
       <div class="bundle">
-        <p>{{ 'با یک خرید، دوز ۱۲تایی و همهٔ تم‌های پولی برنامه باز می‌شوند.' | t }}</p>
+        <p>{{ 'با پرداخت یک‌باره، دوز ۱۲تایی فعال می‌شود و همهٔ تم‌های پولی برنامه هم باز می‌شوند.' | t }}</p>
         @if (themeStore.available()) {
           <button type="button" (click)="themeStore.purchaseBundle()" [disabled]="themeStore.busy()">
             {{ 'خرید بسته' | t }}
@@ -69,7 +69,7 @@ import { PlayerStats } from './player-stats';
           <span class="sample" aria-hidden="true"><span></span><span><app-dooz-icon name="style" /></span></span>
           <span class="theme-label">
             <strong>{{ theme.name | t }}</strong>
-            <small>{{ themeStore.testing() ? ('حالت تست' | t) : themeStore.owns(theme) ? ('خریداری‌شده' | t) : ('در بسته' | t) }}</small>
+            <small>{{ themeStore.testing() ? ('حالت تست' | t) : themeStore.owns(theme) ? ('خریداری‌شده' | t) : ('با خرید دوز ۱۲تایی' | t) }}</small>
           </span>
         </button>
       }
