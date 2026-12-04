@@ -1682,7 +1682,10 @@
                   <app-dooz-icon name="replay" class="!h-[18px] !w-[18px] !text-[18px]" />
                   <span>
                     @if (isOnlineMode()) {
-                      {{ onlineRoom()?.series?.winner ? ('رقابت به پایان رسید' | t) : hasVotedRematch() ? ('در انتظار تایید حریف...' | t) : ('درخواست بازی مجدد' | t) }}
+                      {{ (onlineRoom()?.series?.winner ? 'رقابت به پایان رسید'
+                        : hasVotedRematch() ? 'در انتظار تایید حریف...'
+                        : opponentRequestedRematch() ? 'پذیرش بازی مجدد'
+                        : 'درخواست بازی مجدد') | t }}
                     } @else {
                       {{ 'دست بعدی' | t }}
                     }

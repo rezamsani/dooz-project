@@ -893,6 +893,12 @@ export class App {
     return role !== null && votes.includes(role);
   });
 
+  readonly opponentRequestedRematch = computed(() => {
+    const role = this.onlineRole();
+    return role !== null &&
+      (this.onlineRoom()?.rematchVotes ?? []).includes(role === 'X' ? 'O' : 'X');
+  });
+
   readonly opponentOfferedDraw = computed<boolean>(() => {
     const role = this.onlineRole();
     const from = this.onlineRoom()?.drawOfferFrom ?? null;

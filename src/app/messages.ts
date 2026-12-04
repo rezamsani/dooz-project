@@ -423,6 +423,7 @@ export const MESSAGES: Readonly<Record<string, readonly [string, string]>> = {
   "رقابت به پایان رسید": ["Match complete", "انتهت المنافسة"],
   "در انتظار تایید حریف...": ["Waiting for confirmation…", "بانتظار موافقة الخصم…"],
   "درخواست بازی مجدد": ["Request rematch", "طلب إعادة المباراة"],
+  "پذیرش بازی مجدد": ["Accept rematch", "قبول إعادة المباراة"],
   "دست بعدی": ["Next round", "الجولة التالية"],
   "بازپخش بازی": ["Replay round", "إعادة عرض الجولة"],
   "تنظیمات": ["Settings", "الإعدادات"],
