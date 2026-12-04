@@ -73,7 +73,7 @@ import {
 } from './game/morris-engine';
 import { MorrisSnapshot, MorrisState, MorrisVariant } from './game/morris.types';
 import { OnlineClient } from './game/online-client';
-import { CHAT_TEXT_LIMIT, RoomSnapshotDto } from './game/online.types';
+import { CHAT_TEXT_LIMIT, RoomSettings, RoomSnapshotDto } from './game/online.types';
 import { PieceTray } from './game/piece-tray';
 import { PlayerStats } from './game/player-stats';
 import { TwelveBilling } from './game/twelve-billing';
@@ -241,6 +241,9 @@ export class App {
   readonly resetConfirmOpen = signal<boolean>(false);
   readonly matchExitConfirmOpen = signal<boolean>(false);
   readonly matchVariantPickerOpen = signal(false);
+  readonly roomSettingsDraft = signal<RoomSettings | null>(null);
+  readonly roomTurnLimits: readonly TurnTimeLimit[] = [0, 15, 30, 60];
+  private roomSettingsRoundId: string | null = null;
   readonly pendingMatchVariant = signal<GameVariant | null>(null);
   readonly matchVariantOptions = [
     { id: 'THREE', label: '۳ تایی' },
@@ -426,6 +429,19 @@ export class App {
   readonly isOnlineMode = computed(() => this.gameMode() === 'ONLINE' || this.isLanMode());
   readonly onlineRoom = computed<RoomSnapshotDto | null>(() => this.onlineClient.room());
   readonly onlineRole = computed<Player | null>(() => this.onlineClient.yourRole());
+  readonly canEditRoomSettings = computed(() => this.onlineRole() === 'X' &&
+    this.onlineClient.connectionStatus() === 'CONNECTED' &&
+    !!this.onlineRoom()?.roundId && this.onlineRoom()?.players.X?.connected === true);
+  readonly roomSettingsChanged = computed(() => {
+    const settings = this.roomSettingsDraft();
+    const room = this.onlineRoom();
+    if (!settings || !room) return false;
+    if (settings.variant !== room.variant || settings.turnTimeLimit !== room.turnTimeLimit ||
+        settings.targetWins !== (room.series?.targetWins ?? 0)) return true;
+    if (settings.variant === 'THREE') return settings.boardRule !== room.boardRule;
+    return settings.loseAtThree !== (room.morrisState?.loseAtThree === true) ||
+      (!settings.loseAtThree && settings.allowFlying !== room.allowFlying);
+  });
   readonly lanReady = computed(() => this.onlineClient.connectionStatus() === 'CONNECTED' &&
     !!this.onlineRoom()?.players.X?.connected && !!this.onlineRoom()?.players.O?.connected);
 
@@ -1115,7 +1131,18 @@ export class App {
 
   openMatchVariantPicker(): void {
     const dialog = this.matchVariantDialog()?.nativeElement;
-    if (!dialog || dialog.open || this.isOnlineMode() || this.replayActive() || this.gameState() === 'TITLE_MENU') return;
+    if (!dialog || dialog.open || this.replayActive() || this.gameState() === 'TITLE_MENU') return;
+    if (this.isOnlineMode()) {
+      const room = this.onlineRoom();
+      if (!room?.roundId || !this.canEditRoomSettings()) return;
+      this.onlineClient.errorMessage.set(null);
+      this.roomSettingsRoundId = room.roundId;
+      this.roomSettingsDraft.set({
+        variant: room.variant, boardRule: room.boardRule, allowFlying: room.allowFlying,
+        loseAtThree: room.morrisState?.loseAtThree === true,
+        turnTimeLimit: room.turnTimeLimit, targetWins: room.series?.targetWins ?? 0,
+      });
+    }
     this.soundFx.playClick();
     this.matchVariantPickerOpen.set(true);
     dialog.showModal();
@@ -1124,10 +1151,30 @@ export class App {
   }
 
   closeMatchVariantPicker(): void {
+    this.roomSettingsDraft.set(null);
+    this.roomSettingsRoundId = null;
     this.matchVariantPickerOpen.set(false);
     this.pendingMatchVariant.set(null);
     const dialog = this.matchVariantDialog()?.nativeElement;
     if (dialog?.open) dialog.close();
+  }
+
+  editRoomSettings(change: Partial<RoomSettings>): void {
+    this.roomSettingsDraft.update(draft => draft && { ...draft, ...change });
+  }
+
+  applyRoomSettings(): void {
+    const settings = this.roomSettingsDraft();
+    const roundId = this.roomSettingsRoundId;
+    if (!settings || !roundId || !this.canEditRoomSettings() || !this.roomSettingsChanged() ||
+        (settings.variant === 'TWELVE' && !this.twelveBilling.canPlay())) return;
+    if (this.onlineRoom()?.roundId !== roundId) {
+      this.closeMatchVariantPicker();
+      this.onlineClient.errorMessage.set('دست بازی تغییر کرده؛ تنظیمات اتاق را دوباره باز کن.');
+      return;
+    }
+    this.closeMatchVariantPicker();
+    this.onlineClient.updateRoomSettings({ type: 'room:settings', roundId, settings });
   }
 
   openMatchAppearance(): void {
@@ -2738,7 +2785,7 @@ export class App {
       }
     } else {
       this.gameState.set('PLAYING');
-      const turnKey = `${room.code}:${room.status}:${
+      const turnKey = `${roundId}:${room.status}:${
         room.variant === 'THREE'
           ? `${room.threeTurn}:${room.threeMoveCount}`
           : `${room.morrisState?.currentTurn}:${room.morrisState?.action}:${room.morrisState?.moveCount}`
@@ -3062,8 +3109,8 @@ export class App {
         this.stopTurnTimer();
         return;
       }
-      if (this.pendingAssist() || this.matchExitConfirmOpen() || this.matchVariantPickerOpen()) return;
-      if (this.matchAppearanceOpen() && !this.isOnlineMode()) return;
+      if (this.pendingAssist() || this.matchExitConfirmOpen()) return;
+      if (!this.isOnlineMode() && (this.matchVariantPickerOpen() || this.matchAppearanceOpen())) return;
       const next = this.remainingSeconds() - 1;
       this.remainingSeconds.set(Math.max(0, next));
 

@@ -752,6 +752,54 @@ describe('App', () => {
     } finally { random.mockRestore(); vi.useRealTimers(); }
   });
 
+  it('updates the live room timer and keeps it running while the host edits room settings', () => {
+    vi.useFakeTimers();
+    try {
+      const client = TestBed.inject(OnlineClient);
+      const registered = vi.spyOn(client, 'onRoomState');
+      const update = vi.spyOn(client, 'updateRoomSettings').mockImplementation(() => {});
+      const fixture = TestBed.createComponent(App);
+      const app = fixture.componentInstance;
+      const listener = registered.mock.calls[0][0];
+      const room: RoomSnapshotDto = {
+        code: 'ABCDE', roundId: 'original', variant: 'THREE', boardRule: 'CLASSIC', allowFlying: false,
+        turnTimeLimit: 15, status: 'PLAYING',
+        players: { X: { name: 'Host', connected: true }, O: { name: 'Guest', connected: true } },
+        scores: { X: 0, O: 0, draws: 0 }, rematchVotes: [], drawOfferFrom: null,
+        threeBoard: Array(9).fill(null), threeXQueue: [], threeOQueue: [], threeTurn: 'X', threeMoveCount: 0,
+        threeLastMove: null, threeWin: null, threeDraw: false, morrisState: null, winner: null, isDraw: false, endReason: null,
+      };
+      const emit = (snapshot: RoomSnapshotDto) => { client.room.set(snapshot); listener(snapshot, 'X'); };
+      client.connectionStatus.set('CONNECTED');
+      client.yourRole.set('X');
+      emit(room);
+      fixture.detectChanges();
+
+      const root: HTMLElement = fixture.nativeElement;
+      const dialog = root.querySelector<HTMLDialogElement>('.match-variant-dialog')!;
+      Object.assign(dialog, {
+        showModal: () => { dialog.open = true; },
+        close: () => { dialog.open = false; },
+      });
+      root.querySelector<HTMLButtonElement>('.match-variant-trigger')!.click();
+      fixture.detectChanges();
+      expect(dialog.querySelector<HTMLButtonElement>('.assist-confirm')!.disabled).toBe(true);
+      vi.advanceTimersByTime(1000);
+      expect(app.remainingSeconds()).toBe(14);
+
+      app.editRoomSettings({ turnTimeLimit: 30 });
+      fixture.detectChanges();
+      dialog.querySelector<HTMLButtonElement>('.assist-confirm')!.click();
+      expect(update).toHaveBeenCalledWith({
+        type: 'room:settings', roundId: 'original', settings: expect.objectContaining({ turnTimeLimit: 30 }),
+      });
+      emit({ ...room, roundId: 'changed', turnTimeLimit: 30 });
+      expect(app.remainingSeconds()).toBe(30);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it.each(['ONLINE', 'LAN'] as const)('tracks participated %s round stats without awarding bot coins', (mode) => {
     const client = TestBed.inject(OnlineClient);
     client.localMode.set(mode === 'LAN');

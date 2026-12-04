@@ -51,7 +51,16 @@ export interface RoomSnapshotDto {
   endReason: 'NORMAL' | 'RESIGN' | 'TIMEOUT' | 'DRAW_AGREED' | null;
 }
 
-export type ClientWsMessage =
+export interface RoomSettings {
+  variant: GameVariant;
+  boardRule: BoardRule;
+  allowFlying: boolean;
+  loseAtThree: boolean;
+  turnTimeLimit: TurnTimeLimit;
+  targetWins: 0 | 3;
+}
+
+export type ClientWsMessage = (
   | {type:'session:hello';token?:string}
   | {
       type: 'room:create';
@@ -80,9 +89,11 @@ export type ClientWsMessage =
   | { type: 'room:draw_offer' }
   | { type: 'room:draw_respond'; accept: boolean }
   | { type: 'room:rematch' }
+  | { type: 'room:settings'; roundId: string; settings: RoomSettings }
   | { type: 'room:emote'; emoteId: QuickEmoteId }
   | { type: 'room:chat'; text: string }
-  | { type: 'room:leave' };
+  | { type: 'room:leave' }
+) & { roundId?: string };
 
 export const CHAT_TEXT_LIMIT = 120;
 

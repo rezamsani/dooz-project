@@ -122,9 +122,22 @@ test('PHP serves authoritative games to two HTTP clients', async (t) => {
   assert.deepEqual(relocated.threeBoard, ['X', 'X', 'X', 'O', null, null, 'O', null, 'O']);
   assert.equal(relocated.winner, 'X');
 
+  const settings = { variant: 'NINE', boardRule: 'CLASSIC', allowFlying: true, loseAtThree: true, turnTimeLimit: 30, targetWins: 3 };
+  returned.send({ type: 'room:settings', roundId: relocated.roundId, settings });
+  const updated = (await state(y, room => room.code === infinite.code && room.variant === 'NINE')).room;
+  assert.notEqual(updated.roundId, relocated.roundId);
+  assert.deepEqual(updated.scores, { X: 0, O: 0, draws: 0 });
+  assert.equal(updated.turnTimeLimit, 30);
+  assert.equal(updated.morrisState.loseAtThree, true);
+  assert.equal(updated.morrisState.allowFlying, false);
+  returned.send({ type: 'room:settings', roundId: relocated.roundId, settings });
+  await next(returned, message => message.type === 'room:error' && message.message.includes('دست بازی تغییر کرده'));
+  returned.send({ type: 'room:settings', roundId: updated.roundId, settings: { ...settings, variant: 'TWELVE' } });
+  await next(returned, message => message.type === 'room:error' && message.message.includes('هر دو بازیکن'));
+
   for (const variant of ['NINE', 'TWELVE']) {
     returned.send({ type: 'room:create', variant });
-    const newRoom = (await state(returned, room => room.variant === variant)).room;
+    const newRoom = (await state(returned, room => room.code !== infinite.code && room.variant === variant)).room;
     y.send({ type: 'room:join', code: newRoom.code });
     await state(y, room => room.code === newRoom.code && room.status === 'PLAYING');
     for (const [client, nodeId, count] of [[returned, 0, 1], [y, 8, 2], [returned, 1, 3], [y, 9, 4], [returned, 2, 5]]) {

@@ -150,7 +150,7 @@ export class OnlineClient {
       if (attempt === this.localAttempt) this.failLocal('وصل نشد. ببین هر دو گوشی به یک وای‌فای وصل‌اند و دوباره بزن.');
     }, 8500);
     try {
-      await this.lan.join(invite, { type: 'room:join', code: invite.code, playerName, avatar, allowTwelve: allowTwelve ? undefined : false });
+      await this.lan.join(invite, { type: 'room:join', code: invite.code, playerName, avatar, allowTwelve });
     } catch {
       if (attempt === this.localAttempt) this.failLocal('وصل نشد. ببین هر دو گوشی به یک وای‌فای وصل‌اند و دوباره بزن.');
     }
@@ -196,12 +196,17 @@ export class OnlineClient {
       code,
       playerName,
       avatar,
-      allowTwelve: allowTwelve ? undefined : false,
+      allowTwelve,
     });
   }
 
   sendThreeMove(index: number, from?: number): void {
     this.send({ type: 'room:move_three', index, from });
+  }
+
+  updateRoomSettings(command: Extract<ClientWsMessage, { type: 'room:settings' }>): void {
+    this.errorMessage.set(null);
+    this.send(command);
   }
 
   sendMorrisPlace(nodeId: number): void {
@@ -292,7 +297,7 @@ export class OnlineClient {
     if (!paused.local) {
       this.joinRoom(paused.code, playerName, avatar, allowTwelve);
     } else if (paused.hosting || this.connectionStatus() === 'CONNECTED') {
-      this.send({ type: 'room:join', code: paused.code, playerName, avatar, allowTwelve: allowTwelve ? undefined : false });
+      this.send({ type: 'room:join', code: paused.code, playerName, avatar, allowTwelve });
     } else {
       void this.joinLocal(paused.invitation, playerName, avatar, allowTwelve);
     }
@@ -414,6 +419,10 @@ export class OnlineClient {
 
   private send(msg: ClientWsMessage): void {
     if (!isPlatformBrowser(this.platformId)) return;
+    const roundId = this.room()?.roundId;
+    if (roundId && /^room:(move_three|morris_place|morris_move|morris_remove|timeout|resign|rematch|draw_offer|draw_respond)$/.test(msg.type)) {
+      msg = { ...msg, roundId };
+    }
     if (this.localMode()) {
       this.lan.send(msg);
       return;

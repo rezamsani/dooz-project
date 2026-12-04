@@ -66,6 +66,7 @@ interface PlayerSlot {
   name: string;
   avatar: PlayerAvatar;
   identityId:string;
+  allowTwelve?: boolean;
 }
 
 interface ActiveRoom {
@@ -172,6 +173,7 @@ export class RoomCoordinator {
   }
 
   private handleMessage(ws: RoomPeer, msg: ClientWsMessage): void {
+    if (msg.type !== 'room:settings' && msg.roundId !== undefined && msg.roundId !== this.getRoomAndRole(ws)?.room.roundId) return;
     switch (msg.type) {
       case 'session:hello':{
         const meta=this.socketMeta.get(ws)!;
@@ -215,6 +217,9 @@ export class RoomCoordinator {
         return;
       case 'room:rematch':
         this.handleRematch(ws);
+        return;
+      case 'room:settings':
+        this.handleSettings(ws, msg);
         return;
       case 'room:emote':
       case 'room:chat':
@@ -321,12 +326,13 @@ export class RoomCoordinator {
 
     let assignedRole: Player | null = null;
     if (!room.players.O && ownedRole!=='X') {
-      room.players.O = { socket: ws, name, avatar, identityId:identity.id };
+      room.players.O = { socket: ws, name, avatar, identityId:identity.id, allowTwelve: allowTwelve === true };
       assignedRole = 'O';
     } else if (ownedRole==='O'&&room.players.O&&!room.players.O.socket) {
       room.players.O.socket = ws;
       room.players.O.name = name;
       room.players.O.avatar = avatar;
+      room.players.O.allowTwelve = allowTwelve === true;
       assignedRole = 'O';
     } else if (ownedRole==='X'&&(!room.players.X||!room.players.X.socket)) {
       room.players.X = { socket: ws, name, avatar, identityId:identity.id };
@@ -541,6 +547,47 @@ export class RoomCoordinator {
       }
     }
 
+    this.broadcastRoomState(room);
+  }
+
+  private handleSettings(ws: RoomPeer, msg: Extract<ClientWsMessage, { type: 'room:settings' }>): void {
+    const ctx = this.getRoomAndRole(ws);
+    if (!ctx || ctx.role !== 'X') return;
+    const { room } = ctx;
+    const settings = msg.settings;
+    if (msg.roundId !== room.roundId) {
+      sendJson(ws, { type: 'room:error', message: 'دست بازی تغییر کرده؛ تنظیمات اتاق را دوباره باز کن.' });
+      return;
+    }
+    if (!settings || !['THREE', 'NINE', 'TWELVE'].includes(settings.variant)) return;
+    if (settings.variant === 'TWELVE' && room.players.O && room.players.O.allowTwelve !== true) {
+      sendJson(ws, { type: 'room:error', message: 'برای دوز ۱۲تایی، هر دو بازیکن باید آن را باز کرده باشند.' });
+      return;
+    }
+
+    room.variant = settings.variant;
+    room.boardRule = settings.boardRule === 'INFINITE' ? 'INFINITE' : 'CLASSIC';
+    const loseAtThree = room.variant !== 'THREE' && settings.loseAtThree === true;
+    room.allowFlying = settings.allowFlying !== false && !loseAtThree;
+    const timer = settings.turnTimeLimit;
+    room.turnTimeLimit = timer === 15 || timer === 30 || timer === 60 ? timer : 0;
+    room.targetWins = settings.targetWins === 3 ? 3 : 0;
+    room.seriesWinner = null;
+    room.scores = { X: 0, O: 0, draws: 0 };
+    room.roundId = randomHex(this.random, 12);
+    room.starter = room.threeTurn = 'X';
+    room.rematchVotes.clear();
+    room.drawOfferFrom = room.winner = room.endReason = null;
+    room.isDraw = room.threeDraw = false;
+    room.threeBoard = createEmptyBoard();
+    room.threeXQueue = [];
+    room.threeOQueue = [];
+    room.threeMoveCount = 0;
+    room.threeLastMove = room.threeWin = null;
+    room.morrisState = room.variant === 'THREE' ? null :
+      createInitialMorrisState(room.variant, 'X', room.allowFlying, loseAtThree);
+    room.status = room.players.O ? 'PLAYING' : 'WAITING';
+    room.lastActivityAt = Date.now();
     this.broadcastRoomState(room);
   }
 

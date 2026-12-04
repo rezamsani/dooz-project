@@ -59,7 +59,7 @@ function roomSnapshot(array $room, int $now): array
     foreach ($room['players'] as &$seat) {
         if ($seat !== null) {
             $seat['connected'] = connected($seat, $now);
-            unset($seat['identity'], $seat['seen'], $seat['chatAt']);
+            unset($seat['identity'], $seat['seen'], $seat['chatAt'], $seat['allowTwelve']);
         }
     }
     return $room;
@@ -69,6 +69,36 @@ function roomCommand(array &$room, string $role, array $command, int $now): ?arr
 {
     $type = $command['type'];
     $enemy = opponent($role);
+    if ($type !== 'room:settings' && isset($command['roundId']) && $command['roundId'] !== $room['roundId']) {
+        return null;
+    }
+    if ($type === 'room:settings') {
+        $settings = $command['settings'] ?? null;
+        if ($role !== 'X' || !is_array($settings)) {
+            return null;
+        }
+        if (($command['roundId'] ?? null) !== $room['roundId']) {
+            return roomError('دست بازی تغییر کرده؛ تنظیمات اتاق را دوباره باز کن.');
+        }
+        $variant = $settings['variant'] ?? null;
+        if (!in_array($variant, ['THREE', 'NINE', 'TWELVE'], true)) {
+            return null;
+        }
+        if ($variant === 'TWELVE' && $room['players']['O'] !== null && ($room['players']['O']['allowTwelve'] ?? false) !== true) {
+            return roomError('برای دوز ۱۲تایی، هر دو بازیکن باید آن را باز کرده باشند.');
+        }
+        $room['variant'] = $variant;
+        $room['boardRule'] = ($settings['boardRule'] ?? null) === 'INFINITE' ? 'INFINITE' : 'CLASSIC';
+        $room['loseAtThree'] = $variant !== 'THREE' && ($settings['loseAtThree'] ?? false) === true;
+        $room['allowFlying'] = !$room['loseAtThree'] && ($settings['allowFlying'] ?? true) !== false;
+        $timer = $settings['turnTimeLimit'] ?? 0;
+        $room['turnTimeLimit'] = in_array($timer, [15, 30, 60], true) ? $timer : 0;
+        $room['series'] = ['targetWins' => ($settings['targetWins'] ?? null) === 3 ? 3 : 0, 'winner' => null];
+        $room['scores'] = ['X' => 0, 'O' => 0, 'draws' => 0];
+        $room['status'] = $room['players']['O'] === null ? 'WAITING' : 'PLAYING';
+        startRound($room, 'X', $now);
+        return null;
+    }
     if ($type === 'room:chat' || $type === 'room:emote') {
         $seat = &$room['players'][$role];
         $text = cleanText($command['text'] ?? null, 120);
@@ -218,6 +248,9 @@ function onlineRequest(array &$rooms, array $request, int $now): array
     }
     if ($role === null) {
         return ['messages' => [$type === 'room:poll' ? ['type' => 'room:left'] : roomError('این رقابت مخصوص دو بازیکن اولیه است.')]];
+    }
+    if ($type === 'room:join') {
+        $room['players'][$role]['allowTwelve'] = ($command['allowTwelve'] ?? false) === true;
     }
     if ($type === 'room:leave') {
         $room['players'][$role]['seen'] = 0;

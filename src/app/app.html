@@ -55,8 +55,42 @@
   <dialog #matchVariantDialog class="game-dialog assist-dialog match-variant-dialog"
     aria-labelledby="match-variant-title"
     (cancel)="$event.preventDefault(); closeMatchVariantPicker()">
-    <h2 id="match-variant-title">{{ 'نوع دوز' | t }}</h2>
-    @if (pendingMatchVariant()) {
+    <h2 id="match-variant-title">{{ (roomSettingsDraft() ? 'تنظیمات اتاق' : 'نوع دوز') | t }}</h2>
+    @if (roomSettingsDraft(); as settings) {
+      <div class="variant-options">
+        @for (option of matchVariantOptions; track option.id) {
+          <button type="button" [attr.data-variant]="option.id" [class.chosen]="settings.variant === option.id" [attr.aria-pressed]="settings.variant === option.id"
+            [disabled]="option.id === 'TWELVE' && !twelveBilling.canPlay()"
+            (click)="editRoomSettings({variant: option.id})">{{ option.label | t }}</button>
+        }
+      </div>
+      <div class="grid gap-2 my-3 text-start">
+        @if (settings.variant === 'THREE') {
+          <label><input type="checkbox" [checked]="settings.boardRule === 'INFINITE'"
+            (change)="editRoomSettings({boardRule: $any($event.target).checked ? 'INFINITE' : 'CLASSIC'})" /> {{ 'بی‌نهایت (۳ مهره)' | t }}</label>
+        } @else {
+          <label><input type="checkbox" [checked]="settings.loseAtThree"
+            (change)="editRoomSettings({loseAtThree: $any($event.target).checked})" /> {{ 'با ۳ مهره بباز' | t }}</label>
+          <label><input type="checkbox" [checked]="!settings.loseAtThree && settings.allowFlying" [disabled]="settings.loseAtThree"
+            (change)="editRoomSettings({allowFlying: $any($event.target).checked})" /> {{ 'پرواز مجاز' | t }}</label>
+        }
+        <label>{{ 'زمان هر نوبت' | t }}
+          <select #roomTimer [value]="settings.turnTimeLimit" (change)="editRoomSettings({turnTimeLimit: roomTurnLimits[roomTimer.selectedIndex]})">
+            @for (limit of roomTurnLimits; track limit) {
+              <option [value]="limit" [selected]="limit === settings.turnTimeLimit">{{ limit ? ('{0} ثانیه برای هر نوبت' | t: [formatNumber(limit)]) : ('بدون محدودیت نوبت' | t) }}</option>
+            }
+          </select>
+        </label>
+        <label><input type="checkbox" [checked]="settings.targetWins === 3"
+          (change)="editRoomSettings({targetWins: $any($event.target).checked ? 3 : 0})" /> {{ 'رقابت سه‌بردی' | t }}</label>
+      </div>
+      <p>{{ 'با اعمال تنظیمات، مسابقه در همین اتاق از نو شروع می‌شود و نتیجهٔ دست‌های قبلی صفر می‌شود.' | t }}</p>
+      <div class="assist-dialog-actions">
+        <button type="button" class="assist-cancel" (click)="closeMatchVariantPicker()">{{ 'انصراف' | t }}</button>
+        <button type="button" class="assist-confirm" [disabled]="!canEditRoomSettings() || !roomSettingsChanged()"
+          (click)="applyRoomSettings()">{{ 'اعمال تنظیمات' | t }}</button>
+      </div>
+    } @else if (pendingMatchVariant()) {
       <p>{{ 'دست فعلی بسته می‌شود و بازی تازه‌ای شروع می‌شود.' | t }}</p>
       <div class="assist-dialog-actions">
         <button type="button" class="assist-cancel" (click)="closeMatchVariantPicker()">{{ 'انصراف' | t }}</button>
@@ -150,11 +184,11 @@
         }
       </div>
       <div class="header-brand-group">
-        @if (gameState() !== 'TITLE_MENU' && !isOnlineMode() && !replayActive()) {
+        @if (gameState() !== 'TITLE_MENU' && (!isOnlineMode() || canEditRoomSettings()) && !replayActive()) {
           <button class="match-variant-trigger" type="button" aria-haspopup="dialog"
-            [attr.aria-label]="('نوع دوز' | t) + ' · ' + matchVariantShortTitle()"
+            [attr.aria-label]="((isOnlineMode() ? 'تنظیمات اتاق' : 'نوع دوز') | t) + ' · ' + matchVariantShortTitle()"
             [attr.aria-expanded]="matchVariantPickerOpen()" (click)="openMatchVariantPicker()">
-            {{ matchVariantShortTitle() }} <app-dooz-icon name="chevron" />
+            {{ isOnlineMode() ? ('تنظیمات اتاق' | t) : matchVariantShortTitle() }} <app-dooz-icon name="chevron" />
           </button>
         } @else {
           <button class="brand" type="button" (click)="onBrandSecretTap()" [attr.aria-label]="'دوز، صفحهٔ اصلی' | t">
@@ -895,6 +929,11 @@
               <!-- Quick Fullscreen Controls -->
               <div class="flex flex-wrap items-center gap-1.5">
                 <ng-container [ngTemplateOutlet]="coinBalanceButton" />
+                @if (isOnlineMode() && canEditRoomSettings() && !replayActive()) {
+                  <button class="match-variant-trigger" type="button" aria-haspopup="dialog" (click)="openMatchVariantPicker()">
+                    {{ 'تنظیمات اتاق' | t }} <app-dooz-icon name="chevron" />
+                  </button>
+                }
                 @if (!isOnlineMode()) {
                   @if (!replayActive()) {
                     <button class="match-variant-trigger" type="button" aria-haspopup="dialog"
@@ -1110,6 +1149,9 @@
           </div>
 
           <!-- Online Room Waiting Invite Card -->
+          @if (isOnlineMode() && onlineClient.errorMessage(); as roomError) {
+            <p class="wifi-error" role="alert">{{ roomError | t }}</p>
+          }
           @if (isWaitingForOnlineOpponent() && onlineRoom(); as room) {
             <div class="animate-panel-in w-full max-w-[440px] space-y-4 rounded-2xl border border-teal-500/40 bg-white/92 p-5 shadow-sm backdrop-blur-md dark:border-teal-400/30 dark:bg-[#171717]/92">
               <div class="flex items-center justify-between gap-3">

@@ -206,4 +206,31 @@ describe('local host and guest', () => {
     await guest.close();
     await host.close();
   });
+
+  it('lets the host change the variant and rules without replacing the LAN room', async () => {
+    const {host, guest, hostEvents, guestEvents} = pairedSessions();
+    await host.host(setup(), () => {});
+    const {code} = snapshot(hostEvents);
+    await guest.join({address:'192.168.43.1',port:45000,code}, {type:'room:join',code,playerName:'Guest'});
+    const roundId = snapshot(hostEvents).roundId!;
+    const settings = {variant:'NINE', boardRule:'CLASSIC', allowFlying:true, loseAtThree:true, turnTimeLimit:30, targetWins:3} as const;
+    await guest.send({type:'room:settings',roundId,settings});
+    expect(snapshot(hostEvents).variant).toBe('THREE');
+    await host.send({type:'room:settings',roundId,settings});
+    expect(snapshot(guestEvents)).toMatchObject({code,variant:'NINE',turnTimeLimit:30,morrisState:{loseAtThree:true,allowFlying:false}});
+    await host.send({type:'room:morris_place',roundId,nodeId:0});
+    expect(snapshot(guestEvents).morrisState?.moveCount).toBe(0);
+    await host.send({type:'room:settings',roundId,settings});
+    expect(hostEvents.at(-1)).toMatchObject({type:'room:error',message:'دست بازی تغییر کرده؛ تنظیمات اتاق را دوباره باز کن.'});
+    const updatedRound = snapshot(guestEvents).roundId!;
+    const twelve = {...settings,variant:'TWELVE'} as const;
+    await host.send({type:'room:settings',roundId:updatedRound,settings:twelve});
+    expect(hostEvents.at(-1)).toMatchObject({type:'room:error',message:'برای دوز ۱۲تایی، هر دو بازیکن باید آن را باز کرده باشند.'});
+    await guest.close();
+    await guest.join({address:'192.168.43.1',port:45000,code}, {type:'room:join',code,playerName:'Guest',allowTwelve:true});
+    await host.send({type:'room:settings',roundId:updatedRound,settings:twelve});
+    expect(snapshot(guestEvents)).toMatchObject({code,variant:'TWELVE',morrisState:{inHand:{X:12,O:12}}});
+    await guest.close();
+    await host.close();
+  });
 });
