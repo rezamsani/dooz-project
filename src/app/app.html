@@ -1125,6 +1125,7 @@
                 </span> }
               </div>
               @if (isLanMode()) { <div dir="ltr" class="wifi-invite">{{ onlineClient.localInvite() }}</div> }
+              @if (!isLanMode()) {
               <button
                 type="button"
                 (click)="shareRoomInvite()"
@@ -1133,6 +1134,7 @@
                 <app-dooz-icon name="link" class="!h-[18px] !w-[18px] !text-[18px]" />
                 <span>{{ 'فرستادن دعوت' | t }}</span>
               </button>
+              }
               <div class="flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
@@ -1142,6 +1144,7 @@
                   <app-dooz-icon name="copy" class="!h-[17px] !w-[17px] !text-[17px]" />
                   <span>{{ 'کپی کد بازی' | t }}</span>
                 </button>
+                @if (!isLanMode()) {
                 <button
                   type="button"
                   (click)="copyInviteLink()"
@@ -1150,6 +1153,7 @@
                   <app-dooz-icon name="link" class="!h-[17px] !w-[17px] !text-[17px]" />
                   <span>{{ 'کپی لینک دعوت' | t }}</span>
                 </button>
+                }
               </div>
               @if (copiedToast(); as toast) {
                 <div class="text-center text-xs font-semibold text-teal-700 dark:text-teal-300">{{ (toast | t) }}</div>

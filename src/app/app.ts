@@ -2085,19 +2085,19 @@ export class App {
   }
 
   async copyInviteLink(): Promise<void> {
-    const local = this.isLanMode();
-    const code = local ? this.onlineClient.localInvite() : this.onlineRoom()?.code;
+    if (this.isLanMode()) return;
+    const code = this.onlineRoom()?.code;
     if (!code || !isPlatformBrowser(this.platformId)) return;
     this.soundFx.playClick();
-    const url = this.runtimeConfig.inviteLink(code, local);
+    const url = this.runtimeConfig.inviteLink(code);
     await this.copyToClipboard(url ?? code, url ? 'لینک دعوت کپی شد' : 'کد اتاق کپی شد');
   }
 
   async shareRoomInvite(): Promise<void> {
-    const local = this.isLanMode();
-    const code = local ? this.onlineClient.localInvite() : this.onlineRoom()?.code;
+    if (this.isLanMode()) return;
+    const code = this.onlineRoom()?.code;
     if (!code || !isPlatformBrowser(this.platformId)) return;
-    const url = this.runtimeConfig.inviteLink(code, local);
+    const url = this.runtimeConfig.inviteLink(code);
     const title = this.i18n.text('دعوت به بازی دوز');
     this.soundFx.playClick();
     try {
