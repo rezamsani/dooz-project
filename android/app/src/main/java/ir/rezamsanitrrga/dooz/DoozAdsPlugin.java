@@ -1,7 +1,5 @@
 package ir.rezamsanitrrga.dooz;
 
-import android.content.Context;
-import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -23,19 +21,13 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.Locale;
-import java.util.TimeZone;
 
 @CapacitorPlugin(name = "DoozAds")
 public class DoozAdsPlugin extends Plugin {
     private static final String TAG = "DoozAds";
     private static final String APP_OPEN_ID = BuildConfig.ADIVERY_APP_OPEN_ID;
     private static final String INTERSTITIAL_ID = BuildConfig.ADIVERY_INTERSTITIAL_ID;
-    private static final int DAILY_LIMIT = 5;
-    private static final String FULLSCREEN_DAY = "fullscreen_day";
-    private static final String BANNER_DAY = "banner_day";
     private static final String REWARDED_ID = BuildConfig.ADIVERY_REWARDED_ID;
     private static final String BANNER_ID = BuildConfig.ADIVERY_BANNER_ID;
     private static boolean configured;
@@ -51,26 +43,29 @@ public class DoozAdsPlugin extends Plugin {
     private final Runnable bannerTimeout = this::removeBanner;
     private final Runnable bannerRetry = this::tryBanner;
     private final Runnable bannerLoadTimeout = this::retryBanner;
-    private final SimpleDateFormat adDay = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
     private final Runnable rewardTimeout = () -> {
         Log.d(TAG, "Rewarded ad timed out");
         resolveReward("unavailable");
     };
-    private SharedPreferences impressions;
     private boolean foreground = true;
+    private boolean startupRequested;
+    private boolean pausedForAd;
+    private boolean returningFromBackground;
     private boolean appOpenListening;
+    private boolean appOpenPending;
     private boolean appOpenShowing;
     private boolean appOpenImpressed;
     private PluginCall appOpenCall;
     private boolean interstitialListening;
     private boolean interstitialShowing;
     private boolean interstitialImpressed;
+    private boolean interstitialShownThisVisit;
     private PluginCall interstitialCall;
     private boolean listening;
     private boolean rewardShowing;
-    private boolean rewardImpressed;
     private boolean bannerWanted;
     private boolean bannerImpressed;
+    private boolean bannerShownThisVisit;
     private PluginCall rewardCall;
     private AdiveryBannerAdView banner;
     private boolean bannerLoaded;
@@ -96,10 +91,8 @@ public class DoozAdsPlugin extends Plugin {
                 return;
             }
         }
-        adDay.setTimeZone(TimeZone.getTimeZone("Asia/Tehran"));
-        impressions = getContext().getSharedPreferences("dooz_ad_impressions", Context.MODE_PRIVATE);
-        if (!APP_OPEN_ID.isEmpty() && canShowAutomaticAd(FULLSCREEN_DAY)) prepareAppOpen();
-        if (!INTERSTITIAL_ID.isEmpty() && canShowAutomaticAd(FULLSCREEN_DAY)) prepareInterstitial();
+        if (!APP_OPEN_ID.isEmpty()) prepareAppOpen();
+        if (!INTERSTITIAL_ID.isEmpty()) prepareInterstitial();
         if (REWARDED_ID.isEmpty()) return;
         Adivery.addPlacementListener(REWARDED_ID, new AdiveryListener() {
             @Override
@@ -111,11 +104,7 @@ public class DoozAdsPlugin extends Plugin {
             public void onRewardedAdShown(@NonNull String placementId) {
                 if (!REWARDED_ID.equals(placementId)) return;
                 getActivity().runOnUiThread(() -> {
-                    if (rewardShowing && !rewardImpressed) {
-                        rewardImpressed = true;
-                        recordImpression(null);
-                        Log.d(TAG, "Rewarded ad shown");
-                    }
+                    if (rewardShowing) Log.d(TAG, "Rewarded ad shown");
                 });
             }
 
@@ -123,14 +112,13 @@ public class DoozAdsPlugin extends Plugin {
             public void onRewardedAdClosed(@NonNull String placementId, boolean isRewarded) {
                 main.post(() -> {
                     if (!listening || !rewardShowing || !REWARDED_ID.equals(placementId)) return;
-                    if (isRewarded && !rewardImpressed) recordImpression(null);
                     resolveReward(isRewarded ? "rewarded" : "dismissed");
-                    if (impressionCount() < DAILY_LIMIT) prepareRewarded();
+                    prepareRewarded();
                 });
             }
         });
         listening = true;
-        if (impressionCount() < DAILY_LIMIT) prepareRewarded();
+        prepareRewarded();
     }
 
     private void prepareAppOpen() {
@@ -152,7 +140,6 @@ public class DoozAdsPlugin extends Plugin {
                     main.post(() -> {
                         if (!appOpenShowing || appOpenImpressed) return;
                         appOpenImpressed = true;
-                        recordImpression(FULLSCREEN_DAY);
                         Log.d(TAG, "Startup ad shown");
                         main.removeCallbacks(appOpenTimeout);
                         main.postDelayed(appOpenTimeout, 45_000);
@@ -174,17 +161,13 @@ public class DoozAdsPlugin extends Plugin {
     @PluginMethod
     public void showFirstLaunchAd(PluginCall call) {
         main.post(() -> {
-            if (impressions == null || APP_OPEN_ID.isEmpty() || appOpenCall != null ||
-                !canShowAutomaticAd(FULLSCREEN_DAY)) {
+            if (startupRequested || !appOpenListening) {
                 call.resolve();
                 return;
             }
-            if (!appOpenListening) prepareAppOpen();
-            if (!appOpenListening) {
-                call.resolve();
-                return;
-            }
+            startupRequested = true;
             appOpenCall = call;
+            appOpenPending = true;
             appOpenImpressed = false;
             main.postDelayed(appOpenTimeout, 2500);
             tryAppOpen();
@@ -192,8 +175,8 @@ public class DoozAdsPlugin extends Plugin {
     }
 
     private void tryAppOpen() {
-        if (appOpenCall == null || appOpenShowing) return;
-        if (!activityReady() || !canShowAutomaticAd(FULLSCREEN_DAY)) {
+        if (!appOpenPending || appOpenShowing) return;
+        if (!activityReady()) {
             resolveAppOpen();
             return;
         }
@@ -211,10 +194,12 @@ public class DoozAdsPlugin extends Plugin {
 
     private void resolveAppOpen() {
         main.removeCallbacks(appOpenTimeout);
+        appOpenPending = false;
         appOpenShowing = false;
         PluginCall call = appOpenCall;
         appOpenCall = null;
         if (call != null) call.resolve();
+        tryBanner();
     }
 
     private void prepareRewarded() {
@@ -223,25 +208,6 @@ public class DoozAdsPlugin extends Plugin {
         } catch (RuntimeException ignored) {
             // The player can retry when a rewarded placement is available.
         }
-    }
-
-    private int impressionCount() {
-        String today = adDay.format(new Date());
-        return today.equals(impressions.getString("day", "")) ? impressions.getInt("count", 0) : 0;
-    }
-
-    private boolean canShowAutomaticAd(String dayKey) {
-        return impressionCount() < DAILY_LIMIT &&
-            !adDay.format(new Date()).equals(impressions.getString(dayKey, ""));
-    }
-
-    private void recordImpression(String dayKey) {
-        String today = adDay.format(new Date());
-        int count = today.equals(impressions.getString("day", "")) ? impressions.getInt("count", 0) : 0;
-        SharedPreferences.Editor update = impressions.edit().putString("day", today)
-            .putInt("count", count + 1);
-        if (dayKey != null) update.putString(dayKey, today);
-        update.apply();
     }
 
     private void logSdkAvailability(String format, String message) {
@@ -271,7 +237,7 @@ public class DoozAdsPlugin extends Plugin {
                 getActivity().runOnUiThread(() -> {
                     if (interstitialShowing && !interstitialImpressed) {
                         interstitialImpressed = true;
-                        recordImpression(FULLSCREEN_DAY);
+                        interstitialShownThisVisit = true;
                         Log.d(TAG, "Between-round ad shown");
                         main.removeCallbacks(interstitialTimeout);
                         main.postDelayed(interstitialTimeout, 45_000);
@@ -302,8 +268,8 @@ public class DoozAdsPlugin extends Plugin {
     @PluginMethod
     public void showBetweenRounds(PluginCall call) {
         main.post(() -> {
-            if (impressions == null || INTERSTITIAL_ID.isEmpty() || !activityReady() ||
-                appOpenShowing || rewardShowing || interstitialShowing || !canShowAutomaticAd(FULLSCREEN_DAY)) {
+            if (!configured || INTERSTITIAL_ID.isEmpty() || !activityReady() ||
+                appOpenPending || rewardShowing || interstitialShowing || interstitialShownThisVisit) {
                 call.resolve();
                 return;
             }
@@ -348,12 +314,8 @@ public class DoozAdsPlugin extends Plugin {
     @PluginMethod
     public void showRewarded(PluginCall call) {
         main.post(() -> {
-            if (!listening || appOpenShowing || rewardShowing || interstitialShowing || !activityReady()) {
+            if (!listening || appOpenPending || rewardShowing || interstitialShowing || !activityReady()) {
                 call.resolve(new JSObject().put("status", "unavailable"));
-                return;
-            }
-            if (impressionCount() >= DAILY_LIMIT) {
-                call.resolve(new JSObject().put("status", "limit"));
                 return;
             }
             if (!Adivery.isLoaded(REWARDED_ID)) {
@@ -364,7 +326,6 @@ public class DoozAdsPlugin extends Plugin {
             }
             removeBanner();
             rewardCall = call;
-            rewardImpressed = false;
             rewardShowing = true;
             main.postDelayed(rewardTimeout, 180_000);
             try {
@@ -397,8 +358,8 @@ public class DoozAdsPlugin extends Plugin {
     }
 
     private void tryBanner() {
-        if (bannerWanted && impressions != null && !BANNER_ID.isEmpty() && banner == null && activityReady() &&
-            !appOpenShowing && !rewardShowing && !interstitialShowing && canShowAutomaticAd(BANNER_DAY)) loadBanner();
+        if (bannerWanted && configured && !BANNER_ID.isEmpty() && banner == null && activityReady() &&
+            !appOpenPending && !rewardShowing && !interstitialShowing && !bannerShownThisVisit) loadBanner();
     }
 
     private void retryBanner() {
@@ -446,7 +407,7 @@ public class DoozAdsPlugin extends Plugin {
                     if (banner != view || bannerImpressed) return;
                     bannerImpressed = true;
                     main.removeCallbacks(bannerLoadTimeout);
-                    recordImpression(BANNER_DAY);
+                    bannerShownThisVisit = true;
                     Log.d(TAG, "Banner ad shown");
                     main.postDelayed(bannerTimeout, 12_000);
                 });
@@ -507,6 +468,7 @@ public class DoozAdsPlugin extends Plugin {
 
     @Override
     protected void handleOnPause() {
+        pausedForAd = appOpenShowing || rewardShowing || interstitialShowing;
         foreground = false;
         if (!appOpenShowing) resolveAppOpen();
         main.removeCallbacks(bannerRetry);
@@ -514,8 +476,25 @@ public class DoozAdsPlugin extends Plugin {
     }
 
     @Override
+    protected void handleOnStop() {
+        returningFromBackground = !pausedForAd;
+    }
+
+    @Override
     protected void handleOnResume() {
         foreground = true;
+        if (returningFromBackground) {
+            returningFromBackground = false;
+            interstitialShownThisVisit = false;
+            bannerShownThisVisit = false;
+            // Only reuse a ready app-open ad on return to the main menu.
+            if (startupRequested && bannerWanted && appOpenListening) {
+                appOpenPending = true;
+                appOpenImpressed = false;
+                tryAppOpen();
+                if (!appOpenShowing) resolveAppOpen();
+            }
+        }
         tryBanner();
     }
 

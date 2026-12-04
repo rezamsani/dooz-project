@@ -1225,18 +1225,21 @@ export class App {
   }
 
   private launchAiOpponentFromSummary(botId: BotId): boolean {
-    if (!this.canStartTimedPlay()) return false;
+    if (this.waitingForRoundAd || !this.canStartTimedPlay()) return false;
     const variant = this.gameVariant();
     if (!this.requireVariantAccess(variant)) return false;
-    if (!this.journey.selectBot(botId, variant)) return false;
-    this.soundFx.playClick();
-    this.scores.set({ X: 0, O: 0, draws: 0 });
-    this.playTimer.clearSavedMatch();
-    this.playTimer.resumeFrom('menu');
-    this.playTimer.armForMatch();
-    const starter = this.resolveAiStarter(false);
-    this.startingPlayer.set(starter);
-    this.resetRoundState(starter);
+    if (!this.journey.isUnlocked(botId, variant)) return false;
+    void this.afterRoundAd(() => {
+      if (!this.journey.selectBot(botId, variant)) return;
+      this.soundFx.playClick();
+      this.scores.set({ X: 0, O: 0, draws: 0 });
+      this.playTimer.clearSavedMatch();
+      this.playTimer.resumeFrom('menu');
+      this.playTimer.armForMatch();
+      const starter = this.resolveAiStarter(false);
+      this.startingPlayer.set(starter);
+      this.resetRoundState(starter);
+    });
     return true;
   }
 
@@ -2121,13 +2124,7 @@ export class App {
 
   private waitingForRoundAd = false;
 
-  async nextRound(): Promise<void> {
-    if (this.waitingForRoundAd) return;
-    if (!this.canStartTimedPlay()) return;
-    if (this.isOnlineMode()) {
-      this.requestOnlineRematch();
-      return;
-    }
+  private async afterRoundAd(continuePlay: () => void): Promise<void> {
     if (this.gameState() === 'ROUND_SUMMARY' && !this.ads.isShowingRewarded()) {
       const transitionAd = this.ads.showBetweenRounds();
       if (transitionAd) {
@@ -2143,15 +2140,26 @@ export class App {
         if (this.gameState() !== 'ROUND_SUMMARY' || this.offlineMatchId !== completedRound || !this.canStartTimedPlay()) return;
       }
     }
-    this.soundFx.playClick();
-    const nextStarter: Player =
-      this.gameMode() === 'LOCAL_2P'
-        ? getOpponent(this.startingPlayer())
-        : this.gameMode() === 'AI'
-          ? this.resolveAiStarter(true)
-          : 'X';
-    this.startingPlayer.set(nextStarter);
-    this.resetRoundState(nextStarter);
+    continuePlay();
+  }
+
+  async nextRound(): Promise<void> {
+    if (this.waitingForRoundAd || !this.canStartTimedPlay()) return;
+    if (this.isOnlineMode()) {
+      this.requestOnlineRematch();
+      return;
+    }
+    return this.afterRoundAd(() => {
+      this.soundFx.playClick();
+      const nextStarter: Player =
+        this.gameMode() === 'LOCAL_2P'
+          ? getOpponent(this.startingPlayer())
+          : this.gameMode() === 'AI'
+            ? this.resolveAiStarter(true)
+            : 'X';
+      this.startingPlayer.set(nextStarter);
+      this.resetRoundState(nextStarter);
+    });
   }
 
   private resolveAiStarter(nextRound: boolean): Player {

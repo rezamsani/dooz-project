@@ -219,6 +219,30 @@ describe('App', () => {
     expect(app.gameState()).toBe('PLAYING');
   });
 
+  it('uses the between-round ad before changing offline bots', async () => {
+    let closeAd!: () => void;
+    const showBetweenRounds = vi.fn(() => new Promise<void>(resolve => { closeAd = resolve; }));
+    TestBed.overrideProvider(AdiveryAds, { useValue: {
+      hasBanner: () => false, isShowingRewarded: () => false, showBetweenRounds,
+    } });
+    const app = TestBed.createComponent(App).componentInstance;
+    app.setGameMode('AI');
+    app.storeService.recordBotWin('baran', 'THREE', 0);
+    app.startGame();
+    app.gameState.set('ROUND_SUMMARY');
+
+    app.selectBot('simin');
+    app.selectBot('simin');
+    expect(showBetweenRounds).toHaveBeenCalledTimes(1);
+    expect(app.journey.bot().id).toBe('baran');
+    expect(app.gameState()).toBe('ROUND_SUMMARY');
+
+    closeAd();
+    await Promise.resolve();
+    expect(app.journey.bot().id).toBe('simin');
+    expect(app.gameState()).toBe('PLAYING');
+  });
+
   beforeEach(async () => {
     localStorage.clear();
     await TestBed.configureTestingModule({
