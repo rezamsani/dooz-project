@@ -91,12 +91,6 @@
   grid-column: 2;
 }
 
-.daily-home-entry {
-  width: 100%;
-  min-height: 48px;
-  margin-block-end: 12px;
-}
-
 .advanced-settings summary > small {
   text-align: end;
   font-size: .75rem;

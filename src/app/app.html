@@ -252,8 +252,7 @@
           <button type="button" [class.selected]="homeTab() === 'stats'" [attr.aria-current]="homeTab() === 'stats' ? 'page' : null" (click)="openHomeTab('stats')"><app-dooz-icon name="profile" />{{ 'پروفایل' | t }}</button>
         </nav>
         @if (homeTab() === 'play') {
-          <section class="home-play">
-            <h1 class="flow-heading">{{ 'بازی' | t }}</h1>
+          <section class="home-play home-front">
             @if (onlineClient.pausedRoom(); as paused) {
               <section class="mb-3 rounded-2xl border border-sky-500/30 bg-sky-500/10 p-3.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -308,30 +307,38 @@
               </div>
             }
 
-            <div class="entry-options">
-              <button type="button" class="game-entry game-entry-epic" (click)="openMatchSetup('AI')">
-                <span class="game-entry-icon"><app-dooz-icon name="epic" /></span>
-                <strong>{{ 'با حریف هوشمند' | t }}</strong>
-                <app-dooz-icon class="game-entry-arrow leading-arrow" name="arrow" />
-              </button>
-              <button type="button" class="game-entry game-entry-friends" (click)="openHomeTab('friends')">
-                <span class="game-entry-mark" aria-hidden="true">
-                  <app-dooz-icon name="circle" />
-                  <app-dooz-icon name="close" />
-                </span>
-                <span class="game-entry-icon"><app-dooz-icon name="friends" /></span>
-                <strong>{{ 'با دوست' | t }}</strong>
-                <app-dooz-icon class="game-entry-arrow leading-arrow" name="arrow" />
-              </button>
+            <div class="home-launcher">
+              <div class="home-hero">
+                @defer (on immediate) {
+                  <app-home-hero />
+                }
+              </div>
+              <div class="home-launch-actions">
+                <div class="entry-options">
+                  <button type="button" class="game-entry game-entry-epic" (click)="openMatchSetup('AI')">
+                    <span class="game-entry-icon"><app-dooz-icon name="epic" /></span>
+                    <span class="game-entry-copy">
+                      <strong>{{ 'با حریف هوشمند' | t }}</strong>
+                      <small>{{ 'از آسان تا حرفه‌ای' | t }}</small>
+                    </span>
+                    <app-dooz-icon class="game-entry-arrow leading-arrow" name="arrow" />
+                  </button>
+                  <button type="button" class="game-entry game-entry-friends" (click)="openHomeTab('friends')">
+                    <span class="game-entry-icon"><app-dooz-icon name="friends" /></span>
+                    <span class="game-entry-copy">
+                      <strong>{{ 'با دوست' | t }}</strong>
+                      <small>{{ 'روی یک گوشی یا دو گوشی' | t }}</small>
+                    </span>
+                    <app-dooz-icon class="game-entry-arrow leading-arrow" name="arrow" />
+                  </button>
+                </div>
+                <button type="button" class="home-daily-action" (click)="openHomeTab('daily')">
+                  <span class="home-daily-icon"><app-dooz-icon name="puzzle" /></span>
+                  <strong>{{ 'معمای امروز' | t }}</strong>
+                  <app-dooz-icon class="leading-arrow" name="arrow" />
+                </button>
+              </div>
             </div>
-            <button type="button" class="daily-entry daily-home-entry" (click)="openHomeTab('daily')">
-              <app-dooz-icon name="puzzle" />
-              <strong>{{ 'معمای امروز' | t }}</strong>
-              <app-dooz-icon class="leading-arrow" name="arrow" />
-            </button>
-            <figure class="home-table-showcase" aria-hidden="true">
-              <img src="/assets/dooz-table.jpg" width="1200" height="800" alt="" loading="lazy" />
-            </figure>
 
           </section>
         } @else if (homeTab() === 'friends') {

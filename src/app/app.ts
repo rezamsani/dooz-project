@@ -94,6 +94,7 @@ import { ItemCatalog } from './game/item-catalog';
 import { EnvironmentPicker } from './game/environment-picker';
 import { InterfaceTheme } from './game/interface-theme';
 import { InterfaceThemePicker } from './game/interface-theme-picker';
+import { HomeHero } from './game/home-hero';
 import { BotWinRewardResult, calculateBotWinReward } from './game/reward-calculator';
 import { StorePanel } from './game/store-panel';
 import { StoreService } from './game/store.service';
@@ -160,7 +161,7 @@ const ASSIST_WARNING_KEYS: Record<AssistAction, string> = {
     ProfilePanel,
     PlayerAvatarComponent,
     PlayerDashboard, CoinHistory, NgTemplateOutlet, BotRoster, JourneyPanel, DailyChallenge, DoozHistoryPanel, CoachReview, RivalryPanel, StorePanel,
-    AppModals, MatchExtrasSheet, PlayTimerRing, PlayTimerModal, PlaySessionSummary, EnvironmentPicker, InterfaceThemePicker,
+    AppModals, MatchExtrasSheet, PlayTimerRing, PlayTimerModal, PlaySessionSummary, EnvironmentPicker, InterfaceThemePicker, HomeHero,
   ],
   templateUrl: './app.html',
   styleUrls: ['./app.css', './visual-refresh.css'],
