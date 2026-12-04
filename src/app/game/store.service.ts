@@ -2,7 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { CartoonAvatar, RETIRED_AVATAR_ITEM_IDS } from './avatar';
 import { BOTS, BotId, getBotById } from './bot-personalities';
-import { CoinService } from './coin.service';
+import { CoinService, CoinSource } from './coin.service';
 import { DeviceStorage } from './device-storage';
 import { BoardTheme, ENVIRONMENT_THEMES, EnvironmentTheme, GameVariant, PieceStyle } from './dooz.types';
 import { StarRating } from './economy.config';
@@ -343,11 +343,13 @@ export class StoreService {
       claimedCoins: prevRecord.claimedCoins + result.earnedCoins,
     };
 
+    const source: CoinSource = { type: 'stage', botId, level: bot.level, variant, stars: result.stars };
     if (result.earnedCoins > 0) {
       this.coins.credit(
         result.earnedCoins,
         result.isFirstWin ? `اولین برد: ${bot.name} (${variant})` : `ارتقای ستاره: ${bot.name}`,
         `botwin:${variant}:${botId}:${Date.now()}`,
+        source,
       );
     }
 
@@ -379,8 +381,8 @@ export class StoreService {
     this.state.set(signed);
     this.persist(signed);
 
-    if (assistsUsed === 0) this.coins.claimAchievement('clean_win');
-    if (variant === 'TWELVE') this.coins.claimAchievement('twelve_explorer');
+    if (assistsUsed === 0) this.coins.claimAchievement('clean_win', source);
+    if (variant === 'TWELVE') this.coins.claimAchievement('twelve_explorer', source);
     if (!this.qaUnlocked()) {
       this.storage.appendLog?.('bot_win', `${variant}:${bot.id}`, {
         stars: result.stars,
@@ -391,7 +393,7 @@ export class StoreService {
     return result;
   }
 
-  grantAchievement(achievementId: string): number {
+  grantAchievement(achievementId: string, source?: CoinSource): number {
     const prev = this.state();
     const nextAchievements = new Set(prev.unlockedAchievements);
     nextAchievements.add(achievementId);
@@ -409,7 +411,7 @@ export class StoreService {
     const signed: StoreProgressState = { ...nextBase, signature: signStoreState(nextBase) };
     this.state.set(signed);
     this.persist(signed);
-    return this.coins.claimAchievement(achievementId);
+    return this.coins.claimAchievement(achievementId, source);
   }
 
   isConditionMet(item: StoreItem): boolean {

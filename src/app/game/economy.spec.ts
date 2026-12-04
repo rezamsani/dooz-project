@@ -42,6 +42,25 @@ describe('Game Economy, Stars, Store & Conditional Locks', () => {
     });
   });
 
+  it('restores more than thirty newest-first entries with their stage details', () => {
+    const coins = TestBed.inject(CoinService);
+    const store = TestBed.inject(StoreService);
+    store.recordBotWin('baran', 'NINE', 2);
+    for (let index = 0; index < 31; index++) {
+      coins.credit(1, 'پاداش', `fixture:${index}`);
+    }
+
+    const storage = TestBed.inject(DeviceStorage);
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [{ provide: DeviceStorage, useValue: storage }] });
+    const restored = TestBed.inject(CoinService);
+
+    expect(restored.balance()).toBe(45);
+    expect(restored.wallet().ledger).toHaveLength(32);
+    expect(restored.wallet().ledger.at(0)?.id).toBe('fixture:30');
+    expect(restored.wallet().ledger.at(-1)?.source).toEqual({ type: 'stage', botId: 'baran', level: 1, variant: 'NINE', stars: 2 });
+  });
+
   it('computes 3/2/1 stars from assists and never returns 0 coins on a win', () => {
     expect(getStarsForAssists(0)).toBe(3);
     expect(getStarsForAssists(1)).toBe(2);

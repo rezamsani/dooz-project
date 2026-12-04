@@ -4,15 +4,22 @@ import { DeviceStorage } from './device-storage';
 import { ECONOMY_CONFIG } from './economy.config';
 import { tehranDay } from './learning-engine';
 import { calculateLegacyRetroactiveCoins } from './reward-calculator';
+import type { BotId } from './bot-personalities';
+import type { GameVariant } from './dooz.types';
 
 const WALLET_KEY = 'dooz_coin_wallet_v2';
 const INTEGRITY_SALT = 'dooz-econ-v2-integrity-salt-94b7';
+
+export type CoinSource =
+  | { readonly type: 'stage'; readonly botId: BotId; readonly level: number; readonly variant: GameVariant; readonly stars: number }
+  | { readonly type: 'daily-login' | 'daily-puzzle' };
 
 export interface CoinTransaction {
   readonly id: string;
   readonly amount: number; // positive = credit, negative = debit
   readonly reason: string;
   readonly at: number;
+  readonly source?: CoinSource;
 }
 
 export interface CoinWalletState {
@@ -173,7 +180,11 @@ export class CoinService {
         claimedAchievements: Array.isArray(raw.claimedAchievements) ? raw.claimedAchievements.filter((x): x is string => typeof x === 'string') : [],
         claimedRewardedAdRounds: Array.isArray(raw.claimedRewardedAdRounds) ? raw.claimedRewardedAdRounds.filter((x): x is string => typeof x === 'string').slice(-50) : [],
         migratedLegacy: Boolean(raw.migratedLegacy),
-        ledger: Array.isArray(raw.ledger) ? raw.ledger.slice(-30) : [],
+        ledger: Array.isArray(raw.ledger) ? raw.ledger.filter((entry) =>
+          entry && typeof entry.id === 'string' && typeof entry.reason === 'string' &&
+          Number.isSafeInteger(entry.amount) && entry.amount !== 0 &&
+          Number.isFinite(entry.at) && Math.abs(entry.at) <= 8.64e15,
+        ) : [],
       };
       const expected = signWalletState(candidate);
       if (raw.signature !== expected || candidate.balance > candidate.totalEarned) {
@@ -189,7 +200,7 @@ export class CoinService {
     }
   }
 
-  credit(amount: number, reason: string, id = `tx:${Date.now()}:${Math.random().toString(36).slice(2, 7)}`): boolean {
+  credit(amount: number, reason: string, id = `tx:${Date.now()}:${Math.random().toString(36).slice(2, 7)}`, source?: CoinSource): boolean {
     const clean = Math.floor(amount);
     if (!Number.isFinite(clean) || clean <= 0) return false;
     const prev = this.wallet();
@@ -197,7 +208,7 @@ export class CoinService {
       ...prev,
       balance: prev.balance + clean,
       totalEarned: prev.totalEarned + clean,
-      ledger: [{ id, amount: clean, reason, at: Date.now() }, ...prev.ledger].slice(0, 30),
+      ledger: [{ id, amount: clean, reason, at: Date.now(), source }, ...prev.ledger],
     };
     this.recordReward(nextBase, clean);
     return true;
@@ -211,7 +222,7 @@ export class CoinService {
       ...prev,
       balance: prev.balance - clean,
       totalSpent: prev.totalSpent + clean,
-      ledger: [{ id, amount: -clean, reason, at: Date.now() }, ...prev.ledger].slice(0, 30),
+      ledger: [{ id, amount: -clean, reason, at: Date.now() }, ...prev.ledger],
     };
     const signed: CoinWalletState = { ...nextBase, signature: signWalletState(nextBase) };
     this.wallet.set(signed);
@@ -233,13 +244,13 @@ export class CoinService {
       totalEarned: prev.totalEarned + reward,
       dailyStreakDay: nextDay,
       lastDailyDate: today,
-      ledger: [{ id: `daily:${today}`, amount: reward, reason: `پاداش روز ${nextDay}`, at: Date.now() }, ...prev.ledger].slice(0, 30),
+      ledger: [{ id: `daily:${today}`, amount: reward, reason: `پاداش روز ${nextDay}`, at: Date.now() }, ...prev.ledger],
     };
     this.recordReward(nextBase, reward);
     return reward;
   }
 
-  claimAchievement(achievementId: string): number {
+  claimAchievement(achievementId: string, source?: CoinSource): number {
     const reward = ECONOMY_CONFIG.achievementRewards[achievementId] ?? 0;
     if (reward <= 0) return 0;
     const prev = this.wallet();
@@ -249,7 +260,7 @@ export class CoinService {
       balance: prev.balance + reward,
       totalEarned: prev.totalEarned + reward,
       claimedAchievements: [...prev.claimedAchievements, achievementId],
-      ledger: [{ id: `ach:${achievementId}`, amount: reward, reason: `دستاورد: ${achievementId}`, at: Date.now() }, ...prev.ledger].slice(0, 30),
+      ledger: [{ id: `ach:${achievementId}`, amount: reward, reason: `دستاورد: ${achievementId}`, at: Date.now(), source }, ...prev.ledger],
     };
     this.recordReward(nextBase, reward);
     return reward;
@@ -261,7 +272,7 @@ export class CoinService {
     return Math.max(0, ECONOMY_CONFIG.dailyRewardedAdDoubleCap - used);
   }
 
-  claimRewardedAdBonus(roundId: string, baseEarnedCoins: number): number {
+  claimRewardedAdBonus(roundId: string, baseEarnedCoins: number, source?: CoinSource): number {
     const bonus = Math.floor(baseEarnedCoins * (ECONOMY_CONFIG.rewardedAdMultiplier - 1));
     if (!roundId || bonus <= 0) return 0;
     const prev = this.wallet();
@@ -274,7 +285,7 @@ export class CoinService {
       balance: prev.balance + bonus,
       totalEarned: prev.totalEarned + bonus,
       claimedRewardedAdRounds: [...prev.claimedRewardedAdRounds, storedKey].slice(-50),
-      ledger: [{ id: `ad:${roundId}`, amount: bonus, reason: 'پاداش ۲ برابر تبلیغ', at: Date.now() }, ...prev.ledger].slice(0, 30),
+      ledger: [{ id: `ad:${roundId}`, amount: bonus, reason: 'پاداش ۲ برابر تبلیغ', at: Date.now(), source }, ...prev.ledger],
     };
     this.recordReward(nextBase, bonus);
     return bonus;
@@ -299,7 +310,7 @@ export class CoinService {
       totalEarned: prev.totalEarned + retroactive,
       migratedLegacy: true,
       ledger: retroactive > 0
-        ? [{ id: 'legacy-migration', amount: retroactive, reason: 'سکهٔ جبرانی ۷۰٪ کاربران قبلی', at: Date.now() }, ...prev.ledger].slice(0, 30)
+        ? [{ id: 'legacy-migration', amount: retroactive, reason: 'سکهٔ جبرانی ۷۰٪ کاربران قبلی', at: Date.now() }, ...prev.ledger]
         : prev.ledger,
     };
     const signed: CoinWalletState = { ...nextBase, signature: signWalletState(nextBase) };

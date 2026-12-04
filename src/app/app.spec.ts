@@ -10,6 +10,69 @@ import { AdiveryAds, RewardedAdStatus } from './game/adivery-ads';
 import { StorePanel } from './game/store-panel';
 
 describe('App', () => {
+  it('opens the same coin history from the profile and from regular and fullscreen headers', async () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    for (let index = 0; index < 3; index++) app.coinService.credit(1, 'سکهٔ آزمایشی', `preview:${index}`);
+    app.storeService.recordBotWin('baran', 'NINE', 2);
+    app.coinService.spend(1, 'خرید آزمایشی');
+    fixture.detectChanges();
+
+    const root: HTMLElement = fixture.nativeElement;
+    const dialog = root.querySelector<HTMLDialogElement>('.coin-history-dialog')!;
+    Object.assign(dialog, {
+      showModal: () => { dialog.open = true; },
+      close: () => {
+        dialog.open = false;
+        dialog.dispatchEvent(new Event('close'));
+      },
+    });
+    root.querySelector<HTMLButtonElement>('.header-coin-balance')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(dialog.open).toBe(true);
+    const history = dialog.querySelector('app-coin-history')?.textContent;
+    expect(history).toContain('اولین برد مرحله');
+    expect(history).toContain('مرحلهٔ ۱');
+    expect(history).toContain('دوز ۹ مهره‌ای');
+    expect(history).toContain('۲ ستاره');
+
+    app.onNativeBack();
+    expect(dialog.open).toBe(false);
+    app.openHomeTab('stats');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const earnings = root.querySelector('app-player-dashboard app-coin-history')!;
+    expect(earnings.textContent).toContain('مرحلهٔ ۱');
+    expect(earnings.textContent).not.toContain('خرید آزمایشی');
+    expect(earnings.querySelectorAll('li')).toHaveLength(3);
+    earnings.querySelector<HTMLButtonElement>('button')!.click();
+    fixture.detectChanges();
+    expect(earnings.querySelectorAll('li')).toHaveLength(4);
+    expect(dialog.open).toBe(false);
+
+    root.querySelector<HTMLButtonElement>('.coin-card button')!.click();
+    expect(dialog.open).toBe(true);
+
+    dialog.close();
+    app.setGameMode('LOCAL_2P');
+    app.startGame();
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('.mobile-header .header-coin-balance')!.click();
+    expect(dialog.open).toBe(true);
+
+    dialog.close();
+    app.isFullscreen.set(true);
+    fixture.detectChanges();
+    expect(root.querySelector('.mobile-header')).toBeNull();
+    root.querySelector<HTMLButtonElement>('.header-coin-balance')!.click();
+    expect(dialog.open).toBe(true);
+  });
+
   it('moves the turn highlight after each local move in regular and fullscreen play', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;

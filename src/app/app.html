@@ -91,6 +91,28 @@
       <button type="button" class="assist-confirm" autofocus (click)="onlineAvailabilityDialog.close()">{{ 'متوجه شدم' | t }}</button>
     </div>
   </dialog>
+  <dialog #coinHistoryDialog class="game-dialog coin-history-dialog" aria-labelledby="coin-history-title"
+    (close)="coinHistoryOpen.set(false)">
+    <div class="sticky top-0 z-10 flex items-center justify-between gap-2 bg-[var(--surface)] px-4 py-2">
+      <h2 id="coin-history-title" class="text-base font-extrabold">{{ 'تاریخچهٔ سکه‌ها' | t }}</h2>
+      <button type="button" class="icon-button" autofocus [attr.aria-label]="'بستن' | t" (click)="coinHistoryDialog.close()">
+        <app-dooz-icon name="close" />
+      </button>
+    </div>
+    @if (coinHistoryOpen()) {
+      @defer (when coinHistoryOpen()) {
+        <app-coin-history />
+      }
+    }
+  </dialog>
+  <ng-template #coinBalanceButton>
+    <button type="button" class="coin-chip header-coin-balance" aria-haspopup="dialog"
+      [title]="'تاریخچهٔ سکه‌ها' | t" (click)="openCoinHistory(coinHistoryDialog)">
+      <app-dooz-icon name="coin" />
+      <span class="sr-only">{{ 'موجودی سکه' | t }}</span>
+      <bdi class="tabular-nums">{{ formatNumber(coinService.balance()) }}</bdi>
+    </button>
+  </ng-template>
   <!-- Atmospheric Environment Backdrop Layer -->
   @if (gameState() !== 'TITLE_MENU' && !is3DView() && playerStats.activeEnvironmentOption(); as activeEnv) {
     <div
@@ -127,26 +149,20 @@
           <button class="icon-button" type="button" (click)="requestMatchExit()" [attr.aria-label]="'بازگشت به منو' | t"><app-dooz-icon name="arrow" class="back-direction" /></button>
         }
       </div>
-      @if (gameState() !== 'TITLE_MENU' && !isOnlineMode() && !replayActive()) {
-        <button class="match-variant-trigger" type="button" aria-haspopup="dialog"
-          [attr.aria-label]="('نوع دوز' | t) + ' · ' + matchVariantShortTitle()"
-          [attr.aria-expanded]="matchVariantPickerOpen()" (click)="openMatchVariantPicker()">
-          {{ matchVariantShortTitle() }} <app-dooz-icon name="chevron" />
-        </button>
-      } @else {
-        <div class="header-brand-group">
+      <div class="header-brand-group">
+        @if (gameState() !== 'TITLE_MENU' && !isOnlineMode() && !replayActive()) {
+          <button class="match-variant-trigger" type="button" aria-haspopup="dialog"
+            [attr.aria-label]="('نوع دوز' | t) + ' · ' + matchVariantShortTitle()"
+            [attr.aria-expanded]="matchVariantPickerOpen()" (click)="openMatchVariantPicker()">
+            {{ matchVariantShortTitle() }} <app-dooz-icon name="chevron" />
+          </button>
+        } @else {
           <button class="brand" type="button" (click)="onBrandSecretTap()" [attr.aria-label]="'دوز، صفحهٔ اصلی' | t">
             <span class="brand-mark" aria-hidden="true"><app-dooz-icon name="close" /><app-dooz-icon name="circle" /></span><span class="brand-title">{{ 'دوز' | t }}</span>
           </button>
-          @if (gameState() === 'TITLE_MENU') {
-            <span class="coin-chip header-coin-balance">
-              <app-dooz-icon name="coin" />
-              <span class="sr-only">{{ 'موجودی سکه' | t }}</span>
-              <bdi class="tabular-nums">{{ formatNumber(coinService.balance()) }}</bdi>
-            </span>
-          }
-        </div>
-      }
+        }
+        <ng-container [ngTemplateOutlet]="coinBalanceButton" />
+      </div>
       <div class="header-side header-end">
         @if (storeService.qaUnlocked()) {
           <button
@@ -785,7 +801,7 @@
             </div>
             @if (profileSubTab() === 'stats') {
               @defer (when homeTab() === 'stats') {
-                <app-player-dashboard />
+                <app-player-dashboard (coinHistoryRequested)="openCoinHistory(coinHistoryDialog)" />
               } @placeholder {
                 <p class="py-6 text-center text-xs text-slate-500">{{ 'در حال بارگذاری کارنامه…' | t }}</p>
               }
@@ -874,6 +890,7 @@
 
               <!-- Quick Fullscreen Controls -->
               <div class="flex flex-wrap items-center gap-1.5">
+                <ng-container [ngTemplateOutlet]="coinBalanceButton" />
                 @if (!isOnlineMode()) {
                   @if (!replayActive()) {
                     <button class="match-variant-trigger" type="button" aria-haspopup="dialog"

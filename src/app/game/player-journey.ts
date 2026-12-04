@@ -178,7 +178,7 @@ export class PlayerJourney {
         if (variant === 'TWELVE') award('win_twelve');
         if (this.stats.stats().currentStreak >= 5) {
           award('streak_5');
-          this.store.grantAchievement('streak_5');
+          this.store.grantAchievement('streak_5', { type: 'stage', botId: bot, level: reward.botLevel, variant, stars: reward.stars });
         }
       }
     } else {
@@ -211,11 +211,11 @@ export class PlayerJourney {
     const badges = { ...this.state().badges };
     if (streak >= 3) {
       badges['daily_3'] ??= Date.now();
-      this.store.grantAchievement('daily_3');
+      this.store.grantAchievement('daily_3', { type: 'daily-puzzle' });
     }
     if (streak >= 7) {
       badges['daily_7'] ??= Date.now();
-      this.store.grantAchievement('daily_7');
+      this.store.grantAchievement('daily_7', { type: 'daily-puzzle' });
     }
     this.state.update((s) => ({ ...s, badges }));
     this.save();

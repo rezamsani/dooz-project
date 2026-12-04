@@ -523,8 +523,8 @@ export class StorePanel {
     const earned = this.coins.claimDailyReward();
     if (earned > 0) {
       const streakDay = this.coins.wallet().dailyStreakDay;
-      if (streakDay >= 3) this.store.grantAchievement('daily_3');
-      if (streakDay >= 7) this.store.grantAchievement('daily_7');
+      if (streakDay >= 3) this.store.grantAchievement('daily_3', { type: 'daily-login' });
+      if (streakDay >= 7) this.store.grantAchievement('daily_7', { type: 'daily-login' });
       this.sound.playCoinReward();
       this.feedback.set(`+${this.n(earned)} سکهٔ پاداش روزانه دریافت شد!`);
     }

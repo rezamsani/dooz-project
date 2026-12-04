@@ -74,7 +74,8 @@
   gap: 6px;
 }
 
-.mobile-header .header-coin-balance {
+.coin-chip.header-coin-balance {
+  flex: none;
   height: 30px;
   padding-inline: 8px;
   gap: 4px;

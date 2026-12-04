@@ -3,7 +3,7 @@ import { ChoiceOption, ChoiceSheet } from './ui/choice-sheet';
 import { DoozIcon, DoozIconName } from './ui/dooz-icon';
 import { AdiveryAds } from './game/adivery-ads';
 import { CoinRewardToast } from './game/coin-reward-toast';
-import { isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -101,6 +101,7 @@ import { RivalryPanel } from './game/rivalry-panel';
 import { BOTS, BotId, getBotById, personalityMove, personalityMorris, preparePersonalityMorris } from './game/bot-personalities';
 import { ThreeLesson, reviewThree, immediateWins } from './game/learning-engine';
 import { PlayerDashboard } from './game/player-dashboard';
+import { CoinHistory } from './game/coin-history';
 import { AppModals } from './game/app-modals';
 import { MatchExtrasSheet } from './game/match-extras-sheet';
 import { PlaySessionSummary } from './game/play-session-summary';
@@ -156,7 +157,7 @@ const ASSIST_WARNING_KEYS: Record<AssistAction, string> = {
     ColorPalettePicker,
     ProfilePanel,
     PlayerAvatarComponent,
-    PlayerDashboard, BotRoster, JourneyPanel, DailyChallenge, DoozHistoryPanel, CoachReview, RivalryPanel, StorePanel,
+    PlayerDashboard, CoinHistory, NgTemplateOutlet, BotRoster, JourneyPanel, DailyChallenge, DoozHistoryPanel, CoachReview, RivalryPanel, StorePanel,
     AppModals, MatchExtrasSheet, PlayTimerRing, PlayTimerModal, PlaySessionSummary, EnvironmentPicker, InterfaceThemePicker,
   ],
   templateUrl: './app.html',
@@ -214,6 +215,7 @@ export class App {
   readonly botSheetOpen = signal<boolean>(false);
   readonly matchExtrasOpen = signal<boolean>(false);
   readonly matchAppearanceOpen = signal(false);
+  readonly coinHistoryOpen = signal(false);
   readonly matchAppearanceTab = signal<'piece' | 'board' | 'theme'>('piece');
   readonly appearanceSubTab = signal<AppearanceTab>('env');
   protected readonly appearanceCategories = [
@@ -1080,7 +1082,7 @@ export class App {
       return;
     }
     if (isPlatformBrowser(this.platformId)) {
-      const openSheet = document.querySelector<HTMLDialogElement>('.choice-panel[open], .online-info-dialog[open]');
+      const openSheet = document.querySelector<HTMLDialogElement>('.choice-panel[open], .online-info-dialog[open], .coin-history-dialog[open]');
       if (openSheet) { openSheet.close(); return; }
     }
     if (this.botSheetOpen()) this.closeBotPicker();
@@ -1100,6 +1102,13 @@ export class App {
     this.gameVariant.set(variant);
     this.journey.ensureBotForVariant(variant);
     if (variant === 'TWELVE' && !this.twelveBilling.canPlay()) this.twelveBilling.prepareOffer();
+  }
+
+  openCoinHistory(dialog: HTMLDialogElement): void {
+    if (dialog.open) return;
+    this.soundFx.playClick();
+    this.coinHistoryOpen.set(true);
+    dialog.showModal();
   }
 
   openMatchVariantPicker(): void {
@@ -1770,7 +1779,8 @@ export class App {
         }
         return;
       }
-      const bonus = this.coinService.claimRewardedAdBonus(roundId, reward.earnedCoins);
+      const { botId, botLevel: level, variant, stars } = reward;
+      const bonus = this.coinService.claimRewardedAdBonus(roundId, reward.earnedCoins, { type: 'stage', botId, level, variant, stars });
       if (bonus > 0) {
         this.playTimer.recordBonusCoins(bonus);
         if (this.offlineMatchId !== roundId) return;
@@ -2443,7 +2453,7 @@ export class App {
   onWindowKeyDown(event: KeyboardEvent): void {
     if (!isPlatformBrowser(this.platformId)) return;
     if (this.pendingAssist() || this.matchVariantPickerOpen() || this.matchAppearanceOpen()) return;
-    if (document.querySelector('.choice-panel[open], .online-info-dialog[open]')) return;
+    if (document.querySelector('.choice-panel[open], .online-info-dialog[open], .coin-history-dialog[open]')) return;
 
     if (event.key === 'Escape') {
       if (this.gameState() !== 'TITLE_MENU' || this.canGoBack() || this.showHelp()

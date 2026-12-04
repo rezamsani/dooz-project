@@ -1,14 +1,15 @@
 import { I18n, TranslatePipe } from '../i18n';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, output } from '@angular/core';
 import { DoozIcon } from '../ui/dooz-icon';
 import { CoinService } from './coin.service';
+import { CoinHistory } from './coin-history';
 import { PlayerStats } from './player-stats';
 import { PlayerProfile } from './player-profile';
 import { PlayerAvatarComponent } from './player-avatar';
 
 @Component({
   selector: 'app-player-dashboard',
-  imports: [TranslatePipe, DoozIcon, PlayerAvatarComponent],
+  imports: [TranslatePipe, DoozIcon, PlayerAvatarComponent, CoinHistory],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="dash" [attr.aria-label]="'کارنامهٔ شخصی بازیکن' | t">
@@ -25,14 +26,25 @@ import { PlayerAvatarComponent } from './player-avatar';
           <span class="personal-badge">{{ 'روی این دستگاه' | t }}</span>
         </div>
 
-        <div class="balance-row">
-          <div>
-            <div class="coin-label"><app-dooz-icon name="coin" />{{ 'موجودی سکه' | t }}</div>
+        <button type="button" class="balance-row w-full text-start" aria-haspopup="dialog" (click)="coinHistoryRequested.emit()">
+          <span>
+            <span class="coin-label"><app-dooz-icon name="coin" />{{ 'موجودی سکه' | t }}</span>
             <strong class="coin-amount tabular-nums">{{ n(coins.balance()) }}</strong>
-          </div>
-          <span class="coin-rule">{{ 'پاداش اولین برد حریف‌ها و ستاره‌ها' | t }}</span>
-        </div>
+          </span>
+          <span class="coin-rule inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/35 px-2.5">
+            <app-dooz-icon name="history" />{{ 'همهٔ تراکنش‌ها' | t }}
+          </span>
+        </button>
       </div>
+
+      <section class="rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow)]"
+        aria-labelledby="profile-coin-earnings">
+        <h2 id="profile-coin-earnings" class="flex items-center gap-2 px-4 pt-3 pb-2 text-sm font-extrabold">
+          <app-dooz-icon name="coin" class="text-[var(--gold)]" />
+          {{ 'تاریخچهٔ دریافت سکه‌ها' | t }}
+        </h2>
+        <app-coin-history [earningsOnly]="true" />
+      </section>
 
       <!-- KPI Overview Cards -->
       <div class="overview">
@@ -120,6 +132,7 @@ import { PlayerAvatarComponent } from './player-avatar';
   styles: `:host{display:block}`,
 })
 export class PlayerDashboard {
+  readonly coinHistoryRequested = output<void>();
   readonly i18n = inject(I18n);
   readonly stats = inject(PlayerStats);
   readonly coins = inject(CoinService);
