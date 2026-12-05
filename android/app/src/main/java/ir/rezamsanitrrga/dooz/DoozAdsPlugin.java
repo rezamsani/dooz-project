@@ -27,6 +27,8 @@ import java.util.Locale;
 public class DoozAdsPlugin extends Plugin {
     private static final String TAG = "DoozAds";
     private static final String APP_OPEN_ID = BuildConfig.ADIVERY_APP_OPEN_ID;
+    // Flip to true when re-enabling the App Open placement.
+    private static final boolean APP_OPEN_ENABLED = false;
     private static final String INTERSTITIAL_ID = BuildConfig.ADIVERY_INTERSTITIAL_ID;
     private static final String REWARDED_ID = BuildConfig.ADIVERY_REWARDED_ID;
     private static final String BANNER_ID = BuildConfig.ADIVERY_BANNER_ID;
@@ -91,7 +93,7 @@ public class DoozAdsPlugin extends Plugin {
                 return;
             }
         }
-        if (!APP_OPEN_ID.isEmpty()) prepareAppOpen();
+        if (APP_OPEN_ENABLED && !APP_OPEN_ID.isEmpty()) prepareAppOpen();
         if (!INTERSTITIAL_ID.isEmpty()) prepareInterstitial();
         if (REWARDED_ID.isEmpty()) return;
         Adivery.addPlacementListener(REWARDED_ID, new AdiveryListener() {
@@ -161,7 +163,7 @@ public class DoozAdsPlugin extends Plugin {
     @PluginMethod
     public void showFirstLaunchAd(PluginCall call) {
         main.post(() -> {
-            if (startupRequested || !appOpenListening) {
+            if (!APP_OPEN_ENABLED || startupRequested || !appOpenListening) {
                 call.resolve();
                 return;
             }
@@ -488,7 +490,7 @@ public class DoozAdsPlugin extends Plugin {
             interstitialShownThisVisit = false;
             bannerShownThisVisit = false;
             // Only reuse a ready app-open ad on return to the main menu.
-            if (startupRequested && bannerWanted && appOpenListening) {
+            if (APP_OPEN_ENABLED && startupRequested && bannerWanted && appOpenListening) {
                 appOpenPending = true;
                 appOpenImpressed = false;
                 tryAppOpen();
