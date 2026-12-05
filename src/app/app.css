@@ -5,52 +5,6 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-@media (orientation: landscape) and (max-height: 540px) and (min-width: 760px) {
-  .play-stage-col.has-stage-piece-hud {
-    position: relative;
-    --stage-counter-width: clamp(90px, 13vw, 122px);
-    --stage-counter-space: calc(var(--stage-counter-width) + 22px);
-    --stage-hud-board-size: var(--board-size);
-  }
-
-  .play-stage-col.has-stage-piece-hud:has(.play-arena-row) {
-    --stage-hud-board-size: min(
-      var(--board-size),
-      calc(100vw - 2 * (var(--match-edge) + var(--stage-counter-space)))
-    );
-  }
-
-  .has-stage-piece-hud .match-board-area .play-arena-row {
-    max-width: var(--stage-hud-board-size);
-  }
-
-  .has-stage-piece-hud .piece-hud-strip {
-    position: absolute;
-    z-index: 2;
-    inset-inline: 8px;
-    inset-block-start: calc(var(--stage-hud-board-size) / 2);
-    translate: 0 -50%;
-    display: grid;
-    grid-template-columns: repeat(2, var(--stage-counter-width));
-    justify-content: space-between;
-    width: auto;
-    max-width: none;
-    pointer-events: none;
-  }
-
-  .has-stage-piece-hud .hud-pills {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .has-stage-piece-hud .piece-hud-player .hud-pill {
-    flex-direction: row;
-    justify-content: space-between;
-    min-width: 0;
-    padding-inline: 5px;
-  }
-}
-
 .home-shell .home-navigation button,
 .home-shell .pref-btn,
 .home-shell .pref-danger-btn,

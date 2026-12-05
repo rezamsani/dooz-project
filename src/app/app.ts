@@ -99,7 +99,8 @@ import { BotWinRewardResult, calculateBotWinReward } from './game/reward-calcula
 import { StorePanel } from './game/store-panel';
 import { StoreService } from './game/store.service';
 import { DoozHistoryPanel } from './game/dooz-history-panel';
-import { CoachReview, MorrisLesson, reviewMorris } from './game/coach-review';
+import { CoachReview } from './game/coach-review';
+import { MorrisLesson, reviewMorris } from './game/morris-review';
 import { RivalryPanel } from './game/rivalry-panel';
 import { BOTS, BotId, getBotById, personalityMove, personalityMorris, preparePersonalityMorris } from './game/bot-personalities';
 import { ThreeLesson, reviewThree, immediateWins } from './game/learning-engine';

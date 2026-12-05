@@ -43,7 +43,9 @@
       </div>
       <div class="appearance-controls max-h-[min(65dvh,540px)] overflow-y-auto p-3">
         @if (matchAppearanceTab() === 'theme') {
-          <app-interface-theme-picker />
+          @defer (when matchAppearanceOpen()) {
+            <app-interface-theme-picker />
+          }
         } @else {
           @defer (when matchAppearanceOpen()) {
             <app-store-panel [tab]="matchAppearanceTab() === 'piece' ? 'piece' : 'board'" [showRewards]="false" />
@@ -728,7 +730,11 @@
             <p class="py-6 text-center text-xs text-slate-500">{{ 'در حال بارگذاری معمای روز…' | t }}</p>
           }
         } @else if (homeTab() === 'history') {
-          <app-dooz-history-panel (back)="goBack()" (playVariant)="quickLaunchVariant($event)" />
+          @defer (when homeTab() === 'history') {
+            <app-dooz-history-panel (back)="goBack()" (playVariant)="quickLaunchVariant($event)" />
+          } @placeholder {
+            <p class="py-6 text-center text-xs text-slate-500">{{ 'در حال بارگذاری…' | t }}</p>
+          }
         } @else if (homeTab() === 'appearance') {
           <section class="home-appearance animate-panel-in" [attr.aria-label]="'تنظیمات ظاهر' | t">
             <div class="page-heading"><h1>{{ 'وسایل من' | t }}</h1></div>
@@ -753,19 +759,21 @@
             }
             <div class="w-full max-w-[230px]">
               @if (gameVariant() === 'THREE') {
-                <app-dooz-board
-                  [board]="previewBoard"
-                  [currentTurn]="'X'"
-                  [winResult]="previewWin"
-                  [theme]="activeBoardTheme()"
-                  [pieceStyle]="activePieceStyle()"
-                  [colorMode]="playerStats.colorMode()"
-                  [customXColor]="playerStats.customXColor()"
-                  [customOColor]="playerStats.customOColor()"
-                  [customBoardColor]="themedBoardColor()"
-                  [disabled]="true"
-                  [showCellNumbers]="false"
-                />
+                @defer (when homeTab() === 'appearance') {
+                  <app-dooz-board
+                    [board]="previewBoard"
+                    [currentTurn]="'X'"
+                    [winResult]="previewWin"
+                    [theme]="activeBoardTheme()"
+                    [pieceStyle]="activePieceStyle()"
+                    [colorMode]="playerStats.colorMode()"
+                    [customXColor]="playerStats.customXColor()"
+                    [customOColor]="playerStats.customOColor()"
+                    [customBoardColor]="themedBoardColor()"
+                    [disabled]="true"
+                    [showCellNumbers]="false"
+                  />
+                }
               } @else if (gameVariant() === 'NINE') {
                 @defer (when homeTab() === 'appearance') {
                   <app-morris-board
@@ -808,14 +816,18 @@
               </span>
             </div>
 
-            <app-environment-picker [options]="environmentThemes" (selected)="setEnvironment($event)" />
+            @defer (when homeTab() === 'appearance') {
+              <app-environment-picker [options]="environmentThemes" (selected)="setEnvironment($event)" />
+            }
 
             } @else if (appearanceSubTab() === 'piece' || appearanceSubTab() === 'board') {
               @defer (when homeTab() === 'appearance') {
                 <app-store-panel [tab]="appearanceSubTab() === 'piece' ? 'piece' : 'board'" [returnItem]="collectionFocusItem()" />
               }
             } @else if (appearanceSubTab() === 'theme') {
-              <app-interface-theme-picker />
+              @defer (when homeTab() === 'appearance') {
+                <app-interface-theme-picker />
+              }
             } @else {
             <!-- Full CSS Color Palette Picker -->
             @defer (when homeTab() === 'appearance') {
@@ -1439,22 +1451,24 @@
             <div class="play-arena-row flex w-full flex-col items-center justify-center gap-3 md:flex-row md:items-stretch">
               <!-- Right Side Tray (Player X Reserve + Knocked-Out Pieces) -->
               @if (showSidePieceTrays()) {
-                <app-piece-tray
-                  class="order-2 w-full md:order-1 md:w-auto"
-                  [player]="'X'"
-                  [label]="playerXLabel()"
-                  [inHandCount]="trayXInHand()"
-                  [onBoardCount]="trayXOnBoard()"
-                  [outCount]="trayXOutCount()"
-                  [showReserve]="isMorrisVariant()"
-                  [isActiveTurn]="gameState() === 'PLAYING' && !isWaitingForOnlineOpponent() && activeTurn() === 'X'"
-                  [theme]="activeBoardTheme()"
-                  [pieceStyle]="activePieceStyle()"
-                  [colorMode]="playerStats.colorMode()"
-                  [customPieceColor]="playerStats.customXColor()"
-                  [customBoardColor]="themedBoardColor()"
-                  [expanded]="isFullscreenPlay()"
-                />
+                @defer (when gameState() !== 'TITLE_MENU') {
+                  <app-piece-tray
+                    class="order-2 w-full md:order-1 md:w-auto"
+                    [player]="'X'"
+                    [label]="playerXLabel()"
+                    [inHandCount]="trayXInHand()"
+                    [onBoardCount]="trayXOnBoard()"
+                    [outCount]="trayXOutCount()"
+                    [showReserve]="isMorrisVariant()"
+                    [isActiveTurn]="gameState() === 'PLAYING' && !isWaitingForOnlineOpponent() && activeTurn() === 'X'"
+                    [theme]="activeBoardTheme()"
+                    [pieceStyle]="activePieceStyle()"
+                    [colorMode]="playerStats.colorMode()"
+                    [customPieceColor]="playerStats.customXColor()"
+                    [customBoardColor]="themedBoardColor()"
+                    [expanded]="isFullscreenPlay()"
+                  />
+                }
               }
 
               <!-- Center Game Board -->
@@ -1479,47 +1493,53 @@
                     <div class="grid min-h-[280px] w-full place-items-center text-xs text-slate-500">{{ 'در حال آماده‌سازی صفحه بازی…' | t }}</div>
                   }
                 } @else {
-                  <app-dooz-board
-                    class="w-full"
-                    [board]="displayThreeBoard()"
-                    [currentTurn]="activeTurn()"
-                    [winResult]="displayThreeWin()"
-                    [theme]="activeBoardTheme()"
-                    [pieceStyle]="activePieceStyle()"
-                    [colorMode]="playerStats.colorMode()"
-                    [customXColor]="playerStats.customXColor()"
-                    [customOColor]="playerStats.customOColor()"
-                    [customBoardColor]="themedBoardColor()"
-                    [hintIndex]="threeHintIndex()"
-                    [expanded]="isFullscreenPlay()"
-                    [disabled]="isBoardLocked()"
-                    [relocationPlayer]="threeRelocationPlayer()"
-                    [selectedIndex]="threeSelectedIndex()"
-                    [lastMoveIndex]="displayThreeLastMove()"
-                    [showCellNumbers]="false"
-                    (cellSelected)="onCellSelected($event)"
-                  />
+                  @defer (when !isMorrisVariant() && gameState() !== 'TITLE_MENU') {
+                    <app-dooz-board
+                      class="w-full"
+                      [board]="displayThreeBoard()"
+                      [currentTurn]="activeTurn()"
+                      [winResult]="displayThreeWin()"
+                      [theme]="activeBoardTheme()"
+                      [pieceStyle]="activePieceStyle()"
+                      [colorMode]="playerStats.colorMode()"
+                      [customXColor]="playerStats.customXColor()"
+                      [customOColor]="playerStats.customOColor()"
+                      [customBoardColor]="themedBoardColor()"
+                      [hintIndex]="threeHintIndex()"
+                      [expanded]="isFullscreenPlay()"
+                      [disabled]="isBoardLocked()"
+                      [relocationPlayer]="threeRelocationPlayer()"
+                      [selectedIndex]="threeSelectedIndex()"
+                      [lastMoveIndex]="displayThreeLastMove()"
+                      [showCellNumbers]="false"
+                      (cellSelected)="onCellSelected($event)"
+                    />
+                  } @placeholder {
+                    <div class="grid min-h-[280px] w-full place-items-center text-xs text-slate-500">{{ 'در حال آماده‌سازی صفحه بازی…' | t }}</div>
+                  }
                 }
               </div>
 
               <!-- Left Side Tray (Player O Reserve + Knocked-Out Pieces) -->
               @if (showSidePieceTrays()) {
-                <app-piece-tray
-                  class="order-3 w-full md:order-3 md:w-auto"
-                  [player]="'O'"
-                  [label]="playerOLabel()"
-                  [inHandCount]="trayOInHand()"
-                  [onBoardCount]="trayOOnBoard()"
-                  [outCount]="trayOOutCount()"
-                  [showReserve]="isMorrisVariant()"
-                  [isActiveTurn]="gameState() === 'PLAYING' && !isWaitingForOnlineOpponent() && activeTurn() === 'O'"
-                  [theme]="activeBoardTheme()"
-                  [pieceStyle]="activePieceStyle()"
-                  [colorMode]="playerStats.colorMode()"
-                  [customPieceColor]="playerStats.customOColor()"
-                  [customBoardColor]="themedBoardColor()"
-                  [expanded]="isFullscreenPlay()"
-                />
+                @defer (when gameState() !== 'TITLE_MENU') {
+                  <app-piece-tray
+                    class="order-3 w-full md:order-3 md:w-auto"
+                    [player]="'O'"
+                    [label]="playerOLabel()"
+                    [inHandCount]="trayOInHand()"
+                    [onBoardCount]="trayOOnBoard()"
+                    [outCount]="trayOOutCount()"
+                    [showReserve]="isMorrisVariant()"
+                    [isActiveTurn]="gameState() === 'PLAYING' && !isWaitingForOnlineOpponent() && activeTurn() === 'O'"
+                    [theme]="activeBoardTheme()"
+                    [pieceStyle]="activePieceStyle()"
+                    [colorMode]="playerStats.colorMode()"
+                    [customPieceColor]="playerStats.customOColor()"
+                    [customBoardColor]="themedBoardColor()"
+                    [expanded]="isFullscreenPlay()"
+                  />
+                }
               }
             </div>
           }
@@ -1727,7 +1747,9 @@
             @if (threeLesson() || morrisLesson()) {
               <details class="advanced-settings match-disclosure">
                 <summary>{{ 'مرور مربی' | t }}</summary>
-                <app-coach-review [three]="threeLesson()" [morris]="morrisLesson()" />
+                @defer (when !!(threeLesson() || morrisLesson())) {
+                  <app-coach-review [three]="threeLesson()" [morris]="morrisLesson()" />
+                }
               </details>
             }
           } @else if (!isMorrisVariant() && boardRule() === 'INFINITE') {

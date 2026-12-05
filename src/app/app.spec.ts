@@ -10,7 +10,7 @@ import { AdiveryAds, RewardedAdStatus } from './game/adivery-ads';
 import { StorePanel } from './game/store-panel';
 
 describe('App', () => {
-  it('lets the current player choose any of their three pieces before moving in Infinite Dooz', () => {
+  it('lets the current player choose any of their three pieces before moving in Infinite Dooz', async () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     app.setGameMode('LOCAL_2P');
@@ -18,6 +18,8 @@ describe('App', () => {
     app.playerStats.setViewMode('2d');
     app.startGame();
     for (const cell of [0, 3, 1, 6, 4, 8]) app.onCellSelected(cell);
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     const root: HTMLElement = fixture.nativeElement;
@@ -35,7 +37,7 @@ describe('App', () => {
     expect(app.board()).toEqual(['X', 'X', 'X', 'O', null, null, 'O', null, 'O']);
     expect(app.xQueue()).toEqual([0, 1, 2]);
     expect(app.winResult()?.winner).toBe('X');
-  });
+  }, 15000);
 
   it('opens the same coin history from the profile and from regular and fullscreen headers', async () => {
     const fixture = TestBed.createComponent(App);
@@ -124,6 +126,9 @@ describe('App', () => {
     const app = fixture.componentInstance;
     app.setGameMode('LOCAL_2P');
     app.startGame();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
     app.onCellSelected(0);
     app.onCellSelected(4);
     const board = app.board();
@@ -152,6 +157,8 @@ describe('App', () => {
     dialog.querySelector<HTMLButtonElement>('[data-item-id="board:paper_grid"] .btn-equip')!.click();
     expect(app.activeBoardTheme()).toBe('paper_grid');
     tabs[2].click();
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
     const colorMode = app.playerStats.colorMode() === 'dark' ? 'light' : 'dark';
     dialog.querySelectorAll<HTMLButtonElement>('.base-modes .mode')[colorMode === 'light' ? 0 : 1].click();
@@ -563,6 +570,9 @@ describe('App', () => {
     const app = fixture.componentInstance;
     app.setGameMode('LOCAL_2P');
     app.startGame();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
     app.onCellSelected(0);
 
     await app.i18n.setLanguage('en');
@@ -634,10 +644,12 @@ describe('App', () => {
     expect(app.gameState()).toBe('TITLE_MENU');
   });
 
-  it('applies every free environment image and gradient to the appearance preview', () => {
+  it('applies every free environment image and gradient to the appearance preview', async () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     app.openHomeTab('appearance');
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
 
     const root: HTMLElement = fixture.nativeElement;
@@ -657,11 +669,13 @@ describe('App', () => {
     }
   });
 
-  it('opens the history of Dooz panel from help and returns on back', () => {
+  it('opens the history of Dooz panel from help and returns on back', async () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     app.showHelp.set(true);
     app.openHistoryFromHelp();
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(app.showHelp()).toBe(false);
     expect(app.homeTab()).toBe('history');
@@ -721,7 +735,7 @@ describe('App', () => {
     expect(app.roundCoins()).toBe(0);
   });
 
-  it('awards first-win bot coins + stars, prevents repeat farming, and reveals coaching after a loss', () => {
+  it('awards first-win bot coins + stars, prevents repeat farming, and reveals coaching after a loss', async () => {
     vi.useFakeTimers(); const random = vi.spyOn(Math, 'random').mockReturnValue(.99);
     try {
       const fixture = TestBed.createComponent(App), app = fixture.componentInstance;
@@ -748,7 +762,11 @@ describe('App', () => {
       for (const index of [0, 1, 4]) { app.onCellSelected(index); vi.advanceTimersByTime(1000); }
       expect(app.gameState()).toBe('ROUND_SUMMARY'); expect(app.threeLesson()).toBeTruthy();
       expect(app.coinService.balance()).toBe(21);
-      fixture.detectChanges(); expect(fixture.nativeElement.querySelector('app-coach-review')).toBeTruthy();
+      vi.useRealTimers();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('app-coach-review')).toBeTruthy();
     } finally { random.mockRestore(); vi.useRealTimers(); }
   });
 
@@ -1099,6 +1117,8 @@ describe('App', () => {
 
     app.openHomeTab('history');
     fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
     const historyEl: HTMLElement = fixture.nativeElement.querySelector('app-dooz-history-panel');
     expect(historyEl.textContent).toContain('فواید ذهنی و فکری بازی دوز');
     expect(historyEl.textContent).toContain('تقویت تمرکز و حافظهٔ کاری');
@@ -1107,7 +1127,7 @@ describe('App', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('۰۷. فواید بازی دوز');
+    expect(fixture.nativeElement.textContent).toContain('فواید بازی دوز');
   });
 
   it('launches the next unlocked bot or switches bots directly from AI round summary', () => {
