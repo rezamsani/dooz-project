@@ -246,19 +246,19 @@ html[dir="ltr"] app-dooz-icon.rtl-native { transform: scaleX(-1); }
 .animate-piece-draw {
   stroke-dasharray: 180;
   stroke-dashoffset: 0;
-  animation: strokeDraw 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: strokeDraw 110ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-piece-draw-delay {
   stroke-dasharray: 180;
   stroke-dashoffset: 0;
-  animation: strokeDraw 180ms cubic-bezier(0.16, 1, 0.3, 1) 70ms both;
+  animation: strokeDraw 105ms cubic-bezier(0.16, 1, 0.3, 1) 25ms both;
 }
 
 .animate-token-drop {
   transform-box: fill-box;
   transform-origin: center;
-  animation: tokenDrop 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: tokenDrop 115ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-win-line {
