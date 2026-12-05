@@ -83,7 +83,11 @@ import { StoreService } from './store.service';
                 @if (target.remainingCoins <= 0) {
                   {{ 'هم‌اکنون سکهٔ کافی برای «{0}» داری!' | t: [(target.item.name | t)] }}
                 } @else {
-                  {{ '{0} سکه تا «{1}»' | t: [n(target.remainingCoins), (target.item.name | t)] }}
+                  <span class="inline-flex items-center gap-1">
+                    <app-dooz-icon name="coin" class="!h-3.5 !w-3.5" />
+                    <bdi class="tabular-nums">{{ n(target.remainingCoins) }}</bdi>
+                    <span>{{ 'تا «{0}»' | t: [(target.item.name | t)] }}</span>
+                  </span>
                 }
               </span>
             </div>

@@ -56,7 +56,9 @@ export type AdSlotVariant = 'banner' | 'native' | 'rewarded' | 'compact';
             [disabled]="disabled()"
             (click)="action.emit(slotId())"
           >
-            @if (variant() === 'rewarded') {
+            @if (ctaIcon(); as cIcon) {
+              <app-dooz-icon [name]="cIcon" />
+            } @else if (variant() === 'rewarded') {
               <app-dooz-icon name="video" />
             }
             <span>{{ ctaLabel() | t }}</span>
@@ -75,6 +77,7 @@ export class AdSlotComponent {
   readonly title = input<string>('جایگاه تبلیغاتی استاندارد');
   readonly subtitle = input<string>('آماده اتصال به شبکه تبلیغات تپسل، ادیوری یا AdSense');
   readonly ctaLabel = input<string>('مشاهده');
+  readonly ctaIcon = input<DoozIconName | null>(null);
   readonly icon = input<DoozIconName | null>(null);
   readonly dismissible = input<boolean>(true);
   readonly disabled = input<boolean>(false);

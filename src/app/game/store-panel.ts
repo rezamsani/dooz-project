@@ -53,11 +53,17 @@ import { TwelveBilling } from './twelve-billing';
               </div>
               <button
                 type="button"
-                class="daily-btn"
+                class="daily-btn inline-flex items-center justify-center gap-1.5"
                 [disabled]="!coins.canClaimDaily()"
                 (click)="claimDaily()"
               >
-                {{ coins.canClaimDaily() ? ('+{0} دریافت' | t: [n(coins.nextDailyAmount())]) : ('دریافت شد' | t) }}
+                @if (coins.canClaimDaily()) {
+                  <app-dooz-icon name="coin" />
+                  <bdi class="tabular-nums">+{{ n(coins.nextDailyAmount()) }}</bdi>
+                  <span>{{ 'دریافت' | t }}</span>
+                } @else {
+                  <span>{{ 'دریافت شد' | t }}</span>
+                }
               </button>
             </div>
           </div>
@@ -95,7 +101,8 @@ import { TwelveBilling } from './twelve-billing';
               badgeText="تبلیغ جایزه‌دار"
               title="سکه هدیه با تماشای تبلیغ"
               subtitle="با تماشای کامل تبلیغ، روزی یک بار ۲۵ سکه بگیر."
-              [ctaLabel]="storeAdClaimed() ? 'امروز دریافت شد' : ads.isShowingRewarded() ? 'در حال باز کردن تبلیغ…' : '+۲۵ سکه هدیه'"
+              [ctaIcon]="storeAdClaimed() || ads.isShowingRewarded() ? null : 'coin'"
+              [ctaLabel]="storeAdClaimed() ? 'امروز دریافت شد' : ads.isShowingRewarded() ? 'در حال باز کردن تبلیغ…' : '+۲۵ هدیه'"
               [disabled]="storeAdClaimed() || ads.isShowingRewarded()"
               [dismissible]="false"
               (action)="claimStoreAdBonus()"
@@ -117,8 +124,8 @@ import { TwelveBilling } from './twelve-billing';
           </div>
           <div class="qa-actions">
             <button type="button" class="qa-btn" (click)="runQaAction('unlockEverything')">{{ 'باز کردن همه برای تست' | t }}</button>
-            <button type="button" class="qa-btn" (click)="runQaAction('coins500')">{{ '+۵۰۰ سکه' | t }}</button>
-            <button type="button" class="qa-btn" (click)="runQaAction('coins2000')">{{ '+۲۰۰۰ سکه' | t }}</button>
+            <button type="button" class="qa-btn inline-flex items-center gap-1" (click)="runQaAction('coins500')"><app-dooz-icon name="coin" /><bdi class="tabular-nums">+{{ n(500) }}</bdi></button>
+            <button type="button" class="qa-btn inline-flex items-center gap-1" (click)="runQaAction('coins2000')"><app-dooz-icon name="coin" /><bdi class="tabular-nums">+{{ n(2000) }}</bdi></button>
             <button type="button" class="qa-btn" (click)="runQaAction('bots3')">{{ 'باز کردن ۱۰ حریف ۳×۳' | t }}</button>
             <button type="button" class="qa-btn" (click)="runQaAction('beat9')">{{ 'برد کل حریف‌های ۹ تایی' | t }}</button>
             <button type="button" class="qa-btn" (click)="runQaAction('beat12')">{{ 'برد کل حریف‌های ۱۲ تایی' | t }}</button>
@@ -252,10 +259,12 @@ import { TwelveBilling } from './twelve-billing';
                   type="button"
                   class="btn-buy"
                   [disabled]="!access.canBuy"
+                  [attr.aria-label]="'{0} سکه · خرید' | t: [n(item.price)]"
                   (click)="buy(item)"
                 >
                   <app-dooz-icon name="coin" />
-                  {{ '{0} سکه · خرید' | t: [n(item.price)] }}
+                  <bdi class="tabular-nums">{{ n(item.price) }}</bdi>
+                  <span>· {{ 'خرید' | t }}</span>
                 </button>
               } @else {
                 <div class="lock-reason">

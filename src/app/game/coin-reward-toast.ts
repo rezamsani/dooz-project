@@ -26,7 +26,10 @@ import { CoinService } from './coin.service';
             <span class="chest-lid"></span>
           </span>
           <span class="reward-copy">
-            <strong>{{ '{0} سکه گرفتی' | t: [n(item.amount)] }}</strong>
+            <strong class="inline-flex items-center gap-1.5">
+              <app-dooz-icon name="coin" class="!h-[18px] !w-[18px]" />
+              <bdi class="tabular-nums">+{{ n(item.amount) }}</bdi>
+            </strong>
             <span>{{ 'موجودی سکه' | t }} <b class="tabular-nums">{{ n(visibleBalance()) }}</b></span>
           </span>
         </div>

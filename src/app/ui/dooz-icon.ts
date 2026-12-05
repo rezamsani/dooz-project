@@ -76,16 +76,48 @@ const ICON_PATHS = {
 
 export type DoozIconName = keyof typeof ICON_PATHS;
 
+let nextCoinGradientId = 0;
+
 @Component({
   selector: 'app-dooz-icon',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { 'aria-hidden': 'true' },
-  template: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-    stroke-linecap="round" stroke-linejoin="round"><path [attr.d]="paths[name()]" /></svg>`,
+  template: `@if (name() === 'coin') {
+    <svg viewBox="0 0 24 24" fill="none">
+      <defs>
+        <linearGradient [attr.id]="coinId + '-rim'" x1="4" y1="3" x2="20" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFE680" />
+          <stop offset="50%" stop-color="#D98A12" />
+          <stop offset="100%" stop-color="#8A4B04" />
+        </linearGradient>
+        <linearGradient [attr.id]="coinId + '-face'" x1="5" y1="4" x2="19" y2="19" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFF5AD" />
+          <stop offset="28%" stop-color="#FFD44D" />
+          <stop offset="72%" stop-color="#EEA015" />
+          <stop offset="100%" stop-color="#B96A08" />
+        </linearGradient>
+        <linearGradient [attr.id]="coinId + '-gem'" x1="9" y1="7" x2="15" y2="16" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFFBE0" />
+          <stop offset="55%" stop-color="#FFE073" />
+          <stop offset="100%" stop-color="#C97B0C" />
+        </linearGradient>
+      </defs>
+      <circle cx="12" cy="13.1" r="9.4" fill="#7D4105" />
+      <circle cx="12" cy="11.7" r="9.4" [attr.fill]="'url(#' + coinId + '-rim)'" stroke="#7A3F04" stroke-width="0.9" />
+      <circle cx="12" cy="11.7" r="7.4" [attr.fill]="'url(#' + coinId + '-face)'" />
+      <circle cx="12" cy="11.7" r="6.35" stroke="#9D5708" stroke-opacity="0.48" stroke-width="0.85" stroke-dasharray="1.6 1.2" />
+      <path d="M6.4 7.7a7.2 7.2 0 0 1 8.4-2.1" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="1.15" stroke-linecap="round" />
+      <path d="M12 7.2 15.3 11.7 12 16.2 8.7 11.7Z" [attr.fill]="'url(#' + coinId + '-gem)'" stroke="#8F4D06" stroke-width="0.85" stroke-linejoin="round" />
+    </svg>
+  } @else {
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+      stroke-linecap="round" stroke-linejoin="round"><path [attr.d]="paths[name()]" /></svg>
+  }`,
   styles: `:host { display: inline-grid; place-items: center; flex: none; width: 1.3em; height: 1.3em; }
     svg { display: block; width: 100%; height: 100%; }`,
 })
 export class DoozIcon {
   readonly name = input.required<DoozIconName>();
   protected readonly paths = ICON_PATHS;
+  protected readonly coinId = `dooz-coin-${++nextCoinGradientId}`;
 }

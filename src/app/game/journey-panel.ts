@@ -47,7 +47,11 @@ import { StoreService } from './store.service';
                   }
                 </span>
                 @if (record.bestStars < 3) {
-                  <span class="delta-hint">{{ '+{0} سکه با ۳★' | t: [n(maxCoins - record.claimedCoins)] }}</span>
+                  <span class="delta-hint" [attr.aria-label]="'+{0} سکه با ۳★' | t: [n(maxCoins - record.claimedCoins)]">
+                    <app-dooz-icon name="coin" />
+                    <bdi class="tabular-nums">+{{ n(maxCoins - record.claimedCoins) }}</bdi>
+                    <span>{{ 'با ۳★' | t }}</span>
+                  </span>
                 } @else {
                   <span class="done-badge">{{ 'تکمیل' | t }}</span>
                 }
@@ -113,10 +117,10 @@ import { StoreService } from './store.service';
       padding: 2px 8px; border-radius: 999px;
       background: color-mix(in srgb, var(--gold) 14%, transparent); color: var(--gold); font-weight: 800;
     }
-    .first-win-coin app-dooz-icon { width: 13px; height: 13px; }
+    .first-win-coin app-dooz-icon, .delta-hint app-dooz-icon { width: 14px; height: 14px; }
     .stars { letter-spacing: 1px; color: var(--line); font-size: 13px; }
     .stars .lit { color: #f5b94c; }
-    .delta-hint { color: var(--accent); font-weight: 750; }
+    .delta-hint { display: inline-flex; align-items: center; gap: 3px; color: var(--accent); font-weight: 750; }
     .done-badge {
       padding: 2px 7px; border-radius: 999px;
       background: rgba(31, 169, 113, .16); color: #1fa971; font-weight: 800; font-size: 10px;

@@ -23,8 +23,11 @@ import { StoreService } from './store.service';
     .swatch { position: relative; display: grid; place-items: center; aspect-ratio: 2 / 1; color: white; overflow: hidden; }
     .swatch img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .swatch app-dooz-icon { width: 22px; height: 22px; }
-    .card-label { padding: 6px 5px; text-align: center; font-size: 11px; font-weight: 750; }
-    .price { display: block; margin-block-start: 2px; color: var(--muted); font-size: 10px; }
+    .card-label { display: grid; justify-items: center; gap: 3px; padding: 6px 5px; text-align: center; font-size: 11px; font-weight: 750; }
+    .price { display: inline-flex; align-items: center; justify-content: center; gap: 4px; color: var(--gold); font-size: 11px; font-weight: 850; }
+    .price app-dooz-icon { width: 15px; height: 15px; }
+    .price-dialog { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 850; color: var(--gold); }
+    .price-dialog app-dooz-icon { width: 20px; height: 20px; }
   `,
   template: `
     <div class="environment-grid" [class.compact]="compact()">
@@ -39,7 +42,10 @@ import { StoreService } from './store.service';
           <span class="card-label">
             {{ environment.label | t }}
             @if (locked) {
-              <span class="price">{{ '{0} سکه' | t: [digits(locked.price)] }}</span>
+              <span class="price" [attr.aria-label]="'{0} سکه' | t: [digits(locked.price)]">
+                <app-dooz-icon name="coin" />
+                <bdi class="tabular-nums">{{ digits(locked.price) }}</bdi>
+              </span>
             }
           </span>
         </button>
@@ -49,7 +55,10 @@ import { StoreService } from './store.service';
       [attr.aria-label]="'خرید محیط بازی' | t">
       <h2>{{ (pending()?.name ?? '') | t }}</h2>
       @if (pending(); as item) {
-        <p>{{ '{0} سکه' | t: [digits(item.price)] }}</p>
+        <p class="price-dialog" [attr.aria-label]="'{0} سکه' | t: [digits(item.price)]">
+          <app-dooz-icon name="coin" />
+          <bdi class="tabular-nums">{{ digits(item.price) }}</bdi>
+        </p>
         @if (coins.balance() < item.price || purchaseFailed()) {
           <p role="status">{{ 'سکه کافی نیست.' | t }}</p>
         }
