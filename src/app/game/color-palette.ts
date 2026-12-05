@@ -96,6 +96,29 @@ export function relativeLuminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+export function metalness(baseHex: string, metalAmount: number): string {
+  const [r, g, b] = hexToRgb(baseHex);
+  const t = Math.max(0, Math.min(1, metalAmount));
+  const metallic = [119, 136, 153].map((c, i) => Math.round(c + (255 - c) * t));
+  return rgbToHex(metallic[0], metallic[1], metallic[2]);
+}
+
+export function roughness(baseHex: string, roughnessAmount: number): string {
+  const [r, g, b] = hexToRgb(baseHex);
+  const t = Math.max(0, Math.min(1, roughnessAmount));
+  const rough = [r, g, b].map(c => Math.round(c * (1 - t) + 20 * t));
+  return rgbToHex(rough[0], rough[1], rough[2]);
+}
+
+export function iridescent(baseHex: string, angle: number): string {
+  const [r, g, b] = hexToRgb(baseHex);
+  const h = ((r * 299 + g * 587 + b * 114) / 1000) / 255;
+  const v = 1 - 0.299 * h - 0.587 * h - 0.114 * h;
+  const s = 0.5 + 0.5 * Math.sin(angle + h * 6.28);
+  const iride = [r, g, b].map(c => Math.round(c * s + 255 * (1 - s)));
+  return rgbToHex(iride[0], iride[1], iride[2]);
+}
+
 export function getDefaultPieceHex(player: Player, style: PieceStyle): string {
   switch (style) {
     case 'paper_sketch':
@@ -378,18 +401,6 @@ export function resolveBoardColorTokens(
       socketFill: '#08202D',
       socketStroke: '#38BDF8',
       slabEdge: '#05151E',
-    };
-  }
-  if (theme === 'aurora_glass') {
-    return {
-      frameBg: '#0B132B',
-      cellBg: '#142147',
-      borderColor: 'rgba(52, 211, 153, 0.42)',
-      trackStroke: '#5EEAD4',
-      diagonalStroke: 'rgba(168, 85, 247, 0.45)',
-      socketFill: '#070D1E',
-      socketStroke: '#A7F3D0',
-      slabEdge: '#040814',
     };
   }
 

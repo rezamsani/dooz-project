@@ -122,6 +122,10 @@ let nextPieceSvgUid = 1;
         transform="rotate(14 58 61)"
         [attr.fill]="'url(#' + uid('castShadow') + ')'"
       />
+      <!-- Subtle specular highlight on shadow for depth -->
+      @if (style() === 'gemstone' || style() === 'obsidian_ruby' || style() === 'imperial_gold') {
+        <svg:circle cx="50" cy="55" r="8" fill="rgba(255,255,255,0.08)" />
+      }
     } @else {
       <svg:ellipse cx="50" cy="55.5" rx="40" ry="37" fill="rgba(0,0,0,0.32)" />
     }
@@ -193,10 +197,15 @@ let nextPieceSvgUid = 1;
             d="M8.5 46 L8.5 57.5 A41.5 39 0 0 0 91.5 57.5 L91.5 46 Z"
             [attr.fill]="'url(#' + uid('goldCyl') + ')'"
           />
+          <!-- Faceted crown highlights -->
+          <svg:polygon points="50,10 72,22 82,50 72,78 50,88 28,78 18,50 28,22" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.2" />
+          <svg:polygon points="50,14 66,30 78,54 66,78 50,82 34,78 32,50 34,22" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1" />
         }
         <svg:g [attr.transform]="threeD() ? 'translate(0, -4)' : null">
           <svg:circle cx="50" cy="50" r="41.5" [attr.fill]="'url(#' + uid('gold') + ')'" />
           <svg:circle cx="50" cy="50" r="37" fill="rgba(15,10,6,0.38)" />
+          <!-- Enhanced inner glow for translucent effect -->
+          <svg:circle cx="50" cy="50" r="35.2" fill="rgba(255,255,255,0.06)" />
           <svg:circle
             cx="50"
             cy="50"
@@ -217,15 +226,9 @@ let nextPieceSvgUid = 1;
             stroke="rgba(255,255,255,0.22)"
             stroke-width="1"
           />
-          <svg:ellipse
-            cx="37"
-            cy="32"
-            rx="12"
-            ry="6"
-            transform="rotate(-32 37 32)"
-            fill="rgba(255,255,255,0.48)"
-          />
-          <svg:circle cx="66" cy="67" r="3" fill="rgba(255,255,255,0.28)" />
+          <!-- Subsurface scattering rim light -->
+          <svg:ellipse cx="37" cy="32" rx="12" ry="6" transform="rotate(-32 37 32)" fill="rgba(255,255,255,0.12)" />
+          <svg:circle cx="66" cy="67" r="3" fill="rgba(255,255,255,0.35)" />
           @if (player() === 'X') {
             <svg:g stroke="rgba(0,0,0,0.35)" stroke-width="8.5" stroke-linecap="round">
               <svg:line x1="36" y1="37.5" x2="64" y2="65.5" />
@@ -240,6 +243,10 @@ let nextPieceSvgUid = 1;
             <svg:circle cx="50" cy="50" r="15" fill="none" [attr.stroke]="shades().emblem" stroke-width="6.8" />
             <svg:circle cx="50" cy="50" r="4.5" [attr.fill]="shades().emblem" opacity="0.9" />
           }
+          <!-- Facet sparkle overlay -->
+          @if (threeD()) {
+            <svg:polygon points="50,18 68,28 74,44 66,54 50,60 34,54 26,44 32,28" fill="rgba(255,255,255,0.04)" />
+          }
         </svg:g>
       }
 
@@ -250,6 +257,9 @@ let nextPieceSvgUid = 1;
             d="M10 47 L10 58 A40 37 0 0 0 90 58 L90 47 Z"
             [attr.fill]="'url(#' + uid('cyl') + ')'"
           />
+          <!-- Marble vein network -->
+          <svg:path d="M22 36 Q42 44 58 26 T 79 44 M20 62 Q44 56 64 72 M34 40 Q58 34 74 48 T 82 36" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" stroke-linecap="round" />
+          <svg:path d="M20 44 Q44 52 68 44 T 82 52 M36 32 Q60 24 76 32 T 86 44 M32 56 Q56 64 72 56 T 80 64" stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-linecap="round" />
         }
         <svg:g [attr.transform]="threeD() ? 'translate(0, -4)' : null">
           <svg:circle
@@ -260,12 +270,19 @@ let nextPieceSvgUid = 1;
             [attr.stroke]="shades().stroke"
             stroke-width="2"
           />
-          <!-- Organic mineral marble veins -->
+          <!-- Enhanced mineral veins with multiple layers -->
           <svg:path
             d="M22 36 Q42 44 58 26 T 79 44 M20 62 Q44 56 64 72"
             fill="none"
             [attr.stroke]="shades().innerRing"
-            stroke-width="2"
+            stroke-width="2.5"
+            stroke-linecap="round"
+          />
+          <svg:path
+            d="M22 36 Q42 44 58 26 T 79 44 M20 62 Q44 56 64 72"
+            fill="none"
+            [attr.stroke]="shades().innerRing"
+            stroke-width="1.2"
             stroke-linecap="round"
           />
           <!-- Glossy porcelain specular arc -->
@@ -275,8 +292,10 @@ let nextPieceSvgUid = 1;
             rx="14"
             ry="7"
             transform="rotate(-28 37 30)"
-            fill="rgba(255,255,255,0.48)"
+            fill="rgba(255,255,255,0.52)"
           />
+          <!-- Subsurface scattering glow -->
+          <svg:circle cx="50" cy="50" r="34" fill="rgba(255,255,255,0.05)" />
           @if (player() === 'X') {
             <svg:g [attr.stroke]="shades().emblem" stroke-width="7.2" stroke-linecap="round">
               <svg:line x1="36" y1="36" x2="64" y2="64" />
@@ -284,6 +303,10 @@ let nextPieceSvgUid = 1;
             </svg:g>
           } @else {
             <svg:circle cx="50" cy="50" r="14.5" fill="none" [attr.stroke]="shades().emblem" stroke-width="6.8" />
+          }
+          <!-- Polished edge highlight -->
+          @if (threeD()) {
+            <svg:ellipse cx="37" cy="30" rx="12" ry="5" transform="rotate(-28 37 30)" fill="rgba(255,255,255,0.1)" />
           }
         </svg:g>
       }
@@ -338,6 +361,9 @@ let nextPieceSvgUid = 1;
             d="M9 46 L9 57 A41 38 0 0 0 91 57 L91 46 Z"
             [attr.fill]="'url(#' + uid('goldCyl') + ')'"
           />
+          <!-- Wood grain radial pattern -->
+          <svg:path d="M20 50 A30 30 0 0 1 50 80 A30 30 0 0 1 80 50 A30 30 0 0 1 50 20 A30 30 0 0 1 20 50 Z" fill="none" stroke="rgba(139,92,37,0.3)" stroke-width="1.8" />
+          <svg:path d="M40 20 L40 80 M20 50 L80 50" stroke="rgba(139,92,37,0.25)" stroke-width="1.2" stroke-linecap="round" />
         }
         <svg:g [attr.transform]="threeD() ? 'translate(0, -4)' : null">
           <svg:circle cx="50" cy="50" r="41.5" [attr.fill]="'url(#' + uid('gold') + ')'" />
@@ -349,8 +375,11 @@ let nextPieceSvgUid = 1;
             [attr.stroke]="shades().stroke"
             stroke-width="1.5"
           />
-          <svg:circle cx="50" cy="50" r="33" fill="none" [attr.stroke]="shades().innerRing" stroke-width="1.2" />
-          <svg:circle cx="50" cy="50" r="24" fill="none" [attr.stroke]="shades().innerRing" stroke-width="1" />
+          <!-- Enhanced wood grain rings -->
+          <svg:circle cx="50" cy="50" r="33" fill="none" [attr.stroke]="shades().innerRing" stroke-width="1.4" />
+          <svg:circle cx="50" cy="50" r="28" fill="none" [attr.stroke]="shades().innerRing" stroke-width="1.2" stroke-dasharray="6 3" />
+          <svg:circle cx="50" cy="50" r="22" fill="none" [attr.stroke]="shades().innerRing" stroke-width="1" stroke-dasharray="8 4" />
+          <svg:circle cx="50" cy="50" r="16" fill="none" [attr.stroke]="shades().innerRing" stroke-width="0.8" />
           <svg:polygon
             points="50,15 58,28 73,25 70,40 85,50 70,60 73,75 58,72 50,85 42,72 27,75 30,60 15,50 30,40 27,25 42,28"
             fill="none"
@@ -359,6 +388,8 @@ let nextPieceSvgUid = 1;
             opacity="0.72"
           />
           <svg:circle cx="50" cy="50" r="38" [attr.fill]="'url(#' + uid('sheen') + ')'" opacity="0.45" />
+          <!-- Growth ring accent -->
+          <svg:circle cx="50" cy="50" r="36" fill="none" stroke="rgba(139,92,37,0.2)" stroke-width="1" stroke-dasharray="6 3" />
           @if (player() === 'X') {
             <svg:g [attr.stroke]="shades().emblem" stroke-width="7.2" stroke-linecap="round">
               <svg:line x1="37" y1="37" x2="63" y2="63" />
@@ -366,6 +397,10 @@ let nextPieceSvgUid = 1;
             </svg:g>
           } @else {
             <svg:circle cx="50" cy="50" r="15.5" fill="none" [attr.stroke]="shades().emblem" stroke-width="6.8" />
+          }
+          <!-- Wood fiber texture overlay -->
+          @if (threeD()) {
+            <svg:rect x="0" y="0" width="100" height="100" fill="url(#' + uid('body') + '')" opacity="0.08" />
           }
         </svg:g>
       }

@@ -34,7 +34,7 @@ export type BoardTheme =
 
 export type ColorMode = 'dark' | 'light';
 export type EnvironmentTheme = 'simple' | 'carpet' | 'meadow' | 'waterfall' | 'lounge' | 'courtyard' | 'khatam'
-  | 'sadeh_marble' | 'cedar_terrace' | 'saffron_kilim';
+  | 'sadeh_marble' | 'cedar_terrace' | 'saffron_kilim' | 'palace';
 
 export type PieceStyle =
   // Legacy styles (classic kept as free starter; others retained only for safe fallback)
@@ -139,6 +139,11 @@ export const ENVIRONMENT_THEMES: readonly EnvironmentOption[] = [
     id: 'saffron_kilim', label: 'گلیم زعفرانی', subtitle: 'گلیم پشمی با نقش نیلی',
     imagePath: '/environments/saffron_kilim.webp', fallbackGradient: 'linear-gradient(135deg,#76502c,#c28b36)',
     recommendedBoard: 'imperial_palace', icon: 'carpet', tier: 'special',
+  },
+  {
+    id: 'palace', label: 'پارک 궁تری', subtitle: 'خیابان‌های سرامیک و ابداع',
+    imagePath: '/environments/palace.webp', fallbackGradient: 'linear-gradient(135deg,#ffe8e8,#f0e8d0)',
+    recommendedBoard: 'imperial_palace', icon: 'trophy', tier: 'rare',
   },
 ];
 

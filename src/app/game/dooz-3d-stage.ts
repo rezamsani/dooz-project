@@ -66,8 +66,8 @@ const STAGE_ENV_CONFIG: Record<EnvironmentTheme, StageEnvironmentConfig> = {
     offsetY: 8,
     tableScale: 0.78,
     lightTint:
-      'radial-gradient(circle at 75% 20%, rgba(255, 224, 150, 0.22), transparent 55%), linear-gradient(180deg, rgba(20, 10, 6, 0.14) 0%, rgba(0, 0, 0, 0) 45%, rgba(16, 8, 6, 0.28) 100%)',
-    shadowTint: 'rgba(18, 6, 6, 0.72)',
+      'radial-gradient(circle at 75% 20%, rgba(255, 224, 150, 0.25), transparent 55%), linear-gradient(180deg, rgba(20, 10, 6, 0.16) 0%, rgba(0, 0, 0, 0) 48%, rgba(16, 8, 6, 0.32) 100%)',
+    shadowTint: 'rgba(18, 6, 6, 0.76)',
   },
   lounge: {
     pitchDeg: 39,
@@ -76,8 +76,8 @@ const STAGE_ENV_CONFIG: Record<EnvironmentTheme, StageEnvironmentConfig> = {
     offsetY: 14,
     tableScale: 0.72,
     lightTint:
-      'radial-gradient(circle at 80% 55%, rgba(255, 190, 105, 0.24), transparent 50%), radial-gradient(circle at 38% 22%, rgba(255, 214, 145, 0.16), transparent 45%), linear-gradient(180deg, rgba(16, 9, 4, 0.2) 0%, rgba(0, 0, 0, 0) 50%, rgba(12, 6, 3, 0.35) 100%)',
-    shadowTint: 'rgba(14, 7, 3, 0.78)',
+      'radial-gradient(circle at 80% 55%, rgba(255, 190, 105, 0.26), transparent 50%), radial-gradient(circle at 38% 22%, rgba(255, 214, 145, 0.18), transparent 45%), linear-gradient(180deg, rgba(16, 9, 4, 0.22) 0%, rgba(0, 0, 0, 0) 52%, rgba(12, 6, 3, 0.38) 100%)',
+    shadowTint: 'rgba(14, 7, 3, 0.8)',
   },
   meadow: {
     pitchDeg: 35,
@@ -86,8 +86,8 @@ const STAGE_ENV_CONFIG: Record<EnvironmentTheme, StageEnvironmentConfig> = {
     offsetY: 12,
     tableScale: 0.75,
     lightTint:
-      'radial-gradient(circle at 52% 14%, rgba(254, 249, 195, 0.26), transparent 52%), linear-gradient(180deg, rgba(10, 28, 12, 0.12) 0%, rgba(0, 0, 0, 0) 45%, rgba(8, 22, 10, 0.3) 100%)',
-    shadowTint: 'rgba(8, 26, 10, 0.72)',
+      'radial-gradient(circle at 52% 14%, rgba(254, 249, 195, 0.28), transparent 52%), linear-gradient(180deg, rgba(10, 28, 12, 0.14) 0%, rgba(0, 0, 0, 0) 47%, rgba(8, 22, 10, 0.32) 100%)',
+    shadowTint: 'rgba(8, 26, 10, 0.74)',
   },
   waterfall: {
     pitchDeg: 36,
@@ -96,8 +96,8 @@ const STAGE_ENV_CONFIG: Record<EnvironmentTheme, StageEnvironmentConfig> = {
     offsetY: 15,
     tableScale: 0.73,
     lightTint:
-      'radial-gradient(circle at 52% 24%, rgba(186, 230, 253, 0.22), transparent 50%), linear-gradient(180deg, rgba(6, 24, 30, 0.16) 0%, rgba(0, 0, 0, 0) 48%, rgba(4, 18, 24, 0.34) 100%)',
-    shadowTint: 'rgba(4, 18, 22, 0.78)',
+      'radial-gradient(circle at 52% 24%, rgba(186, 230, 253, 0.24), transparent 50%), linear-gradient(180deg, rgba(6, 24, 30, 0.18) 0%, rgba(0, 0, 0, 0) 50%, rgba(4, 18, 24, 0.38) 100%)',
+    shadowTint: 'rgba(4, 18, 22, 0.8)',
   },
   simple: {
     pitchDeg: 32,
@@ -106,8 +106,17 @@ const STAGE_ENV_CONFIG: Record<EnvironmentTheme, StageEnvironmentConfig> = {
     offsetY: -2,
     tableScale: 0.9,
     lightTint:
-      'radial-gradient(circle at 46% 36%, rgba(255, 224, 178, 0.14), transparent 62%)',
-    shadowTint: 'rgba(6, 4, 2, 0.72)',
+      'radial-gradient(circle at 46% 36%, rgba(255, 224, 178, 0.16), transparent 62%)',
+    shadowTint: 'rgba(6, 4, 2, 0.74)',
+  },
+  palace: {
+    pitchDeg: 33,
+    rollDeg: -1,
+    offsetX: 2,
+    offsetY: 6,
+    tableScale: 0.88,
+    lightTint: 'radial-gradient(circle at 50% 35%, #f5f0e0 20%, transparent 60%)',
+    shadowTint: '#e8e4d040',
   },
 };
 
