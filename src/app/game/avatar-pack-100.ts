@@ -30,7 +30,12 @@ const RIVAL_HEADWEAR: readonly Headwear[] = [
   'helm', 'helm', 'veil', 'veil', 'horse',
 ];
 
+const RIVAL_PORTRAIT_COUNT = 10;
+
 export function epicPortraitUrl(index: number): string {
+  if (index >= 0 && index < RIVAL_PORTRAIT_COUNT) {
+    return `avatars/rivals/bot-${index + 1}.webp`;
+  }
   const variation = RIVAL_HEADWEAR[index] ? index : 0;
   return iranPortraitUrl({ era: 'epic', headwear: RIVAL_HEADWEAR[variation], variation });
 }

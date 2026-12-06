@@ -104,7 +104,13 @@ import { StoreService } from './store.service';
     }
     .bot-card:active:not(:disabled) { transform: scale(.97); }
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .card-top app-player-avatar { width: 36px; height: 36px; }
+    .card-top app-player-avatar {
+      width: 52px; height: 52px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, .16), 0 0 0 2px color-mix(in srgb, var(--accent) 24%, transparent);
+    }
+    .bot-card.selected .card-top app-player-avatar {
+      box-shadow: 0 6px 14px rgba(15, 23, 42, .22), 0 0 0 2.5px var(--accent);
+    }
     .strength {
       padding: 3px 8px; border-radius: 999px;
       background: var(--canvas); color: var(--muted); font-size: 10px; font-weight: 750;
