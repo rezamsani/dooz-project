@@ -68,6 +68,8 @@ export const MESSAGES: Readonly<Record<string, readonly [string, string]>> = {
   "ایوان سنگی": ["Stone terrace", "شرفة حجرية"],
   "میز گردوی تیره": ["Dark walnut table", "طاولة جوز داكنة"],
   "گلیم زعفرانی": ["Saffron kilim", "بساط زعفراني"],
+  "ایوان کاخ": ["Palace terrace", "إيوان القصر"],
+  "مرمر و کاشی زرین": ["Marble & gilded tilework", "رخام وبلاط مذهّب"],
   "{0} سکه": ["{0} coins", "{0} عملة"],
   "خرید محیط بازی": ["Buy game environment", "شراء خلفية اللعب"],
   "خرید و انتخاب محیط": ["Buy and equip", "شراء واختيار"],

@@ -115,8 +115,8 @@ const STAGE_ENV_CONFIG: Record<EnvironmentTheme, StageEnvironmentConfig> = {
     offsetX: 2,
     offsetY: 6,
     tableScale: 0.88,
-    lightTint: 'radial-gradient(circle at 50% 35%, #f5f0e0 20%, transparent 60%)',
-    shadowTint: '#e8e4d040',
+    lightTint: 'radial-gradient(circle at 50% 24%, rgba(255, 248, 224, 0.24), transparent 54%), linear-gradient(180deg, rgba(28, 22, 16, 0.08) 0%, rgba(0, 0, 0, 0) 50%, rgba(30, 22, 14, 0.22) 100%)',
+    shadowTint: 'rgba(38, 28, 18, 0.56)',
   },
 };
 

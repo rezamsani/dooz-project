@@ -141,9 +141,9 @@ export const ENVIRONMENT_THEMES: readonly EnvironmentOption[] = [
     recommendedBoard: 'imperial_palace', icon: 'carpet', tier: 'special',
   },
   {
-    id: 'palace', label: 'پارک 궁تری', subtitle: 'خیابان‌های سرامیک و ابداع',
-    imagePath: '/environments/palace.webp', fallbackGradient: 'linear-gradient(135deg,#ffe8e8,#f0e8d0)',
-    recommendedBoard: 'imperial_palace', icon: 'trophy', tier: 'rare',
+    id: 'palace', label: 'ایوان کاخ', subtitle: 'مرمر و کاشی زرین',
+    imagePath: '/environments/palace.webp', fallbackGradient: 'linear-gradient(135deg,#cfc1a6,#efe4ce)',
+    recommendedBoard: 'imperial_palace', icon: 'arch', tier: 'rare',
   },
 ];
 
