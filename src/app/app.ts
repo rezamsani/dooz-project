@@ -188,8 +188,8 @@ export class App {
     { value: 'night-garden', label: this.i18n.text('باغ شب') },
   ]);
   readonly roomOptions = computed<readonly ChoiceOption[]>(() => [
-    {value: '0', label: this.i18n.text('بازی آزاد با دوست')},
-    {value: '3', label: this.i18n.text('رقابت خصوصی؛ هر کس زودتر سه برد')},
+    {value: '0', label: this.i18n.text('بازی آزاد (تعداد دست نامحدود)')},
+    {value: '3', label: this.i18n.text('اولین کسی که زودتر به سه برد برسد')},
   ]);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
