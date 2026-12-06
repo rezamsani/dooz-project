@@ -33,8 +33,10 @@ export class RuntimeConfig {
 
   async load(): Promise<void> {
     if (!isPlatformBrowser(this.platformId)) return;
+    const timeoutController = new AbortController();
+    const timeoutId = setTimeout(() => timeoutController.abort(), 5000);
     try {
-      const response = await fetch('/runtime-config.json', { cache: 'no-store', signal: AbortSignal.timeout(5000) });
+      const response = await fetch('/runtime-config.json', { cache: 'no-store', signal: timeoutController.signal });
       if (!response.ok) throw new Error('Runtime configuration unavailable');
       const config = await response.json() as { onlineServerUrl?: unknown; publicWebUrl?: unknown; phpServerUrl?: unknown };
       const onlineServer = serverOrigin(config.onlineServerUrl, this.isNative);
@@ -46,6 +48,8 @@ export class RuntimeConfig {
     } catch (error) {
       // Local play stays available even if online configuration cannot be loaded.
       console.warn('Online configuration unavailable', error);
+    } finally {
+      clearTimeout(timeoutId);
     }
   }
 

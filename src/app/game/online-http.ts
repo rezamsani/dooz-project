@@ -49,6 +49,10 @@ export class OnlineHttp {
     const command = this.queue.shift();
     if (!command && !this.room) return;
     this.busy = true;
+    const timeoutController = new AbortController();
+    const timeoutId = setTimeout(() => timeoutController.abort(), 7000);
+    const onLifetimeAbort = () => timeoutController.abort();
+    this.lifetime.signal.addEventListener('abort', onLifetimeAbort, { once: true });
     try {
       const response = await fetch(this.endpoint, {
         method: 'POST',
@@ -57,7 +61,7 @@ export class OnlineHttp {
           command: command ?? { type: 'room:poll' },
           token: this.token, room: this.room, revision: this.revision, cursor: this.cursor,
         }),
-        signal: AbortSignal.any([this.lifetime.signal, AbortSignal.timeout(7000)]),
+        signal: timeoutController.signal,
       });
       if (!response.ok) throw new Error('Online PHP request failed');
       const result = await response.json() as PollResponse;
@@ -79,6 +83,8 @@ export class OnlineHttp {
         this.close();
       }
     } finally {
+      clearTimeout(timeoutId);
+      this.lifetime.signal.removeEventListener('abort', onLifetimeAbort);
       this.busy = false;
       if (!this.lifetime.signal.aborted) {
         if (this.queue.length) void this.exchange();

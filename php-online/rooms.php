@@ -16,7 +16,7 @@ function cleanText(mixed $value, int $limit): string
     if (!is_string($value) || strlen($value) > $limit * 4) {
         return '';
     }
-    $clean = preg_replace('/\p{Bidi_Control}/u', '', $value);
+    $clean = preg_replace('/[\x{061C}\x{200E}\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}]/u', '', $value);
     $clean = trim(preg_replace('/[\s\p{Cc}]+/u', ' ', $clean ?? '') ?? '');
     return preg_match('/^.{0,' . $limit . '}$/usD', $clean) ? $clean : '';
 }
