@@ -3,7 +3,7 @@ import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 
 export function serverOrigin(value: unknown, requireHttps = false): string | null {
-  if (value === undefined || value === '') return null;
+  if (value === undefined || value === null || value === '') return null;
   if (typeof value !== 'string') throw new Error('Server URL must be a string');
   const url = new URL(value);
   if (

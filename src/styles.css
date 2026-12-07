@@ -765,6 +765,20 @@ html,body,.dooz-app{max-width:100%;overflow-x:clip}
   background: radial-gradient(ellipse at 80% 0%, #267565, transparent 82%), linear-gradient(145deg, #164f43, #0b342d);
 }
 
+.game-entry-leaderboard {
+  --entry-accent: #fcd34d;
+  grid-column: 1 / -1;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  background: radial-gradient(ellipse at 85% 0%, #92400e, transparent 78%), linear-gradient(145deg, #451a03, #1e130b);
+}
+
+.game-entry-leaderboard .game-entry-icon {
+  grid-column: auto;
+}
+
 .game-entry-icon,
 .home-daily-icon {
   display: grid;

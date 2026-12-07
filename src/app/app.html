@@ -358,8 +358,8 @@
                         <app-dooz-icon class="game-entry-arrow leading-arrow" name="arrow" />
                       </button>
                       @if (runtimeConfig.hasConfiguredOnlineServer) {
-                        <button type="button" class="game-entry" (click)="openLeaderboard(leaderboardDialog)">
-                          <span class="game-entry-icon"><app-dooz-icon name="trophy" class="text-amber-500" /></span>
+                        <button type="button" class="game-entry game-entry-leaderboard" (click)="openLeaderboard(leaderboardDialog)">
+                          <span class="game-entry-icon"><app-dooz-icon name="trophy" /></span>
                           <span class="game-entry-copy">
                             <strong>{{ 'جدول ۲۰ نفر برتر آنلاین' | t }}</strong>
                             <small>{{ 'امتیاز و بیشترین برد بازیکنان' | t }}</small>
