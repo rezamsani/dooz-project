@@ -4,6 +4,7 @@ declare(strict_types=1);
 @ini_set('display_errors', '0');
 
 require_once __DIR__ . '/rooms.php';
+require_once __DIR__ . '/db.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -84,8 +85,12 @@ if ($method !== 'GET' && $method !== 'POST') {
 
 try {
     if ($method === 'GET') {
+        if (dbAvailable()) {
+            openDatabase();
+            reply(['ok' => true, 'service' => 'dooz-online-php', 'storage' => 'mysql']);
+        }
         dataDirectory();
-        reply(['ok' => true, 'service' => 'dooz-online-php']);
+        reply(['ok' => true, 'service' => 'dooz-online-php', 'storage' => 'file']);
     }
     if (strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0])) !== 'application/json') {
         reply(['error' => 'Expected application/json'], 415);
@@ -101,6 +106,13 @@ try {
     }
     if (!is_array($request) || !is_array($request['command'] ?? null)) {
         reply(['error' => 'Missing command'], 400);
+    }
+    if (dbAvailable()) {
+        reply(processDbRequest(openDatabase(), $request, (int) (microtime(true) * 1000)));
+    }
+    $cmdType = $request['command']['type'] ?? '';
+    if (is_string($cmdType) && (str_starts_with($cmdType, 'auth:') || str_starts_with($cmdType, 'match:') || $cmdType === 'leaderboard:get')) {
+        reply(['messages' => [['type' => 'auth:result', 'ok' => false, 'error' => 'دیتابیس آنلاین هنوز روی سرور تنظیم نشده است.']]]);
     }
     reply(processRequest(dataDirectory(), $request));
 } catch (Throwable $error) {

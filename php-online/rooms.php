@@ -59,7 +59,7 @@ function roomSnapshot(array $room, int $now): array
     foreach ($room['players'] as &$seat) {
         if ($seat !== null) {
             $seat['connected'] = connected($seat, $now);
-            unset($seat['identity'], $seat['seen'], $seat['chatAt'], $seat['allowTwelve']);
+            unset($seat['identity'], $seat['seen'], $seat['chatAt'], $seat['allowTwelve'], $seat['dbId']);
         }
     }
     return $room;
@@ -73,6 +73,9 @@ function roomCommand(array &$room, string $role, array $command, int $now): ?arr
         return null;
     }
     if ($type === 'room:settings') {
+        if (($room['isRanked'] ?? false) === true) {
+            return null;
+        }
         $settings = $command['settings'] ?? null;
         if ($role !== 'X' || !is_array($settings)) {
             return null;
@@ -148,12 +151,13 @@ function roomCommand(array &$room, string $role, array $command, int $now): ?arr
         }
         return null;
     }
-    if (!connected($room['players'][$enemy], $now)) {
+    $turn = $room['morrisState']['currentTurn'] ?? $room['threeTurn'];
+    if ($room['turnTimeLimit'] && $now - $room['turnStarted'] >= $room['turnTimeLimit'] * 1000 &&
+        (($room['isRanked'] ?? false) === true || connected($room['players'][$enemy], $now))) {
+        finishRound($room, opponent($turn), 'TIMEOUT');
         return null;
     }
-    $turn = $room['morrisState']['currentTurn'] ?? $room['threeTurn'];
-    if ($room['turnTimeLimit'] && $now - $room['turnStarted'] >= $room['turnTimeLimit'] * 1000) {
-        finishRound($room, opponent($turn), 'TIMEOUT');
+    if (!connected($room['players'][$enemy], $now)) {
         return null;
     }
     if ($turn !== $role) {

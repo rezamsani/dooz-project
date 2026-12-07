@@ -6,12 +6,15 @@ import { PlayerAvatar } from './avatar';
 import { DeviceStorage } from './device-storage';
 import { LanNetworkStatus, LanSession, LanSettingsTarget, checkLanStatus, lanAvailable, openLanSettings, parseLanInvite } from './lan-session';
 import {
+  GameVariant,
   Player,
   QuickEmoteId,
 } from './dooz.types';
 import {
   ClientWsMessage,
+  LeaderboardPayload,
   normalizeChatText,
+  OnlineAccount,
   RoomChatMessage,
   RoomSnapshotDto,
   ServerWsMessage,
@@ -27,6 +30,8 @@ interface PausedRoom {
 }
 
 const ONLINE_ROOM_KEY = 'dooz_online_room_v1';
+const ONLINE_SESSION_KEY = 'dooz_online_session_v1';
+const ONLINE_ACCOUNT_KEY = 'dooz_online_account_v1';
 
 @Injectable({ providedIn: 'root' })
 export class OnlineClient {
@@ -46,6 +51,18 @@ export class OnlineClient {
   private joinedLanInvite = '';
   readonly pausedRoom = signal<PausedRoom | null>(null);
   readonly resumingRoom = signal(false);
+  readonly account = signal<OnlineAccount | null>(null);
+  readonly isLoggedIn = computed(() => Boolean(this.account()));
+  readonly requiresAccount = computed(() => Boolean(this.config.phpOnlineUrl));
+  readonly authBusy = signal(false);
+  readonly authError = signal<string | null>(null);
+  readonly matchmakingStatus = signal<'IDLE' | 'SEARCHING'>('IDLE');
+  readonly matchmakingScope = signal<'same' | 'near' | 'any'>('same');
+  readonly matchmakingElapsedMs = signal(0);
+  readonly leaderboard = signal<LeaderboardPayload | null>(null);
+  readonly leaderboardLoading = signal(false);
+  readonly leaderboardError = signal<string | null>(null);
+  private pendingAuthCheck = false;
 
   readonly connectionStatus = signal<'IDLE' | 'CONNECTING' | 'CONNECTED' | 'ERROR'>('IDLE');
   readonly room = signal<RoomSnapshotDto | null>(null);
@@ -84,8 +101,20 @@ export class OnlineClient {
 
   constructor() {
     if (isPlatformBrowser(this.platformId)) {
+      const token = this.storage.getItem(ONLINE_SESSION_KEY);
+      const rawAccount = this.storage.getItem(ONLINE_ACCOUNT_KEY);
+      if (token && /^[a-f0-9]{64}$/.test(token) && rawAccount) {
+        try {
+          const parsed = JSON.parse(rawAccount) as OnlineAccount;
+          if (parsed && typeof parsed.username === 'string') {
+            this.account.set(parsed);
+          }
+        } catch {
+          this.storage.removeItem(ONLINE_ACCOUNT_KEY);
+        }
+      }
       const code = this.storage.getItem(ONLINE_ROOM_KEY);
-      if (code && /^[A-HJ-NP-Z2-9]{5}$/.test(code) && this.storage.getItem('dooz_online_session_v1')) {
+      if (code && /^[A-HJ-NP-Z2-9]{5}$/.test(code) && token) {
         this.pausedRoom.set({ code, local: false, invitation: '', hosting: false });
       }
     }
@@ -173,6 +202,7 @@ export class OnlineClient {
   createRoom(params: CreateOptions): void {
     if (this.pausedRoom()) return this.showPausedRoomError();
     if (this.localMode()) this.disconnect();
+    this.matchmakingStatus.set('IDLE');
     this.errorMessage.set(null);
     this.send({
       type: 'room:create',
@@ -185,6 +215,80 @@ export class OnlineClient {
       turnTimeLimit: params.turnTimeLimit,
       targetWins: params.targetWins,
     });
+  }
+
+  login(username: string, password: string, avatar?: PlayerAvatar): void {
+    this.authError.set(null);
+    this.authBusy.set(true);
+    this.pendingAuthCheck = false;
+    this.send({ type: 'auth:login', username, password, avatar });
+  }
+
+  register(username: string, password: string, avatar?: PlayerAvatar): void {
+    this.authError.set(null);
+    this.authBusy.set(true);
+    this.pendingAuthCheck = false;
+    this.send({ type: 'auth:register', username, password, avatar });
+  }
+
+  refreshAccount(): void {
+    if (!this.config.phpOnlineUrl) return;
+    const token = this.storage.getItem(ONLINE_SESSION_KEY);
+    if (!token) {
+      this.clearStoredAuth();
+      return;
+    }
+    this.pendingAuthCheck = true;
+    this.send({ type: 'auth:me', token });
+  }
+
+  logout(): void {
+    const token = this.storage.getItem(ONLINE_SESSION_KEY) ?? undefined;
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      this.ws.send(JSON.stringify({ type: 'auth:logout', token }));
+    }
+    this.clearStoredAuth();
+    this.pausedRoom.set(null);
+    this.storage.removeItem(ONLINE_ROOM_KEY);
+    this.disconnect();
+  }
+
+  findRandomMatch(variant: GameVariant, allowTwelve = true): void {
+    if (this.pausedRoom()) return this.showPausedRoomError();
+    if (this.localMode()) this.disconnect();
+    this.errorMessage.set(null);
+    this.matchmakingStatus.set('SEARCHING');
+    this.matchmakingScope.set('same');
+    this.matchmakingElapsedMs.set(0);
+    this.send({ type: 'match:enqueue', variant, allowTwelve });
+  }
+
+  cancelMatchmaking(): void {
+    if (this.matchmakingStatus() !== 'SEARCHING') return;
+    this.matchmakingStatus.set('IDLE');
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      this.ws.send(JSON.stringify({ type: 'match:cancel' }));
+    }
+  }
+
+  loadLeaderboard(): void {
+    this.leaderboardError.set(null);
+    this.leaderboardLoading.set(true);
+    this.send({ type: 'leaderboard:get' });
+  }
+
+  private saveStoredAuth(user: OnlineAccount, token?: string): void {
+    if (token && /^[a-f0-9]{64}$/.test(token)) {
+      this.storage.setItem(ONLINE_SESSION_KEY, token);
+    }
+    this.storage.setItem(ONLINE_ACCOUNT_KEY, JSON.stringify(user));
+    this.account.set(user);
+  }
+
+  private clearStoredAuth(): void {
+    this.storage.removeItem(ONLINE_SESSION_KEY);
+    this.storage.removeItem(ONLINE_ACCOUNT_KEY);
+    this.account.set(null);
   }
 
   joinRoom(code: string, playerName: string, avatar?: PlayerAvatar, allowTwelve = true): void {
@@ -321,6 +425,7 @@ export class OnlineClient {
   disconnect(): void {
     this.localAttempt++;
     this.clearJoinTimeout();
+    this.matchmakingStatus.set('IDLE');
     if (this.localMode()) void this.lan.close();
     this.localMode.set(false);
     this.localEndpoint.set('');
@@ -401,6 +506,16 @@ export class OnlineClient {
       this.connectionStatus.set('ERROR');
       this.clearJoinTimeout();
       this.resumingRoom.set(false);
+      this.matchmakingStatus.set('IDLE');
+      if (this.authBusy()) {
+        this.authBusy.set(false);
+        this.authError.set('وصل نشد. اینترنت گوشی‌ات را چک کن و دوباره بزن.');
+      }
+      if (this.leaderboardLoading()) {
+        this.leaderboardLoading.set(false);
+        this.leaderboardError.set('وصل نشد. اینترنت گوشی‌ات را چک کن و دوباره بزن.');
+      }
+      this.pendingAuthCheck = false;
       this.errorMessage.set('وصل نشد. اینترنت گوشی‌ات را چک کن و دوباره بزن.');
     };
 
@@ -438,9 +553,49 @@ export class OnlineClient {
   private handleServerMessage(msg: ServerWsMessage): void {
     switch (msg.type) {
       case 'session:welcome':
-        if (/^[a-f0-9]{64}$/.test(msg.token)) this.storage.setItem('dooz_online_session_v1',msg.token);
+        if (/^[a-f0-9]{64}$/.test(msg.token)) this.storage.setItem(ONLINE_SESSION_KEY, msg.token);
+        if (msg.user) this.saveStoredAuth(msg.user);
+        else if (msg.user === null && this.requiresAccount()) this.clearStoredAuth();
+        return;
+      case 'auth:result':
+        this.authBusy.set(false);
+        if (msg.ok && msg.user) {
+          this.authError.set(null);
+          this.saveStoredAuth(msg.user, msg.token);
+        } else {
+          if (this.pendingAuthCheck) this.clearStoredAuth();
+          else this.authError.set(msg.error ?? 'خطا در ورود به حساب.');
+        }
+        this.pendingAuthCheck = false;
+        return;
+      case 'auth:required':
+        this.authBusy.set(false);
+        this.matchmakingStatus.set('IDLE');
+        this.clearStoredAuth();
+        return;
+      case 'auth:logged_out':
+        this.authBusy.set(false);
+        this.matchmakingStatus.set('IDLE');
+        this.clearStoredAuth();
+        return;
+      case 'match:searching':
+        this.matchmakingStatus.set('SEARCHING');
+        this.matchmakingScope.set(msg.scope);
+        this.matchmakingElapsedMs.set(msg.elapsedMs);
+        return;
+      case 'match:found':
+        this.matchmakingStatus.set('IDLE');
+        return;
+      case 'match:cancelled':
+        this.matchmakingStatus.set('IDLE');
+        return;
+      case 'leaderboard:data':
+        this.leaderboardLoading.set(false);
+        this.leaderboardError.set(null);
+        this.leaderboard.set({ byPoints: msg.byPoints, byWins: msg.byWins, me: msg.me });
         return;
       case 'room:state':
+        this.matchmakingStatus.set('IDLE');
         if (this.pausedRoom() && !this.resumingRoom()) return;
         if (this.resumingRoom()) this.clearJoinTimeout();
         this.pausedRoom.set(null);

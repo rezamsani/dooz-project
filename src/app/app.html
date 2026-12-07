@@ -141,6 +141,28 @@
       }
     }
   </dialog>
+  <dialog #leaderboardDialog class="game-dialog coin-history-dialog" aria-labelledby="leaderboard-title"
+    (close)="leaderboardOpen.set(false)">
+    <div class="sticky top-0 z-10 flex items-center justify-between gap-2 bg-[var(--surface)] px-4 py-2">
+      <h2 id="leaderboard-title" class="flex items-center gap-2 text-base font-extrabold">
+        <app-dooz-icon name="trophy" class="text-amber-500" />
+        <span>{{ 'جدول ۲۰ نفر برتر' | t }}</span>
+      </h2>
+      <div class="flex items-center gap-1">
+        <button type="button" class="icon-button" [attr.aria-label]="'به‌روزرسانی' | t" (click)="onlineClient.loadLeaderboard()">
+          <app-dooz-icon name="restart" />
+        </button>
+        <button type="button" class="icon-button" autofocus [attr.aria-label]="'بستن' | t" (click)="leaderboardDialog.close()">
+          <app-dooz-icon name="close" />
+        </button>
+      </div>
+    </div>
+    @if (leaderboardOpen()) {
+      @defer (when leaderboardOpen()) {
+        <app-online-leaderboard />
+      }
+    }
+  </dialog>
   <ng-template #coinBalanceButton>
     <button type="button" class="coin-chip header-coin-balance" aria-haspopup="dialog"
       [title]="'تاریخچهٔ سکه‌ها' | t" (click)="openCoinHistory(coinHistoryDialog)">
@@ -335,6 +357,16 @@
                         </span>
                         <app-dooz-icon class="game-entry-arrow leading-arrow" name="arrow" />
                       </button>
+                      @if (runtimeConfig.hasConfiguredOnlineServer) {
+                        <button type="button" class="game-entry" (click)="openLeaderboard(leaderboardDialog)">
+                          <span class="game-entry-icon"><app-dooz-icon name="trophy" class="text-amber-500" /></span>
+                          <span class="game-entry-copy">
+                            <strong>{{ 'جدول ۲۰ نفر برتر آنلاین' | t }}</strong>
+                            <small>{{ 'امتیاز و بیشترین برد بازیکنان' | t }}</small>
+                          </span>
+                          <app-dooz-icon class="game-entry-arrow leading-arrow" name="arrow" />
+                        </button>
+                      }
                     </div>
                   </app-home-hero>
                 }
@@ -356,23 +388,50 @@
             </div>
           </section>
         } @else if (homeTab() === 'connection') {
-          <section class="home-play">
+          <section class="home-play space-y-3">
             <h1 class="flow-heading">{{ (isLanMode() ? 'دو گوشی با وای‌فای' : 'آنلاین با اینترنت') | t }}</h1>
-            @if (!isLanMode() || showWifiSetup) {
-              @if (isLanMode()) {
+            @if (isLanMode()) {
+              @if (showWifiSetup) {
                 <p class="flow-description">{{ 'هر دو گوشی را به یک وای‌فای وصل کنید. اینترنت لازم نیست.' | t }}</p>
+                <div class="mode-options flow-options">
+                  <button type="button" (click)="openHomeTab('setup')"><app-dooz-icon name="friends" /><strong>{{ 'من بازی می‌سازم' | t }}</strong><small>{{ 'کد می‌گیری و برای دوستت می‌فرستی.' | t }}</small></button>
+                  <button type="button" (click)="openHomeTab('join')"><app-dooz-icon name="login" /><strong>{{ 'دوستم بازی ساخته' | t }}</strong><small>{{ 'با کدی که دوستت فرستاده وارد می‌شوی.' | t }}</small></button>
+                </div>
+              } @else {
+                <p class="flow-description">{{ 'برای بازی با وای‌فای، برنامهٔ دوز را روی گوشی اندرویدی باز کن.' | t }}</p>
               }
-              <div class="mode-options flow-options">
-                <button type="button" (click)="openHomeTab('setup')"><app-dooz-icon name="friends" /><strong>{{ 'من بازی می‌سازم' | t }}</strong><small>{{ 'کد می‌گیری و برای دوستت می‌فرستی.' | t }}</small></button>
-                <button type="button" (click)="openHomeTab('join')"><app-dooz-icon name="login" /><strong>{{ 'دوستم بازی ساخته' | t }}</strong><small>{{ 'با کدی که دوستت فرستاده وارد می‌شوی.' | t }}</small></button>
-              </div>
             } @else {
-              <p class="flow-description">{{ 'برای بازی با وای‌فای، برنامهٔ دوز را روی گوشی اندرویدی باز کن.' | t }}</p>
+              @if (onlineClient.requiresAccount()) {
+                @defer (when gameMode() === 'ONLINE') {
+                  <app-online-auth-panel (leaderboardRequested)="openLeaderboard(leaderboardDialog)" />
+                }
+              }
+              @if (!onlineClient.requiresAccount() || onlineClient.isLoggedIn()) {
+                <div class="mode-options flow-options">
+                  @if (onlineClient.requiresAccount()) {
+                    <button type="button" (click)="onlineSetupKind.set('random'); openHomeTab('setup')">
+                      <app-dooz-icon name="epic" />
+                      <strong>{{ 'حریف تصادفی آنلاین (امتیازی)' | t }}</strong>
+                      <small>{{ 'پیداکردن حریف هم‌سطح · برد +۳ · مساوی +۱' | t }}</small>
+                    </button>
+                  }
+                  <button type="button" (click)="onlineSetupKind.set('friend'); openHomeTab('setup')">
+                    <app-dooz-icon name="friends" />
+                    <strong>{{ 'من بازی می‌سازم (با دوست)' | t }}</strong>
+                    <small>{{ 'کد می‌گیری و برای دوستت می‌فرستی.' | t }}</small>
+                  </button>
+                  <button type="button" (click)="openHomeTab('join')">
+                    <app-dooz-icon name="login" />
+                    <strong>{{ 'دوستم بازی ساخته (ورود با کد)' | t }}</strong>
+                    <small>{{ 'با کدی که دوستت فرستاده وارد می‌شوی.' | t }}</small>
+                  </button>
+                </div>
+              }
             }
           </section>
         } @else if (homeTab() === 'setup' || homeTab() === 'join') {
           <section class="home-play">
-            <h1 class="flow-heading">{{ (homeTab() === 'join' ? 'ورود با کد دوست' : isOnlineMode() ? 'من بازی می‌سازم' : gameMode() === 'AI' ? 'با حریف هوشمند' : 'روی یک گوشی') | t }}</h1>
+            <h1 class="flow-heading">{{ (homeTab() === 'join' ? 'ورود با کد دوست' : gameMode() === 'ONLINE' ? (onlineSetupKind() === 'random' ? 'حریف تصادفی آنلاین' : 'من بازی می‌سازم') : isLanMode() ? 'من بازی می‌سازم' : gameMode() === 'AI' ? 'با حریف هوشمند' : 'روی یک گوشی') | t }}</h1>
             <div class="rule-pills rule-pills-2 mb-3" role="group" [attr.aria-label]="'نمای بازی' | t">
               <button type="button" [class.chosen]="is3DView()" [attr.aria-pressed]="is3DView()" (click)="setViewMode('3d')">{{ 'سه‌بعدی' | t }}</button>
               <button type="button" [class.chosen]="!is3DView()" [attr.aria-pressed]="!is3DView()" (click)="setViewMode('2d')">{{ 'دوبعدی' | t }}</button>
@@ -423,6 +482,7 @@
                   <span class="active-bot-change">{{ 'تغییر حریف' | t }}</span>
                 </button>
               }
+            @if (gameMode() !== 'ONLINE' || onlineSetupKind() === 'friend') {
             <details class="advanced-settings">
               <summary>
                 <span class="rules-summary-icon" aria-hidden="true">
@@ -545,6 +605,7 @@
 
               </div>
             </details>
+            }
 
             }
             @if (isLanMode()) {
@@ -636,67 +697,106 @@
               </section>
             } @else if (gameMode() === 'ONLINE') {
               <div class="space-y-4 border-t border-slate-900/10 pt-4 dark:border-white/10">
-                <p class="flow-description">{{ (homeTab() === 'join' ? 'این بازی اینترنت می‌خواهد. کدی را که دوستت فرستاده وارد کن.' : 'این بازی اینترنت می‌خواهد. بعد از ساخت بازی، کد را برای دوستت بفرست.') | t }}</p>
-                @if (homeTab() === 'setup') {
-                <div class="choice-field"><span>{{ 'نوع اتاق' | t }}</span><app-choice-sheet icon="online" [label]="'نوع اتاق' | t" [options]="roomOptions()" [value]="targetWins() === 3 ? '3' : '0'" (changed)="targetWins.set($event === '3' ? 3 : 0)" /></div>
-                }
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <details class="wifi-guide order-last">
-                    <summary>{{ 'نامت را عوض کن' | t }}</summary>
-                  <label class="block space-y-1.5">
-                    <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">{{ 'نام تو در بازی' | t }}</span>
-                    <input
-                      type="text"
-                      [formControl]="playerNameControl"
-                      maxlength="18"
-                      [placeholder]="'مثلاً: رضا' | t"
-                      class="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none dark:border-white/15 dark:bg-[#0E0E0E] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-teal-400"
-                    />
-                  </label>
-                  </details>
-                  @if (homeTab() === 'join') {
-                  <div class="block space-y-1.5">
-                    <button type="button" class="wifi-join connection-primary" [disabled]="onlineClient.connectionStatus() === 'CONNECTING'" (click)="pasteAndJoinRoom(onlineInviteInput)">
-                      <app-dooz-icon name="copy" />{{ 'چسباندن کد و ورود' | t }}
-                    </button>
-                    <label for="join-room-code" class="text-xs font-semibold text-slate-700 dark:text-slate-300">{{ 'کد ۵ حرفی یا عددی دوستت' | t }}</label>
-                    <div class="flex gap-2">
-                      <input
-                        #onlineInviteInput
-                        type="text"
-                        dir="ltr"
-                        id="join-room-code" [formControl]="joinCodeControl" (keydown.enter)="joinOnlineRoom()" (paste)="pasteJoinCode($event)"
-                        maxlength="5"
-                        placeholder="K7M4P"
-                        class="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 font-mono text-sm uppercase tracking-widest text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none dark:border-white/15 dark:bg-[#0E0E0E] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-teal-400"
-                      />
+                @if (onlineClient.requiresAccount() && !onlineClient.isLoggedIn()) {
+                  @defer (when gameMode() === 'ONLINE') {
+                    <app-online-auth-panel (leaderboardRequested)="openLeaderboard(leaderboardDialog)" />
+                  }
+                } @else if (homeTab() === 'setup' && onlineSetupKind() === 'random') {
+                  <p class="flow-description">
+                    {{ 'ابتدا حریف هم‌سطح تو جستجو می‌شود و اگر پیدا نشد سراغ بقیهٔ بازیکنان آنلاین می‌رود. برد +۳ · مساوی +۱ · زمان هر نوبت ۳۰ ثانیه.' | t }}
+                  </p>
+                  @if (onlineClient.matchmakingStatus() === 'SEARCHING') {
+                    <div role="status" class="space-y-3 rounded-2xl border border-teal-500/35 bg-teal-500/10 p-4 text-center">
+                      <div class="flex items-center justify-center gap-2 text-sm font-extrabold text-teal-800 dark:text-teal-200">
+                        <span class="inline-block h-3 w-3 animate-ping rounded-full bg-teal-500"></span>
+                        <span>
+                          {{ (onlineClient.matchmakingScope() === 'same'
+                            ? 'در حال جستجوی حریف هم‌سطح…'
+                            : onlineClient.matchmakingScope() === 'near'
+                              ? 'در حال گسترش جستجو به سطوح نزدیک…'
+                              : 'در حال جستجو بین همهٔ بازیکنان آنلاین…') | t }}
+                        </span>
+                      </div>
+                      <p class="text-xs font-semibold text-slate-600 tabular-nums dark:text-slate-300">
+                        {{ 'زمان سپری‌شده: {0} ثانیه' | t: [formatNumber(matchmakingElapsedSeconds())] }}
+                      </p>
                       <button
                         type="button"
-                        (click)="joinOnlineRoom()" [disabled]="onlineClient.connectionStatus() === 'CONNECTING'"
-                        class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-teal-600/40 bg-teal-600/10 px-4 text-sm font-bold text-teal-800 transition-colors hover:bg-teal-600/20 dark:border-teal-400/50 dark:bg-teal-500/15 dark:text-teal-200 dark:hover:bg-teal-500/25"
+                        (click)="onlineClient.cancelMatchmaking()"
+                        class="inline-flex min-h-10 items-center justify-center rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 text-xs font-extrabold text-rose-700 dark:text-rose-300"
                       >
-                        <app-dooz-icon name="login" class="!h-[18px] !w-[18px] !text-[18px]" />
-                        <span>{{ 'ورود به بازی' | t }}</span>
+                        {{ 'لغو جستجو' | t }}
                       </button>
                     </div>
-                  </div>
                   }
-                </div>
+                  @if (onlineClient.errorMessage(); as roomErr) {
+                    <p role="alert" class="text-xs font-medium text-rose-600 dark:text-rose-300">
+                      {{ (roomErr | t) }}
+                    </p>
+                  }
+                } @else {
+                  <p class="flow-description">{{ (homeTab() === 'join' ? 'این بازی اینترنت می‌خواهد. کدی را که دوستت فرستاده وارد کن.' : 'این بازی اینترنت می‌خواهد. بعد از ساخت بازی، کد را برای دوستت بفرست.') | t }}</p>
+                  @if (homeTab() === 'setup') {
+                  <div class="choice-field"><span>{{ 'نوع اتاق' | t }}</span><app-choice-sheet icon="online" [label]="'نوع اتاق' | t" [options]="roomOptions()" [value]="targetWins() === 3 ? '3' : '0'" (changed)="targetWins.set($event === '3' ? 3 : 0)" /></div>
+                  }
+                  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <details class="wifi-guide order-last">
+                      <summary>{{ 'نامت را عوض کن' | t }}</summary>
+                    <label class="block space-y-1.5">
+                      <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">{{ 'نام تو در بازی' | t }}</span>
+                      <input
+                        type="text"
+                        [formControl]="playerNameControl"
+                        maxlength="18"
+                        [placeholder]="'مثلاً: رضا' | t"
+                        class="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none dark:border-white/15 dark:bg-[#0E0E0E] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-teal-400"
+                      />
+                    </label>
+                    </details>
+                    @if (homeTab() === 'join') {
+                    <div class="block space-y-1.5">
+                      <button type="button" class="wifi-join connection-primary" [disabled]="onlineClient.connectionStatus() === 'CONNECTING'" (click)="pasteAndJoinRoom(onlineInviteInput)">
+                        <app-dooz-icon name="copy" />{{ 'چسباندن کد و ورود' | t }}
+                      </button>
+                      <label for="join-room-code" class="text-xs font-semibold text-slate-700 dark:text-slate-300">{{ 'کد ۵ حرفی یا عددی دوستت' | t }}</label>
+                      <div class="flex gap-2">
+                        <input
+                          #onlineInviteInput
+                          type="text"
+                          dir="ltr"
+                          id="join-room-code" [formControl]="joinCodeControl" (keydown.enter)="joinOnlineRoom()" (paste)="pasteJoinCode($event)"
+                          maxlength="5"
+                          placeholder="K7M4P"
+                          class="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 font-mono text-sm uppercase tracking-widest text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none dark:border-white/15 dark:bg-[#0E0E0E] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-teal-400"
+                        />
+                        <button
+                          type="button"
+                          (click)="joinOnlineRoom()" [disabled]="onlineClient.connectionStatus() === 'CONNECTING'"
+                          class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-teal-600/40 bg-teal-600/10 px-4 text-sm font-bold text-teal-800 transition-colors hover:bg-teal-600/20 dark:border-teal-400/50 dark:bg-teal-500/15 dark:text-teal-200 dark:hover:bg-teal-500/25"
+                        >
+                          <app-dooz-icon name="login" class="!h-[18px] !w-[18px] !text-[18px]" />
+                          <span>{{ 'ورود به بازی' | t }}</span>
+                        </button>
+                      </div>
+                    </div>
+                    }
+                  </div>
 
-                @if (onlineClient.errorMessage(); as roomErr) {
-                  <p role="alert" class="text-xs font-medium text-rose-600 dark:text-rose-300">
-                    {{ (roomErr | t) }}
-                  </p>
-                } @else if (onlineClient.connectionStatus() === 'CONNECTING') {
-                  <p role="status" class="flow-description">{{ 'داریم وصل می‌شویم…' | t }}</p>
+                  @if (onlineClient.errorMessage(); as roomErr) {
+                    <p role="alert" class="text-xs font-medium text-rose-600 dark:text-rose-300">
+                      {{ (roomErr | t) }}
+                    </p>
+                  } @else if (onlineClient.connectionStatus() === 'CONNECTING') {
+                    <p role="status" class="flow-description">{{ 'داریم وصل می‌شویم…' | t }}</p>
+                  }
                 }
               </div>
             }
 
 
-            @if (homeTab() === 'setup') {
+            @if (homeTab() === 'setup' && !(gameMode() === 'ONLINE' && ((onlineClient.requiresAccount() && !onlineClient.isLoggedIn()) || onlineClient.matchmakingStatus() === 'SEARCHING'))) {
             <div class="launch-area">
-              <button class="launch-button disabled:opacity-60" type="button" (click)="startGame()" [disabled]="(gameVariant() === 'TWELVE' && !twelveBilling.canPlay()) || (isLanMode() && !onlineClient.localSupported) || (isOnlineMode() && onlineClient.connectionStatus() === 'CONNECTING')"><span>{{ isOnlineMode() ? ('ساخت بازی و گرفتن کد' | t) : gameMode() === 'AI' ? botMatchLabel() : ('شروع بازی' | t) }}</span><app-dooz-icon name="arrow" /></button>
+              <button class="launch-button disabled:opacity-60" type="button" (click)="startGame()" [disabled]="(gameVariant() === 'TWELVE' && !twelveBilling.canPlay()) || (isLanMode() && !onlineClient.localSupported) || (isOnlineMode() && onlineClient.connectionStatus() === 'CONNECTING')"><span>{{ gameMode() === 'ONLINE' ? ((onlineSetupKind() === 'random' ? 'شروع جستجوی حریف آنلاین' : 'ساخت بازی و گرفتن کد') | t) : isLanMode() ? ('ساخت بازی و گرفتن کد' | t) : gameMode() === 'AI' ? botMatchLabel() : ('شروع بازی' | t) }}</span><app-dooz-icon name="arrow" /></button>
               @if (!isOnlineMode()) { <p>{{ 'بدون اینترنت هم می‌تونی بازی کنی' | t }}</p> }
             </div>
             }
@@ -861,7 +961,10 @@
             </div>
             @if (profileSubTab() === 'stats') {
               @defer (when homeTab() === 'stats') {
-                <app-player-dashboard (coinHistoryRequested)="openCoinHistory(coinHistoryDialog)" />
+                <app-player-dashboard
+                  (coinHistoryRequested)="openCoinHistory(coinHistoryDialog)"
+                  (leaderboardRequested)="openLeaderboard(leaderboardDialog)"
+                />
               } @placeholder {
                 <p class="py-6 text-center text-xs text-slate-500">{{ 'در حال بارگذاری کارنامه…' | t }}</p>
               }
@@ -1649,6 +1752,12 @@
                     <bdi>+{{ formatNumber(earned) }}</bdi>
                     <span class="sr-only">{{ '{0} سکه گرفتی' | t: [formatNumber(earned)] }}</span>
                   </span>
+                } @else if (rankedPointsDelta() !== null) {
+                  @let pts = rankedPointsDelta()!;
+                  <span role="status" class="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold tabular-nums text-amber-900 shadow-xs dark:bg-amber-400/20 dark:text-amber-200">
+                    <app-dooz-icon name="trophy" class="!h-4 !w-4 text-amber-600" />
+                    <bdi>+{{ formatNumber(pts) }} {{ 'امتیاز' | t }}</bdi>
+                  </span>
                 }
               </div>
 
@@ -1735,6 +1844,16 @@
                   </button>
                 }
 
+                @if (onlineRoom()?.isRanked) {
+                  <button
+                    type="button"
+                    (click)="playNewRandomOpponent()"
+                    class="inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-amber-500/40 bg-amber-50 px-3.5 py-2 text-sm font-bold text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-400/35 dark:bg-amber-500/10 dark:text-amber-200 dark:hover:bg-amber-500/20"
+                  >
+                    <app-dooz-icon name="epic" class="!h-[18px] !w-[18px] !text-[18px]" />
+                    <span>{{ 'حریف تصادفی جدید' | t }}</span>
+                  </button>
+                }
                 <button
                   type="button"
                   (click)="requestMatchExit()"

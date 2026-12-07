@@ -112,6 +112,8 @@ import { PlaySessionSummary } from './game/play-session-summary';
 import { PlayTimerModal } from './game/play-timer-modal';
 import { PlayTimerRing } from './game/play-timer-ring';
 import { PlayTimerService, SavedMatchSnapshot } from './game/play-timer.service';
+import { OnlineAuthPanel } from './game/online-auth-panel';
+import { OnlineLeaderboard } from './game/online-leaderboard';
 
 function createPreviewMorrisState(variant: MorrisVariant): MorrisState {
   const base = createInitialMorrisState(variant, 'X', true);
@@ -163,6 +165,7 @@ const ASSIST_WARNING_KEYS: Record<AssistAction, string> = {
     PlayerAvatarComponent,
     PlayerDashboard, CoinHistory, NgTemplateOutlet, BotRoster, JourneyPanel, DailyChallenge, DoozHistoryPanel, CoachReview, RivalryPanel, StorePanel,
     AppModals, MatchExtrasSheet, PlayTimerRing, PlayTimerModal, PlaySessionSummary, EnvironmentPicker, InterfaceThemePicker, HomeHero,
+    OnlineAuthPanel, OnlineLeaderboard,
   ],
   templateUrl: './app.html',
   styleUrls: ['./app.css', './visual-refresh.css'],
@@ -221,6 +224,8 @@ export class App {
   readonly matchExtrasOpen = signal<boolean>(false);
   readonly matchAppearanceOpen = signal(false);
   readonly coinHistoryOpen = signal(false);
+  readonly leaderboardOpen = signal(false);
+  readonly onlineSetupKind = signal<'random' | 'friend'>('random');
   readonly matchAppearanceTab = signal<'piece' | 'board' | 'theme'>('piece');
   readonly appearanceSubTab = signal<AppearanceTab>('env');
   protected readonly appearanceCategories = [
@@ -432,6 +437,7 @@ export class App {
   readonly onlineRoom = computed<RoomSnapshotDto | null>(() => this.onlineClient.room());
   readonly onlineRole = computed<Player | null>(() => this.onlineClient.yourRole());
   readonly canEditRoomSettings = computed(() => this.onlineRole() === 'X' &&
+    !this.onlineRoom()?.isRanked &&
     this.onlineClient.connectionStatus() === 'CONNECTED' &&
     !!this.onlineRoom()?.roundId && this.onlineRoom()?.players.X?.connected === true);
   readonly roomSettingsChanged = computed(() => {
@@ -1137,6 +1143,14 @@ export class App {
     dialog.showModal();
   }
 
+  openLeaderboard(dialog: HTMLDialogElement): void {
+    if (dialog.open) return;
+    this.soundFx.playClick();
+    this.leaderboardOpen.set(true);
+    this.onlineClient.loadLeaderboard();
+    dialog.showModal();
+  }
+
   openMatchVariantPicker(): void {
     const dialog = this.matchVariantDialog()?.nativeElement;
     if (!dialog || dialog.open || this.replayActive() || this.gameState() === 'TITLE_MENU') return;
@@ -1252,6 +1266,7 @@ export class App {
 
   openMatchSetup(mode: GameMode): void {
     this.setGameMode(mode);
+    if (mode === 'ONLINE') this.onlineClient.refreshAccount();
     this.openHomeTab(mode === 'AI' || mode === 'LOCAL_2P' ? 'setup' : 'connection');
   }
 
@@ -1417,6 +1432,7 @@ export class App {
 
   openHomeTab(tab: HomeTab, recordHistory = true): void {
     const current = this.homeTab();
+    if (current !== tab && this.onlineClient.matchmakingStatus() === 'SEARCHING') this.onlineClient.cancelMatchmaking();
     if (current !== tab && this.onlineClient.connectionStatus() === 'CONNECTING') this.onlineClient.disconnect();
     if (tab !== 'appearance') this.collectionFocusItem.set(null);
     if (tab === 'play') {
@@ -1990,12 +2006,45 @@ export class App {
 
   createOnlineRoom(): void {
     if (!this.canStartTimedPlay()) return;
+    if (this.onlineClient.requiresAccount() && !this.onlineClient.isLoggedIn()) return;
     if (!this.requireVariantAccess() || !this.playerStats.storage.canReadStats()) return;
     this.soundFx.playClick();
     this.gameMode.set('ONLINE');
     this.lastOnlineStatus = null;
     this.lastOnlineTurnKey = '';
     this.onlineClient.createRoom(this.matchRoomSettings());
+  }
+
+  startRandomOnlineMatch(): void {
+    if (!this.canStartTimedPlay()) return;
+    if (this.onlineClient.requiresAccount() && !this.onlineClient.isLoggedIn()) return;
+    if (!this.requireVariantAccess() || !this.playerStats.storage.canReadStats()) return;
+    this.soundFx.playClick();
+    this.gameMode.set('ONLINE');
+    this.lastOnlineStatus = null;
+    this.lastOnlineTurnKey = '';
+    this.onlineClient.findRandomMatch(this.gameVariant(), this.twelveBilling.canPlay());
+  }
+
+  playNewRandomOpponent(): void {
+    if (!this.canStartTimedPlay()) return;
+    this.soundFx.playClick();
+    this.onlineClient.leaveRoom();
+    this.gameState.set('TITLE_MENU');
+    this.onlineSetupKind.set('random');
+    this.openHomeTab('setup', false);
+    this.startRandomOnlineMatch();
+  }
+
+  rankedPointsDelta(): number | null {
+    const room = this.onlineRoom();
+    const role = this.onlineRole();
+    if (!room?.isRanked || !role || room.status !== 'FINISHED') return null;
+    return room.rankedDelta?.[role] ?? null;
+  }
+
+  matchmakingElapsedSeconds(): number {
+    return Math.floor(this.onlineClient.matchmakingElapsedMs() / 1000);
   }
 
   private matchRoomSettings() {
@@ -2091,6 +2140,7 @@ export class App {
 
   joinOnlineRoom(): void {
     if (!this.canStartTimedPlay()) return;
+    if (this.onlineClient.requiresAccount() && !this.onlineClient.isLoggedIn()) return;
     if (this.onlineClient.connectionStatus() === 'CONNECTING') return;
     if (!this.playerStats.storage.canReadStats()) return;
     this.soundFx.playClick();
@@ -2263,7 +2313,8 @@ export class App {
     }
     if (this.gameMode() !== 'LOCAL_2P' && !this.playerStats.storage.canReadStats()) return;
     if (this.isOnlineMode()) {
-      this.createOnlineRoom();
+      if (this.onlineSetupKind() === 'random') this.startRandomOnlineMatch();
+      else this.createOnlineRoom();
       return;
     }
     if (this.gameMode() === 'AI') {

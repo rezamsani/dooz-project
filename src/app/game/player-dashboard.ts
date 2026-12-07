@@ -66,6 +66,14 @@ import { PlayerAvatarComponent } from './player-avatar';
 
       <!-- Win / Draw / Loss Breakdown Card -->
       <div class="surface-card">
+        <button
+          type="button"
+          (click)="leaderboardRequested.emit()"
+          class="mb-3 flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-amber-500/35 bg-amber-500/12 px-3.5 py-2 text-xs font-extrabold text-amber-900 transition-colors hover:bg-amber-500/20 dark:text-amber-200"
+        >
+          <span class="flex items-center gap-2"><app-dooz-icon name="trophy" class="text-amber-500" />{{ 'جدول ۲۰ نفر برتر آنلاین' | t }}</span>
+          <app-dooz-icon name="arrow" class="back-direction" />
+        </button>
         <div class="result-counts">
           <div class="res-pill res-win"><span class="dot win"></span><b class="tabular-nums">{{ n(stats.stats().wins) }}</b><span>{{ 'برد' | t }}</span></div>
           <div class="res-pill res-draw"><span class="dot draw"></span><b class="tabular-nums">{{ n(stats.stats().draws) }}</b><span>{{ 'مساوی' | t }}</span></div>
@@ -133,6 +141,7 @@ import { PlayerAvatarComponent } from './player-avatar';
 })
 export class PlayerDashboard {
   readonly coinHistoryRequested = output<void>();
+  readonly leaderboardRequested = output<void>();
   readonly i18n = inject(I18n);
   readonly stats = inject(PlayerStats);
   readonly coins = inject(CoinService);
