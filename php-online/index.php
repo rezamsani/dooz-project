@@ -3,6 +3,14 @@ declare(strict_types=1);
 
 @ini_set('display_errors', '0');
 
+const DOOZ_ONLINE_VERSION = 3;
+const DOOZ_ONLINE_FEATURES = [
+    'ثبت‌نام و ورود با ذخیره در MySQL',
+    'ثبت برد، مساوی، باخت و امتیاز (+۳ / +۱ / ۰)',
+    'جستجوی خودکار حریف آنلاین هم‌سطح',
+    'جدول ۲۰ نفر برتر (امتیاز و بیشترین برد)',
+];
+
 require_once __DIR__ . '/rooms.php';
 require_once __DIR__ . '/db.php';
 
@@ -87,10 +95,22 @@ try {
     if ($method === 'GET') {
         if (dbAvailable()) {
             openDatabase();
-            reply(['ok' => true, 'service' => 'dooz-online-php', 'storage' => 'mysql']);
+            reply([
+                'ok' => true,
+                'service' => 'dooz-online-php',
+                'version' => DOOZ_ONLINE_VERSION,
+                'storage' => 'mysql',
+                'features' => DOOZ_ONLINE_FEATURES,
+            ]);
         }
         dataDirectory();
-        reply(['ok' => true, 'service' => 'dooz-online-php', 'storage' => 'file']);
+        reply([
+            'ok' => true,
+            'service' => 'dooz-online-php',
+            'version' => DOOZ_ONLINE_VERSION,
+            'storage' => 'file',
+            'features' => DOOZ_ONLINE_FEATURES,
+        ]);
     }
     if (strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0])) !== 'application/json') {
         reply(['error' => 'Expected application/json'], 415);
