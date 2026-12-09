@@ -114,6 +114,7 @@ import { PlayTimerRing } from './game/play-timer-ring';
 import { PlayTimerService, SavedMatchSnapshot } from './game/play-timer.service';
 import { OnlineAuthPanel } from './game/online-auth-panel';
 import { OnlineLeaderboard } from './game/online-leaderboard';
+import { MatchChatSheet } from './game/match-chat-sheet';
 
 function createPreviewMorrisState(variant: MorrisVariant): MorrisState {
   const base = createInitialMorrisState(variant, 'X', true);
@@ -165,7 +166,7 @@ const ASSIST_WARNING_KEYS: Record<AssistAction, string> = {
     PlayerAvatarComponent,
     PlayerDashboard, CoinHistory, NgTemplateOutlet, BotRoster, JourneyPanel, DailyChallenge, DoozHistoryPanel, CoachReview, RivalryPanel, StorePanel,
     AppModals, MatchExtrasSheet, PlayTimerRing, PlayTimerModal, PlaySessionSummary, EnvironmentPicker, InterfaceThemePicker, HomeHero,
-    OnlineAuthPanel, OnlineLeaderboard,
+    OnlineAuthPanel, OnlineLeaderboard, MatchChatSheet,
   ],
   templateUrl: './app.html',
   styleUrls: ['./app.css', './visual-refresh.css'],
@@ -225,6 +226,7 @@ export class App {
   readonly matchAppearanceOpen = signal(false);
   readonly coinHistoryOpen = signal(false);
   readonly leaderboardOpen = signal(false);
+  readonly chatOpen = signal(false);
   readonly onlineSetupKind = signal<'random' | 'friend'>('random');
   readonly matchAppearanceTab = signal<'piece' | 'board' | 'theme'>('piece');
   readonly appearanceSubTab = signal<AppearanceTab>('env');
@@ -308,6 +310,7 @@ export class App {
     this.drawerOpen.set(false);
     this.botSheetOpen.set(false);
     this.matchExtrasOpen.set(false);
+    this.closeMatchChat();
     this.playTimerModalOpen.set(false);
     this.resetConfirmOpen.set(false);
     this.matchExitConfirmOpen.set(false);
@@ -1118,7 +1121,7 @@ export class App {
       if (openSheet) { openSheet.close(); return; }
     }
     if (this.botSheetOpen()) this.closeBotPicker();
-    else if (this.drawerOpen() || this.matchExtrasOpen() || this.playTimerModalOpen() || this.resetConfirmOpen() || this.matchExitConfirmOpen()) this.closeAllSheets();
+    else if (this.drawerOpen() || this.matchExtrasOpen() || this.chatOpen() || this.playTimerModalOpen() || this.resetConfirmOpen() || this.matchExitConfirmOpen()) this.closeAllSheets();
     else if (this.showHelp()) this.closeHelp();
     else if (this.playTimer.summaryOpen()) this.exitSessionSummary();
     else if (this.replayActive()) this.exitReplay();
@@ -1586,6 +1589,7 @@ export class App {
     this.closeAssistWarning();
     this.closeMatchVariantPicker();
     this.closeMatchAppearance();
+    this.closeMatchChat();
     this.matchExitConfirmOpen.set(false);
     this.playTimer.finishWaitingRound();
     this.clearAiTimer();
@@ -2220,6 +2224,18 @@ export class App {
     await this.copyToClipboard(url ?? code, url ? 'لینک دعوت کپی شد' : 'کد اتاق کپی شد');
   }
 
+  openMatchChat(): void {
+    if (!this.isOnlineMode() || !this.lanReady() || this.replayActive()) return;
+    this.soundFx.playClick();
+    this.chatOpen.set(true);
+    this.onlineClient.setChatPanelOpen(true);
+  }
+
+  closeMatchChat(): void {
+    if (this.chatOpen()) this.chatOpen.set(false);
+    this.onlineClient.setChatPanelOpen(false);
+  }
+
   sendQuickEmote(emoteId: QuickEmoteId): void {
     if (!this.isOnlineMode() || !this.lanReady()) return;
     this.soundFx.playClick();
@@ -2685,7 +2701,7 @@ export class App {
 
     if (event.key === 'Escape') {
       if (this.gameState() !== 'TITLE_MENU' || this.canGoBack() || this.showHelp()
-        || this.botSheetOpen() || this.playTimerModalOpen() || this.resetConfirmOpen() || this.matchExitConfirmOpen()) {
+        || this.botSheetOpen() || this.chatOpen() || this.playTimerModalOpen() || this.resetConfirmOpen() || this.matchExitConfirmOpen()) {
         event.preventDefault();
         this.onNativeBack();
       }

@@ -1072,4 +1072,12 @@ export const MESSAGES: Readonly<Record<string, readonly [string, string]>> = {
   "رمز عبور باید حداقل ۴ کاراکتر باشد.": ["Password must be at least 4 characters.", "يجب أن تكون كلمة المرور ٤ أحرف على الأقل."],
   "این نام کاربری قبلاً ثبت شده است.": ["This username is already taken.", "اسم المستخدم مستخدم بالفعل."],
   "نام کاربری یا رمز عبور اشتباه است.": ["Invalid username or password.", "اسم المستخدم أو كلمة المرور غير صحيحة."],
+  "گفت‌وگو": ["Chat", "الدردشة"],
+  "واکنش سریع": ["Quick reactions", "ردود سريعة"],
+  "همهٔ واکنش‌ها": ["All reactions", "كل الردود"],
+  "کمتر": ["Less", "أقل"],
+  "بستن گفت‌وگو": ["Close chat", "إغلاق الدردشة"],
+  "می‌توانی با یک لمس واکنش بفرستی یا پیام بنویسی.": ["Tap a quick reaction or write a message.", "أرسل ردًا سريعًا بنقرة أو اكتب رسالة."],
+  "ارسال": ["Send", "إرسال"],
+  "پاسخ": ["Reply", "رد"],
 };

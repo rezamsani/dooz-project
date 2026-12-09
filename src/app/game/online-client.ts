@@ -70,6 +70,8 @@ export class OnlineClient {
   readonly errorMessage = signal<string | null>(null);
   readonly activeChat = signal<RoomChatMessage | null>(null);
   readonly chatMessages = signal<readonly RoomChatMessage[]>([]);
+  readonly unreadChatCount = signal(0);
+  private chatPanelOpen = false;
   readonly localMode = signal(false);
   readonly localSupported = lanAvailable();
   readonly localStatus = signal<LanNetworkStatus | null>(null);
@@ -356,6 +358,16 @@ export class OnlineClient {
     return true;
   }
 
+  setChatPanelOpen(open: boolean): void {
+    this.chatPanelOpen = open;
+    if (open) {
+      this.unreadChatCount.set(0);
+      if (this.chatTimerId !== null) clearTimeout(this.chatTimerId);
+      this.chatTimerId = null;
+      this.activeChat.set(null);
+    }
+  }
+
   leaveRoom(): void {
     if (this.pausedRoom()) return;
     if (this.localMode()) {
@@ -615,12 +627,17 @@ export class OnlineClient {
       case 'room:chat':
         if (!this.room()) return;
         this.chatMessages.update(messages => [msg, ...messages.slice(0, 19)]);
-        this.activeChat.set(msg);
-        if (this.chatTimerId !== null) clearTimeout(this.chatTimerId);
-        this.chatTimerId = setTimeout(() => {
-          this.activeChat.set(null);
-          this.chatTimerId = null;
-        }, msg.type === 'room:chat' ? 5500 : 3200);
+        if (!this.chatPanelOpen) {
+          if (msg.from !== this.yourRole()) {
+            this.unreadChatCount.update(count => Math.min(99, count + 1));
+          }
+          this.activeChat.set(msg);
+          if (this.chatTimerId !== null) clearTimeout(this.chatTimerId);
+          this.chatTimerId = setTimeout(() => {
+            this.activeChat.set(null);
+            this.chatTimerId = null;
+          }, msg.type === 'room:chat' ? 5500 : 3200);
+        }
         return;
       case 'room:error':
         if (this.resumingRoom()) this.clearJoinTimeout();
@@ -643,5 +660,6 @@ export class OnlineClient {
     this.chatTimerId = null;
     this.activeChat.set(null);
     this.chatMessages.set([]);
+    this.unreadChatCount.set(0);
   }
 }

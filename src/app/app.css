@@ -51,51 +51,8 @@
   color: var(--muted);
 }
 
-.match-chat,
 .match-disclosure {
   width: min(100%, 440px);
-}
-
-.match-chat {
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
-  border-radius: 16px;
-  background: var(--surface);
-  color: var(--ink);
-}
-
-.match-chat-toggle {
-  display: grid;
-  grid-template-columns: 32px 1fr 16px;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 6px 10px;
-  border-radius: 15px;
-  background: color-mix(in srgb, var(--soft) 72%, var(--surface));
-  font-size: .85rem;
-  font-weight: 850;
-  list-style: none;
-  cursor: pointer;
-}
-
-.match-chat-toggle::-webkit-details-marker { display: none; }
-
-.match-chat .match-chat-icon {
-  width: 32px;
-  height: 32px;
-  padding: 6px;
-  border-radius: 10px;
-  background: var(--surface);
-  color: color-mix(in srgb, var(--accent) 75%, var(--ink));
-}
-
-.match-chat-chevron { color: var(--muted); }
-.match-chat[open] .match-chat-chevron { transform: rotate(180deg); }
-
-.match-chat-body {
-  max-height: min(52dvh, 360px);
-  overflow: auto;
-  padding: 12px;
 }
 
 .avatar-link {
