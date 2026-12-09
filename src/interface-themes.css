@@ -125,13 +125,37 @@ html[data-dooz-theme]:not(.dark) app-root :is([class~='bg-white/90'], [class~='b
   background-color: var(--surface);
 }
 
-html[data-dooz-theme] app-root :is(.game-entry, .challenge-hero) {
+html[data-dooz-theme] app-root .challenge-hero {
   background: var(--grad);
   color: #fff;
 }
 
+html[data-dooz-theme] app-root .game-entry {
+  color: #fff;
+}
+
+html[data-dooz-theme] app-root {
+  --home-daily-border: color-mix(in srgb, #c084fc 34%, var(--theme-line));
+  --home-daily-bg: radial-gradient(ellipse at 12% 0%, color-mix(in srgb, #6b2f9e 84%, var(--theme-accent)), transparent 78%),
+    linear-gradient(145deg, color-mix(in srgb, #431a66 88%, var(--theme-card)), color-mix(in srgb, #250e3d 88%, var(--theme-canvas)));
+}
+
+html[data-dooz-theme] app-root .game-entry-epic {
+  border-color: color-mix(in srgb, var(--theme-accent) 32%, var(--theme-line));
+  background: radial-gradient(ellipse at 80% 0%, color-mix(in srgb, #2758a6 84%, var(--theme-accent)), transparent 78%),
+    linear-gradient(145deg, color-mix(in srgb, #1a3b75 88%, var(--theme-card)), color-mix(in srgb, #0e2046 88%, var(--theme-canvas)));
+}
+
 html[data-dooz-theme] app-root .game-entry-friends {
-  background: linear-gradient(145deg, color-mix(in srgb, var(--theme-accent) 26%, #20202a), #21232e);
+  border-color: color-mix(in srgb, var(--theme-accent) 32%, var(--theme-line));
+  background: radial-gradient(ellipse at 80% 0%, color-mix(in srgb, #267565 84%, var(--theme-accent)), transparent 82%),
+    linear-gradient(145deg, color-mix(in srgb, #164f43 88%, var(--theme-card)), color-mix(in srgb, #0b342d 88%, var(--theme-canvas)));
+}
+
+html[data-dooz-theme] app-root .game-entry-leaderboard {
+  border-color: color-mix(in srgb, var(--theme-gold) 36%, var(--theme-line));
+  background: radial-gradient(ellipse at 85% 0%, color-mix(in srgb, #991b2e 84%, var(--theme-accent)), transparent 78%),
+    linear-gradient(145deg, color-mix(in srgb, #681321 88%, var(--theme-card)), color-mix(in srgb, #380913 88%, var(--theme-canvas)));
 }
 
 html[data-dooz-theme] app-root .match-environment > div:last-child {

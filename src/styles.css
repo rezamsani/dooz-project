@@ -757,11 +757,14 @@ html,body,.dooz-app{max-width:100%;overflow-x:clip}
 }
 
 .game-entry-epic {
-  background: linear-gradient(145deg, #47425a, #191d30);
+  --entry-accent: #93c5fd;
+  border-color: color-mix(in srgb, #93c5fd 28%, transparent);
+  background: radial-gradient(ellipse at 80% 0%, #2758a6, transparent 78%), linear-gradient(145deg, #1a3b75, #0e2046);
 }
 
 .game-entry-friends {
   --entry-accent: #a9ebd3;
+  border-color: color-mix(in srgb, #a9ebd3 28%, transparent);
   background: radial-gradient(ellipse at 80% 0%, #267565, transparent 82%), linear-gradient(145deg, #164f43, #0b342d);
 }
 
@@ -772,7 +775,8 @@ html,body,.dooz-app{max-width:100%;overflow-x:clip}
   align-items: center;
   gap: 10px;
   min-height: 64px;
-  background: radial-gradient(ellipse at 85% 0%, #92400e, transparent 78%), linear-gradient(145deg, #451a03, #1e130b);
+  border-color: color-mix(in srgb, #fda4af 28%, transparent);
+  background: radial-gradient(ellipse at 85% 0%, #991b2e, transparent 78%), linear-gradient(145deg, #681321, #380913);
 }
 
 .game-entry-leaderboard .game-entry-icon {

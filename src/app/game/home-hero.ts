@@ -53,29 +53,35 @@ import { DoozIcon } from '../ui/dooz-icon';
     :host(.home-extras) { display: grid; gap: 12px; min-height: 0; height: auto; width: 100%; color: var(--ink); }
     :host(.home-extras)::after { content: none; }
     .home-daily-action {
-      min-height: 82px; gap: 12px; padding: 12px 14px; border-radius: 20px;
-      border-color: #347b70;
-      background: radial-gradient(ellipse at 12% 0%, #367367, transparent 80%), #143e37;
-      color: #f0fbf7;
+      min-height: 78px; gap: 12px; padding: 12px 14px; border-radius: 20px;
+      border-color: var(--home-daily-border, color-mix(in srgb, #c084fc 38%, transparent));
+      background: var(--home-daily-bg, radial-gradient(ellipse at 12% 0%, #6b2f9e, transparent 78%), linear-gradient(145deg, #431a66, #250e3d));
+      color: #faf5ff;
     }
     .home-daily-action strong { font-size: 1.05rem; font-weight: 900; }
-    .home-daily-action > app-dooz-icon { color: #b6e5d6; }
+    .home-daily-action > app-dooz-icon { color: #e9d5ff; }
     .home-daily-icon {
       width: 43px; height: 43px; border-radius: 14px;
-      background: #275b51; color: #dcf8ef;
+      border: 1px solid color-mix(in srgb, #fcd34d 35%, transparent);
+      background: color-mix(in srgb, #fbbf24 16%, #31124f); color: #fcd34d;
     }
     .home-library {
       position: relative; isolation: isolate; overflow: hidden; display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 46px 10px 10px;
-      border: 1px solid color-mix(in srgb, #498d7d 32%, var(--line)); border-radius: 20px;
-      background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, #498d7d 20%, transparent), transparent 80%), var(--surface);
+      border: 1px solid color-mix(in srgb, #b8945a 32%, var(--line)); border-radius: 20px;
+      background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, #b8945a 18%, transparent), transparent 80%), color-mix(in srgb, #f5ead6 52%, var(--surface));
       box-shadow: var(--shadow);
+    }
+    :host-context(html.dark) .home-library,
+    :host-context(html[data-dooz-theme]) .home-library {
+      border-color: color-mix(in srgb, var(--accent) 26%, var(--line));
+      background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 80%), var(--surface);
     }
     .home-library-art {
       position: absolute; z-index: -1; display: grid; grid-template-columns: repeat(3, 21px);
       grid-template-rows: repeat(3, 21px); place-items: center; inset-block-start: -14px;
       inset-inline-start: calc(50% - 32px); transform: rotate(-15deg);
-      color: #498d7d; border: 1px solid color-mix(in srgb, currentColor 50%, transparent);
+      color: var(--home-library-accent, #7d6238); border: 1px solid color-mix(in srgb, currentColor 50%, transparent);
       border-radius: 10px; background: color-mix(in srgb, currentColor 9%, var(--surface));
     }
     .home-library-art i { width: 9px; height: 9px; border: 2px solid currentColor; border-radius: 50%; }
@@ -85,9 +91,19 @@ import { DoozIcon } from '../ui/dooz-icon';
       min-height: 44px; padding: 6px; border: 1px solid var(--line); border-radius: 12px;
       background: var(--surface); color: var(--ink); font-size: .75rem; font-weight: 800;
     }
-    .home-library button:hover { border-color: #498d7d; }
+    .home-library button:hover { border-color: var(--home-library-accent, #7d6238); }
     .home-library button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .home-library app-dooz-icon { color: #498d7d; font-size: 15px; }
+    .home-library app-dooz-icon { color: var(--home-library-accent, #7d6238); font-size: 15px; }
+    :host-context(html.dark) .home-library-art,
+    :host-context(html.dark) .home-library app-dooz-icon,
+    :host-context(html[data-dooz-theme]) .home-library-art,
+    :host-context(html[data-dooz-theme]) .home-library app-dooz-icon {
+      color: var(--accent);
+    }
+    :host-context(html.dark) .home-library button:hover,
+    :host-context(html[data-dooz-theme]) .home-library button:hover {
+      border-color: var(--accent);
+    }
     @media (orientation: landscape) and (max-height: 540px) and (max-width: 899px) { h1 { font-size: 1.9rem; } }
   `,
 })
