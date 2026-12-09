@@ -27,7 +27,7 @@ import { DoozIcon } from '../ui/dooz-icon';
     } @else {
     <img src="/assets/dooz-table.jpg" width="1200" height="800" alt="" fetchpriority="high" />
     <div>
-      <h1>{{ 'دوز سه‌بعدی' | t }}</h1>
+      <h1>{{ 'دوز سه‌بعدی آنلاین' | t }}</h1>
       <p>{{ 'دوز ۳، ۹ و ۱۲تایی' | t }}</p>
     </div>
     }
@@ -48,7 +48,7 @@ import { DoozIcon } from '../ui/dooz-icon';
       content: ''; display: block; width: 30px; height: 2px; margin-block-end: 8px;
       border-radius: 4px; background: #efb969;
     }
-    h1 { margin: 0; font-size: clamp(1.9rem, 7.7vw, 3.35rem); font-weight: 900; line-height: 1.2; }
+    h1 { margin: 0; font-size: clamp(1.55rem, 6.2vw, 2.85rem); font-weight: 900; line-height: 1.2; }
     p { margin: 6px 0 0; color: #f0d7af; font-size: clamp(.78rem, 2.8vw, 1rem); font-weight: 700; }
     :host(.home-extras) { display: grid; gap: 12px; min-height: 0; height: auto; width: 100%; color: var(--ink); }
     :host(.home-extras)::after { content: none; }
