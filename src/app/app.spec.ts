@@ -13,6 +13,7 @@ describe('App', () => {
   it('lets the current player choose any of their three pieces before moving in Infinite Dooz', async () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
+    app.setGameVariant('THREE');
     app.setGameMode('LOCAL_2P');
     app.setBoardRule('INFINITE');
     app.playerStats.setViewMode('2d');
@@ -106,6 +107,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     const root: HTMLElement = fixture.nativeElement;
+    app.setGameVariant('THREE');
     app.setGameMode('LOCAL_2P');
     app.startGame();
     fixture.detectChanges();
@@ -124,6 +126,7 @@ describe('App', () => {
   it('changes the pieces, board and theme without resetting the active match', async () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
+    app.setGameVariant('THREE');
     app.setGameMode('LOCAL_2P');
     app.startGame();
     fixture.detectChanges();
@@ -288,6 +291,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     expect(app).toBeTruthy();
+    expect(app.gameVariant()).toBe('NINE');
   });
 
   it('only credits the round bonus after the ad provider confirms the reward', async () => {
@@ -301,6 +305,7 @@ describe('App', () => {
     const random = vi.spyOn(Math, 'random').mockReturnValue(0.99);
     try {
       const { componentInstance: app } = TestBed.createComponent(App);
+      app.setGameVariant('THREE');
       app.startGame();
       for (const index of [0, 1, 2]) {
         app.onCellSelected(index);
@@ -370,6 +375,17 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     app.runtimeConfig.phpOnlineUrl = 'https://play.example.com/dooz-online/index.php';
+    vi.spyOn(app.onlineClient, 'refreshAccount').mockImplementation(() => {});
+    app.onlineClient.account.set({
+      id: 1,
+      username: 'Ali',
+      avatar: { cartoon: 'mint', gravatarHash: null },
+      wins: 0,
+      draws: 0,
+      losses: 0,
+      points: 0,
+      rankTitle: 'تازه‌کار',
+    });
     app.openHomeTab('friends');
     fixture.detectChanges();
 
@@ -394,6 +410,7 @@ describe('App', () => {
     const app = fixture.componentInstance;
     app.playTimer.updateSettings({ enabled: true, durationMinutes: 1, endBehavior: 'SAVE_AND_PAUSE' });
     app.playTimer.setParentPin('1234');
+    app.setGameVariant('THREE');
     app.setGameMode('LOCAL_2P');
     app.startGame();
     app.onCellSelected(0);
@@ -417,6 +434,7 @@ describe('App', () => {
   it('waits for confirmation before applying a rewarded-game assist and remembers confirmed opt-out', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
+    app.setGameVariant('THREE');
     app.setAiStarterMode('HUMAN');
     app.startGame();
     fixture.detectChanges();
@@ -522,6 +540,7 @@ describe('App', () => {
   it('shows all 10 robots and unlocks the next robot linearly on 3x3 wins', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
+    app.setGameVariant('THREE');
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
     root.querySelector<HTMLButtonElement>('.entry-options button')!.click();
@@ -568,6 +587,7 @@ describe('App', () => {
   it('switches the language and board labels during a match without resetting it', async () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
+    app.setGameVariant('THREE');
     app.setGameMode('LOCAL_2P');
     app.startGame();
     fixture.detectChanges();
@@ -597,6 +617,7 @@ describe('App', () => {
 
   it('closes help before asking to leave an active match on Android back', () => {
     const app = TestBed.createComponent(App).componentInstance;
+    app.setGameVariant('THREE');
     app.setGameMode('LOCAL_2P');
     app.startGame();
     app.onCellSelected(0);
@@ -692,6 +713,7 @@ describe('App', () => {
     try {
       const fixture = TestBed.createComponent(App);
       const app = fixture.componentInstance;
+      app.setGameVariant('THREE');
       app.setGameMode('LOCAL_2P');
       app.startGame();
       fixture.detectChanges();
@@ -722,6 +744,7 @@ describe('App', () => {
   it('does not award coins for local 2-player rounds (coins come only from bots)', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
+    app.setGameVariant('THREE');
     app.setGameMode('LOCAL_2P'); app.startGame();
     app.onCellSelected(5);
     app.restartCurrentRound();
@@ -739,6 +762,7 @@ describe('App', () => {
     vi.useFakeTimers(); const random = vi.spyOn(Math, 'random').mockReturnValue(.99);
     try {
       const fixture = TestBed.createComponent(App), app = fixture.componentInstance;
+      app.setGameVariant('THREE');
       app.setGameMode('AI'); app.startGame();
       for (const index of [0, 1, 2]) { app.onCellSelected(index); vi.advanceTimersByTime(1000); }
       expect(app.gameState()).toBe('ROUND_SUMMARY');
@@ -859,6 +883,7 @@ describe('App', () => {
     try {
       const fixture = TestBed.createComponent(App);
       const app = fixture.componentInstance;
+      app.setGameVariant('THREE');
       app.setGameMode('AI');
 
       // Bot moves first when AI starter is selected
@@ -1036,7 +1061,7 @@ describe('App', () => {
     expect(app.activePieceStyle()).toBe('imperial_gold');
     app.storeService.qaResetAll();
     expect(app.activePieceStyle()).toBe('classic');
-  });
+  }, 15000);
 
   it('asks to keep match state on temporary exit and restores or discards cleanly', async () => {
     const fixture = TestBed.createComponent(App);

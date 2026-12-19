@@ -155,7 +155,7 @@ export class BotRoster {
   readonly store = inject(StoreService);
   readonly n = inject(I18n).digits;
   readonly journey = inject(PlayerJourney);
-  readonly variant = input<GameVariant>('THREE');
+  readonly variant = input<GameVariant>('NINE');
   readonly bots = BOTS;
   readonly coinBalance = computed(() => this.coins.balance());
   readonly beatenCount = computed(() =>

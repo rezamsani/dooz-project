@@ -118,7 +118,7 @@ export class PlayerJourney {
     }
   }
 
-  isUnlocked(id: BotId, variant: GameVariant = 'THREE'): boolean {
+  isUnlocked(id: BotId, variant: GameVariant = 'NINE'): boolean {
     return this.store.isBotUnlocked(variant, id);
   }
 
@@ -129,7 +129,7 @@ export class PlayerJourney {
     this.save();
   }
 
-  selectBot(id: BotId, variant: GameVariant = 'THREE'): boolean {
+  selectBot(id: BotId, variant: GameVariant = 'NINE'): boolean {
     if (!this.isUnlocked(id, variant)) return false;
     this.state.update((s) => ({ ...s, selected: id }));
     this.save();

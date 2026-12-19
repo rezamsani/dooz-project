@@ -362,7 +362,7 @@ export class App {
   readonly activePieceStyle = computed<PieceStyle>(() => this.storeService.activePieceStyle());
 
   // Match settings
-  readonly gameVariant = signal<GameVariant>('THREE');
+  readonly gameVariant = signal<GameVariant>('NINE');
   readonly gameMode = signal<GameMode>('AI');
   readonly difficulty = computed<Difficulty>(() => this.journey.bot().difficulty);
   readonly boardRule = signal<BoardRule>('CLASSIC');
