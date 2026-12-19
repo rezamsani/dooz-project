@@ -49,4 +49,22 @@ describe('12-piece store billing', () => {
     expect(billing.storefrontRequired()).toBe(true);
     expect(native.getStatus).not.toHaveBeenCalled();
   });
+
+  it('surfaces specific Bazaar diagnostics and queues purchase behind an in-flight offer check', async () => {
+    let resolveOffer!: (value: TwelveStoreStatus) => void;
+    native.getOffer.mockImplementation(() => new Promise(resolve => { resolveOffer = resolve; }));
+    native.purchase.mockRejectedValue({ code: 'BAZAAR_NOT_INSTALLED' });
+
+    const billing = TestBed.inject(TwelveBilling);
+    await billing.ready;
+    billing.prepareOffer();
+    await vi.waitFor(() => expect(native.getOffer).toHaveBeenCalledOnce());
+
+    const purchasePromise = billing.purchase();
+    resolveOffer(locked);
+    await purchasePromise;
+
+    expect(native.purchase).toHaveBeenCalledOnce();
+    expect(billing.message()).toBe('برنامهٔ کافه‌بازار روی گوشی نصب نیست.');
+  });
 });

@@ -25,9 +25,19 @@ export const NATIVE_TWELVE_BILLING = new InjectionToken<TwelveBillingPlugin | nu
 
 type Operation = 'getOffer' | 'restore' | 'purchase';
 
+const BILLING_ERROR_MESSAGES: Record<string, string> = {
+  CANCELED: 'خرید لغو شد.',
+  BAZAAR_NOT_INSTALLED: 'برنامهٔ کافه‌بازار روی گوشی نصب نیست.',
+  BAZAAR_UPDATE_REQUIRED: 'لطفاً برنامهٔ کافه‌بازار را به آخرین نسخه به‌روزرسانی کن.',
+  FAILED_TO_BEGIN: 'شروع پرداخت در کافه‌بازار ناموفق بود. از خاموش بودن فیلترشکن و ورود به حساب بازار مطمئن شو.',
+  PURCHASE_FAILED: 'شروع پرداخت در کافه‌بازار ناموفق بود. از خاموش بودن فیلترشکن و ورود به حساب بازار مطمئن شو.',
+  PURCHASE_VERIFICATION_FAILED: 'تأیید رسید پرداخت انجام نشد.',
+};
+
 @Injectable({ providedIn: 'root' })
 export class TwelveBilling {
   private readonly native = inject(NATIVE_TWELVE_BILLING);
+  private activeTask: Promise<void> | null = null;
   readonly status = signal<TwelveStoreStatus | null>(null);
   readonly busy = signal<Operation | 'loading' | null>(null);
   readonly message = signal('');
@@ -75,20 +85,41 @@ export class TwelveBilling {
   }
 
   private async run(operation: Operation, background = false): Promise<void> {
-    if (!this.native || !this.status()?.configured || this.busy() || (!background && this.canPlay())) return;
+    if (!this.native) return;
+    if (!background) await this.ready;
+    if (!this.status()?.configured) return;
+
+    const currentBusy = this.busy();
+    if (currentBusy) {
+      if (background || currentBusy === operation || !this.activeTask) return;
+      await this.activeTask;
+    }
+
+    if (this.busy() || !this.status()?.configured || (!background && this.canPlay())) return;
+
+    const task = this.executeRun(this.native, operation, background);
+    this.activeTask = task;
+    try {
+      await task;
+    } finally {
+      if (this.activeTask === task) this.activeTask = null;
+    }
+  }
+
+  private async executeRun(native: TwelveBillingPlugin, operation: Operation, background: boolean): Promise<void> {
     this.busy.set(operation);
     this.message.set('');
     try {
-      const status = await this.native[operation]();
+      const status = await native[operation]();
       this.status.set(status);
       if (status.price) this.price.set(status.price);
       if (!background && operation === 'restore' && !status.owned) this.message.set('خرید بسته در این حساب پیدا نشد.');
     } catch (error) {
       if (background) return;
-      const code = error && typeof error === 'object' && 'code' in error ? error.code : undefined;
-      this.message.set(code === 'CANCELED'
-        ? 'خرید لغو شد.'
-        : 'اتصال به پرداخت فروشگاه برقرار نشد.');
+      const code = error && typeof error === 'object' && typeof (error as { code?: unknown }).code === 'string'
+        ? (error as { code: string }).code
+        : undefined;
+      this.message.set((code && BILLING_ERROR_MESSAGES[code]) ?? 'اتصال به پرداخت فروشگاه برقرار نشد.');
     } finally {
       this.busy.set(null);
     }
