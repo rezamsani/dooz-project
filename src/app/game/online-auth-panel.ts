@@ -102,6 +102,8 @@ import { PlayerProfile } from './player-profile';
           <label class="block space-y-1">
             <span class="text-xs font-bold text-slate-700 dark:text-slate-300">{{ 'نام کاربری (۳ تا ۱۸ حرف)' | t }}</span>
             <input
+              id="online-auth-username"
+              name="username"
               type="text"
               maxlength="18"
               autocomplete="username"
@@ -113,6 +115,8 @@ import { PlayerProfile } from './player-profile';
           <label class="block space-y-1">
             <span class="text-xs font-bold text-slate-700 dark:text-slate-300">{{ 'رمز عبور (حداقل ۴ کاراکتر)' | t }}</span>
             <input
+              id="online-auth-password"
+              name="password"
               type="password"
               dir="ltr"
               maxlength="72"
@@ -150,9 +154,9 @@ export class OnlineAuthPanel {
   private readonly profile = inject(PlayerProfile);
   private readonly i18n = inject(I18n);
   protected readonly n = this.i18n.digits;
-  protected readonly mode = signal<'login' | 'register'>('register');
+  protected readonly mode = signal<'login' | 'register'>(this.online.lastUsername() ? 'login' : 'register');
   protected readonly localError = signal<string | null>(null);
-  protected readonly usernameControl = new FormControl(this.profile.name(), {
+  protected readonly usernameControl = new FormControl(this.online.lastUsername() || this.profile.name(), {
     nonNullable: true,
     validators: [Validators.required, Validators.minLength(3), Validators.maxLength(18)],
   });

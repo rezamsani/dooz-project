@@ -55,7 +55,7 @@ describe('OnlineClient mobile connections', () => {
     expect(second.url).toBe('wss://play.example.com/api/ws');
     expect(second.send).toHaveBeenCalledTimes(2);
     expect(JSON.parse(second.send.mock.calls[0][0]).type).toBe('session:hello');
-    expect(second.send).toHaveBeenNthCalledWith(2, JSON.stringify({ type: 'room:join', code: 'FGHJK', playerName: 'Player' }));
+    expect(second.send).toHaveBeenNthCalledWith(2, JSON.stringify({ type: 'room:join', code: 'FGHJK', playerName: 'Player', allowTwelve: true }));
     first.onerror?.();
     expect(client.connectionStatus()).toBe('CONNECTED');
   });
@@ -83,5 +83,41 @@ describe('OnlineClient mobile connections', () => {
     expect(client.yourRole()).toBe('X');
     expect(client.pausedRoom()).toBeNull();
     client.leaveRoom();
+  });
+
+  it('persists account session and remembers last username across logout', () => {
+    const storage = TestBed.inject(DeviceStorage);
+    const client = TestBed.inject(OnlineClient);
+    client.joinRoom('ABCDE', 'Reza');
+    const socket = TestSocket.instances[0];
+    socket.open();
+    const token = 'a'.repeat(64);
+    socket.onmessage?.({
+      data: JSON.stringify({
+        type: 'auth:result',
+        ok: true,
+        token,
+        user: {
+          id: 7,
+          username: 'RezaDooz',
+          avatar: { cartoon: 'mint', gravatarHash: null },
+          wins: 2,
+          draws: 1,
+          losses: 0,
+          points: 7,
+          rankTitle: 'تازه‌کار',
+        },
+      }),
+    });
+    expect(storage.getItem('dooz_online_session_v1')).toBe(token);
+    expect(storage.getItem('dooz_online_last_username_v1')).toBe('RezaDooz');
+    expect(client.account()?.username).toBe('RezaDooz');
+    expect(client.lastUsername()).toBe('RezaDooz');
+
+    client.logout();
+    expect(client.account()).toBeNull();
+    expect(storage.getItem('dooz_online_session_v1')).toBeNull();
+    expect(client.lastUsername()).toBe('RezaDooz');
+    expect(storage.getItem('dooz_online_last_username_v1')).toBe('RezaDooz');
   });
 });

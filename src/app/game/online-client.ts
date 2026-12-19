@@ -32,6 +32,7 @@ interface PausedRoom {
 const ONLINE_ROOM_KEY = 'dooz_online_room_v1';
 const ONLINE_SESSION_KEY = 'dooz_online_session_v1';
 const ONLINE_ACCOUNT_KEY = 'dooz_online_account_v1';
+const ONLINE_LAST_USERNAME_KEY = 'dooz_online_last_username_v1';
 
 @Injectable({ providedIn: 'root' })
 export class OnlineClient {
@@ -52,6 +53,7 @@ export class OnlineClient {
   readonly pausedRoom = signal<PausedRoom | null>(null);
   readonly resumingRoom = signal(false);
   readonly account = signal<OnlineAccount | null>(null);
+  readonly lastUsername = signal<string>('');
   readonly isLoggedIn = computed(() => Boolean(this.account()));
   readonly requiresAccount = computed(() => Boolean(this.config.phpOnlineUrl));
   readonly authBusy = signal(false);
@@ -63,6 +65,7 @@ export class OnlineClient {
   readonly leaderboardLoading = signal(false);
   readonly leaderboardError = signal<string | null>(null);
   private pendingAuthCheck = false;
+  private lastSyncedRankedRound = '';
 
   readonly connectionStatus = signal<'IDLE' | 'CONNECTING' | 'CONNECTED' | 'ERROR'>('IDLE');
   readonly room = signal<RoomSnapshotDto | null>(null);
@@ -103,6 +106,8 @@ export class OnlineClient {
 
   constructor() {
     if (isPlatformBrowser(this.platformId)) {
+      const savedUsername = this.storage.getItem(ONLINE_LAST_USERNAME_KEY);
+      if (savedUsername) this.lastUsername.set(savedUsername);
       const token = this.storage.getItem(ONLINE_SESSION_KEY);
       const rawAccount = this.storage.getItem(ONLINE_ACCOUNT_KEY);
       if (token && /^[a-f0-9]{64}$/.test(token) && rawAccount) {
@@ -110,6 +115,7 @@ export class OnlineClient {
           const parsed = JSON.parse(rawAccount) as OnlineAccount;
           if (parsed && typeof parsed.username === 'string') {
             this.account.set(parsed);
+            if (!savedUsername) this.lastUsername.set(parsed.username);
           }
         } catch {
           this.storage.removeItem(ONLINE_ACCOUNT_KEY);
@@ -284,6 +290,8 @@ export class OnlineClient {
       this.storage.setItem(ONLINE_SESSION_KEY, token);
     }
     this.storage.setItem(ONLINE_ACCOUNT_KEY, JSON.stringify(user));
+    this.storage.setItem(ONLINE_LAST_USERNAME_KEY, user.username);
+    this.lastUsername.set(user.username);
     this.account.set(user);
   }
 
@@ -618,6 +626,17 @@ export class OnlineClient {
         this.yourRole.set(msg.yourRole);
         if (!this.localMode() && msg.room.players.O && this.storage.getItem(ONLINE_ROOM_KEY) !== msg.room.code) {
           this.storage.setItem(ONLINE_ROOM_KEY, msg.room.code);
+        }
+        if (
+          msg.room.isRanked &&
+          msg.room.status === 'FINISHED' &&
+          msg.room.rankedDelta &&
+          msg.room.roundId &&
+          msg.room.roundId !== this.lastSyncedRankedRound &&
+          this.requiresAccount()
+        ) {
+          this.lastSyncedRankedRound = msg.room.roundId;
+          this.refreshAccount();
         }
         if (this.stateListener) {
           this.stateListener(msg.room, msg.yourRole);
